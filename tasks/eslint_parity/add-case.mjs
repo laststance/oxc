@@ -1,9 +1,11 @@
 /**
  * Adds a program that the original tests lack, for example to catch a missed mutant.
  *
- * `node add-case.mjs <package> <rule> '<code>' ['<options JSON>'] [--ts] [--script] [--typed] [--file name.tsx]`.
- * `--script` makes the code a script, where top-level names are globals. Without it, it is a module.
- * `--typed` puts the code into the TypeScript project of the original's own tests.
+ * `node add-case.mjs <package> <rule> '<code>' ['<options JSON>'] [--ts] [--script] [--typed] [--file name.tsx] [--project '<files JSON>']`.
+ * `--script` makes the code a script, where top-level names are globals. Without it, it is a module, or
+ * CommonJS in a `.cjs` file, as ESLint and Oxlint read that extension.
+ * `--typed` puts the code into the TypeScript project of the original's own tests. `--project` gives the
+ * case a project of its own: the text of each file by its path, such as `{"tsconfig.json": "{}"}`.
  * The expected result still comes from the original, so this only takes the code.
  */
 import { join } from "node:path";
@@ -17,13 +19,21 @@ const script = args.includes("--script") && args.splice(args.indexOf("--script")
 const typed = args.includes("--typed") && args.splice(args.indexOf("--typed"), 1).length > 0;
 const at = args.indexOf("--file");
 const filename = at < 0 ? undefined : args.splice(at, 2)[1];
+const projectAt = args.indexOf("--project");
+const files = projectAt < 0 ? undefined : JSON.parse(args.splice(projectAt, 2)[1]);
 const [name, rule, code, options = "[]"] = args;
-const testCase = {
+/** The folder that `lint-original.mjs` replaces with the one it writes the files to. */
+const PROJECT = "/recorded-project";
+const testCase = files ? {
+  rule, code, cwd: PROJECT, options: JSON.parse(options), filename: join(PROJECT, filename), settings: {},
+  language: { parser: "@typescript-eslint/parser", globals: {}, env: {}, typed: true, parserOptions: { projectService: true, tsconfigRootDir: PROJECT } },
+  project: { ...files, [filename]: code },
+} : {
   rule, code, options: JSON.parse(options), ...(filename && { filename }), settings: {},
   language: typed ? {
     parser: "@typescript-eslint/parser", globals: {}, env: {}, typed: true,
     parserOptions: { projectService: true, tsconfigRootDir: join(import.meta.dirname, "originals", name.replace("/", "__"), PROJECTS[name]) },
-  } : { ...(typescript && { parser: "@typescript-eslint/parser" }), jsx: true, sourceType: script ? "script" : "module", globals: {}, parserOptions: {} },
+  } : { ...(typescript && { parser: "@typescript-eslint/parser" }), jsx: true, sourceType: script ? "script" : /\.cjs$/.test(filename ?? "") ? "commonjs" : "module", globals: {}, parserOptions: {} },
 };
 const result = await lintWithOriginal(name, testCase);
 console.log(JSON.stringify(result, null, 2));

@@ -57,7 +57,7 @@ impl Rule for CheckedRequiresOnchangeOrReadonly {
 
     fn run_once(&self, ctx: &LintContext) {
         let react = ctx.react();
-        for node in react.nodes() {
+        for node in react.nodes_of([Kind::JSXOpeningElement, Kind::CallExpression]) {
             match node.kind() {
                 Kind::JSXOpeningElement => {
                     if node.get("name").and_then(Node::name) == Some("input") {
@@ -66,9 +66,8 @@ impl Rule for CheckedRequiresOnchangeOrReadonly {
                 }
                 Kind::CallExpression if react.is_create_element(node) => {
                     let mut arguments = node.nodes("arguments");
-                    let is_input = arguments.next().is_some_and(|tag| {
-                        tag.is(Kind::Literal) && tag.value().as_str() == Some("input")
-                    });
+                    let is_input =
+                        arguments.next().is_some_and(|tag| tag.value().as_str() == Some("input"));
                     if let Some(props) = arguments.next()
                         && is_input
                         && props.is(Kind::ObjectExpression)

@@ -28,6 +28,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:2-1:8 Unexpected constant binary expression. Compares constantly with the right-hand side of the `===`.
 1:2-1:15 Unexpected constant truthiness on the left-hand side of a `&&` expression.
 1:1-1:2 Unexpected constant binary expression. Compares constantly with the right-hand side of the `===`.
+1:2-1:8 Unexpected constant binary expression. Compares constantly with the right-hand side of the `===`.
+1:39-1:45 Unexpected constant binary expression. Compares constantly with the right-hand side of the `===`.
 1:2-1:31 Unexpected constant truthiness on the left-hand side of a `&&` expression.
 1:7-1:9 Unexpected comparison to newly constructed object. These two values can never be equal.
 1:1-1:10 Unexpected constant truthiness on the left-hand side of a `&&` expression.
@@ -158,6 +160,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:2-1:8 Unexpected constant binary expression. Compares constantly with the right-hand side of the `===`.
 1:1-1:6 Unexpected constant nullishness on the left-hand side of a `??` expression.
 1:2-1:8 Unexpected constant nullishness on the left-hand side of a `??` expression.
+1:2-1:8 Unexpected constant binary expression. Compares constantly with the right-hand side of the `==`.
+1:2-1:8 Unexpected comparison to newly constructed object. These two values can never be equal.
 1:1-1:8 Unexpected constant relational comparison. Both sides of the `<` are literal values.
 1:1-1:10 Unexpected constant truthiness on the left-hand side of a `&&` expression.
 1:1-1:9 Unexpected constant truthiness on the left-hand side of a `&&` expression.
@@ -318,5 +322,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:15-1:19 Unexpected constant binary expression. Compares constantly with the left-hand side of the `===`.
 1:2-1:8 Unexpected constant nullishness on the left-hand side of a `??` expression.
 1:1-1:8 Unexpected constant relational comparison. Both sides of the `<=` are literal values.
+1:42-1:53 Unexpected comparison to newly constructed object. These two values can never be equal.
 1:2-1:4 Unexpected constant binary expression. Compares constantly with the right-hand side of the `===`.
 1:2-1:10 Unexpected constant binary expression. Compares constantly with the right-hand side of the `===`.

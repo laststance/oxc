@@ -20,48 +20,20 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         eslint_react::{
-            ancestors, enclosing_function, expression_kind, identifier_name, is_function,
-            is_same_node, unwrap,
+            ancestors, enclosing_function, expression_kind, find_variable, first_definition,
+            identifier_name, is_function, is_same_node, unwrap,
         },
-        scope_manager::{Definition, DefinitionKind, Variable, VariableIndex},
+        scope_manager::Variable,
     },
 };
 
-/// Finds the variable that a name means where a node stands. Same as `findVariable`.
-pub fn find_variable<'a, 'c>(
+/// The variable that a name means where a node stands. [`find_variable`] gives only its index.
+pub fn variable_named<'a, 'c>(
     name: &str,
     node: AstKind<'a>,
     ctx: &'c LintContext<'a>,
 ) -> Option<&'c Variable<'a>> {
-    variable_index(name, node, ctx).map(|index| &ctx.scope_manager().variables[index])
-}
-
-/// [`find_variable`] for code that compares variables or keeps them in a map.
-pub fn variable_index<'a>(
-    name: &str,
-    node: AstKind<'a>,
-    ctx: &LintContext<'a>,
-) -> Option<VariableIndex> {
-    let scopes = ctx.scope_manager();
-    scopes.variable_by_name(scopes.scope_of(node.node_id(), ctx), name)
-}
-
-/// The closest node that a variable gets its value from. Same as `projectBinding(.., "origin")`.
-pub fn origin_of<'a>(definition: &Definition, ctx: &LintContext<'a>) -> Option<AstKind<'a>> {
-    let node = ctx.nodes().kind(definition.node);
-    match definition.kind {
-        DefinitionKind::FunctionName
-        | DefinitionKind::ClassName
-        | DefinitionKind::TsEnumName
-        | DefinitionKind::ImportBinding => Some(node),
-        DefinitionKind::Variable => initializer(node).map(expression_kind),
-        DefinitionKind::Parameter => is_function(node).then_some(node),
-        DefinitionKind::TsEnumMember => match node {
-            AstKind::TSEnumMember(member) => member.initializer.as_ref().map(expression_kind),
-            _ => None,
-        },
-        DefinitionKind::CatchClause | DefinitionKind::Type | DefinitionKind::TsModuleName => None,
-    }
+    find_variable(name, node, ctx).map(|index| &ctx.scope_manager().variables[index])
 }
 
 /// The first value of a declarator, if a node is one.
@@ -74,8 +46,7 @@ pub fn initializer(node: AstKind<'_>) -> Option<&Expression<'_>> {
 
 /// Origin of the first definition of the variable that an identifier means. Same as `resolveOrigin`.
 pub fn resolve_origin<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> Option<AstKind<'a>> {
-    let variable = find_variable(identifier_name(node)?, node, ctx)?;
-    origin_of(variable.defs.first()?, ctx)
+    first_definition(node, ctx)?.origin()
 }
 
 /// Follows an identifier from variable to variable until something else stands there.

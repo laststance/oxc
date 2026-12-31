@@ -160,6 +160,16 @@ impl Rule for QuoteProps {
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
+        if !matches!(
+            node.kind(),
+            AstKind::ObjectExpression(_)
+                | AstKind::ObjectProperty(_)
+                | AstKind::ObjectMethodProperty(_)
+                | AstKind::BindingProperty(_)
+                | AstKind::AssignmentTargetPropertyProperty(_)
+        ) {
+            return;
+        }
         let Config(mode, _) = &*self.0;
         if let AstKind::ObjectExpression(object) = node.kind() {
             match mode {

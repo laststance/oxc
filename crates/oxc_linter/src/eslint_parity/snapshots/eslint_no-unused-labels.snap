@@ -38,4 +38,5 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:1-2:2 'A:' is defined but never used.
 1:1-1:2 'A:' is defined but never used.
 1:1-1:2 'A:' is defined but never used.
+1:9-1:10 'a:' is defined but never used.
 2:1-2:2 'A:' is defined but never used.

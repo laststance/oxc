@@ -130,16 +130,12 @@ fn find_indexes<'a>(node: AstKind<'a>, found: &mut Vec<Span>, ctx: &LintContext<
         AstKind::TemplateLiteral(it) => found.extend(it.expressions.iter().filter_map(index_span)),
         AstKind::BinaryExpression(it) => {
             for side in [&it.left, &it.right] {
-                match expression_kind(side) {
-                    side @ AstKind::BinaryExpression(_) => find_indexes(side, found, ctx),
-                    _ => found.extend(index_span(side)),
-                }
+                find_indexes_in_operand(expression_kind(side), found, ctx);
             }
         }
-        AstKind::PrivateInExpression(it) => match expression_kind(&it.right) {
-            side @ AstKind::BinaryExpression(_) => find_indexes(side, found, ctx),
-            _ => found.extend(index_span(&it.right)),
-        },
+        AstKind::PrivateInExpression(it) => {
+            find_indexes_in_operand(expression_kind(&it.right), found, ctx);
+        }
         AstKind::ConditionalExpression(it) => {
             find_indexes(expression_kind(&it.consequent), found, ctx);
             find_indexes(expression_kind(&it.alternate), found, ctx);
@@ -169,6 +165,20 @@ fn find_indexes<'a>(node: AstKind<'a>, found: &mut Vec<Span>, ctx: &LintContext<
             _ => {}
         },
         _ => {}
+    }
+}
+
+/// Looks into one side of a binary expression. Only names and more binary expressions count there.
+///
+/// `find_indexes` calls it. ESTree has a binary expression for `#name in value` too.
+fn find_indexes_in_operand<'a>(node: AstKind<'a>, found: &mut Vec<Span>, ctx: &LintContext<'a>) {
+    if matches!(
+        node,
+        AstKind::IdentifierReference(_)
+            | AstKind::BinaryExpression(_)
+            | AstKind::PrivateInExpression(_)
+    ) {
+        find_indexes(node, found, ctx);
     }
 }
 

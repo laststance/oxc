@@ -3,6 +3,7 @@
 use std::{
     cell::{Cell, OnceCell, RefCell},
     fs,
+    path::Path,
     sync::{Arc, LazyLock},
     time::{Instant, SystemTime},
 };
@@ -67,6 +68,7 @@ impl<'c, 'a> ImportContext<'c, 'a> {
             Original::ImportX => &file.import_x,
         };
         let shared = cell.get_or_init(|| {
+            FOUND.take();
             let settings = ImportSettings::of(ctx, original);
             let path = node_path::resolve(&settings.cwd, &ctx.file_path().to_string_lossy());
             PerOriginal {
@@ -207,13 +209,54 @@ pub type Package = Result<Value, String>;
 
 type Packages = HashMap<String, (Option<SystemTime>, Arc<Package>), FxBuildHasher>;
 
+/// What the rules of this thread have found on disk since they started on the linted file.
+///
+/// Several rules ask for the `package.json` of the file and of each import, and every question was a
+/// few system calls. `ImportContext::new` empties it, so no answer outlives the lint of one file.
+#[derive(Default)]
+struct Found {
+    /// The closest `package.json` above each folder.
+    manifests: FxHashMap<String, Option<String>>,
+    /// Each `package.json` by its path.
+    packages: FxHashMap<String, Option<Arc<Package>>>,
+    /// Whether a path is a folder.
+    folders: FxHashMap<String, bool>,
+}
+
+thread_local! {
+    static FOUND: RefCell<Found> = RefCell::default();
+}
+
 /// Files by path. An entry holds as long as the file does not change.
 static PACKAGES: LazyLock<Packages> = LazyLock::new(Packages::default);
+
+/// Whether a path is a folder.
+///
+/// The search for a package asks for `node_modules` in every folder on the way up, for each import of
+/// the file again.
+pub fn is_folder(path: &str) -> bool {
+    if let Some(known) = FOUND.with_borrow(|found| found.folders.get(path).copied()) {
+        return known;
+    }
+    let is_folder = Path::new(path).is_dir();
+    FOUND.with_borrow_mut(|found| found.folders.insert(path.to_string(), is_folder));
+    is_folder
+}
 
 /// Reads a `package.json`.
 ///
 /// @returns `None` if there is no such file, and an error if it holds no JSON.
 pub fn read_json(path: &str) -> Option<Arc<Package>> {
+    if let Some(known) = FOUND.with_borrow(|found| found.packages.get(path).cloned()) {
+        return known;
+    }
+    let package = read_changed_json(path);
+    FOUND.with_borrow_mut(|found| found.packages.insert(path.to_string(), package.clone()));
+    package
+}
+
+/// `read_json` for a file that this thread has not asked about yet.
+fn read_changed_json(path: &str) -> Option<Arc<Package>> {
     let modified = fs::metadata(path).ok()?.modified().ok();
     let packages = PACKAGES.pin();
     if let Some((known, package)) = packages.get(path)
@@ -263,17 +306,32 @@ impl ImportSettings {
 
     /// Finds the closest `package.json` above a file or folder.
     pub fn find_package_json(&self, start: &str) -> Option<String> {
+        if self.hides_package_json {
+            return None;
+        }
+        // Each folder on the way up gets the same answer
+        let mut passed = vec![];
         let mut folder = start;
-        loop {
+        let manifest = loop {
+            if let Some(known) = FOUND.with_borrow(|found| found.manifests.get(folder).cloned()) {
+                break known;
+            }
+            passed.push(folder);
             let path = node_path::join(folder, "package.json");
             if self.has_manifest(&path) {
-                return Some(path);
+                break Some(path);
             }
             if folder == "/" {
-                return None;
+                break None;
             }
             folder = node_path::dirname(folder);
-        }
+        };
+        FOUND.with_borrow_mut(|found| {
+            for folder in passed {
+                found.manifests.insert(folder.to_string(), manifest.clone());
+            }
+        });
+        manifest
     }
 
     /// Reads the closest `package.json` above a file, and gives its path as well.
@@ -303,6 +361,34 @@ impl ImportSettings {
     }
 }
 
+type Listings = HashMap<String, (SystemTime, Arc<[String]>), FxBuildHasher>;
+
+/// The entries of folders. A listing holds as long as the folder does not change.
+static LISTINGS: LazyLock<Listings> = LazyLock::new(Listings::default);
+
+/// `fs.readdirSync`, or nothing for what is no folder. `check_casing` asks for the folder of every
+/// file that an import leads to.
+fn folder_names(folder: &str) -> Arc<[String]> {
+    // A file that appears or goes changes the time of its folder
+    let modified = fs::metadata(folder).and_then(|metadata| metadata.modified()).ok();
+    let listings = LISTINGS.pin();
+    if let Some((known, names)) = listings.get(folder)
+        && Some(*known) == modified
+    {
+        return Arc::clone(names);
+    }
+    let names: Arc<[String]> = fs::read_dir(folder)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|entry| entry.file_name().to_string_lossy().into_owned())
+        .collect();
+    if let Some(modified) = modified {
+        listings.insert(folder.to_string(), (modified, Arc::clone(&names)));
+    }
+    names
+}
+
 impl ImportSettings {
     /// Whether each part of the path is written as on disk, which the originals call
     /// `fileExistsWithCaseSync`.
@@ -328,12 +414,7 @@ impl ImportSettings {
             return *result;
         }
         let (folder, name) = (node_path::dirname(path), node_path::basename(path));
-        let names: Vec<String> = fs::read_dir(folder)
-            .into_iter()
-            .flatten()
-            .flatten()
-            .map(|entry| entry.file_name().to_string_lossy().into_owned())
-            .collect();
+        let names = folder_names(folder);
         let result = if names.iter().any(|other| other == name) {
             self.check_casing(folder, is_strict, original, false)
         } else if original == Original::Import

@@ -526,9 +526,7 @@ impl<'a> Checker<'_, 'a> {
                         .token_after(assignment.span.end)
                         .is_some_and(|next| source_code.value(next) != ";");
                 let end = if needs_semicolon { ";" } else { "" };
-                if body.end < statement.span.end || needs_semicolon {
-                    fix.push(fixer.replace(Span::new(body.end, statement.span.end), end));
-                }
+                fix.push(fixer.replace(Span::new(body.end, statement.span.end), end));
                 Some(fix)
             },
         );

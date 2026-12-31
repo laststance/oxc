@@ -3,13 +3,17 @@
 use cow_utils::CowUtils;
 use rayon::prelude::*;
 
-use std::path::Path;
+use rustc_hash::FxHashMap;
+use std::{path::Path, sync::Arc};
 
 use super::{
     LINT_THREAD_STACK_SIZE,
-    case::{Case, Outcome, check_recorded_cases, lint},
+    case::{Case, Outcome, check_recorded_cases, lint, read_config},
 };
-use crate::rule::RuleMeta;
+use crate::{
+    ConfigStore, FixKind, LintOptions, LintRunner, LintServiceOptions, Linter, rule::RuleMeta,
+    suppression::DiffManager,
+};
 
 /// Runs every recorded case of a rule and expects exactly what the original reports.
 ///
@@ -73,6 +77,27 @@ fn count_reports(case: &Case) -> usize {
     }
 }
 
+/// JavaScript has one kind of number. JSON text keeps `1.0`, so no recorded case can hold it.
+#[test]
+fn whole_number_with_a_fraction_of_zero_works_as_an_option() {
+    // Arrange
+    let code = "if (a) { if (b) { if (c) {} } }";
+    let with_options = |options: &str| Case {
+        options: serde_json::from_str(options).unwrap(),
+        ..case("eslint", "max-depth", "file.js", code)
+    };
+
+    // Act
+    let as_number = count_reports(&with_options("[2.0]"));
+    let in_object = count_reports(&with_options(r#"[{ "max": 1e0 }]"#));
+    let with_fraction = lint(&with_options("[1.5]"));
+
+    // Assert
+    assert_eq!(as_number, 1);
+    assert_eq!(in_object, 2);
+    assert!(matches!(with_fraction, Outcome::Config { .. }), "ESLint refuses 1.5 too");
+}
+
 /// Without the option, `await (x)` at the top of a file without imports is a call of `await`.
 #[test]
 fn eslint_parity_reads_a_file_without_imports_as_a_module() {
@@ -127,6 +152,22 @@ fn disable_comment_for_import_x_leaves_the_report_of_import_alone() {
     assert_eq!(count_reports(&import_x), 0);
 }
 
+/// ESLint does not read `oxlint-` comments, so no recorded case can hold one.
+#[test]
+fn oxlint_disable_comment_turns_off_only_the_rule_that_it_names() {
+    // Arrange
+    let count = |comment: &str| {
+        let code = format!("require('a'); // oxlint-disable-line {comment}");
+        count_reports(&case("import", "no-commonjs", "file.js", &code))
+    };
+
+    // Act, Assert
+    assert_eq!(count("no-commonjs"), 0);
+    assert_eq!(count("import/no-commonjs"), 0);
+    assert_eq!(count("no-undef no-commonjs"), 0);
+    assert_eq!(count("no-undef"), 1);
+}
+
 /// The recursion of such a rule took more than the usual stack, which ends the whole process.
 #[test]
 fn a_very_long_member_chain_does_not_overflow_the_stack() {
@@ -169,6 +210,21 @@ fn eslint_parity_rule_that_marks_a_variable_silences_no_unused_vars() {
     assert_eq!(count_reports(&without_the_marking_rules), 3);
     assert_eq!(count_reports(&with_them), 1);
     assert_eq!(count_reports(&used_only_by_itself), 1);
+}
+
+/// JavaScript counts half an emoji as one character. A recorded case cannot hold the message about it,
+/// because Rust has no text with such a half.
+#[test]
+fn eslint_parity_suggestion_removes_one_character_for_half_an_emoji() {
+    // Arrange
+    let code = r#"<a rel="&#55357;" />;"#;
+
+    // Act
+    let outcome = lint(&case("react", "no-invalid-html-attribute", "file.jsx", code));
+
+    // Assert
+    let Outcome::Reports { reports } = outcome else { panic!("{outcome:?}") };
+    assert_eq!(reports[0].suggestions[0].fixed, r##"<a rel="#55357;" />;"##);
 }
 
 /// Writes files to a new folder. The settings of the import plugins keep answers per working folder,
@@ -281,6 +337,44 @@ fn resolver_that_one_package_installed_is_still_missing_in_the_other() {
     check_reports_in_both_orders("resolver", &files, [(&installed, 0), (&missing, 2)]);
 }
 
+/// TypeScript drops the byte order mark at the start of a file, so its places are three bytes too low
+/// for the file. A fix at such a place would delete other code.
+#[test]
+fn fix_of_a_rule_with_types_changes_the_right_place_after_a_byte_order_mark() {
+    // Arrange
+    let files = [
+        ("file.ts", "\u{feff}declare const s: string;\nexport const t = s as string;\n"),
+        ("tsconfig.json", r#"{ "compilerOptions": { "strict": true } }"#),
+    ];
+    let folder = write_project("byte-order-mark", &files);
+    let config = serde_json::json!({
+        "plugins": ["typescript"],
+        "categories": { "correctness": "off" },
+        "options": { "eslintParity": true },
+        "rules": { "typescript/no-unnecessary-type-assertion": "error" },
+    });
+    let Ok((config, plugins)) = read_config(&config) else { panic!("the config is valid") };
+    let config = ConfigStore::new(config, FxHashMap::default(), plugins);
+    let linter = Linter::new(LintOptions::default(), config, None).with_fix(FixKind::Fix);
+    let runner = LintRunner::builder(LintServiceOptions::new(folder.clone()), linter)
+        .with_type_aware(true)
+        .with_fix_kind(FixKind::Fix)
+        .build()
+        .unwrap();
+    let (sender, receiver) = std::sync::mpsc::channel();
+    let no_suppressions = Arc::new(DiffManager::new(Arc::default(), false, true, false));
+
+    // Act
+    let file = Arc::from(folder.join("file.ts").as_os_str());
+    runner.lint_files::<false>(&[file], sender, &no_suppressions, None).unwrap();
+
+    // Assert
+    assert_eq!(receiver.iter().count(), 0);
+    let fixed = std::fs::read_to_string(folder.join("file.ts")).unwrap();
+    assert_eq!(fixed, "\u{feff}declare const s: string;\nexport const t = s;\n");
+    std::fs::remove_dir_all(folder).unwrap();
+}
+
 /// Expected results are what ESLint reports with these rules on. The report of a variable that the
 /// code assigns again points at the last assignment, so the place alone does not name the variable.
 #[test]
@@ -365,7 +459,7 @@ fn react_counts_as_used_only_in_files_with_jsx() {
 fn marked_global_of_a_script_may_stay_let_in_prefer_const() {
     // Arrange
     let count = |script: bool, code: &str, also: Vec<String>| {
-        count_reports(&Case { script, also, ..case("eslint", "prefer-const", "file.jsx", code) })
+        count_reports(&Case { also, script, ..case("eslint", "prefer-const", "file.jsx", code) })
     };
     let jsx_rules = || vec!["react/jsx-uses-react".to_string(), "react/jsx-uses-vars".to_string()];
     let global = "let App = load(); render(<App />);";
@@ -452,7 +546,7 @@ fn no_committed_file_holds_a_path_of_one_computer() {
             // What a person ignores on their computer alone still counts
             files.hidden(false).git_global(false).git_exclude(false).build().flatten()
         })
-        .filter(|entry| entry.file_type().is_some_and(|kind| kind.is_file()))
+        .filter(|entry| entry.file_type().is_some_and(|kind| !kind.is_dir()))
         .collect();
     let found: Vec<_> = files
         .par_iter()

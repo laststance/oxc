@@ -250,7 +250,7 @@ impl RestrictedImports {
             restricted.paths.entry(path.name.clone()).or_default().push(path);
         }
         let patterns = match patterns {
-            Some(PatternsOption::Lines(lines)) if !lines.is_empty() => {
+            Some(PatternsOption::Lines(lines)) => {
                 vec![PatternOption { group: Some(lines), ..PatternOption::default() }]
             }
             Some(PatternsOption::Patterns(patterns)) => patterns,
@@ -280,10 +280,6 @@ impl RestrictedImports {
             });
         }
         Ok(restricted)
-    }
-
-    pub fn is_empty(&self) -> bool {
-        self.paths.is_empty() && self.patterns.is_empty()
     }
 
     /// Reports everything that the options restrict about one declaration.

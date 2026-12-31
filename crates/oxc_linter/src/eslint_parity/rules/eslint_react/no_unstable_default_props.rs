@@ -14,7 +14,7 @@ use crate::{
     eslint_parity::utils::eslint_react::{
         CompilationMode, DEFAULT_COMPONENT_DETECTION_HINT, NamePattern, Settings,
         enclosing_function, expression_kind, function_components, human_readable_kind,
-        identifier_name, member_object, object_type, params, unwrap_expression,
+        identifier_name, is_from_hook, made_object, member_object, params, unwrap_expression,
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -111,9 +111,7 @@ impl Rule for NoUnstableDefaultProps {
             for property in destructured_props(props, component.node, ctx) {
                 let BindingPattern::AssignmentPattern(value) = &property.value else { continue };
                 let default = expression_kind(&value.right);
-                if object_type(default, ctx)
-                    .is_none_or(crate::eslint_parity::utils::eslint_react::ObjectType::is_from_hook)
-                {
+                if made_object(default, ctx).is_none_or(is_from_hook) {
                     continue;
                 }
                 let is_safe = constructor_name(default).is_some_and(|name| {

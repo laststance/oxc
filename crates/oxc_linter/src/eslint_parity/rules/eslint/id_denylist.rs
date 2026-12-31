@@ -1,6 +1,6 @@
 use rustc_hash::FxHashSet;
 
-use oxc_ast::{AstKind, ast::ModuleExportName};
+use oxc_ast::AstKind;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_span::{GetSpan, Span};
@@ -10,7 +10,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         ast_utils::is_global_name,
-        estree_nodes::{is_assigned_member, parent},
+        estree_nodes::{is_assigned_member, is_heritage_member, parent},
         identifier_names::{identifiers_of, is_import_attribute_key},
     },
     rule::Rule,
@@ -61,32 +61,25 @@ fn should_check<'a>(node: &AstNode<'a>, name: &str, ctx: &LintContext<'a>) -> bo
         | (AstKind::PrivateIdentifier(_), AstKind::PrivateFieldExpression(_)) => {
             return is_assigned_member(around.id(), ctx);
         }
+        // `b` in `implements a.b`
+        (AstKind::IdentifierName(_), AstKind::TSQualifiedName(_))
+            if is_heritage_member(around, ctx) =>
+        {
+            return false;
+        }
         (_, AstKind::CallExpression(_) | AstKind::NewExpression(_)) => return false,
         // The key in `var { a: b } = c`, where the object comes from elsewhere
-        (AstKind::IdentifierName(_), AstKind::BindingProperty(property))
-            if property.key.span() == node.span() =>
-        {
-            return false;
-        }
-        (AstKind::IdentifierName(_), AstKind::AssignmentTargetPropertyProperty(property))
-            if property.name.span() == node.span() =>
-        {
-            return false;
-        }
+        (
+            AstKind::IdentifierName(_),
+            AstKind::BindingProperty(_) | AstKind::AssignmentTargetPropertyProperty(_),
+        ) => return false,
         // `a` in `import { a as b }`
         (AstKind::IdentifierName(id), AstKind::ImportSpecifier(specifier)) => {
             return specifier.local.span == id.span;
         }
-        // `a` in `export { a as b } from "mod"`
-        (_, AstKind::ExportSpecifier(specifier))
-            if matches!(parent(around.id(), ctx).kind(), AstKind::ExportFromDeclaration(_)) =>
-        {
-            if let ModuleExportName::IdentifierName(local) = &specifier.local
-                && local.span == node.span()
-                && specifier.exported.span() != local.span
-            {
-                return false;
-            }
+        // `a` in `export { a as b } from "mod"`. The exported name is never renamed itself.
+        (AstKind::IdentifierName(id), AstKind::ExportSpecifier(specifier)) => {
+            return specifier.exported.span() == id.span;
         }
         _ => {}
     }

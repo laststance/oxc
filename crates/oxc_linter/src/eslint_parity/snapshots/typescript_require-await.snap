@@ -10,8 +10,17 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:1-2:31 Async generator function 'asyncGenerator' has no 'await' expression.
 5:1-5:31 Async generator function 'asyncGenerator' has no 'await' expression.
 2:2-2:17 Async function has no 'await' expression.
+1:9-1:16 Async arrow function has no 'await' expression.
+1:43-1:50 Async arrow function has no 'await' expression.
 3:3-3:12 Async method 'foo' has no 'await' expression.
 3:3-3:12 Async method 'foo' has no 'await' expression.
+1:21-1:23 Async arrow function 'a' has no 'await' expression.
+1:59-1:61 Async arrow function 'b' has no 'await' expression.
+1:86-1:88 Async arrow function 'd' has no 'await' expression.
+1:130-1:132 Async arrow function has no 'await' expression.
+1:162-1:164 Async arrow function has no 'await' expression.
+1:192-1:194 Async arrow function 'h' has no 'await' expression.
+1:25-1:27 Async arrow function 'a' has no 'await' expression.
 3:18-3:20 Async arrow function has no 'await' expression.
 2:1-2:19 Async function 'foo' has no 'await' expression.
 4:11-4:20 Async method has no 'await' expression.
@@ -19,7 +28,18 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:3-3:11 Async method has no 'await' expression.
 2:1-2:20 Async generator function 'foo' has no 'await' expression.
 5:1-5:31 Async generator function 'asyncGenerator' has no 'await' expression.
+1:17-1:19 Async arrow function 'a' has no 'await' expression.
+1:55-1:57 Async arrow function 'a' has no 'await' expression.
+1:95-1:97 Async arrow function has no 'await' expression.
+1:11-1:18 Async arrow function has no 'await' expression.
+1:37-1:47 Async method 'a' has no 'await' expression.
+1:61-1:75 Static async method 'b' has no 'await' expression.
+1:85-1:93 Private async method #c has no 'await' expression.
+1:103-1:118 Static async generator method 'd' has no 'await' expression.
+1:150-1:152 Async arrow function has no 'await' expression.
+1:161-1:179 Static private async method #f has no 'await' expression.
 2:1-2:31 Async generator function 'asyncGenerator' has no 'await' expression.
+1:11-1:27 Async function has no 'await' expression.
 2:9-2:41 Async function 'foo' has no 'await' expression.
 2:1-2:19 Async function 'foo' has no 'await' expression.
 2:19-2:34 Async function 'numberOne' has no 'await' expression.
@@ -29,11 +49,19 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:1-3:20 Async generator function 'foo' has no 'await' expression.
 2:1-2:22 Async function 'values' has no 'await' expression.
 3:3-3:12 Async method 'foo' has no 'await' expression.
+1:14-1:16 Async arrow function 'a' has no 'await' expression.
+1:40-1:42 Async arrow function has no 'await' expression.
+1:66-1:68 Async arrow function has no 'await' expression.
+1:91-1:93 Async arrow function 'a' has no 'await' expression.
 4:3-4:14 Async method has no 'await' expression.
 1:10-1:12 Async arrow function has no 'await' expression.
+1:4-1:11 Async arrow function has no 'await' expression.
+1:25-1:27 Async arrow function 'default' has no 'await' expression.
 1:45-1:47 Async arrow function 'numberOne' has no 'await' expression.
 2:1-2:20 Async generator function 'foo' has no 'await' expression.
 2:1-2:20 Async generator function 'foo' has no 'await' expression.
 7:1-7:20 Async generator function 'foo' has no 'await' expression.
 2:10-2:12 Async arrow function has no 'await' expression.
+1:4-1:11 Async arrow function has no 'await' expression.
+1:15-1:17 Async arrow function 'a' has no 'await' expression.
 2:1-2:25 Async function 'numberOne' has no 'await' expression.

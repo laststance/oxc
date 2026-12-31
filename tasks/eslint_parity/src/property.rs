@@ -5,7 +5,7 @@
 //! shrinks every difference to a short program, which then becomes a fixed case.
 
 use std::{
-    collections::BTreeSet,
+    collections::{BTreeMap, BTreeSet},
     env, fs,
     hash::{DefaultHasher, Hash, Hasher},
     io::{BufRead, BufReader, Write},
@@ -35,7 +35,10 @@ use oxc_ast::ast::{
     StaticMemberExpression, TSType, TSTypeName, VariableDeclarator,
 };
 use oxc_ast_visit::{Visit, walk};
-use oxc_linter::eslint_parity::case::{Case, Outcome, RunsIn, lint, lint_typed, runs_in};
+use oxc_linter::eslint_parity::{
+    LINT_THREAD_STACK_SIZE,
+    case::{Case, Outcome, RunsIn, lint, lint_typed, runs_in},
+};
 use oxc_parser::{ParseOptions, Parser, config::TokensParserConfig};
 use oxc_span::{GetSpan, SourceType, Span};
 
@@ -390,9 +393,10 @@ impl Oracle {
         self.send(&json!({ "package": package, "case": case }))
     }
 
-    /// Whether the types of a typed program depend on themselves, so it says nothing about a rule.
-    fn is_circular(&mut self, case: &Value) -> bool {
-        self.send(&json!({ "case": case, "circular": true }))["circular"] == true
+    /// Whether TypeScript 6 and 7 can give a typed program other types, so it says nothing about a
+    /// rule.
+    fn depends_on_typescript_version(&mut self, case: &Value) -> bool {
+        self.send(&json!({ "case": case, "asksForVersion": true }))["dependsOnVersion"] == true
     }
 
     fn send(&mut self, request: &Value) -> Value {
@@ -502,7 +506,7 @@ fn run_typed(
             if answer.expected.as_array().is_some_and(|reports| !reports.is_empty()) {
                 reported.fetch_add(1, Ordering::Relaxed);
             }
-            if !is_different || oracle.is_circular(&answer.original) {
+            if !is_different || oracle.depends_on_typescript_version(&answer.original) {
                 continue;
             }
             // Keep each shorter program that still differs, and undo the others
@@ -513,7 +517,8 @@ fn run_typed(
                 let next = ask_original(oracle, package, seeds, &tree.current()).and_then(|next| {
                     let outcome = lint_typed(std::slice::from_ref(&next.case)).pop()?;
                     let is_different = differs(&next, &outcome)?;
-                    (is_different && !oracle.is_circular(&next.original)).then_some((next, outcome))
+                    (is_different && !oracle.depends_on_typescript_version(&next.original))
+                        .then_some((next, outcome))
                 });
                 is_shorter = if let Some(next) = next {
                     (answer, outcome) = next;
@@ -543,7 +548,8 @@ fn print_reports(seeds: &[Seed], cases: u32, rng_seed: u64, wanted: Option<usize
         failure_persistence: None,
         ..Config::default()
     });
-    let is_typed = runs_in(&seeds[0].runner) != RunsIn::RegularPass;
+    let needs_types = |case: &Case| runs_in(case) != RunsIn::RegularPass;
+    let is_typed = seeds.iter().any(|seed| needs_types(&seed.runner));
     let kinds = if is_typed { KINDS + TYPED_KINDS } else { KINDS };
     let input = (any::<Index>(), any::<Index>(), vec(change(kinds), 0..6));
     let mut programs = vec![];
@@ -561,24 +567,30 @@ fn print_reports(seeds: &[Seed], cases: u32, rng_seed: u64, wanted: Option<usize
         serde_json::to_string(outcome).unwrap().hash(&mut hasher);
         println!("{length} {:x}", hasher.finish());
     };
-    if is_typed {
-        for batch in programs.chunks(TYPED_BATCH) {
-            for (case, outcome) in batch.iter().zip(lint_typed(batch)) {
-                print(case.code.len(), &outcome);
-            }
-        }
-        return;
-    }
-    for case in &programs {
-        let outcome = catch_unwind(AssertUnwindSafe(|| lint(case)))
+    // A batch is one run of the checker, so the typed programs wait until all of them are known
+    let (typed, regular): (Vec<usize>, Vec<usize>) =
+        (0..programs.len()).partition(|index| needs_types(&programs[*index]));
+    let mut outcomes = BTreeMap::new();
+    for index in regular {
+        let outcome = catch_unwind(AssertUnwindSafe(|| lint(&programs[index])))
             .unwrap_or(Outcome::Panic { panic: String::new() });
-        print(case.code.len(), &outcome);
+        outcomes.insert(index, outcome);
+    }
+    for batch in typed.chunks(TYPED_BATCH) {
+        let cases: Vec<Case> = batch.iter().map(|index| programs[*index].clone()).collect();
+        outcomes.extend(batch.iter().copied().zip(lint_typed(&cases)));
+    }
+    for (index, outcome) in &outcomes {
+        print(programs[*index].code.len(), outcome);
     }
 }
 
 fn main() {
-    // Proptest catches panics of the linter, so they need no output of their own
-    std::panic::set_hook(Box::new(|_| {}));
+    // Proptest catches panics of the linter, so they need no output of their own. This variable shows
+    // them, to find out why the whole process ended.
+    if env::var_os("ESLINT_PARITY_SHOW_PANICS").is_none() {
+        std::panic::set_hook(Box::new(|_| {}));
+    }
     let args: Vec<String> = env::args().collect();
     let Seeds { package, seeds } =
         serde_json::from_str(&fs::read_to_string(&args[1]).unwrap()).unwrap();
@@ -595,11 +607,21 @@ fn main() {
     let (compared, reported) = (AtomicUsize::new(0), AtomicUsize::new(0));
     let differences = Mutex::new(Vec::new());
 
+    // `naming-convention` only reads types with some of its options, so it has seeds for both passes
+    let (regular, typed): (Vec<Seed>, Vec<Seed>) =
+        seeds.into_iter().partition(|seed| runs_in(&seed.runner) == RunsIn::RegularPass);
+    let groups: Vec<Vec<Seed>> =
+        [regular, typed].into_iter().filter(|seeds| !seeds.is_empty()).collect();
+    let cases = cases.div_ceil(u32::try_from(groups.len()).unwrap());
+
     thread::scope(|scope| {
-        for thread in 0..threads {
-            let (seeds, package, script) = (&seeds, &package, &script);
+        for (thread, seeds) in
+            (0..threads).flat_map(|thread| groups.iter().map(move |it| (thread, it)))
+        {
+            let (package, script) = (&package, &script);
             let (compared, reported, differences) = (&compared, &reported, &differences);
-            scope.spawn(move || {
+            let builder = thread::Builder::new().stack_size(LINT_THREAD_STACK_SIZE);
+            let run = move || {
                 let mut oracle = Mutex::new(Oracle::start(script));
                 let mut runner = TestRunner::new(Config {
                     cases: cases.div_ceil(u32::try_from(threads).unwrap()),
@@ -648,12 +670,15 @@ fn main() {
                     let answer = oracle.get_mut().unwrap().ask(package, &original);
                     let case = match_parser(case, &original, &answer);
                     let actual = catch_unwind(AssertUnwindSafe(|| lint(&case)))
-                        .map_or(json!({ "panic": true }), |outcome| serde_json::to_value(outcome).unwrap());
+                        .map_or(json!({ "panic": true }), |outcome| {
+                            serde_json::to_value(outcome).unwrap()
+                        });
                     differences.lock().unwrap().push(json!({
                         "case": original, "want": answer["reports"], "got": actual.get("reports").unwrap_or(&actual),
                     }));
                 }
-            });
+            };
+            builder.spawn_scoped(scope, run).unwrap();
         }
     });
     println!(

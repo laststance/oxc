@@ -24,9 +24,10 @@ use crate::{
     eslint_parity::{
         SourceCode,
         utils::{
+            collation::locale_compare,
             ecma_regex::EcmaRegex,
             estree_nodes::specifiers_of,
-            import::{Original, compare_locale, is_space, trim},
+            import::{Original, is_space, trim},
             import_duplicates::{
                 braces, default_name, has_inline_type, has_names, has_namespace,
                 has_problematic_comments, module_key, remove_statement,
@@ -332,7 +333,7 @@ impl NoDuplicates {
                 paths.push(request.path());
             }
         }
-        paths.sort_by(|a, b| rank(a).cmp(&rank(b)).then_with(|| compare_locale(a, b)));
+        paths.sort_by(|a, b| rank(a).cmp(&rank(b)).then_with(|| locale_compare(a, b, "en")));
         let mut members: Vec<Vec<&str>> = vec![];
         for path in paths {
             let known = members

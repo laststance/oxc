@@ -4,56 +4,77 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:9-1:16 Unable to resolve path to module './baz'.
 1:8-1:20 Unable to resolve path to module './test.gif'.
 1:21-1:39 Unable to resolve path to module './does-not-exist'.
-1:17-1:74 Casing of /RECORDED-FILES/test/fixtures/jsx/MyUnCoolComponent.jsx does not match the underlying filesystem.
 1:19-1:26 Unable to resolve path to module './baz'.
+1:8-1:12 Unable to resolve path to module '..'.
 1:8-1:20 Unable to resolve path to module './test.gif'.
 1:1-1:1 Resolve error: unable to load resolver "doesnt-exist".
 1:8-1:24 Unable to resolve path to module './malformed.js'.
 1:33-1:44 Unable to resolve path to module './fake.js'.
+1:8-1:11 Casing of A does not match the underlying filesystem.
 1:22-1:41 Unable to resolve path to module 'in-alternate-root'.
+1:8-1:16 Casing of deep/F does not match the underlying filesystem.
 1:8-1:27 Unable to resolve path to module 'in-alternate-root'.
 1:8-1:20 Unable to resolve path to module './test.png'.
 1:9-1:16 Unable to resolve path to module './baz'.
 1:17-1:33 Unable to resolve path to module './empty-folder'.
 1:8-1:20 Unable to resolve path to module './test.png'.
+1:8-1:31 Unable to resolve path to module '../packages/two/lib/a'.
+1:8-1:22 Unable to resolve path to module '../one/lib/a'.
+1:8-1:27 Unable to resolve path to module '../link-one/lib/a'.
 1:17-1:33 Unable to resolve path to module './empty-folder'.
 1:17-1:24 Unable to resolve path to module './baz'.
 1:26-1:56 Unable to resolve path to module './does-not-exist-l0w9ssmcqy9'.
+1:8-1:16 Casing of Deep/f does not match the underlying filesystem.
+1:8-1:12 Unable to resolve path to module '..'.
+1:8-1:22 Unable to resolve path to module '../two/lib/a'.
 1:1-1:1 Resolve error: unable to load resolver "doesnt-exist".
 1:8-1:24 Unable to resolve path to module './malformed.js'.
 1:33-1:53 Unable to resolve path to module '@types/json-schema'.
-1:17-1:74 Casing of /RECORDED-FILES/test/fixtures/jsx/MyUnCoolComponent.jsx does not match the underlying filesystem.
 1:22-1:40 Unable to resolve path to module './does-not-exist'.
 1:22-1:38 Unable to resolve path to module 'jsx-module/foo'.
 1:9-1:16 Unable to resolve path to module './baz'.
-1:17-1:74 Casing of /RECORDED-FILES/test/fixtures/jsx/MyUnCoolComponent.jsx does not match the underlying filesystem.
 1:38-1:58 Unable to resolve path to module '@types/json-schema'.
 1:22-1:41 Unable to resolve path to module 'in-alternate-root'.
+1:8-1:14 Unable to resolve path to module '#one'.
+1:8-1:12 Unable to resolve path to module '..'.
 1:10-1:17 Unable to resolve path to module './baz'.
+1:8-1:22 Unable to resolve path to module '../two/lib/a'.
 1:9-1:16 Unable to resolve path to module './baz'.
 1:27-1:45 Unable to resolve path to module './does-not-exist'.
 1:15-1:33 Unable to resolve path to module './does-not-exist'.
+1:8-1:16 Unable to resolve path to module './only'.
 1:8-1:27 Unable to resolve path to module 'in-alternate-root'.
 1:24-1:45 Unable to resolve path to module './ReallyFake/module'.
+1:8-1:29 Unable to resolve path to module './mains/module-loop'.
+1:8-1:12 Unable to resolve path to module '..'.
+1:8-1:18 Casing of ./A.js?x does not match the underlying filesystem.
+1:8-1:12 Unable to resolve path to module '..'.
 1:10-1:17 Unable to resolve path to module './baz'.
+1:8-1:14 Unable to resolve path to module '#one'.
 1:17-1:29 Unable to resolve path to module './foo.json'.
+1:8-1:28 Unable to resolve path to module './mains/module-dot'.
 1:19-1:26 Unable to resolve path to module './baz'.
 1:17-1:29 Unable to resolve path to module './foo.json'.
 1:24-1:45 Unable to resolve path to module './reallyfake/module'.
+1:8-1:31 Unable to resolve path to module './mains/module-folder'.
 1:15-1:33 Unable to resolve path to module './does-not-exist'.
 1:21-1:39 Unable to resolve path to module './does-not-exist'.
 1:26-1:56 Unable to resolve path to module './does-not-exist-l0w9ssmcqy9'.
+1:8-1:31 Unable to resolve path to module '../packages/two/lib/a'.
 1:8-1:18 Unable to resolve path to module 'electron'.
 1:22-1:40 Unable to resolve path to module './does-not-exist'.
 1:33-1:53 Unable to resolve path to module '@types/json-schema'.
-1:17-1:74 Casing of /RECORDED-FILES/test/fixtures/jsx/MyUnCoolComponent.jsx does not match the underlying filesystem.
 1:17-1:24 Unable to resolve path to module './baz'.
+1:1-1:1 Resolve error: abc is not a valid import resolver for eslint-plugin-import-x!
+1:8-1:13 Unable to resolve path to module './a'.
 1:22-1:38 Unable to resolve path to module 'jsx-module/foo'.
+1:8-1:27 Unable to resolve path to module '../link-one/lib/a'.
 1:9-1:16 Unable to resolve path to module './baz'.
 1:8-1:38 Unable to resolve path to module './does-not-exist-l0w9ssmcqy9'.
 1:38-1:58 Unable to resolve path to module '@types/json-schema'.
 1:8-1:27 Unable to resolve path to module 'in-alternate-root'.
 1:8-1:27 Unable to resolve path to module 'in-alternate-root'.
+1:8-1:22 Unable to resolve path to module '../one/lib/a'.
 1:9-1:16 Unable to resolve path to module './baz'.
 1:27-1:45 Unable to resolve path to module './does-not-exist'.
 1:33-1:63 Unable to resolve path to module './does-not-exist-l0w9ssmcqy9'.

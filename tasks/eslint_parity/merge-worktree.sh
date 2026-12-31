@@ -14,19 +14,13 @@ if [ "${2:-}" != "--continue" ]; then
   git merge --no-commit --no-ff "port/$name" >/dev/null || true
   # Generated files are written again below
   mine=(crates/oxc_linter/src/generated crates/oxc_linter/src/eslint_parity/{rules,utils}/mod.rs website/laststance/generated)
-  # Without the newest harness, the branch has an old copy of it and of the linter core
-  if ! git merge-base --is-ancestor harness-stable "port/$name"; then
-    mine+=(tasks/eslint_parity tasks/linter_codegen crates/oxc_macros
-      crates/oxc_linter/src/eslint_parity/{case,tests,mod}.rs
-      crates/oxc_linter/src/{rule,lib}.rs crates/oxc_linter/src/{config,context,service})
-  fi
   git ls-tree -r --name-only HEAD -- "${mine[@]}" |
     grep -vE 'counterexamples/|not-supported' | xargs git checkout HEAD --
   # Recorded cases and snapshots are written again below, so either side will do
   git diff --name-only --diff-filter=U |
     grep -E 'eslint_parity/(cases|snapshots)/' | xargs -I{} sh -c 'git checkout --theirs -- "{}" && git add -- "{}"' || true
 fi
-# A file without markers is resolved, by hand or by `git rerere`
+# Git leaves a file that a person resolved without markers in this list
 for file in $(git diff --name-only --diff-filter=U); do grep -qE '^(<<<<<<<|>>>>>>>) ' "$file" || git add -- "$file"; done
 # Helpers that got another name while branches still used the old one. It also deletes the old files,
 # which are a conflict if the branch changed them, and lists what a person has to look at
@@ -53,7 +47,13 @@ for file in counterexamples/*.jsonl; do
   if ! git diff --quiet HEAD -- "$file"; then node run-original.mjs "$package" 2>/dev/null; fi
 done
 node write-cases.mjs
+# Two branches can add inputs for the same port of a library
+for file in library-ports/*.kept.jsonl; do
+  if ! git diff --quiet HEAD -- "$file"; then node library-ports.mjs "$(basename "$file" .kept.jsonl)" --write | tail -1; fi
+done
 node compare.mjs --check | tail -12
+# The docs must not name a difference that is gone
+node check-not-supported.mjs 2>/dev/null | tail -20
 # The site does not deploy when a rule has no page
 node rule-data.mjs | tail -1
 cd ../..

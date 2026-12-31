@@ -10,7 +10,6 @@ use std::{
     fmt::Write as _,
     io,
     path::{Path, PathBuf},
-    rc::Rc,
     sync::{
         Arc, Mutex,
         atomic::{AtomicUsize, Ordering},
@@ -18,28 +17,22 @@ use std::{
 };
 
 use cow_utils::CowUtils;
+use rayon::prelude::*;
 use rustc_hash::FxHashMap;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use oxc_allocator::Allocator;
-use oxc_ast::AstKind;
-use oxc_diagnostics::OxcDiagnostic;
 use oxc_parser::Source;
-use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
+use oxc_type_aware::Request;
 
-use super::{
-    find_rule,
-    utils::{node_path::HAS_CASE_SENSITIVE_FILES, static_value::static_value},
-};
+use super::{find_rule, needs_types, utils::node_path::HAS_CASE_SENSITIVE_FILES};
 use crate::{
-    AllowWarnDeny, Config, ConfigStore, ConfigStoreBuilder, ContextHost, DisableDirectives,
-    ExternalPluginStore, Fix, FixKind, LintOptions, LintService, LintServiceOptions, Linter,
-    Message, ModuleRecord, Oxlintrc, PossibleFixes, RuntimeFileSystem, TsGoLintState,
-    context::{ContextSubHost, ContextSubHostOptions},
-    rule::RuleFlags,
-    type_aware::{PANIC, TypeAwareLinter, UNPARSED, without_disabled},
+    Config, ConfigStore, ConfigStoreBuilder, DisableDirectives, ExternalPluginStore, Fix, FixKind,
+    LintOptions, LintService, LintServiceOptions, Linter, Message, Oxlintrc, PossibleFixes,
+    RuntimeFileSystem, TsGoLintState,
+    type_aware::{PANIC, TypeAwareLinter, TypeAwareOutput, UNPARSED, without_disabled},
 };
 
 /// One recorded case. `compare.mjs` adds `plugin` and `path` to what the recorder wrote.
@@ -400,6 +393,10 @@ fn build_config(case: &Case) -> Result<(Config, ExternalPluginStore), Outcome> {
     });
     for name in &case.also {
         config["rules"][name] = json!("error");
+        // The plugin of the rule is there already
+        if name.strip_prefix(&case.plugin).is_some_and(|rest| rest.starts_with('/')) {
+            continue;
+        }
         // The name of a plugin can hold a slash too, as in `@next/next/no-img-element`
         if let (Some((plugin, _)), Some(plugins)) =
             (name.rsplit_once('/'), config["plugins"].as_array_mut())
@@ -418,13 +415,14 @@ fn build_config(case: &Case) -> Result<(Config, ExternalPluginStore), Outcome> {
     if case.eslint_parity {
         config["options"] = json!({ "eslintParity": true });
     }
-    read_config(config)
+    read_config(&config)
 }
 
-fn read_config(config: serde_json::Value) -> Result<(Config, ExternalPluginStore), Outcome> {
+pub(super) fn read_config(
+    config: &serde_json::Value,
+) -> Result<(Config, ExternalPluginStore), Outcome> {
     let refused = |config: String| Outcome::Config { config };
-    let oxlintrc =
-        Oxlintrc::from_json_value(&config).map_err(|error| refused(error.to_string()))?;
+    let oxlintrc = Oxlintrc::from_json_value(config).map_err(|error| refused(error.to_string()))?;
     let mut plugins = ExternalPluginStore::default();
     let config = ConfigStoreBuilder::from_oxlintrc(true, oxlintrc, None, &mut plugins, None)
         .and_then(|builder| builder.build(&mut plugins))
@@ -474,7 +472,13 @@ fn describe_all(case: &Case, mut messages: Vec<Message>) -> Outcome {
 /// `tasks/eslint_parity` calls it for the comparison tables, and every parity rule's test calls
 /// it for that rule's recorded cases.
 pub fn lint(case: &Case) -> Outcome {
-    let case = &case.with_real_paths();
+    let mut case = case.with_real_paths();
+    // A rule that reads files finds the ones of the case in a folder on disk
+    let mut folders = ProjectFolders::default();
+    if let Some(project) = case.typed.as_ref().filter(|project| !project.files.is_empty()) {
+        case.cwd = folders.add(project).expect("the temp folder takes new files");
+    }
+    let case = &case;
     let path = case.cwd.join(&case.path);
     let outcome = build_config(case)
         .and_then(|(config, plugins)| lint_syntax(case, &path, config, plugins))
@@ -513,17 +517,76 @@ pub struct FileReport {
 /// # Errors
 /// Returns the outcome if the config is refused or Oxc cannot parse the file.
 pub fn lint_file(
-    config: Value,
+    config: &Value,
     cwd: &Path,
     path: &Path,
     code: &str,
 ) -> Result<Vec<FileReport>, Outcome> {
     let (config, plugins) = read_config(config)?;
     let case = Case::of_file(cwd, path, code);
-    let (mut messages, _) = lint_syntax(&case, path, config, plugins)?;
+    let (messages, _) = lint_syntax(&case, path, config, plugins)?;
+    Ok(describe_file(code, messages))
+}
+
+/// Lints real files with a config whose rules read types, in one run of the checker.
+///
+/// `compare-targets.mjs` uses it through `eslint_parity_files --types`. The checker finds the
+/// `tsconfig.json` of each file, and reads all other files from the disk.
+///
+/// @param `files` - Absolute path and text of each file.
+/// @returns One result per file, in the same order.
+///
+/// # Errors
+/// Returns a text if the config is refused, or if TypeScript cannot load a file.
+pub fn lint_files_with_types(
+    config: &Value,
+    cwd: &Path,
+    files: &[(PathBuf, String)],
+) -> Result<Vec<Result<Vec<FileReport>, Outcome>>, String> {
+    let (config, plugins) =
+        read_config(config).map_err(|outcome| format!("bad config: {outcome:?}"))?;
+    let store = ConfigStore::new(config.clone(), FxHashMap::default(), plugins);
+    let options = LintOptions { fix: FixKind::All, ..LintOptions::default() };
+    let typed = match TypeAwareLinter::new(options, &store, cwd) {
+        Some(linter) => {
+            let paths = files.iter().map(|(path, _)| path.to_string_lossy().to_string());
+            let texts =
+                files.iter().map(|(path, code)| (path.to_string_lossy().to_string(), code.clone()));
+            linter.lint(Request {
+                files: paths.collect(),
+                source_overrides: texts.collect(),
+                cwd: cwd.to_string_lossy().into_owned(),
+                ..Request::default()
+            })?
+        }
+        None => TypeAwareOutput::default(),
+    };
+    Ok(files
+        .par_iter()
+        .map(|(path, code)| {
+            let case = Case::of_file(cwd, path, code);
+            let plugins = ExternalPluginStore::default();
+            let (mut messages, directives) = lint_syntax(&case, path, config.clone(), plugins)?;
+            let found = typed.messages.get(path).cloned().unwrap_or_default();
+            let marked = |mark: &str| {
+                found.iter().find_map(|it| it.error.message.strip_prefix(mark)).map(str::to_string)
+            };
+            if let Some(panic) = marked(PANIC) {
+                return Err(Outcome::Panic { panic });
+            }
+            if let Some(fatal) = marked(UNPARSED) {
+                return Err(Outcome::Fatal { fatal });
+            }
+            messages.extend(without_disabled(found, directives.as_ref()));
+            Ok(describe_file(code, messages))
+        })
+        .collect())
+}
+
+fn describe_file(code: &str, mut messages: Vec<Message>) -> Vec<FileReport> {
     messages.sort_by_key(|message| message.span.start);
     let positions = Positions::new(code);
-    Ok(messages
+    messages
         .iter()
         .map(|message| {
             let (line, column) = positions.at(message.span.start);
@@ -546,7 +609,7 @@ pub fn lint_file(
                 suggestions: suggestions.into_iter().map(edit).collect(),
             }
         })
-        .collect())
+        .collect()
 }
 
 /// Every parity rule with the options of its recorded cases. The fuzz target runs them all at once.
@@ -606,7 +669,7 @@ impl RuleSet {
                     (name.clone(), entry.into())
                 })
                 .collect();
-            read_config(json!({
+            read_config(&json!({
                 "plugins": self.plugins,
                 "categories": {},
                 "options": { "eslintParity": true },
@@ -640,7 +703,13 @@ pub fn runs_in(case: &Case) -> RunsIn {
         return RunsIn::RegularPass;
     }
     match find_rule(&case.plugin, &case.rule, case.eslint_parity) {
-        Some(rule) if rule.flags().contains(RuleFlags::NEEDS_TYPES) => RunsIn::TypedPass,
+        Some(rule)
+            if rule
+                .from_configuration(Value::Array(case.options.clone()))
+                .map_or(true, |rule| needs_types(&rule)) =>
+        {
+            RunsIn::TypedPass
+        }
         Some(rule) if rule.is_tsgolint_rule() => RunsIn::TypeAwareProcess,
         _ => RunsIn::RegularPass,
     }
@@ -685,7 +754,8 @@ impl ProjectFolders {
         let name = format!("eslint-parity-{}-{count}", std::process::id());
         let folder = std::env::temp_dir().canonicalize()?.join(name);
         self.0.push(folder.clone());
-        let moved = |text: &str| text.replace(PROJECT_ROOT, &folder.to_string_lossy());
+        let moved =
+            |text: &str| text.cow_replace(PROJECT_ROOT, &folder.to_string_lossy()).into_owned();
         for (path, file) in &project.files {
             let path = folder.join(path);
             std::fs::create_dir_all(path.parent().unwrap())?;
@@ -700,6 +770,19 @@ impl ProjectFolders {
             }
         }
         Ok(moved(&project.root.to_string_lossy()).into())
+    }
+
+    /// Gives the folder its recorded name again in the messages about one of its files.
+    fn with_recorded_names(&self, path: &Path, mut outcome: Outcome) -> Outcome {
+        if let Outcome::Reports { reports } = &mut outcome
+            && let Some(folder) = self.0.iter().find(|folder| path.starts_with(folder))
+        {
+            for Report { message, .. } in reports {
+                *message =
+                    message.cow_replace(&*folder.to_string_lossy(), PROJECT_ROOT).into_owned();
+            }
+        }
+        outcome
     }
 }
 
@@ -805,6 +888,10 @@ fn lint_typed_with(
             project_folders.add(project).expect("the temp folder takes new files")
         };
         let path = folder.join(&case.path);
+        // The property test changes the code. Other files can read it from the disk through a link.
+        if !project.files.is_empty() && path.exists() {
+            std::fs::write(&path, &case.code).expect("the temp folder takes changes");
+        }
         let checked = build_config(case).and_then(|(config, plugins)| {
             let (_, found) = lint_syntax(case, &path, config.clone(), plugins)?;
             Ok((config, found))
@@ -827,7 +914,7 @@ fn lint_typed_with(
     // Each case has its own config for its rule, but this option only counts in the root config
     let is_parity = cases.first().is_some_and(|case| case.eslint_parity);
     let base = json!({ "categories": {}, "options": { "eslintParity": is_parity } });
-    let Ok((base, plugins)) = read_config(base) else { unreachable!("the config is valid") };
+    let Ok((base, plugins)) = read_config(&base) else { unreachable!("the config is valid") };
     let mut messages: FxHashMap<PathBuf, Result<Vec<Message>, String>> = FxHashMap::default();
     let config = ConfigStore::new(base, configs, plugins);
     let options = LintOptions { fix: FixKind::All, ..LintOptions::default() };
@@ -839,18 +926,22 @@ fn lint_typed_with(
                 .map(|(path, code)| (path.to_string_lossy().to_string(), code.to_string())),
         );
         let files = paths.iter().map(|(_, path)| path.to_string_lossy().to_string()).collect();
-        linter.lint(files, memory, &cwd, default_lib.map(str::to_string)).map(|output| {
+        let request = Request {
+            files,
+            source_overrides: memory,
+            cwd: cwd.to_string_lossy().into_owned(),
+            default_lib: default_lib.map(str::to_string),
+            ..Request::default()
+        };
+        linter.lint(request).map(|output| {
             let found = output.messages.into_iter().flat_map(|(path, messages)| {
                 without_disabled(messages, directives.get(&path))
                     .into_iter()
                     .map(|message| (Some(path.clone()), message))
                     .collect::<Vec<_>>()
             });
-            let errors = output.config_errors.into_iter().map(|error| {
-                let diagnostic = OxcDiagnostic::error("Invalid tsconfig").with_help(error.message);
-                (Some(PathBuf::from(error.path)), Message::new(diagnostic, PossibleFixes::None))
-            });
-            found.chain(errors).collect()
+            // An error in the `tsconfig.json` has no place in the originals' reports
+            found.collect()
         })
     } else {
         let os_paths: Vec<Arc<OsStr>> =
@@ -888,7 +979,8 @@ fn lint_typed_with(
                         } else if let Some(fatal) = marked(UNPARSED) {
                             Outcome::Fatal { fatal: fatal.to_string() }
                         } else {
-                            describe_all(&cases[index], messages)
+                            let outcome = describe_all(&cases[index], messages);
+                            project_folders.with_recorded_names(&path, outcome)
                         }
                     }
                     None => Outcome::Reports { reports: vec![] },
@@ -939,6 +1031,18 @@ struct RecordedCase {
 /// # Panics
 /// Panics if the file is missing or not valid.
 pub fn check_recorded_cases(file: &Path, alias: Option<&str>) -> Result<String, String> {
+    // Oxlint gives its threads this stack too, and some cases need more than the usual one
+    std::thread::scope(|scope| {
+        std::thread::Builder::new()
+            .stack_size(super::LINT_THREAD_STACK_SIZE)
+            .spawn_scoped(scope, || check_cases_on_this_thread(file, alias))
+            .unwrap()
+            .join()
+            .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+    })
+}
+
+fn check_cases_on_this_thread(file: &Path, alias: Option<&str>) -> Result<String, String> {
     // A file of `cases/utils/` holds cases of a port, which the tests run like the ones of rules
     if file.parent().is_some_and(|folder| folder.ends_with("cases/utils")) {
         return super::port_cases::check_port_cases(file).map(|()| String::new());

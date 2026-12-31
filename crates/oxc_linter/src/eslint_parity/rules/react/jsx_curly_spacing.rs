@@ -178,25 +178,10 @@ fn trim_line_ends(text: &str) -> String {
         result.push_str(&rest[..start]);
         let tail = &rest[start..];
         let length = tail.find(|char| !is_whitespace(char)).unwrap_or(tail.len());
-        // How far a match can reach from a position: to the end, or to a line break
-        let reach = |from: usize| {
-            if length == tail.len() {
-                return Some(length);
-            }
-            tail[..length].rfind(is_line_break).filter(|at| *at > from)
-        };
-        let mut from = 0;
-        while from < length {
-            if let Some(end) = reach(from) {
-                from = end;
-                if end == length {
-                    break;
-                }
-            } else {
-                let char = tail[from..].chars().next().unwrap_or_default();
-                result.push(char);
-                from += char.len_utf8();
-            }
+        // Whitespace that ends the text goes as a whole
+        if length < tail.len() {
+            let blank = &tail[..length];
+            result.push_str(&blank[blank.rfind(is_line_break).unwrap_or(0)..]);
         }
         rest = &tail[length..];
     }

@@ -119,6 +119,17 @@ impl Rule for NoUselessComputedKey {
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
+        if !matches!(
+            node.kind(),
+            AstKind::ObjectProperty(_)
+                | AstKind::ObjectMethodProperty(_)
+                | AstKind::BindingProperty(_)
+                | AstKind::AssignmentTargetPropertyProperty(_)
+                | AstKind::MethodDefinition(_)
+                | AstKind::PropertyDefinition(_)
+        ) {
+            return;
+        }
         let Some((key, place)) = self.property(node) else { return };
         // Only a computed key is an expression
         let key = match key.as_expression().map(Expression::without_parentheses) {

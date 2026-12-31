@@ -3,6 +3,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 2:28-2:49 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | DOMPurify is configured with ADD_ATTR with onclick, which lets script run through the sanitizer. | MEDIUM [SOC2,PCI-DSS,GDPR,ISO27001]
    Fix: Remove the option and rely on the defaults; if some markup must be kept, allow it by tag and attribute without script, event handlers or unknown protocols. | https://github.com/cure53/DOMPurify#can-i-configure-dompurify
+1:44-1:74 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | DOMPurify is configured with an ALLOWED_URI_REGEXP that is not anchored with ^, which lets script run through the sanitizer. | MEDIUM [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Remove the option and rely on the defaults; if some markup must be kept, allow it by tag and attribute without script, event handlers or unknown protocols. | https://github.com/cure53/DOMPurify#can-i-configure-dompurify
 2:28-2:47 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | DOMPurify is configured with SANITIZE_DOM: false, which lets script run through the sanitizer. | MEDIUM [SOC2,PCI-DSS,GDPR,ISO27001]
    Fix: Remove the option and rely on the defaults; if some markup must be kept, allow it by tag and attribute without script, event handlers or unknown protocols. | https://github.com/cure53/DOMPurify#can-i-configure-dompurify
 2:28-2:60 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | DOMPurify is configured with ALLOWED_ATTR with srcdoc, which lets script run through the sanitizer. | MEDIUM [SOC2,PCI-DSS,GDPR,ISO27001]
@@ -12,6 +14,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:28-2:47 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | DOMPurify is configured with SAFE_FOR_XML: false, which lets script run through the sanitizer. | MEDIUM [SOC2,PCI-DSS,GDPR,ISO27001]
    Fix: Remove the option and rely on the defaults; if some markup must be kept, allow it by tag and attribute without script, event handlers or unknown protocols. | https://github.com/cure53/DOMPurify#can-i-configure-dompurify
 2:28-2:46 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | DOMPurify is configured with ADD_TAGS with <meta>, which lets script run through the sanitizer. | MEDIUM [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Remove the option and rely on the defaults; if some markup must be kept, allow it by tag and attribute without script, event handlers or unknown protocols. | https://github.com/cure53/DOMPurify#can-i-configure-dompurify
+1:44-1:74 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | DOMPurify is configured with an ALLOWED_URI_REGEXP that is not anchored with ^, which lets script run through the sanitizer. | MEDIUM [SOC2,PCI-DSS,GDPR,ISO27001]
    Fix: Remove the option and rely on the defaults; if some markup must be kept, allow it by tag and attribute without script, event handlers or unknown protocols. | https://github.com/cure53/DOMPurify#can-i-configure-dompurify
 2:28-2:47 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | DOMPurify is configured with SANITIZE_DOM: false, which lets script run through the sanitizer. | MEDIUM [SOC2,PCI-DSS,GDPR,ISO27001]
    Fix: Remove the option and rely on the defaults; if some markup must be kept, allow it by tag and attribute without script, event handlers or unknown protocols. | https://github.com/cure53/DOMPurify#can-i-configure-dompurify
@@ -33,11 +37,15 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
    Fix: Remove the option and rely on the defaults; if some markup must be kept, allow it by tag and attribute without script, event handlers or unknown protocols. | https://github.com/cure53/DOMPurify#can-i-configure-dompurify
 4:15-4:34 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | DOMPurify is configured with SANITIZE_DOM: false, which lets script run through the sanitizer. | MEDIUM [SOC2,PCI-DSS,GDPR,ISO27001]
    Fix: Remove the option and rely on the defaults; if some markup must be kept, allow it by tag and attribute without script, event handlers or unknown protocols. | https://github.com/cure53/DOMPurify#can-i-configure-dompurify
+1:44-1:79 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | DOMPurify is configured with an ALLOWED_URI_REGEXP that is not anchored with ^, which lets script run through the sanitizer. | MEDIUM [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Remove the option and rely on the defaults; if some markup must be kept, allow it by tag and attribute without script, event handlers or unknown protocols. | https://github.com/cure53/DOMPurify#can-i-configure-dompurify
 2:28-2:55 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | DOMPurify is configured with ADD_URI_SAFE_ATTR with href, which lets script run through the sanitizer. | MEDIUM [SOC2,PCI-DSS,GDPR,ISO27001]
    Fix: Remove the option and rely on the defaults; if some markup must be kept, allow it by tag and attribute without script, event handlers or unknown protocols. | https://github.com/cure53/DOMPurify#can-i-configure-dompurify
 2:28-2:47 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | DOMPurify is configured with SANITIZE_DOM: false, which lets script run through the sanitizer. | MEDIUM [SOC2,PCI-DSS,GDPR,ISO27001]
    Fix: Remove the option and rely on the defaults; if some markup must be kept, allow it by tag and attribute without script, event handlers or unknown protocols. | https://github.com/cure53/DOMPurify#can-i-configure-dompurify
 2:15-2:34 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | DOMPurify is configured with SANITIZE_DOM: false, which lets script run through the sanitizer. | MEDIUM [SOC2,PCI-DSS,GDPR,ISO27001]
+   Fix: Remove the option and rely on the defaults; if some markup must be kept, allow it by tag and attribute without script, event handlers or unknown protocols. | https://github.com/cure53/DOMPurify#can-i-configure-dompurify
+1:44-1:75 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | DOMPurify is configured with an ALLOWED_URI_REGEXP that is not anchored with ^, which lets script run through the sanitizer. | MEDIUM [SOC2,PCI-DSS,GDPR,ISO27001]
    Fix: Remove the option and rely on the defaults; if some markup must be kept, allow it by tag and attribute without script, event handlers or unknown protocols. | https://github.com/cure53/DOMPurify#can-i-configure-dompurify
 1:44-1:76 🔒 CWE-79 OWASP:A05-Injection CVSS:6.1 | DOMPurify is configured with ALLOWED_URI_REGEXP accepts javascript:, which lets script run through the sanitizer. | MEDIUM [SOC2,PCI-DSS,GDPR,ISO27001]
    Fix: Remove the option and rely on the defaults; if some markup must be kept, allow it by tag and attribute without script, event handlers or unknown protocols. | https://github.com/cure53/DOMPurify#can-i-configure-dompurify

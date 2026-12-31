@@ -23,7 +23,7 @@ use crate::{
         source_code::is_whitespace,
         utils::{
             ecma_regex::EcmaRegex,
-            js_text::{js_text, jsx_attribute_text},
+            js_text::{from_units, js_text, jsx_attribute_text, units},
         },
     },
     fixer::{RuleFix, RuleFixer},
@@ -306,23 +306,22 @@ fn is_blank_unit(unit: u16) -> bool {
 
 /// The runs of units that are all blank, or all not, as `/(\s+)/g` and `/(\S+)/g` find them.
 fn runs(units: &[u16], blank: bool) -> Vec<(usize, usize)> {
-    let mut runs = vec![];
-    let mut at = 0;
-    while at < units.len() {
-        let start = at;
-        while at < units.len() && is_blank_unit(units[at]) == blank {
-            at += 1;
-        }
-        if at > start {
-            runs.push((start, at));
-        } else {
-            at += 1;
-        }
-    }
-    runs
+    let mut end = 0;
+    units
+        .chunk_by(|one, next| is_blank_unit(*one) == is_blank_unit(*next))
+        .map(|run| {
+            let start = end;
+            end += run.len();
+            (start, end)
+        })
+        .filter(|(start, _)| is_blank_unit(units[*start]) == blank)
+        .collect()
 }
 
 /// What `/(?=(\b\S+\s*\S+))/g` captures: at the start of each word, that word and the next.
+///
+/// It captures more, such as a line break in front of a word. Only a pair that starts with a word
+/// matters to the rule.
 fn pairs(units: &[u16]) -> Vec<&[u16]> {
     let is_word = |unit: &u16| {
         u8::try_from(*unit).is_ok_and(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
@@ -331,19 +330,16 @@ fn pairs(units: &[u16]) -> Vec<&[u16]> {
         from + units[from..].iter().take_while(|unit| is_blank_unit(**unit) == blank).count()
     };
     (0..units.len())
-        .filter_map(|at| {
+        .filter(|at| {
             let before = at.checked_sub(1).is_some_and(|before| is_word(&units[before]));
-            if before == is_word(&units[at]) || is_blank_unit(units[at]) {
-                return None;
-            }
+            is_word(&units[*at]) && !before
+        })
+        .map(|at| {
             let first = end_of(at, false);
             let next = end_of(first, true);
-            if next < units.len() {
-                Some(&units[at..end_of(next, false)])
-            } else {
-                // Without a next word, the two `\S+` share this one
-                (first - at >= 2).then(|| &units[at..first])
-            }
+            // Without a next word, the two `\S+` share this one
+            let end = if next < units.len() { end_of(next, false) } else { first };
+            &units[at..end]
         })
         .collect()
 }
@@ -365,7 +361,7 @@ fn check_text(
         suggest(NO_EMPTY.to_string(), literal, suggestion, |fixer| fixer.delete_range(owner), ctx);
         return;
     }
-    let units: Vec<u16> = text.encode_utf16().collect();
+    let units = units(text);
     // The original counts in the decoded string from behind the quote, also where entities or
     // escapes make the source longer
     let start = literal.start + 1;
@@ -373,7 +369,7 @@ fn check_text(
         Span::new(source_code.offset_after(start, from), source_code.offset_after(start, to))
     };
     for run in runs(&units, false) {
-        let value = String::from_utf16_lossy(&units[run.0..run.1]);
+        let value = from_units(units[run.0..run.1].iter().copied());
         let message = match elements_of(&value) {
             None => never_valid(&value),
             Some(elements) if !elements.contains(&element) => not_valid_for(&value, element),
@@ -394,7 +390,7 @@ fn check_text(
         let message = match words.get(1).filter(|word| !word.is_empty()) {
             Some(second) => format!(
                 "“shortcut” can not be directly followed by “{}” without “icon”.",
-                String::from_utf16_lossy(second)
+                from_units(second.iter().copied())
             ),
             None => "“shortcut” must be directly followed by “icon”.".to_string(),
         };
@@ -626,11 +622,9 @@ impl Rule for NoInvalidHtmlAttribute {
         }
         match node.kind() {
             AstKind::JSXOpeningElement(element) => {
-                let name = match &element.name {
-                    JSXElementName::Identifier(name) => name.name.as_str(),
-                    JSXElementName::IdentifierReference(name) => name.name.as_str(),
-                    _ => return,
-                };
+                // Oxc has another node for a name with a capital, which is no HTML element
+                let JSXElementName::Identifier(name) = &element.name else { return };
+                let name = name.name.as_str();
                 if HTML_ELEMENTS.binary_search(&name).is_err() {
                     return;
                 }

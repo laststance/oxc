@@ -11,6 +11,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:19-1:32 'use strict' is unnecessary inside of classes.
 1:55-1:68 Unnecessary 'use strict' directive.
 1:69-1:82 Multiple 'use strict' directives.
+1:23-1:35 'use strict' directive inside a function with non-simple parameter list throws a syntax error since ES2016.
 1:1-1:27 Use the global form of 'use strict'.
 1:36-1:49 'use strict' is unnecessary inside of classes.
 1:25-1:38 'use strict' is unnecessary inside of modules.
@@ -90,6 +91,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:47 Use the global form of 'use strict'.
 1:24-1:37 Use the global form of 'use strict'.
 1:1-1:14 Use the function form of 'use strict'.
+1:1-1:14 'use strict' is unnecessary inside of modules.
 2:1-2:14 Use the global form of 'use strict'.
 1:1-1:14 'use strict' is unnecessary inside of modules.
 1:32-1:45 'use strict' is unnecessary inside of modules.

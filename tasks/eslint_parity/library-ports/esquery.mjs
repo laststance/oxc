@@ -10,7 +10,7 @@ import * as espree from "espree";
 import { changedProgram } from "./shared/programs.mjs";
 
 const linter = new Linter();
-const FILES = { script: "file.js", module: "file.mjs", commonjs: "file.cjs", ts: "file.ts" };
+const FILES = { script: "file.js", module: "file.mjs", commonjs: "file.cjs", jsx: "file.jsx", ts: "file.ts", tsx: "file.tsx" };
 
 export function want({ code, type, selectors }) {
   const found = [];
@@ -25,10 +25,14 @@ export function want({ code, type, selectors }) {
       return listeners;
     },
   };
-  const languageOptions = { sourceType: type === "ts" ? "module" : type, ...(type === "ts" && { parser: typescriptParser }) };
+  const languageOptions = {
+    sourceType: type.endsWith("s") || type.endsWith("sx") ? "module" : type,
+    ...(type.endsWith("sx") && { parserOptions: { ecmaFeatures: { jsx: true } } }),
+    ...(type.startsWith("ts") && { parser: typescriptParser }),
+  };
   let messages;
   try {
-    messages = linter.verify(code, { files: ["**/*.{js,mjs,cjs,ts}"], plugins: { p: { rules: { select: rule } } }, rules: { "p/select": "error" }, languageOptions }, { filename: FILES[type] });
+    messages = linter.verify(code, { files: ["**/*.{js,mjs,cjs,jsx,ts,tsx}"], plugins: { p: { rules: { select: rule } } }, rules: { "p/select": "error" }, languageOptions }, { filename: FILES[type] });
   } catch (error) {
     // The position that `esquery` gives is where its grammar got furthest, which the port leaves out
     const syntax = /Syntax error in selector "(.*)" at position \d+/s.exec(error.message);
@@ -56,12 +60,11 @@ function vocabulary({ code, type }) {
   } catch {
     return { types: [...types], fields: [...fields], values: [...values], paths: ["name"] };
   }
-  const paths = new Set(["name", "callee.name", "body.length", "body.0.type", "arguments.length", "regex.pattern", "regex.flags", "key.name", "left.type", "value.raw", "parent.type", "range.0", "loc.start.line", "loc.end.column"]);
+  const paths = new Set(["name", "callee.name", "body.length", "body.0.type", "arguments.length", "regex.pattern", "regex.flags", "key.name", "left.type", "value.raw", "parent.type", "range.0", "loc.start.line", "loc.end.column", "comments.length", "comments.0.type", "comments.0.value", "comments.1.range.0", "tokens.length", "tokens.0.type", "tokens.1.value", "tokens.2.loc.start.column", "tokens.3.end"]);
   const visit = (node) => {
     types.add(node.type);
     for (const [field, value] of Object.entries(node)) {
-      // The port's tree lacks the `comments` and `tokens` of `Program`
-      if (field === "parent" || field === "range" || field === "loc" || field === "comments" || field === "tokens") continue;
+      if (field === "parent" || field === "range" || field === "loc") continue;
       fields.add(field);
       if (Array.isArray(value)) value.forEach((item) => item?.type && visit(item));
       else if (value && typeof value === "object") {

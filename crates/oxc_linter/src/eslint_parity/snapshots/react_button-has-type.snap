@@ -1,6 +1,7 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+1:14-1:36 "<>d</>" is an invalid value for button type attribute
 1:1-1:10 Missing an explicit type attribute for button
 1:1-1:23 "foo" is an invalid value for button type attribute
 1:1-1:47 Missing an explicit type attribute for button
@@ -50,6 +51,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:46 "foo" is an invalid value for button type attribute
 1:1-1:21 "foo" is an invalid value for button type attribute
 1:1-1:49 Missing an explicit type attribute for button
+1:1-1:28 "a&amp;b" is an invalid value for button type attribute
 1:15-1:24 The button type attribute must be specified by a static string or a trivial ternary expression
 1:1-1:30 Missing an explicit type attribute for button
 1:1-1:68 "foo" is an invalid value for button type attribute
@@ -68,6 +70,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:10 Missing an explicit type attribute for button
 1:1-1:48 "reset" is an invalid value for button type attribute
 1:61-1:64 The button type attribute must be specified by a static string or a trivial ternary expression
+1:1-1:24 "false" is an invalid value for button type attribute
 1:1-1:46 "foo" is an invalid value for button type attribute
 1:1-1:25 "null" is an invalid value for button type attribute
 1:1-1:15 "true" is an invalid value for button type attribute

@@ -49,31 +49,15 @@ declare_oxc_lint!(
 
 /// The matches of `/( {2,})(?: [+*{?]|[^+*{?]|$)/gu` as start and length of the group.
 fn space_runs(pattern: &[u16]) -> impl Iterator<Item = (usize, usize)> {
-    let is_quantifier = |unit: u16| "+*{?".encode_utf16().any(|it| it == unit);
-    let mut from = 0;
-    std::iter::from_fn(move || {
-        while from < pattern.len() {
-            let start = from;
-            let length =
-                pattern[start..].iter().take_while(|unit| **unit == u16::from(b' ')).count();
-            if length < 2 {
-                from += 1;
-                continue;
-            }
-            let next = start + length;
-            if pattern.get(next).is_none_or(|unit| !is_quantifier(*unit)) {
-                // The match takes the character behind the spaces with it
-                from = next + 1;
-                return Some((start, length));
-            }
-            // The last space belongs to the quantifier
-            if length > 2 {
-                from = next + 1;
-                return Some((start, length - 1));
-            }
-            from = next;
-        }
-        None
+    let is_quantifier = |unit: &u16| "+*{?".encode_utf16().any(|it| it == *unit);
+    let mut end = 0;
+    pattern.chunk_by(|unit, next| unit == next).filter_map(move |run| {
+        let start = end;
+        end += run.len();
+        // The last space can belong to a quantifier
+        let is_repeated = pattern.get(end).is_some_and(is_quantifier);
+        let length = run.len() - usize::from(is_repeated);
+        (run[0] == u16::from(b' ') && length >= 2).then_some((start, length))
     })
 }
 
@@ -89,8 +73,9 @@ fn check(pattern: &str, raw: &str, literal: Span, flags: &str, span: Span, ctx: 
     }
     let units = units(pattern);
     let Ok(parsed) = parse_pattern(&units, Mode::of(flags), LATEST_ECMA_VERSION) else { return };
-    let outside_of_classes =
-        |index: usize| parsed.classes.iter().all(|class| index < class.start || class.end <= index);
+    let outside_of_classes = |index: usize| {
+        !parsed.classes.iter().any(|class| (class.start..class.end).contains(&index))
+    };
     let Some((index, length)) = space_runs(&units).find(|(index, _)| outside_of_classes(*index))
     else {
         return;

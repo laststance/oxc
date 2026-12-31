@@ -1334,6 +1334,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:42 Elements with the 'tab' interactive role must be focusable.
 1:1-1:52 Elements with the 'spinbutton' interactive role must be tabbable.
 1:1-1:54 Elements with the 'menuitemradio' interactive role must be focusable.
+1:1-1:55 Elements with the 'button' interactive role must be tabbable.
 1:1-1:43 Elements with the 'radio' interactive role must be focusable.
 1:1-1:51 Elements with the 'textbox' interactive role must be tabbable.
 1:1-1:57 Elements with the 'menuitemcheckbox' interactive role must be focusable.
@@ -1598,6 +1599,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:49 Elements with the 'link' interactive role must be tabbable.
 1:1-1:44 Elements with the 'tab' interactive role must be focusable.
 1:1-1:52 Elements with the 'spinbutton' interactive role must be tabbable.
+1:1-1:56 Elements with the 'button' interactive role must be tabbable.
 1:1-1:47 Elements with the 'checkbox' interactive role must be tabbable.
 1:1-1:59 Elements with the 'menuitemcheckbox' interactive role must be focusable.
 1:1-1:53 Elements with the 'spinbutton' interactive role must be tabbable.

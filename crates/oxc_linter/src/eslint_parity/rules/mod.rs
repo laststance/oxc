@@ -198,6 +198,7 @@ pub(crate) mod eslint {
     pub mod no_lone_blocks;
     pub mod no_lonely_if;
     pub mod no_loop_func;
+    pub mod no_loss_of_precision;
     pub mod no_magic_numbers;
     pub mod no_misleading_character_class;
     pub mod no_mixed_operators;
@@ -210,6 +211,7 @@ pub(crate) mod eslint {
     pub mod no_native_reassign;
     pub mod no_negated_condition;
     pub mod no_negated_in_lhs;
+    pub mod no_nested_ternary;
     pub mod no_new;
     pub mod no_new_func;
     pub mod no_new_native_nonconstructor;
@@ -217,10 +219,12 @@ pub(crate) mod eslint {
     pub mod no_new_require;
     pub mod no_new_symbol;
     pub mod no_new_wrappers;
+    pub mod no_nonoctal_decimal_escape;
     pub mod no_obj_calls;
     pub mod no_object_constructor;
     pub mod no_octal;
     pub mod no_octal_escape;
+    pub mod no_param_reassign;
     pub mod no_path_concat;
     pub mod no_plusplus;
     pub mod no_process_env;
@@ -260,8 +264,10 @@ pub(crate) mod eslint {
     pub mod no_undefined;
     pub mod no_underscore_dangle;
     pub mod no_unexpected_multiline;
+    pub mod no_unmodified_loop_condition;
     pub mod no_unneeded_ternary;
     pub mod no_unreachable;
+    pub mod no_unreachable_loop;
     pub mod no_unsafe_finally;
     pub mod no_unsafe_negation;
     pub mod no_unsafe_optional_chaining;
@@ -414,6 +420,7 @@ pub(crate) mod eslint_react {
     pub mod no_unstable_context_value;
     pub mod no_unstable_default_props;
     pub mod no_unused_class_component_members;
+    pub mod no_unused_props;
     pub mod no_unused_state;
     pub mod no_use_context;
     pub mod purity;
@@ -599,6 +606,7 @@ pub(crate) mod laststance_react_next {
     pub mod no_prop_drilling;
     pub mod no_react_context;
     pub mod no_set_state_prop_drilling;
+    pub mod no_single_use_hook_file;
     pub mod no_use_reducer;
     pub mod prefer_stable_context_value;
     pub mod prefer_usecallback_for_memoized_component;
@@ -615,6 +623,7 @@ pub(crate) mod nextjs {
     pub mod no_async_client_component;
     pub mod no_before_interactive_script_outside_document;
     pub mod no_css_tags;
+    pub mod no_document_import_in_page;
     pub mod no_duplicate_head;
     pub mod no_head_element;
     pub mod no_head_import_in_document;
@@ -628,6 +637,10 @@ pub(crate) mod nextjs {
     pub mod no_title_in_document_head;
     pub mod no_typos;
     pub mod no_unwanted_polyfillio;
+}
+pub(crate) mod prettier {
+    #[expect(clippy::module_inception, reason = "the plugin has a rule of its own name")]
+    pub mod prettier;
 }
 pub(crate) mod react {
     pub mod boolean_prop_naming;
@@ -677,6 +690,7 @@ pub(crate) mod react {
     pub mod jsx_max_props_per_line;
     pub mod jsx_newline;
     pub mod jsx_no_bind;
+    pub mod jsx_no_comment_textnodes;
     pub mod jsx_no_constructed_context_values;
     pub mod jsx_no_duplicate_props;
     pub mod jsx_no_leaked_render;
@@ -689,6 +703,7 @@ pub(crate) mod react {
     pub mod jsx_pascal_case;
     pub mod jsx_props_no_multi_spaces;
     pub mod jsx_props_no_spread_multi;
+    pub mod jsx_props_no_spreading;
     pub mod jsx_sort_default_props;
     pub mod jsx_sort_props;
     pub mod jsx_space_before_closing;
@@ -704,6 +719,7 @@ pub(crate) mod react {
     pub mod no_arrow_function_lifecycle;
     pub mod no_children_prop;
     pub mod no_danger;
+    pub mod no_danger_with_children;
     pub mod no_deprecated;
     pub mod no_deriving_state_in_effects;
     pub mod no_did_mount_set_state;
@@ -750,6 +766,7 @@ pub(crate) mod react {
     pub mod sort_comp;
     pub mod sort_default_props;
     pub mod sort_prop_types;
+    pub mod state_in_constructor;
     pub mod static_components;
     pub mod static_property_placement;
     pub mod style_prop_object;
@@ -823,6 +840,7 @@ pub(crate) mod typescript {
     pub mod max_params;
     pub mod member_ordering;
     pub mod method_signature_style;
+    pub mod naming_convention;
     pub mod no_array_constructor;
     pub mod no_array_delete;
     pub mod no_base_to_string;
@@ -848,6 +866,7 @@ pub(crate) mod typescript {
     pub mod no_invalid_this;
     pub mod no_invalid_void_type;
     pub mod no_loop_func;
+    pub mod no_loss_of_precision;
     pub mod no_magic_numbers;
     pub mod no_meaningless_void_operator;
     pub mod no_misleading_return_type;
@@ -860,25 +879,30 @@ pub(crate) mod typescript {
     pub mod no_non_null_asserted_optional_chain;
     pub mod no_non_null_assertion;
     pub mod no_redeclare;
+    pub mod no_redundant_type_constituents;
     pub mod no_require_imports;
     pub mod no_restricted_imports;
     pub mod no_restricted_types;
     pub mod no_shadow;
     pub mod no_this_alias;
     pub mod no_type_alias;
+    pub mod no_unnecessary_boolean_literal_compare;
     pub mod no_unnecessary_condition;
     pub mod no_unnecessary_parameter_property_assignment;
     pub mod no_unnecessary_qualifier;
+    pub mod no_unnecessary_template_expression;
     pub mod no_unnecessary_type_annotations;
     pub mod no_unnecessary_type_arguments;
     pub mod no_unnecessary_type_assertion;
     pub mod no_unnecessary_type_constraint;
     pub mod no_unnecessary_type_conversion;
+    pub mod no_unnecessary_type_parameters;
     pub mod no_unsafe_argument;
     pub mod no_unsafe_assignment;
     pub mod no_unsafe_call;
     pub mod no_unsafe_class_instance_assignment;
     pub mod no_unsafe_declaration_merging;
+    pub mod no_unsafe_enum_assignment;
     pub mod no_unsafe_enum_comparison;
     pub mod no_unsafe_function_type;
     pub mod no_unsafe_member_access;
@@ -899,6 +923,7 @@ pub(crate) mod typescript {
     pub mod no_wrapper_object_types;
     pub mod non_nullable_type_assertion_style;
     pub mod only_throw_error;
+    pub mod parameter_properties;
     pub mod prefer_as_const;
     pub mod prefer_at;
     pub mod prefer_destructuring;
@@ -910,8 +935,13 @@ pub(crate) mod typescript {
     pub mod prefer_literal_enum_member;
     pub mod prefer_namespace_keyword;
     pub mod prefer_nullish_coalescing;
+    pub mod prefer_optional_chain;
     pub mod prefer_promise_reject_errors;
+    pub mod prefer_readonly;
+    pub mod prefer_readonly_parameter_types;
     pub mod prefer_reduce_type_parameter;
+    pub mod prefer_regexp_exec;
+    pub mod prefer_return_this_type;
     pub mod prefer_string_starts_ends_with;
     pub mod prefer_ts_expect_error;
     pub mod promise_function_async;

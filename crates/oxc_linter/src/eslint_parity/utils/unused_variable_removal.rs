@@ -5,7 +5,7 @@
 
 use oxc_ast::{
     AstKind,
-    ast::{ImportDeclaration, ImportDeclarationSpecifier, VariableDeclaration},
+    ast::{BindingPattern, ImportDeclaration, ImportDeclarationSpecifier, VariableDeclaration},
 };
 use oxc_parser::{Kind, Token};
 use oxc_semantic::NodeId;
@@ -93,6 +93,26 @@ fn steps_around<'a>(name: NodeId, ctx: &LintContext<'a>) -> Vec<Step<'a>> {
     let mut is_after_rest = false;
     for node in nodes.ancestors(name) {
         let kind = match node.kind() {
+            // typescript-estree reads `f(...a = 1)` as a rest element without the default, and
+            // `[...a = 1]` as the default without the rest element
+            AstKind::AssignmentPattern(_)
+                if matches!(nodes.parent_kind(node.id()), AstKind::BindingRestElement(_))
+                    && matches!(
+                        nodes.parent_kind(nodes.parent_id(node.id())),
+                        AstKind::FormalParameterRest(_)
+                    ) =>
+            {
+                continue;
+            }
+            AstKind::BindingRestElement(rest)
+                if matches!(rest.argument, BindingPattern::AssignmentPattern(_))
+                    && matches!(nodes.parent_kind(node.id()), AstKind::ArrayPattern(_)) =>
+            {
+                if let Some(default) = steps.last_mut() {
+                    default.span = rest.span;
+                }
+                continue;
+            }
             AstKind::VariableDeclarator(_) => StepKind::Declarator,
             AstKind::VariableDeclaration(declaration) => StepKind::Declaration(declaration),
             AstKind::BindingProperty(_) => StepKind::Property,
@@ -139,7 +159,7 @@ fn steps_around<'a>(name: NodeId, ctx: &LintContext<'a>) -> Vec<Step<'a>> {
             AstKind::DoWhileStatement(it) => StepKind::Loop { body: it.body.span() },
             AstKind::IfStatement(_) => StepKind::If,
             AstKind::WithStatement(it) => StepKind::With { body: it.body.span() },
-            AstKind::Class(class) if class.is_declaration() => StepKind::ClassDeclaration,
+            AstKind::Class(_) => StepKind::ClassDeclaration,
             AstKind::ImportDefaultSpecifier(_) => StepKind::ImportDefault,
             AstKind::ImportSpecifier(_) => StepKind::ImportSpecifier,
             AstKind::ImportNamespaceSpecifier(_) => StepKind::ImportNamespace,
@@ -324,7 +344,7 @@ impl<'c, 'a> Remover<'c, 'a> {
             }
             return self.remove_declarator(at + 1, declaration);
         }
-        if self.is_before(at, Kind::Colon) && self.properties(at + 2).is_some() {
+        if self.properties(at + 2).is_some() {
             return self.remove_property_value(at);
         }
         self.remove_parameter(at)
@@ -351,9 +371,7 @@ impl<'c, 'a> Remover<'c, 'a> {
         if self.has_single_element(at + 1) {
             return if self.is_array_pattern(at + 2) {
                 self.remove_element(at + 1)
-            } else if matches!(self.kind(at + 2), StepKind::Rest)
-                && !self.is_before(at + 1, Kind::Colon)
-            {
+            } else if matches!(self.kind(at + 2), StepKind::Rest) {
                 self.remove_rest(at + 2)
             } else {
                 self.remove_pattern(at + 1)
@@ -468,14 +486,14 @@ impl<'c, 'a> Remover<'c, 'a> {
                     _ => self.remove_pattern(2),
                 };
             }
-            // `a: b`
-            Some(_) if self.is_before(0, Kind::Colon) => {
+            // `a`, `a: b` or `...a`
+            Some(_) => {
                 if self.is_before(1, Kind::LCurly) && self.is_after(1, Kind::Comma) {
                     return self.remove_with_token_after(1);
                 }
                 return remove(self.token_before(1)?.start(), self.span(0).end);
             }
-            _ => {}
+            None => {}
         }
         match self.kind(1) {
             StepKind::ArrayPattern { elements: 1 } => {
@@ -495,11 +513,8 @@ impl<'c, 'a> Remover<'c, 'a> {
                 StepKind::ArrayPattern { elements: 1 } if self.is_array_pattern(3) => {
                     return self.remove_element(2);
                 }
-                StepKind::ArrayPattern { elements: 1 }
-                | StepKind::ObjectPattern { properties: 1 } => return self.remove_pattern(2),
-                StepKind::ArrayPattern { .. } | StepKind::ObjectPattern { .. } => {
-                    return self.remove_rest_name();
-                }
+                StepKind::ArrayPattern { elements: 1 } => return self.remove_pattern(2),
+                StepKind::ArrayPattern { .. } => return self.remove_rest_name(),
                 StepKind::Function { parameters: 1, .. } => return self.remove_node(1),
                 StepKind::Function { .. } => return self.remove_with_token_before(1),
                 _ => {}

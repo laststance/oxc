@@ -90,7 +90,7 @@ fn text(text: &str) -> Piece {
 }
 
 fn is_on(mutant: usize) -> String {
-    format!("crate::eslint_parity::mutant::is_on({mutant})")
+    format!("oxc_type_aware::mutant::is_on({mutant})")
 }
 
 /// `a && let Some(b) = c` only stands in a condition, so no other operator can replace this one.
@@ -167,6 +167,12 @@ impl<'m> Finder<'m> {
         let (Some(first), Some(last)) = (block.stmts.first(), block.stmts.last()) else { return };
         let range = first.span().byte_range().start..last.span().byte_range().end;
         let found = self.at(&range, "FnValue");
+        // `once(Box::leak(…))` gives `&mut T`, and no function here returns an iterator of those
+        let (wrong, found): (Vec<_>, Vec<_>) = found.into_iter().partition(|(_, it)| {
+            it.replacement.starts_with("::std::iter::once(")
+                && it.replacement.contains("Box::leak(")
+        });
+        self.unviable.extend(wrong.iter().map(|(id, _)| *id));
         if found.is_empty() || signature.constness.is_some() {
             return;
         }
@@ -600,13 +606,15 @@ fn main() {
             .collect();
         files.insert(file.to_string(), places.into());
     }
-    let module = root.join("crates/oxc_linter/src/eslint_parity");
+    // `oxc_linter` also depends on this crate, so one switch serves the mutants of both
+    let module = root.join("crates/oxc_type_aware/src");
     let count = format!("\nconst MUTANTS: usize = {};\n", mutants.len());
     fs::write(module.join("mutant.rs"), format!("{SWITCH}{count}")).unwrap();
-    let list = module.join("mod.rs");
+    let list = module.join("lib.rs");
     let text = read(&list.to_string_lossy());
     if !text.contains("mod mutant;") {
-        fs::write(&list, format!("{text}\npub mod mutant;\n")).unwrap();
+        let switch = "extern crate self as oxc_type_aware;\npub mod mutant;\n";
+        fs::write(&list, format!("{text}\n{switch}")).unwrap();
     }
     // The ones without a place are left for `cargo mutants` itself
     let left: Vec<usize> = (1..=mutants.len())

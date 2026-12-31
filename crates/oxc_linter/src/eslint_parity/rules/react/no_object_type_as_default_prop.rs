@@ -47,11 +47,7 @@ declare_oxc_lint!(
 fn forbidden_type(value: Node) -> Option<&'static str> {
     Some(match value.kind() {
         Kind::Literal if value.has("regex") => "regex literal",
-        Kind::CallExpression
-            if value.get("callee").is_some_and(|callee| {
-                callee.is(Kind::Identifier) && callee.name() == Some("Symbol")
-            }) =>
-        {
+        Kind::CallExpression if value.get("callee").and_then(Node::name) == Some("Symbol") => {
             "Symbol literal"
         }
         Kind::ArrowFunctionExpression => "arrow function",

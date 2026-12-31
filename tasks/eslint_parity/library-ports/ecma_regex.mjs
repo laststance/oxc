@@ -4,6 +4,7 @@
  *
  * `library-ports.mjs` calls it.
  */
+import escapeStringRegexp from "escape-string-regexp";
 import { patternOf, seeds as patterns } from "./regexpp.mjs";
 
 /** A byte index cannot name the middle of an emoji, so texts with one only say whether they match. */
@@ -22,11 +23,9 @@ const BEYOND_REGRESS = [
 ];
 
 export function want({ pattern, flags = "", texts }) {
-  if (!pattern.isWellFormed() || BEYOND_REGRESS.some((limit) => limit.test(pattern))) return undefined;
+  if (BEYOND_REGRESS.some((limit) => limit.test(pattern))) return undefined;
   // Set operations and strings in a class of the `v` flag
   if (flags.includes("v") && /--|&&|\\q/.test(pattern)) return undefined;
-  // With `u` and `i`, `ſ` and the Kelvin sign are word characters, also for `\W` in a class
-  if (/i/.test(flags) && /[uv]/.test(flags) && pattern.includes("\\W") && texts.some((text) => /[ſ\u212a]/.test(text))) return undefined;
   let shared;
   try {
     shared = new RegExp(pattern, flags);
@@ -48,10 +47,11 @@ export function want({ pattern, flags = "", texts }) {
     if (error instanceof RangeError) return undefined;
     throw error;
   }
-  return [...found, `test ${tested}`].map((line) => `${line}\n`).join("");
+  const written = [`source ${JSON.stringify(shared.source)}`, `escaped ${JSON.stringify(escapeStringRegexp(pattern))}`];
+  return [...found, `test ${tested}`, ...written].map((line) => `${line}\n`).join("");
 }
 
-const CHARACTERS = ["a", "b", "c", "A", "B", "z", "Z", "0", "1", "9", "_", "-", " ", "\n", "\r", "\u2028", "\u00a0", "\ufeff", "é", "É", "ß", "ẞ", "ſ", "s", "S", "k", "K", "\u212a", "i", "I", "İ", "ı", "µ", "μ", "Μ", "ǅ", "ǆ", "Σ", "σ", "ς", "ﬁ", "👍", "𝒜", "𐐨", "𐐀", ".", "/", "(", ")", "[", "]", "{", "}", "*", "+", "?", "^", "$", "|", "\\"];
+const CHARACTERS = ["a", "b", "c", "A", "B", "z", "Z", "0", "1", "9", "_", "-", " ", "\n", "\r", "\u2028", "\u2029", "\u00a0", "\ufeff", "é", "É", "ß", "ẞ", "ſ", "s", "S", "k", "K", "\u212a", "i", "I", "İ", "ı", "µ", "μ", "Μ", "ǅ", "ǆ", "Σ", "σ", "ς", "ﬁ", "👍", "𝒜", "𐐨", "𐐀", ".", "/", "(", ")", "[", "]", "{", "}", "*", "+", "?", "^", "$", "|", "\\"];
 
 /** Texts close to what a pattern asks for. */
 function textFor(random, pattern) {
@@ -68,6 +68,10 @@ function textFor(random, pattern) {
 const WRITTEN = [
   ["\\w+", "i", ["ſ\u212a", "abc", "é", "-"]],
   ["[^\\W]", "i", ["ſ", "s", "-"]],
+  // `ſ` and the Kelvin sign fold to `s` and `k`, so they are word characters
+  ["^[é\\W]+$", "iu", ["-É", "k", "S", "ſ", "\u212a", "😀"]],
+  ["^[^\\W]+$", "iu", ["kS", "ſ\u212a", "é"]],
+  ["^[[\\W]a\\W]$", "iv", ["A", "-", "k", "ſ"]],
   ["ǅ", "i", ["ǆ", "Ǆ", "ǅ"]],
   ["^.$", "", ["👍", "a", "\n", "\u2028"]],
   ["^.$", "u", ["👍", "ab"]],
@@ -89,7 +93,7 @@ export const seeds = () => [
 
 export function generate(random) {
   const { pick, chance, some } = random;
-  const flags = pick(["", "", "i", "i", "i", "u", "iu", "v", "g", "y", "gi", "m", "s", "giy"]);
+  const flags = pick(["", "", "i", "i", "i", "u", "iu", "iu", "v", "iv", "g", "y", "gi", "m", "s", "giy", "gu", "yu", "gv"]);
   // Simple patterns match more often than the ones of the whole grammar
   const simple = () =>
     some(5, () => `${pick([() => pick(CHARACTERS).replace(/[\\^$.|?*+()[\]{}/-]/, "\\$&"), () => pick(["\\w", "\\W", "\\d", "\\D", "\\s", "\\S", "\\b", "\\B", ".", "^", "$"]), () => `[${chance(30) ? "^" : ""}${some(3, () => pick([pick(CHARACTERS).replace(/[\\\]^-]/, "\\$&"), "a-z", "A-Z", "0-9", "\\w", "\\W", "\\s", "é-ë", "α-ω"]), 1).join("")}]`, () => `(${chance(30) ? "?:" : ""}${pick(CHARACTERS).replace(/[\\^$.|?*+()[\]{}/-]/, "\\$&")}|${pick(["a", "\\w", ""])})`, () => pick(["\\u{1F44D}", "\\ud83d\\udc4d", "\\ud83d", "\\x41", "\\cJ", "\\c", "\\c1", "\\u00", "\\x4", "\\k", "\\8", "\\0", "\\n", "\\1"])])()}${chance(25) ? pick(["*", "+", "?", "{2}", "{1,}", "*?"]) : ""}`, 1).join("");

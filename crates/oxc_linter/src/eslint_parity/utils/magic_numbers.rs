@@ -3,7 +3,7 @@
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::estree_nodes::{self},
+    eslint_parity::utils::{ast_utils::is_specific_member_access, estree_nodes},
 };
 use oxc_ast::{
     AstKind,
@@ -48,9 +48,6 @@ impl MagicNumber {
             Some(digits) => (true, digits),
             None => (false, digits.strip_prefix('+').unwrap_or(digits)),
         };
-        if digits.is_empty() || !digits.bytes().all(|byte| byte.is_ascii_digit()) {
-            return None;
-        }
         Some(Self::bigint(is_negative, digits))
     }
 
@@ -78,8 +75,9 @@ impl MagicNumber {
             Self::Number(value) => {
                 value.fract() == 0.0 && *value >= 0.0 && *value < MAX_ARRAY_LENGTH as f64
             }
-            Self::BigInt(is_negative, digits) => {
-                !is_negative && digits.parse::<u64>().is_ok_and(|value| value < MAX_ARRAY_LENGTH)
+            Self::BigInt(true, _) => false,
+            Self::BigInt(false, digits) => {
+                digits.parse::<u64>().is_ok_and(|value| value < MAX_ARRAY_LENGTH)
             }
         }
     }
@@ -94,10 +92,22 @@ pub fn outside_unions<'c, 'a>(node: NodeId, ctx: &'c LintContext<'a>) -> &'c Ast
     parent
 }
 
+/// Whether a number is the default of a rest parameter, `f(...a = 1)`. It does not compile, and
+/// typescript-estree drops it. `[...a = 1]` keeps its default there.
+pub fn is_rest_parameter_default(node: &AstNode, ctx: &LintContext) -> bool {
+    let mut around = ctx.nodes().ancestor_kinds(node.id());
+    matches!(around.next(), Some(AstKind::AssignmentPattern(_)))
+        && matches!(around.next(), Some(AstKind::BindingRestElement(_)))
+        && matches!(around.next(), Some(AstKind::FormalParameterRest(_)))
+}
+
 /// `no-magic-numbers`: reports a number that has no name.
 ///
 /// @param `node` - A `NumericLiteral` or `BigIntLiteral`.
 pub fn check_magic_number(node: &AstNode, options: &MagicNumberOptions, ctx: &LintContext) {
+    if is_rest_parameter_default(node, ctx) {
+        return;
+    }
     let mut full = node;
     let mut parent = estree_nodes::parent(node.id(), ctx);
     let mut sign = "";
@@ -197,16 +207,8 @@ fn is_in_type_alias(parent: &AstNode, ctx: &LintContext) -> bool {
 
 /// Whether this is `parseInt` or `Number.parseInt`, whose second argument is a radix.
 fn is_parse_int(callee: &Expression) -> bool {
-    let callee = callee.without_parentheses();
-    if let Expression::Identifier(id) = callee {
+    if let Expression::Identifier(id) = callee.without_parentheses() {
         return id.name == "parseInt";
     }
-    let member = match callee {
-        Expression::ChainExpression(chain) => chain.expression.as_member_expression(),
-        _ => callee.as_member_expression(),
-    };
-    member.is_some_and(|member| {
-        matches!(member.object().without_parentheses(), Expression::Identifier(id) if id.name == "Number")
-            && member.static_property_name().is_some_and(|name| name == "parseInt")
-    })
+    is_specific_member_access(callee, |object| object == "Number", |name| name == "parseInt")
 }

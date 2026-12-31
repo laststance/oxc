@@ -13,13 +13,15 @@
 //! Building it walks the whole program, so a rule creates it once per file, and only after it found
 //! something to check.
 
+use std::cell::OnceCell;
+
 use javascript_globals::GLOBALS;
 use rustc_hash::FxHashMap;
 use smallvec::SmallVec;
 
 use oxc_ast::{AstKind, ast::*};
 use oxc_ast_visit::{Visit, walk};
-use oxc_index::{IndexVec, define_index_type};
+use oxc_index::{IndexVec, define_index_type, index_vec};
 use oxc_semantic::NodeId;
 use oxc_span::{GetSpan, Span};
 use oxc_syntax::{identifier::is_identifier_name, scope::ScopeFlags};
@@ -30,7 +32,7 @@ use crate::{
     eslint_parity::{
         source_code::is_whitespace,
         utils::{
-            comments::directive_value,
+            comments::directive,
             estree_nodes::{estree_span, is_module},
         },
     },
@@ -208,6 +210,8 @@ pub struct ScopeManager<'a> {
     pub variables: IndexVec<VariableIndex, Variable<'a>>,
     pub references: IndexVec<ReferenceIndex, Reference<'a>>,
     scopes_of_node: FxHashMap<NodeId, SmallVec<ScopeIndex, 2>>,
+    /// The innermost scope around each node, once a rule asked for one.
+    scope_around: OnceCell<IndexVec<NodeId, Option<ScopeIndex>>>,
     variables_of_node: FxHashMap<NodeId, Vec<VariableIndex>>,
     /// Globals from `/* global */` comments.
     inline_globals: FxHashMap<&'a str, GlobalValue>,
@@ -230,6 +234,7 @@ impl<'a> ScopeManager<'a> {
                 variables: IndexVec::new(),
                 references: IndexVec::new(),
                 scopes_of_node: FxHashMap::default(),
+                scope_around: OnceCell::new(),
                 variables_of_node: FxHashMap::default(),
                 inline_globals: inline_globals(ctx),
             },
@@ -295,10 +300,20 @@ impl<'a> ScopeManager<'a> {
         if node == nodes.program().node_id() {
             return Self::GLOBAL;
         }
-        std::iter::once(node)
-            .chain(nodes.ancestor_ids(node))
-            .find_map(|id| self.scopes_of_node.get(&id)?.last().copied())
-            .unwrap_or(Self::GLOBAL)
+        let scope_around = self.scope_around.get_or_init(|| {
+            let mut scopes = index_vec![None; nodes.len()];
+            for (node, own) in &self.scopes_of_node {
+                scopes[*node] = own.last().copied();
+            }
+            // A parent comes before its children, so it has its answer already
+            for (node, _) in nodes.iter_enumerated() {
+                if scopes[node].is_none() {
+                    scopes[node] = scopes[nodes.parent_id(node)];
+                }
+            }
+            scopes
+        });
+        scope_around[node].unwrap_or(Self::GLOBAL)
     }
 
     /// Outermost scope that a node opens, which ESLint calls `scopeManager.acquire(node)`.
@@ -376,11 +391,10 @@ impl<'a> ScopeManager<'a> {
     /// Resolves references to globals that the code does not declare.
     fn add_configured_globals(&mut self, ctx: &LintContext<'a>) {
         let is_typescript = ctx.source_type().is_typescript();
-        // typescript-eslint declares each value of its `lib` as a read-only global, whatever
+        // typescript-eslint declares each name of its `lib` as a read-only global, whatever
         // `ecmaVersion` says. The config can still make it writable.
         let lib_global = |name: &str| {
-            (is_typescript && TS_LIB_VALUES.binary_search(&name).is_ok())
-                .then_some(GlobalValue::Readonly)
+            Self::lib_global(name).filter(|_| is_typescript).map(|_| GlobalValue::Readonly)
         };
         // `var Object` at the top of a script is still the built-in global
         for variable in self.scopes[Self::GLOBAL].variables.clone() {
@@ -716,7 +730,9 @@ fn builtin_since(name: &str) -> Option<u64> {
 /// Reads a global that an environment or the file type provides.
 fn environment_global(name: &str, ctx: &LintContext) -> Option<GlobalValue> {
     if let Some(since) = builtin_since(name) {
-        return (since <= ecma_version(ctx)).then_some(GlobalValue::Readonly);
+        if since <= ecma_version(ctx) {
+            return Some(GlobalValue::Readonly);
+        }
     }
     // A script with `globalReturn` runs as CommonJS too, but it does not get these names
     if ctx.source_type().is_commonjs() && !has_global_return(ctx) {
@@ -749,9 +765,11 @@ fn inline_globals<'a>(ctx: &LintContext<'a>) -> FxHashMap<&'a str, GlobalValue> 
 ///
 /// @param `text` - The comment without `/*` and `*/`.
 pub fn global_directive(text: &str) -> Vec<(&str, GlobalValue)> {
-    let list = directive_value(text, "globals").or_else(|| directive_value(text, "global"));
+    let Some((_, list)) = directive(text, |label| matches!(label, "global" | "globals")) else {
+        return vec![];
+    };
     let mut words = Vec::new();
-    for word in list.unwrap_or_default().split(|char: char| is_whitespace(char) || char == ',') {
+    for word in list.split(|char: char| is_whitespace(char) || char == ',') {
         // Spaces can surround the colon, so `a : true` arrives as three words
         match words.last_mut() {
             Some((_, value @ None)) if word.starts_with(':') => {
@@ -947,12 +965,6 @@ impl<'p, 'a> Pattern<'p, 'a> {
                 self.expressions.push(PatternExpression::Expression(&member.expression));
                 self.expressions.push(PatternExpression::Expression(&member.object));
             }
-            Expression::StaticMemberExpression(member) => {
-                self.expressions.push(PatternExpression::Expression(&member.object));
-            }
-            Expression::PrivateFieldExpression(member) => {
-                self.expressions.push(PatternExpression::Expression(&member.object));
-            }
             Expression::TSAsExpression(it) => {
                 self.assertion(&it.expression);
                 self.asserted_type(&it.type_annotation);
@@ -994,6 +1006,10 @@ impl<'a> Visit<'a> for Names<'a> {
 
     fn visit_binding_identifier(&mut self, id: &BindingIdentifier<'a>) {
         self.0.push(binding(id));
+    }
+
+    fn visit_ts_index_signature_name(&mut self, id: &TSIndexSignatureName<'a>) {
+        self.0.push(Identifier { name: id.name.as_str(), span: id.span, node: id.node_id() });
     }
 
     fn visit_ts_type_annotation(&mut self, _annotation: &TSTypeAnnotation<'a>) {}
@@ -1237,11 +1253,14 @@ impl<'a> Builder<'a> {
         }
     }
 
+    /// Defines the parameters of a function or a signature. typescript-eslint takes nothing from a
+    /// default value or a computed key in a signature, which does not compile there.
     fn define_parameters(
         &mut self,
         this_param: Option<&TSThisParameter<'a>>,
         params: &FormalParameters<'a>,
         function: NodeId,
+        is_signature: bool,
     ) {
         if let Some(this) = this_param {
             let identifier = Identifier { name: "this", span: this.span, node: this.node_id() };
@@ -1252,9 +1271,13 @@ impl<'a> Builder<'a> {
             let pattern = Pattern::of_parameter(parameter);
             for identifier in &pattern.identifiers {
                 self.define(identifier.identifier, DefinitionKind::Parameter, function);
-                self.write_defaults(identifier, true);
+                if !is_signature {
+                    self.write_defaults(identifier, true);
+                }
             }
-            self.visit_pattern_expressions(&pattern.expressions);
+            if !is_signature {
+                self.visit_pattern_expressions(&pattern.expressions);
+            }
             self.visit_type_annotation(parameter.type_annotation.as_deref());
         }
         if let Some(rest) = &params.rest {
@@ -1266,9 +1289,13 @@ impl<'a> Builder<'a> {
             let pattern = Pattern::of_binding(argument);
             for identifier in &pattern.identifiers {
                 self.define(identifier.identifier, DefinitionKind::Parameter, function);
-                self.write_defaults(identifier, true);
+                if !is_signature {
+                    self.write_defaults(identifier, true);
+                }
             }
-            self.visit_pattern_expressions(&pattern.expressions);
+            if !is_signature {
+                self.visit_pattern_expressions(&pattern.expressions);
+            }
             self.visit_type_annotation(rest.type_annotation.as_deref());
         }
     }
@@ -1292,7 +1319,7 @@ impl<'a> Builder<'a> {
         if let Some(type_parameters) = type_parameters {
             self.visit_ts_type_parameter_declaration(type_parameters);
         }
-        self.define_parameters(this_param, params, node);
+        self.define_parameters(this_param, params, node, true);
         self.visit_type_annotation(return_type);
         self.leave();
     }
@@ -1354,16 +1381,31 @@ impl<'a> Builder<'a> {
     }
 
     fn visit_jsx_name(&mut self, name: &JSXElementName<'a>) {
-        if let JSXElementName::Identifier(id) = name {
-            // Oxc and ESLint agree on ASCII names, but only ESLint sees `<日本 />` as a component
-            let is_component = id.name.chars().next().is_some_and(|c| c.to_uppercase().eq([c]));
-            if is_component {
-                let identifier =
-                    Identifier { name: id.name.as_str(), span: id.span, node: id.node_id() };
-                self.read(identifier, Space::Value);
+        let identifier = |id: &JSXIdentifier<'a>| Identifier {
+            name: id.name.as_str(),
+            span: id.span,
+            node: id.node_id(),
+        };
+        // Oxc takes `<é />` for a component and `<日本 />` for none, and ESLint the other way round
+        let is_component =
+            |name: &str| name.chars().next().is_some_and(|char| char.to_uppercase().eq([char]));
+        match name {
+            JSXElementName::Identifier(id) => {
+                if is_component(&id.name) {
+                    self.read(identifier(id), Space::Value);
+                }
             }
-        } else {
-            self.visit_jsx_element_name(name);
+            JSXElementName::IdentifierReference(id) if !is_component(&id.name) => {}
+            // typescript-eslint takes both parts of `<a:b />` for variables, and `this` in `<this />`
+            JSXElementName::NamespacedName(name) if self.is_typescript => {
+                self.read(identifier(&name.namespace), Space::Value);
+                self.read(identifier(&name.name), Space::Value);
+            }
+            JSXElementName::ThisExpression(this) if self.is_typescript => {
+                let this = Identifier { name: "this", span: this.span, node: this.node_id() };
+                self.read(this, Space::Value);
+            }
+            name => self.visit_jsx_element_name(name),
         }
     }
 }
@@ -1418,7 +1460,7 @@ impl<'a> Visit<'a> for Builder<'a> {
         if let Some(body) = &function.body {
             self.manager.scopes[self.current].body_start = body.span.start;
         }
-        self.define_parameters(function.this_param.as_deref(), &function.params, node);
+        self.define_parameters(function.this_param.as_deref(), &function.params, node, false);
         self.visit_type_annotation(function.return_type.as_deref());
         if let Some(type_parameters) = &function.type_parameters {
             self.visit_ts_type_parameter_declaration(type_parameters);
@@ -1439,7 +1481,7 @@ impl<'a> Visit<'a> for Builder<'a> {
             ArrowFunctionBody::FunctionBody(body) => body.span.start,
             body => body.to_expression().without_parentheses().span().start,
         };
-        self.define_parameters(None, &arrow.params, node);
+        self.define_parameters(None, &arrow.params, node, false);
         self.visit_type_annotation(arrow.return_type.as_deref());
         if let Some(type_parameters) = &arrow.type_parameters {
             self.visit_ts_type_parameter_declaration(type_parameters);
@@ -1648,6 +1690,10 @@ impl<'a> Visit<'a> for Builder<'a> {
             AssignmentTarget::AssignmentTargetIdentifier(id) => {
                 self.refer(reference(id), is_read, Some(write), Space::Value);
             }
+            // `[a] += 1` does not compile. typescript-eslint takes nothing from its left side
+            AssignmentTarget::ArrayAssignmentTarget(_)
+            | AssignmentTarget::ObjectAssignmentTarget(_)
+                if is_read => {}
             target @ (AssignmentTarget::ArrayAssignmentTarget(_)
             | AssignmentTarget::ObjectAssignmentTarget(_)) => self.assign_target(target, value),
             target => match target.as_simple_assignment_target().and_then(asserted_identifier) {
@@ -1754,13 +1800,13 @@ impl<'a> Visit<'a> for Builder<'a> {
             self.visit_ts_type_parameter_instantiation(type_arguments);
         }
         self.visit_jsx_attribute_items(&element.opening_element.attributes);
+        self.visit_jsx_children(&element.children);
         // Only typescript-eslint counts the closing tag
         if let Some(closing) = &element.closing_element
             && self.is_typescript
         {
             self.visit_jsx_name(&closing.name);
         }
-        self.visit_jsx_children(&element.children);
     }
 
     fn visit_ts_type_name(&mut self, name: &TSTypeName<'a>) {

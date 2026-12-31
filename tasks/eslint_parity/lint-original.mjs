@@ -11,6 +11,7 @@ import * as babelParser from "@babel/eslint-parser";
 import * as typescriptParser from "@typescript-eslint/parser";
 import { Linter as Linter10 } from "eslint";
 import { Linter as Linter9 } from "eslint-9";
+import ts from "typescript";
 import { filesFolderOf, fixturesOf, withRealPaths, withRecordedPaths, withoutRealPaths } from "./case-files.mjs";
 import { loadRules } from "./original-rules.mjs";
 import { MOCK_CWD, typedRootOf } from "./runner-case.mjs";
@@ -59,14 +60,23 @@ function applyFix(code, { range: [start, end], text }) {
   return (removesBom ? "" : bom) + body.slice(0, Math.max(0, start)) + text + body.slice(Math.max(0, end));
 }
 
+/** The text of the last file and where its lines start. A large file can have ten thousand reports. */
+let lines;
+function linesOf(code) {
+  if (lines?.code === code) return lines;
+  const text = code.replace(/^\uFEFF/u, "");
+  const starts = [0, ...Array.from(text.matchAll(/\r\n|[\r\n\u2028\u2029]/gu), (found) => found.index + found[0].length)];
+  lines = { code, text, starts };
+  return lines;
+}
+
 /**
  * Names an end that a byte span cannot name by the position it stands for. A few rules end a report
  * at column 0, which is the line break before that line, or on a line behind the last one, which is
  * the end of the file.
  */
 export function realEnd(code, { endLine, endColumn }) {
-  const text = code.replace(/^\uFEFF/u, "");
-  const starts = [0, ...Array.from(text.matchAll(/\r\n|[\r\n\u2028\u2029]/gu), (found) => found.index + found[0].length)];
+  const { text, starts } = linesOf(code);
   if (endLine > starts.length) return { endLine: starts.length, endColumn: text.length - starts.at(-1) + 1 };
   if (endLine === 0) return { endLine: 1, endColumn: 1 };
   // ESLint counts columns from 1 in a report, so 0 is one left of the line
@@ -100,19 +110,50 @@ function restoreTypedFile(filename, parserOptions) {
 const CIRCULAR = new Set([2310, 2313, 2456, 2502, 2506, 2615, 7022, 7023, 7024]);
 
 /**
- * Whether a typed program uses a variable, function or class to find its own type.
- *
- * The property test calls it for a program that differs. TypeScript gives such a type up at the
- * place where it notices the circle, and version 6 and 7 notice it at other places. So the program
- * says nothing about the rule.
+ * Whether a `.js` file declares something by an assignment, as in `Factory.a = 1`, `module.exports = {}`
+ * or `this.a = 1` in a function that is no class. TypeScript 6 makes a namespace, a module or a class
+ * of that. TypeScript 7 dropped a part of it.
  */
-export function isCircular({ code, filename, language }) {
+function declaresByAssignment(node) {
+  const { None, ThisProperty } = ts.AssignmentDeclarationKind;
+  const isConstructorFunction = node.symbol?.flags & ts.SymbolFlags.Class && !ts.isClassLike(node);
+  const isDeclaration = ts.isBinaryExpression(node) && ![None, ThisProperty].includes(ts.getAssignmentDeclarationKind(node));
+  return Boolean(isConstructorFunction || isDeclaration || ts.forEachChild(node, declaresByAssignment));
+}
+
+/**
+ * Whether the code has `exports[('a')] = 1`, or `f[('a')] = 1` for a function `f`, which works in a `.ts`
+ * file too. Only TypeScript 7 looks through the parentheses and declares a member.
+ */
+function declaresNameInParentheses(node) {
+  const key = ts.isBinaryExpression(node) && ts.isElementAccessExpression(node.left) && node.left.argumentExpression;
+  const isInParentheses = key && ts.isParenthesizedExpression(key) && ts.isStringOrNumericLiteralLike(ts.skipParentheses(key));
+  return Boolean(isInParentheses || ts.forEachChild(node, declaresNameInParentheses));
+}
+
+/** Whether the code has `(a satisfies T).b`. TypeScript 7 narrows it like `a.b`, and version 6 does not. */
+function readsThroughSatisfies(node) {
+  const isRead = ts.isAccessExpression(node) && ts.isSatisfiesExpression(ts.skipParentheses(node.expression));
+  return Boolean(isRead || ts.forEachChild(node, readsThroughSatisfies));
+}
+
+/**
+ * Whether TypeScript 6, which the original uses, and TypeScript 7, which Oxlint uses, can give a typed
+ * program other types. Such a program says nothing about the rule.
+ *
+ * The property test calls it for a program that differs. The first kind uses a variable, function or class
+ * to find its own type. TypeScript gives such a type up at the place where it notices the circle, and
+ * the versions notice it at other places. The others are JavaScript that declares by assignment, an
+ * assignment to a name in parentheses, and `satisfies` in front of a property.
+ */
+export function dependsOnTypeScriptVersion({ code, filename, language }) {
   const tsconfigRootDir = typedRootOf({ language });
   const filePath = join(tsconfigRootDir, filename ?? (language.jsx ? "react.tsx" : "file.ts"));
   const parserOptions = { ...language.parserOptions, tsconfigRootDir, ecmaFeatures: { jsx: language.jsx } };
   restoreTypedFile(filePath, parserOptions);
   const { services } = typescriptParser.parseForESLint(code, { ...parserOptions, filePath });
   const file = services.program.getSourceFile(filePath);
+  if ((ts.isSourceFileJS(file) && declaresByAssignment(file)) || declaresNameInParentheses(file) || readsThroughSatisfies(file)) return true;
   return services.program.getSemanticDiagnostics(file).some((error) => CIRCULAR.has(error.code));
 }
 
@@ -158,18 +199,24 @@ async function lintInProject(name, { project, ...testCase }) {
     }
     const { parserOptions } = testCase.language;
     const tsconfigRootDir = moved(parserOptions.tsconfigRootDir);
+    const linted = testCase.filename && moved(resolve(testCase.cwd ?? parserOptions.tsconfigRootDir, testCase.filename));
+    // The property test changes the code. Other files can read it from the disk through a link.
+    if (linted && fs.existsSync(linted)) fs.writeFileSync(linted, testCase.code);
     // A test that hands over a built `ts.Program` leaves no project name behind
     const typed = parserOptions.project || parserOptions.projectService ? {} : { project: "./tsconfig.json" };
     const result = await lintWithOriginal(name, {
       ...testCase,
       cwd: moved(testCase.cwd) ?? tsconfigRootDir,
-      filename: testCase.filename && moved(resolve(testCase.cwd ?? parserOptions.tsconfigRootDir, testCase.filename)),
+      filename: linted,
       language: { ...testCase.language, parserOptions: { ...parserOptions, ...typed, tsconfigRootDir } },
     });
     // Errors name files, and the temp folder has a new name every time
     return JSON.parse(JSON.stringify(result).replaceAll(root, "/recorded-project"));
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
+    // The property test makes thousands of projects, and all of them together do not fit in memory
+    typescriptParser.clearCaches();
+    replaced = undefined;
   }
 }
 
@@ -283,6 +330,20 @@ function namesAwaitInModule(code, jsx, sourceType = "module") {
 }
 
 /**
+ * The name that the config gives the plugin.
+ *
+ * It is short, unless a comment such as `eslint-disable-line @next/next/no-img-element` uses the name
+ * that configs usually give this plugin. Then the comment has to work.
+ *
+ * @param name - npm name of the plugin.
+ * @param code - The program of the case.
+ */
+function pluginNameFor(name, code) {
+  const usual = name.replace(/-eslint-plugin$/, "").replace(/(^|\/)eslint-plugin(?:-|$)/, "$1").replace(/\/$/, "");
+  return /eslint-(?:dis|en)able/.test(code) && code.includes(`${usual}/`) ? usual : "p";
+}
+
+/**
  * Whether espree reads `let` as a name where Oxc reads a declaration, as in `let [a] = b`.
  *
  * Before ES2015 that program writes to a member of a variable called `let`, and declares nothing. Oxc
@@ -316,33 +377,42 @@ function readsLetAsName(code, { ecmaVersion, sourceType, globalReturn }, jsx) {
 const splitsAwaitUsing = (code) => Array.from(code.matchAll(/\bawait\b((?:\s|\/\*[^]*?\*\/|\/\/[^\n]*)*)\busing\b/g)).some(([, between]) => between.includes("\n"));
 
 /**
- * Turns on other rules of the plugin next to the rule of a case, with their default options.
+ * Turns on other rules next to the rule of a case, with their default options.
  *
- * `lintWithOriginal` calls it for a case with `also`, which only `metamorphic.mjs` makes. A rule
- * that needs types would end the run of a case without a project, so it stays off there.
+ * `lintWithOriginal` calls it for a case with `also`. `metamorphic.mjs` names all other rules of the
+ * plugin there. A recorded case names a rule of ESLint itself. A rule that needs types would end the
+ * run of a case without a project, so it stays off there.
  */
 function otherRules(names, rules, pluginName, isTyped) {
-  const canRun = (rule) => isTyped || !rules[rule].meta?.docs?.requiresTypeChecking;
-  return Object.fromEntries(names.filter(canRun).map((rule) => [pluginName ? `${pluginName}/${rule}` : rule, "error"]));
+  const canRun = (rule) => isTyped || !rules[rule]?.meta?.docs?.requiresTypeChecking;
+  return Object.fromEntries(names.filter(canRun).map((rule) => [pluginName && Object.hasOwn(rules, rule) ? `${pluginName}/${rule}` : rule, "error"]));
 }
 
 /**
  * @param name - npm name of the original plugin.
- * @param testCase - A recorded case, or one made by a property test. `also` names other rules to turn on.
+ * @param testCase - A recorded case, or one made by a property test. `also` names other rules to turn on. The
+ *   reports of the ones of ESLint itself count too, for a rule that only changes what those report.
  * @returns Every report in source order, or `fatal` when the original cannot parse the code.
  */
 export async function lintWithOriginal(name, testCase) {
   if (testCase.project) return lintInProject(name, testCase);
   const folder = filesFolderOf(name);
   if (folder && !testCase.inFiles) return lintWithFiles(name, folder, testCase);
+  // `prettier/prettier` formats by the name of the file. Its tests read these with parsers or processors
+  // for other languages, and Oxlint lints none of them.
+  if (testCase.rule === "prettier" && /\.(graphql|json|mdx|vue)$/.test(testCase.filename ?? "")) {
+    return { fatal: "a file of a language that Oxlint does not lint" };
+  }
   const { rules, plugin } = await load(name);
+  // The plugin keeps the version that it finds for `version: "detect"` as long as the process runs
+  if (name === "eslint-plugin-react") createRequire(import.meta.url)("eslint-plugin-react/lib/util/version").resetDetectedVersion();
   const { language } = testCase;
   const typescript = isTypeScript(testCase);
   const babel = /babel|hermes/.test(language.parser ?? "");
   const cwd = testCase.cwd ?? join(import.meta.dirname, "originals", name.replace("/", "__"));
   const jsx = language.jsx ?? (typescript ? /\.tsx$/.test(testCase.filename ?? "") : true);
   // RuleTester runs every rule under this plugin name, and some tests disable their rule by it
-  const pluginName = testCase.code.includes("rule-to-test/") ? "rule-to-test" : plugin ? "p" : undefined;
+  const pluginName = testCase.code.includes("rule-to-test/") ? "rule-to-test" : plugin ? pluginNameFor(name, testCase.code) : undefined;
   const ruleId = pluginName ? `${pluginName}/${testCase.rule}` : testCase.rule;
   if (typescript && hasRepeatedStatement(testCase.code, jsx, language.sourceType)) {
     return { fatal: "the TypeScript parser of the original lists a statement twice" };
@@ -390,10 +460,16 @@ export async function lintWithOriginal(name, testCase) {
   try {
     // ESLint lints nothing outside its folder, and a test may name a file like `/app/layout.tsx`
     const base = relative(cwd, filename).startsWith("..") ? parse(filename).root : cwd;
-    const verify = () => new Linter({ cwd: base }).verify(testCase.code, config, { filename });
+    // ESLint leaves this folder out, and the tests of `eslint-plugin-prettier` turn that off
+    const configs = filename.includes("/node_modules/") ? [{ ignores: ["!**/node_modules/"] }, config] : config;
+    const verify = () => new Linter({ cwd: base }).verify(testCase.code, configs, { filename });
     messages = testCase.mockedFile === undefined ? verify() : withMockedFile(testCase.mockedFile, verify);
   } catch (error) {
-    return { crash: error.message.split("\n")[0] };
+    const crash = error.message.split("\n")[0];
+    // A rule can refuse a project with an error that starts with its own name. ESLint stops there and
+    // prints it, and the port reports the same text at the start of the file.
+    if (crash.startsWith(`${testCase.rule} `)) return { reports: [{ message: crash, line: 1, column: 1, endLine: 1, endColumn: 1 }] };
+    return { crash };
   }
   const fatal = messages.find((message) => message.fatal);
   // Some tests hold TypeScript but name no parser. Oxc reads both, so the original should too.
@@ -410,10 +486,11 @@ export async function lintWithOriginal(name, testCase) {
   // Without this check, a file ESLint never linted would count as clean
   const unlinted = messages.find((message) => message.ruleId === null && /No matching configuration|ignored/.test(message.message));
   if (unlinted) return { crash: unlinted.message.replace(/\/\S+/g, "<path>") };
+  const counted = [ruleId, ...(testCase.also ?? []).filter((rule) => !Object.hasOwn(rules, rule))];
   return {
     reports: messages
       // Problems with the config or a directive comment carry no rule
-      .filter((message) => message.ruleId === ruleId)
+      .filter((message) => counted.includes(message.ruleId))
       .map((message) => ({
         // The full path would name the folder of this checkout. `case.rs` cuts it the same way.
         message: message.message.replaceAll(filename, fileName),

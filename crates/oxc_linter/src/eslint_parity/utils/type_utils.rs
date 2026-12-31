@@ -16,11 +16,12 @@ use oxc_type_aware::{
     },
     checker::{Checker, ContextFlags, ObjectFlags, Type, TypeFlags, TypeFormatFlags},
     compiler::Program,
-    core::P,
+    core::{P, tspath},
 };
 
 use super::{
     ecma_regex::EcmaRegex,
+    node_path,
     ts_api_utils::{
         self, call_signatures, construct_signatures, intersection_constituents, intrinsic_name,
         is_falsy_type, is_intrinsic_error_type, is_object_type, is_symbol_flag_set,
@@ -56,11 +57,12 @@ pub fn is_type_literal_type(ty: P<Type>) -> bool {
 /// Whether writing this property on a value of this type is an error.
 pub fn is_property_readonly_in_type(
     checker: &mut Checker,
+    program: &Program,
     ty: P<Type>,
     property: P<Symbol>,
 ) -> bool {
     property.check_flags().intersects(CheckFlags::Readonly)
-        || ts_api_utils::is_property_readonly_in_type(checker, ty, property.name())
+        || ts_api_utils::is_property_readonly_in_type(checker, program, ty, property.name())
 }
 
 /// Whether the type is or accepts `null` or `undefined`.
@@ -424,13 +426,7 @@ impl TryFrom<String> for Pattern {
                     && flags.chars().all(|flag| "dgimsuvy".contains(flag))
             },
         );
-        let regex = parts
-            .map(|(source, flags)| {
-                // `search` starts at 0, so the flags about positions change nothing
-                let flags: String = flags.chars().filter(|flag| "imsuv".contains(*flag)).collect();
-                EcmaRegex::new(source, &flags)
-            })
-            .transpose()?;
+        let regex = parts.map(|(source, flags)| EcmaRegex::new(source, flags)).transpose()?;
         Ok(Self { text, regex })
     }
 }
@@ -478,21 +474,27 @@ impl Specifier {
     ) -> bool {
         let declarations = symbol.map_or(&[][..], |symbol| symbol.declarations());
         let mut files = declarations.iter().filter_map(|it| ast::get_source_file_of_node(*it));
+        let folder = program.host().get_current_directory();
+        // `getCanonicalFileName`, which also cuts off a slash at the end
+        let has_case_sensitive_files = program.host().fs().use_case_sensitive_file_names();
+        let canonical = |path: &str| {
+            tspath::get_canonical_file_name(path.trim_end_matches('/'), has_case_sensitive_files)
+        };
         match self {
             Self::File { path: None, .. } => {
-                let folder = program.host().get_current_directory();
+                let folder = canonical(folder);
                 files.any(|file| {
                     !program.is_source_file_from_external_library(file)
                         && !program.is_source_file_default_library(file.path())
-                        && file.file_name().starts_with(folder)
+                        && canonical(file.file_name()).starts_with(&folder)
                 })
             }
             Self::File { path: Some(path), .. } => {
-                let path = oxc_type_aware::core::tspath::get_normalized_absolute_path(
-                    path,
-                    program.host().get_current_directory(),
-                );
-                files.any(|file| file.file_name() == path)
+                // Only Windows takes `\\` for a slash
+                let path =
+                    if cfg!(windows) { tspath::normalize_slashes(path) } else { path.clone() };
+                let path = canonical(&node_path::join(folder, &path));
+                files.any(|file| canonical(file.file_name()) == path)
             }
             // Types such as `string` have no declaration, they count as part of the library
             Self::Lib { .. } => {

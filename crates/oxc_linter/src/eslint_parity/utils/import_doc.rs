@@ -1,7 +1,8 @@
 //! Tags of doc comments, as the import plugins read them.
 //!
 //! `eslint-plugin-import` uses the npm package `doctrine`, `eslint-plugin-import-x` uses
-//! `comment-parser`. Only `no-deprecated` and `namespace` need them.
+//! `comment-parser`. Only `no-deprecated` and `namespace` need them. The React rules read `@extends`
+//! with `doctrine` too.
 
 use cow_utils::CowUtils;
 
@@ -22,9 +23,16 @@ pub struct DocTag {
 /// @param `text` - What is between `/*` and `*/`.
 pub fn tags_of(text: &str, original: Original) -> Vec<DocTag> {
     match original {
-        Original::Import => Doctrine::new(text).tags(),
+        Original::Import => doctrine_tags(text),
         Original::ImportX => comment_parser_tags(text),
     }
+}
+
+/// `doctrine.parse(text, { unwrap: true }).tags`. Only tags such as `@extends` have a name here.
+///
+/// @param `text` - What is between `/*` and `*/`.
+pub fn doctrine_tags(text: &str) -> Vec<DocTag> {
+    Doctrine::new(text).tags()
 }
 
 /// Reads `Deprecated: use b` in the TomDoc style, which looks at all comments as one text.
@@ -130,7 +138,7 @@ impl Doctrine {
             "augments" | "constructor" | "class" | "extends" | "member" | "module" | "var"
             | "namespace" => {
                 self.skip_type(end);
-                self.name_path(end);
+                tag.name = self.name_path(end).unwrap_or_default();
                 self.is_at_end(end)
             }
             "typedef" => {
@@ -254,8 +262,8 @@ impl Doctrine {
         has_type || !self.text(self.index, end).starts_with('[')
     }
 
-    /// Skips a name such as `module:a/b.c`.
-    fn name_path(&mut self, end: usize) -> Option<()> {
+    /// Reads a name such as `module:a/b.c`.
+    fn name_path(&mut self, end: usize) -> Option<String> {
         while self.char().is_some_and(is_space) {
             self.index += 1;
         }
@@ -277,7 +285,7 @@ impl Doctrine {
             self.identifier();
         }
         // Without an identifier, `doctrine` takes the text `null` for the name
-        Some(())
+        Some(self.text(start, self.index))
     }
 
     /// Skips an identifier, if there is one. A tag ends at an `@`, which it cannot hold.

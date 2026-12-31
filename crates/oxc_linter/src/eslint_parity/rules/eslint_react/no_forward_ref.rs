@@ -159,15 +159,15 @@ fn first_parenthesis<'a>(function: AstKind<'a>, ctx: &LintContext<'a>) -> Option
     let mut start = span.start;
     loop {
         start += ctx.find_next_token_within(start, span.end, "(")?;
+        let parenthesis = Span::sized(start, 1);
         // A parenthesis inside of a string type is no token
         let string = ctx.nodes().iter().map(AstNode::kind).find(|kind| {
             matches!(kind, AstKind::StringLiteral(_) | AstKind::TemplateElement(_))
-                && kind.span().start <= start
-                && start < kind.span().end
+                && kind.span().contains_inclusive(parenthesis)
         });
         match string {
             Some(string) => start = string.span().end,
-            None => return Some(Span::sized(start, 1)),
+            None => return Some(parenthesis),
         }
     }
 }

@@ -12,12 +12,14 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:11-5:4 Unexpected string concatenation.
 2:1-2:12 Unexpected string concatenation.
 1:1-1:28 Unexpected string concatenation.
+1:1-1:8 Unexpected string concatenation.
 1:11-1:40 Unexpected string concatenation.
 1:11-1:22 Unexpected string concatenation.
 1:11-1:22 Unexpected string concatenation.
 1:19-1:62 Unexpected string concatenation.
 1:11-1:41 Unexpected string concatenation.
 1:1-1:28 Unexpected string concatenation.
+1:1-1:16 Unexpected string concatenation.
 1:1-1:57 Unexpected string concatenation.
 1:1-1:29 Unexpected string concatenation.
 1:14-1:33 Unexpected string concatenation.

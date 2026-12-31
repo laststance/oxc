@@ -18,11 +18,11 @@ use crate::{
         eslint_react::{
             DEFAULT_COMPONENT_DETECTION_HINT, NameMatcher, Settings, ancestors, argument_kind,
             callee_name, climb_type_expressions, enclosing_function, expression_kind,
-            function_components, hooks, identifier_name, is_api_call, is_function, is_hook_call,
-            jsx_expression_kind, member_object, parent, unwrap, unwrap_expression,
+            find_variable, function_components, hooks, identifier_name, is_api_call, is_function,
+            is_hook_call, jsx_expression_kind, member_object, parent, unwrap, unwrap_expression,
         },
         eslint_react_values::{
-            initializer, is_member, is_unconditionally_terminating, member_property, variable_index,
+            initializer, is_member, is_unconditionally_terminating, member_property,
         },
         scope_manager::VariableIndex,
     },
@@ -91,12 +91,9 @@ fn is_ref_like_name(name: &str) -> bool {
     name == "ref" || name.ends_with("Ref")
 }
 
-fn is_function_expression(node: AstKind<'_>) -> bool {
-    match node {
-        AstKind::Function(function) => function.is_expression() && is_function(node),
-        AstKind::ArrowFunctionExpression(_) => true,
-        _ => false,
-    }
+/// Whether an expression is a function. `value_of` and `resolve_callable` ask it.
+fn is_function_expression(expression: AstKind<'_>) -> bool {
+    matches!(expression, AstKind::Function(_) | AstKind::ArrowFunctionExpression(_))
 }
 
 /// What a variable holds from some place in the file on.
@@ -110,7 +107,7 @@ enum Value {
 
 /// A value and the place that sets it. Function declarations have the place -1, because the whole
 /// scope can call them.
-type Event = (i64, Value);
+type Event = (u32, Value);
 
 /// Which branch of an `if` runs when a ref is still empty.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -146,12 +143,8 @@ struct Resolver<'c, 'a> {
 }
 
 /// `getLatestValue`: the event that counts at a place.
-fn latest(events: Option<&Vec<Event>>, position: i64) -> Option<Event> {
+fn latest(events: Option<&Vec<Event>>, position: u32) -> Option<Event> {
     events?.iter().filter(|(at, _)| *at <= position).max_by_key(|(at, _)| *at).copied()
-}
-
-fn start(span: Span) -> i64 {
-    i64::from(span.start)
 }
 
 impl<'c, 'a> Resolver<'c, 'a> {
@@ -174,7 +167,7 @@ impl<'c, 'a> Resolver<'c, 'a> {
         match node {
             AstKind::AssignmentExpression(it) if it.operator == AssignmentOperator::Assign => {
                 let left = unwrap(self.ctx.nodes().kind(it.left.node_id()));
-                let event = (start(it.span), self.value_of(&it.right, additional));
+                let event = (it.span.start, self.value_of(&it.right, additional));
                 if let Some(variable) = self.variable_of(left) {
                     self.bindings.entry(variable).or_default().push(event);
                 } else if let Some(property) = member_property(left)
@@ -184,21 +177,22 @@ impl<'c, 'a> Resolver<'c, 'a> {
                     self.members.entry((variable, property)).or_default().push(event);
                 }
             }
-            AstKind::VariableDeclarator(it) if it.id.is_binding_identifier() => {
+            AstKind::VariableDeclarator(it) => {
                 let Some(value) = initializer(node) else { return };
-                let event = (start(it.span), self.value_of(value, additional));
+                let event = (it.span.start, self.value_of(value, additional));
                 if let Some(name) = it.id.get_binding_identifier()
-                    && let Some(variable) = variable_index(&name.name, node, self.ctx)
+                    && let Some(variable) = find_variable(&name.name, node, self.ctx)
                 {
                     self.bindings.entry(variable).or_default().push(event);
                 }
             }
-            AstKind::Function(it) if it.is_function_declaration() && is_function(node) => {
+            AstKind::Function(it) => {
                 // The original looks the name up from inside of the function, where a parameter can hide it
                 if let Some(name) = &it.id
-                    && let Some(variable) = variable_index(&name.name, node, self.ctx)
+                    && let Some(variable) = find_variable(&name.name, node, self.ctx)
                 {
-                    let event = (-1, Value::Function(it.node_id()));
+                    // A declaration comes before all other events of its component
+                    let event = (0, Value::Function(it.node_id()));
                     self.bindings.entry(variable).or_default().push(event);
                 }
             }
@@ -218,7 +212,7 @@ impl<'c, 'a> Resolver<'c, 'a> {
     }
 
     fn variable_of(&self, node: AstKind<'a>) -> Option<VariableIndex> {
-        variable_index(identifier_name(node)?, node, self.ctx)
+        find_variable(identifier_name(node)?, node, self.ctx)
     }
 
     /// `getBindingValue`: what an expression gives a variable.
@@ -242,7 +236,7 @@ impl<'c, 'a> Resolver<'c, 'a> {
     }
 
     /// `resolveRef`: the variable that first held the ref in a variable.
-    fn resolve_ref(&self, variable: VariableIndex, position: i64) -> Option<VariableIndex> {
+    fn resolve_ref(&self, variable: VariableIndex, position: u32) -> Option<VariableIndex> {
         let mut seen = FxHashSet::default();
         let mut current = (position, variable);
         while seen.insert(current.1) {
@@ -260,7 +254,7 @@ impl<'c, 'a> Resolver<'c, 'a> {
         None
     }
 
-    fn resolve_function(&self, variable: VariableIndex, position: i64) -> Option<NodeId> {
+    fn resolve_function(&self, variable: VariableIndex, position: u32) -> Option<NodeId> {
         let mut seen = FxHashSet::default();
         let mut current = (position, variable);
         while seen.insert(current.1) {
@@ -274,7 +268,7 @@ impl<'c, 'a> Resolver<'c, 'a> {
     }
 
     /// `resolveAliasTarget`: the last variable behind a chain like `const a = b`.
-    fn alias_target(&self, variable: VariableIndex, position: i64) -> VariableIndex {
+    fn alias_target(&self, variable: VariableIndex, position: u32) -> VariableIndex {
         let mut seen = FxHashSet::default();
         let mut current = (position, variable);
         while seen.insert(current.1) {
@@ -287,7 +281,7 @@ impl<'c, 'a> Resolver<'c, 'a> {
     }
 
     /// `resolveCallable`: the function of this file that a call runs.
-    fn resolve_callable(&self, callee: AstKind<'a>, position: i64) -> Option<NodeId> {
+    fn resolve_callable(&self, callee: AstKind<'a>, position: u32) -> Option<NodeId> {
         let callee = unwrap(callee);
         if is_function_expression(callee) {
             return Some(callee.node_id());
@@ -309,7 +303,7 @@ impl<'c, 'a> Resolver<'c, 'a> {
         let object = unwrap_expression(member_object(access)?);
         if identifier_name(object).is_some() {
             return self
-                .resolve_ref(self.variable_of(object)?, start(access.span()))
+                .resolve_ref(self.variable_of(object)?, access.span().start)
                 .map(RefTarget::Variable);
         }
         member_property(object).is_some_and(is_ref_like_name).then_some(RefTarget::Member)
@@ -470,7 +464,7 @@ impl<'c, 'a> Render<'c, 'a> {
             let AstKind::CallExpression(call) = node.kind() else { continue };
             let Some(caller) = enclosing_function(node.kind(), ctx) else { continue };
             let Some(boundary) = self.boundary_of(caller) else { continue };
-            let position = start(call.span);
+            let position = call.span.start;
             let callee = unwrap_expression(&call.callee);
             let callbacks: &[usize] = match callee_name(&call.callee) {
                 Some(name) if is_member(callee) && SYNC_ARRAY_CALLBACKS.contains(&name) => &[0],
@@ -668,7 +662,7 @@ impl<'c, 'a> Render<'c, 'a> {
                 .map(unwrap)
                 .filter(|value| {
                     self.resolver.variable_of(*value).is_some_and(|variable| {
-                        self.resolver.resolve_ref(variable, start(value.span())).is_some()
+                        self.resolver.resolve_ref(variable, value.span().start).is_some()
                     })
                 })
                 .collect();
@@ -678,7 +672,7 @@ impl<'c, 'a> Render<'c, 'a> {
             // `mergeRefs(a, b)` only makes a new ref
             let is_merge = name == Some("mergeRefs")
                 || self.resolver.variable_of(callee).is_some_and(|variable| {
-                    let target = self.resolver.alias_target(variable, start(node.span()));
+                    let target = self.resolver.alias_target(variable, node.span().start);
                     ctx.scope_manager().variables[target].name == "mergeRefs"
                 });
             let is_rendering = enclosing_function(node, ctx)

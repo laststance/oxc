@@ -108,6 +108,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 6:5-8:6 Mapped types in union types are not allowed.
 1:12-1:15 Aliases in intersection types are not allowed.
 1:18-1:21 Aliases in intersection types are not allowed.
+1:225-1:229 Type unhandled are not allowed.
+1:241-1:245 Type tuple types are not allowed.
+1:273-1:286 Type unhandled are not allowed.
 2:15-4:2 Type mapped types are not allowed.
 1:12-1:25 Aliases in intersection types are not allowed.
 1:28-1:41 Aliases in intersection types are not allowed.

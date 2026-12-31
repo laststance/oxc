@@ -22,6 +22,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:26 Image elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
 1:1-1:20 Image elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
 1:1-1:8 img elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
+1:1-1:8 img elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
 1:1-1:28 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
 1:1-1:24 Invalid alt value for img. Use alt="" for presentational images.
 1:1-1:8 img elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
@@ -91,6 +92,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:12 Invalid alt value for img. Use alt="" for presentational images.
 1:1-1:9 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
 1:1-1:13 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:10 img elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
 1:1-1:23 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
 1:1-1:42 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
 1:1-1:42 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
@@ -135,6 +137,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:31 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
 1:1-1:26 Image elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
 1:1-1:37 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:17 img elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
 1:1-1:44 Invalid alt value for img. Use alt="" for presentational images.
 1:1-1:30 Thumbnail elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
 1:1-1:24 img elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
@@ -162,6 +165,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:31 The aria-label attribute must have a value. The alt attribute is preferred over aria-label for images.
 1:1-1:18 img elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
 1:1-1:30 Invalid alt value for Thumbnail. Use alt="" for presentational images.
+1:1-1:11 img elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
 1:1-1:18 Invalid alt value for Thumbnail. Use alt="" for presentational images.
 1:1-1:32 Invalid alt value for img. Use alt="" for presentational images.
 1:1-1:39 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
@@ -174,6 +178,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:24 Invalid alt value for img. Use alt="" for presentational images.
 1:1-1:13 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
 1:1-1:29 Invalid alt value for img. Use alt="" for presentational images.
+1:1-1:17 img elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
 1:1-1:30 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
 1:1-1:37 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
 1:1-1:44 Invalid alt value for img. Use alt="" for presentational images.
@@ -193,6 +198,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:25 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
 1:1-1:31 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
 1:1-1:25 Each area of an image map must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
+1:1-1:8 img elements must have an alt prop, either with meaningful text, or an empty string for decorative images.
 1:1-1:25 Embedded <object> elements must have alternative text by providing inner text, aria-label or aria-labelledby props.
 1:1-1:13 <input> elements with type="image" must have a text alternative through the `alt`, `aria-label`, or `aria-labelledby` prop.
 1:1-1:20 Image elements must have an alt prop, either with meaningful text, or an empty string for decorative images.

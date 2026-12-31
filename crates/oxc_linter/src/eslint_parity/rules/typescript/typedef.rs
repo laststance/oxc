@@ -1,5 +1,5 @@
 use schemars::JsonSchema;
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 
 use oxc_ast::{AstKind, ast::*};
 use oxc_diagnostics::OxcDiagnostic;
@@ -10,14 +10,17 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::{estree_nodes, typescript::unparenthesized},
+    eslint_parity::utils::{
+        estree_nodes::{self, estree_span},
+        typescript::unparenthesized,
+    },
     rule::{DefaultRuleConfig, Rule},
 };
 
 #[derive(Debug, Default, Clone, Deserialize)]
 pub struct Typedef(Box<Config>);
 
-#[derive(Debug, Default, Clone, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Default, Clone, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", default, deny_unknown_fields)]
 #[expect(clippy::struct_excessive_bools, reason = "the options of the original")]
 pub struct Config {
@@ -78,28 +81,24 @@ impl Rule for Typedef {
         serde_json::from_value::<DefaultRuleConfig<Self>>(value).map(DefaultRuleConfig::into_inner)
     }
 
-    fn to_configuration(&self) -> Option<Result<serde_json::Value, serde_json::Error>> {
-        Some(serde_json::to_value(&self.0))
-    }
-
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let config = &self.0;
         match node.kind() {
-            AstKind::ArrayPattern(it) if config.array_destructuring => {
-                check_pattern(node.id(), it.span, ctx);
+            AstKind::ArrayPattern(_) if config.array_destructuring => {
+                check_pattern(node, ctx);
             }
-            AstKind::ArrayAssignmentTarget(it) if config.array_destructuring => {
+            AstKind::ArrayAssignmentTarget(_) if config.array_destructuring => {
                 // `[a] = b` is fine, but `[[a]] = b` is not
                 let parent = estree_nodes::parent(node.id(), ctx);
                 if !matches!(parent.kind(), AstKind::AssignmentExpression(_)) {
-                    check_pattern(node.id(), it.span, ctx);
+                    check_pattern(node, ctx);
                 }
             }
-            AstKind::ObjectPattern(it) if config.object_destructuring => {
-                check_pattern(node.id(), it.span, ctx);
+            AstKind::ObjectPattern(_) if config.object_destructuring => {
+                check_pattern(node, ctx);
             }
-            AstKind::ObjectAssignmentTarget(it) if config.object_destructuring => {
-                check_pattern(node.id(), it.span, ctx);
+            AstKind::ObjectAssignmentTarget(_) if config.object_destructuring => {
+                check_pattern(node, ctx);
             }
             AstKind::ArrowFunctionExpression(it) if config.arrow_parameter => {
                 check_parameters(None, &it.params, ctx);
@@ -208,9 +207,9 @@ fn check_parameters(
     }
 }
 
-fn check_pattern(node: NodeId, span: Span, ctx: &LintContext) {
-    if !is_in_for_of(node, ctx) && !has_type_around(node, ctx) {
-        report(span, None, ctx);
+fn check_pattern<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) {
+    if !is_in_for_of(node.id(), ctx) && !has_type_around(node.id(), ctx) {
+        report(estree_span(ctx, node), None, ctx);
     }
 }
 

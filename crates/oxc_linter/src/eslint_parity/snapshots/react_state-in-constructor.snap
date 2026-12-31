@@ -1,0 +1,55 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+5:13-5:36 State initialization should be in a class property
+7:11-7:29 State initialization should be in a constructor
+7:11-7:29 State initialization should be in a constructor
+3:11-3:29 State initialization should be in a constructor
+1:436-1:447 State initialization should be in a constructor
+1:448-1:458 State initialization should be in a constructor
+1:477-1:489 State initialization should be in a constructor
+6:15-6:38 State initialization should be in a class property
+1:120-1:134 State initialization should be in a class property
+7:11-7:29 State initialization should be in a constructor
+7:11-7:29 State initialization should be in a constructor
+3:11-3:29 State initialization should be in a constructor
+5:13-5:36 State initialization should be in a class property
+5:13-5:36 State initialization should be in a class property
+5:13-5:36 State initialization should be in a class property
+5:13-5:36 State initialization should be in a class property
+7:11-7:29 State initialization should be in a constructor
+6:15-6:40 State initialization should be in a class property
+5:13-5:36 State initialization should be in a class property
+1:436-1:447 State initialization should be in a constructor
+1:448-1:458 State initialization should be in a constructor
+1:477-1:489 State initialization should be in a constructor
+5:13-5:36 State initialization should be in a class property
+5:13-5:36 State initialization should be in a class property
+1:60-1:74 State initialization should be in a class property
+1:109-1:124 State initialization should be in a class property
+1:145-1:160 State initialization should be in a class property
+1:162-1:179 State initialization should be in a class property
+1:181-1:197 State initialization should be in a class property
+1:232-1:246 State initialization should be in a class property
+1:358-1:372 State initialization should be in a class property
+7:11-7:29 State initialization should be in a constructor
+7:11-7:29 State initialization should be in a constructor
+5:13-5:36 State initialization should be in a class property
+6:15-6:38 State initialization should be in a class property
+3:11-3:29 State initialization should be in a constructor
+3:11-3:29 State initialization should be in a constructor
+3:11-3:29 State initialization should be in a constructor
+7:15-7:42 State initialization should be in a class property
+1:60-1:74 State initialization should be in a class property
+1:109-1:124 State initialization should be in a class property
+1:145-1:160 State initialization should be in a class property
+1:162-1:179 State initialization should be in a class property
+1:181-1:197 State initialization should be in a class property
+1:232-1:246 State initialization should be in a class property
+1:358-1:372 State initialization should be in a class property
+6:15-6:38 State initialization should be in a class property
+1:36-1:46 State initialization should be in a constructor
+1:124-1:134 State initialization should be in a constructor
+3:11-3:29 State initialization should be in a constructor
+1:44-1:58 State initialization should be in a constructor
+1:59-1:80 State initialization should be in a constructor

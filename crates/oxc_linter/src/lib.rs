@@ -455,7 +455,7 @@ impl Linter {
                 .iter()
                 .filter(|(rule, _)| {
                     // The type-aware pass runs these
-                    if rule.is_tsgolint_rule() || rule.flags().contains(RuleFlags::NEEDS_TYPES) {
+                    if rule.is_tsgolint_rule() || eslint_parity::needs_types(rule) {
                         return false;
                     }
 
@@ -613,6 +613,7 @@ impl Linter {
         sub_host: ContextSubHost<'a>,
         allocator: &'a Allocator,
         types: &'a oxc_type_aware::TypeServices,
+        with_project: bool,
     ) -> Vec<Message> {
         let ResolvedLinterState { rules, config, .. } = self.config.resolve(path);
         let host = ContextHost::new(path, vec![sub_host], allocator, self.options, config)
@@ -622,7 +623,8 @@ impl Linter {
         let rules = rules
             .iter()
             .filter(|(rule, config)| {
-                rule.flags().contains(RuleFlags::NEEDS_TYPES)
+                eslint_parity::needs_types(rule)
+                    && eslint_parity::needs_project(rule) == with_project
                     && config.severity.is_warn_deny()
                     && rule.should_run(&host)
             })

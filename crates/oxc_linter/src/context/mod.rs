@@ -21,6 +21,8 @@ use crate::{
     eslint_parity::{
         SourceCode,
         utils::{
+            code_path::CodePaths,
+            estree_tree::EstreeTree,
             import_file::ImportFile,
             react::React,
             react_compiler_lint::{CompilerOptions, CompilerReport},
@@ -201,6 +203,23 @@ impl<'a> LintContext<'a> {
     /// Get the file as ESTree JSON, for `esquery::EsTree`. All rules share one copy per file.
     pub fn estree_json(&self) -> &str {
         self.parent.eslint_parity_cache().estree_json(self)
+    }
+
+    /// Get the tokens of the file as ESTree JSON, for `esquery::EsTree`. Only rules declared with
+    /// `tokens` can call it.
+    pub fn estree_tokens_json(&self) -> &str {
+        self.parent.eslint_parity_cache().estree_tokens_json(self)
+    }
+
+    /// Get the file as ESTree nodes. All rules share one copy per file.
+    pub fn estree_tree(&self) -> Rc<EstreeTree> {
+        self.parent.eslint_parity_cache().estree_tree(self)
+    }
+
+    /// Get the code paths of the file, like ESLint's code path analysis. All rules share one copy per
+    /// file.
+    pub fn code_paths(&self) -> &CodePaths<'a> {
+        self.parent.eslint_parity_cache().code_paths(self)
     }
 
     /// Get the effects of the file, for `EffectAnalysis`. All rules share one copy per file.
@@ -416,10 +435,18 @@ impl<'a> LintContext<'a> {
         message.error = message
             .error
             .with_error_code(plugin_display_name(self.current_plugin_name), self.current_rule_name)
-            .with_url(format!(
-                "{}/{}/{}.html",
-                WEBSITE_BASE_RULES_URL, self.current_plugin_name, self.current_rule_name
-            ));
+            // `format!` would grow this string more than once, for each report
+            .with_url(
+                [
+                    WEBSITE_BASE_RULES_URL,
+                    "/",
+                    self.current_plugin_name,
+                    "/",
+                    self.current_rule_name,
+                    ".html",
+                ]
+                .concat(),
+            );
         if message.error.severity != self.severity {
             message.error = message.error.with_severity(self.severity);
         }

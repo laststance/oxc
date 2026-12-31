@@ -68,7 +68,7 @@ fn needs_parentheses(node: &AstNode, call: &CallExpression, ctx: &LintContext) -
     let binds_tight =
         precedence == -1 || precedence >= binary_precedence(BinaryOperator::Exponential);
     let is_needed = match around.kind() {
-        AstKind::Class(class) if class.is_declaration() => true,
+        AstKind::Class(_) => true,
         // An array element needs none. The others have an ESTree type whose name does not end with
         // `Expression`.
         AstKind::ArrayExpression(_)

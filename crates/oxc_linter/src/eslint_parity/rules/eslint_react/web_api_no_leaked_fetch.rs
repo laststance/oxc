@@ -4,8 +4,8 @@ use oxc_ast::{
     AstKind,
     ast::{
         BindingPattern, CallExpression, Declaration, ExportDefaultDeclarationKind,
-        ForStatementInit, ForStatementLeft, FormalParameters, ObjectPropertyKind, PropertyKey,
-        Statement,
+        ForStatementInit, ForStatementLeft, FormalParameters, ObjectPropertyKind, Statement,
+        TSNamespaceDeclarationBody,
     },
 };
 use oxc_diagnostics::OxcDiagnostic;
@@ -20,7 +20,7 @@ use crate::{
             first_definition, is_function, is_same_assignment_target, unwrap, unwrap_expression,
         },
         eslint_react_web_api::{
-            as_member, enclosing_effect_callback, is_effect_cleanup, is_effect_setup,
+            as_member, enclosing_effect_callback, is_effect_cleanup, is_effect_setup, written_key,
         },
     },
     rule::Rule,
@@ -113,7 +113,11 @@ fn declaration_binds(declaration: &Declaration, name: &str) -> bool {
         }
         Declaration::TSImportEqualsDeclaration(import) => import.id.name == name,
         Declaration::TSEnumDeclaration(declaration) => declaration.id.name == name,
-        Declaration::TSNamespaceDeclaration(module) => module.id.name == name,
+        // `namespace a.b` declares `a`, but its name is no plain identifier in ESTree
+        Declaration::TSNamespaceDeclaration(module) => {
+            module.id.name == name
+                && matches!(module.body, TSNamespaceDeclarationBody::TSModuleBlock(_))
+        }
         _ => false,
     }
 }
@@ -191,32 +195,16 @@ fn object_of<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> Option<AstKind<'a>
     matches!(node, AstKind::ObjectExpression(_)).then_some(node)
 }
 
-/// Whether a key reads `signal`: `signal`, `"signal"`, `["signal"]` or `[`signal`]`.
-fn is_signal_key(key: &PropertyKey) -> bool {
-    match key {
-        PropertyKey::StaticIdentifier(name) => name.name == "signal",
-        PropertyKey::StaticStringLiteral(literal) => literal.value == "signal",
-        _ => match key.as_expression().map(unwrap_expression) {
-            Some(AstKind::StringLiteral(literal)) => literal.value == "signal",
-            Some(AstKind::TemplateLiteral(template)) => {
-                template.expressions.is_empty()
-                    && template.quasis.first().is_some_and(|quasi| quasi.value.raw == "signal")
-            }
-            _ => false,
-        },
-    }
-}
-
 /// The value of the first `signal` property, which may sit in a spread object.
 fn find_signal(object: AstKind<'_>) -> Option<AstKind<'_>> {
     let AstKind::ObjectExpression(object) = object else { return None };
     object.properties.iter().find_map(|property| match property {
-        ObjectPropertyKind::ObjectProperty(property) => {
-            is_signal_key(&property.key).then(|| AstKind::from_expression(&property.value))
-        }
-        ObjectPropertyKind::MethodProperty(property) => {
-            is_signal_key(&property.key).then(|| AstKind::Function(&property.value))
-        }
+        ObjectPropertyKind::ObjectProperty(property) => (written_key(&property.key).as_deref()
+            == Some("signal"))
+        .then(|| AstKind::from_expression(&property.value)),
+        ObjectPropertyKind::MethodProperty(property) => (written_key(&property.key).as_deref()
+            == Some("signal"))
+        .then(|| AstKind::Function(&property.value)),
         ObjectPropertyKind::SpreadProperty(spread) => {
             find_signal(expression_kind(&spread.argument))
         }

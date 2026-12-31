@@ -14,7 +14,10 @@ use rustc_hash::{FxBuildHasher, FxHashMap};
 use serde_json::{Map, Value};
 
 use super::{
-    import::Original, import_file::real_path, import_type::is_external_looking_name, node_path,
+    import::Original,
+    import_file::{is_folder, real_path},
+    import_type::is_external_looking_name,
+    node_path,
 };
 
 /// Where a specifier leads.
@@ -489,7 +492,7 @@ impl LegacyNode {
         }
         let folder = node_path::dirname(file);
         // The package refuses to start in a folder that does not exist
-        if !Path::new(folder).is_dir() {
+        if !is_folder(folder) {
             return Resolved::NotFound;
         }
         let folder = self.real_path(folder.to_string());
@@ -521,21 +524,22 @@ impl LegacyNode {
                 })
                 .or_else(|| self.folder(&path, &mut vec![]).ok().flatten());
         }
-        let mut start = folder.to_string();
-        let mut candidates = vec![];
-        loop {
-            candidates.extend(
-                self.module_directories.iter().map(|name| node_path::resolve(&start, name)),
-            );
-            if start == "/" {
-                break;
-            }
-            start = node_path::dirname(&start).to_string();
-        }
-        candidates.extend(self.paths.iter().cloned());
+        let around = std::iter::successors(Some(folder), |folder| {
+            (*folder != "/").then(|| node_path::dirname(folder))
+        });
+        let candidates = around
+            .flat_map(|start| {
+                self.module_directories.iter().map(move |name| node_path::resolve(start, name))
+            })
+            .chain(self.paths.iter().cloned());
+        let stays_inside = !specifier.contains("..");
         for candidate in candidates {
+            // Most folders on the way up have no packages
+            if stays_inside && !is_folder(&candidate) {
+                continue;
+            }
             let path = self.join(&candidate, specifier);
-            if !Path::new(node_path::dirname(&path)).is_dir() {
+            if !is_folder(node_path::dirname(&path)) {
                 continue;
             }
             if let Some(found) = self.file(&path) {

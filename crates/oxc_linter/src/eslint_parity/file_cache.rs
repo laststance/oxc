@@ -4,7 +4,9 @@ use std::{
 };
 
 use super::utils::{
+    code_path::CodePaths,
     esquery,
+    estree_tree::EstreeTree,
     import_file::ImportFile,
     react::ReactFile,
     react_compiler_lint::{self, CompilerOptions, CompilerReport, CompilerRuns},
@@ -29,6 +31,9 @@ pub struct FileCache<'a> {
     pub(super) line_starts: OnceCell<Vec<u32>>,
     scopes: OnceCell<ScopeManager<'a>>,
     estree_json: OnceCell<String>,
+    estree_tokens_json: OnceCell<String>,
+    estree_tree: OnceCell<Rc<EstreeTree>>,
+    code_paths: OnceCell<CodePaths<'a>>,
     effects: OnceCell<EffectIndex>,
     used_variables: RefCell<Vec<UsedVariable>>,
     react: OnceCell<ReactFile<'a>>,
@@ -72,6 +77,24 @@ impl<'a> FileCache<'a> {
     /// The program as ESTree JSON, which `esquery::EsTree` reads.
     pub fn estree_json(&self, ctx: &LintContext<'a>) -> &str {
         self.estree_json.get_or_init(|| esquery::serialize(ctx.nodes().program()))
+    }
+
+    /// The tokens as ESTree JSON, for selectors that read `Program.tokens`.
+    pub fn estree_tokens_json(&self, ctx: &LintContext<'a>) -> &str {
+        self.estree_tokens_json.get_or_init(|| esquery::serialize_tokens(ctx))
+    }
+
+    /// The program as ESTree nodes, which `indent` and the React detection walk.
+    pub fn estree_tree(&self, ctx: &LintContext<'a>) -> Rc<EstreeTree> {
+        Rc::clone(
+            self.estree_tree
+                .get_or_init(|| Rc::new(EstreeTree::new(ctx.nodes().program(), ctx.nodes().len()))),
+        )
+    }
+
+    /// The code paths of the file the way ESLint finds them.
+    pub fn code_paths(&self, ctx: &LintContext<'a>) -> &CodePaths<'a> {
+        self.code_paths.get_or_init(|| CodePaths::new(ctx.nodes().program(), ctx.nodes().len()))
     }
 
     /// Effects of the file, for the `react-you-might-not-need-an-effect` rules.

@@ -1,3 +1,5 @@
+use std::cmp::Ordering;
+
 use schemars::JsonSchema;
 use serde::Deserialize;
 
@@ -126,8 +128,8 @@ impl SortImports {
         let rank =
             |syntax| self.0.member_syntax_sort_order.iter().position(|other| *other == syntax);
         let (syntax, previous_syntax) = (syntax_of(current), syntax_of(previous));
-        if syntax != previous_syntax {
-            if rank(syntax) < rank(previous_syntax) {
+        match rank(syntax).cmp(&rank(previous_syntax)) {
+            Ordering::Less => {
                 ctx.diagnostic(
                     OxcDiagnostic::warn(format!(
                         "Expected '{}' syntax before '{}' syntax.",
@@ -136,8 +138,10 @@ impl SortImports {
                     ))
                     .with_label(current.span),
                 );
+                return;
             }
-            return;
+            Ordering::Greater => return,
+            Ordering::Equal => {}
         }
         let first_name = |declaration: &ImportDeclaration<'a>| {
             let first = declaration.specifiers.as_ref()?.first()?;

@@ -23,10 +23,12 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:17-1:18 A space is forbidden before closing bracket
 1:17-1:18 A space is forbidden before closing bracket
 1:6-1:7 A space is forbidden before closing bracket
+1:7-1:8 A space is required before closing bracket
 1:16-1:17 A space is required before closing bracket
 1:15-1:16 A space is required before closing bracket
 1:16-1:17 A space is required before closing bracket
 1:10-1:11 A space is forbidden before closing bracket
 1:16-1:17 A space is forbidden before closing bracket
+1:5-1:6 A space is required before closing bracket
 1:5-1:6 A space is required before closing bracket
 1:9-1:10 A space is required before closing bracket

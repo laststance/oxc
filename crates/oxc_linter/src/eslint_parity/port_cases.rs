@@ -5,8 +5,10 @@
 //! `{"input", "want"}` per line. A port describes an input here in the same words as the script
 //! describes the answer of the library. This folder is no part of the mutation test.
 
+mod accepted_errors;
 mod broken_module;
 mod code_path;
+mod collation;
 mod ecma_regex;
 mod esquery;
 mod import_default_name;
@@ -30,7 +32,7 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use oxc_allocator::Allocator;
-use oxc_parser::Source;
+use oxc_parser::{ParseOptions, Source, config::RuntimeParserConfig};
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
 
@@ -55,6 +57,7 @@ struct PortCase {
 /// Panics for an unknown port or a broken input, and when the port itself panics.
 pub fn describe(port: &str, input: &Value) -> String {
     match port {
+        "accepted_errors" => accepted_errors::describe(input),
         "broken_module" => broken_module::describe(input),
         "code_path" => code_path::describe(input),
         "ecma_regex" => ecma_regex::describe(input),
@@ -68,6 +71,7 @@ pub fn describe(port: &str, input: &Value) -> String {
         "minimatch" => minimatch::describe(input),
         "natural_compare" => natural_compare::describe(input),
         "node_ignore" => node_ignore::describe(input),
+        "collation" => collation::describe(input),
         "npm_client" => npm_client::describe(input),
         "reference_tracker" => reference_tracker::describe(input),
         "regexpp" => regexpp::describe(input),
@@ -89,23 +93,29 @@ fn with_context<T>(
     config: &Value,
     describe: impl FnOnce(&LintContext) -> T,
 ) -> Option<T> {
+    // Oxlint reads a file as a module first, also one without `import` and `export`
     let (path, source_type) = match kind {
         "ts" => ("file.ts", SourceType::ts().with_module(true)),
         "script" => ("file.js", SourceType::script()),
         "commonjs" => ("file.cjs", SourceType::cjs()),
-        "jsx" => ("file.jsx", SourceType::jsx()),
-        "tsx" => ("file.tsx", SourceType::tsx()),
+        "jsx" => ("file.jsx", SourceType::jsx().with_module(true)),
+        "tsx" => ("file.tsx", SourceType::tsx().with_module(true)),
         _ => ("file.mjs", SourceType::mjs()),
     };
     let allocator = Allocator::default();
-    let parsed = Source::from_str(code, source_type, &allocator).parse();
+    let parsed = Source::from_str(code, source_type, &allocator)
+        .parse_with_config(ParseOptions::default(), RuntimeParserConfig::new(true));
     if parsed.diagnostics.iter().next().is_some() {
         return None;
     }
     let program = allocator.alloc(parsed.program);
     let semantic = SemanticBuilder::new_linter().build(program).semantic;
     let record = Arc::new(ModuleRecord::default());
-    let host = ContextSubHost::new(semantic, record, 0, ContextSubHostOptions::default());
+    let options = ContextSubHostOptions {
+        parser_tokens: parsed.tokens.into_boxed_slice(),
+        ..ContextSubHostOptions::default()
+    };
+    let host = ContextSubHost::new(semantic, record, 0, options);
     let config = if config.is_null() {
         Arc::default()
     } else {
@@ -113,7 +123,8 @@ fn with_context<T>(
         Arc::new(LintConfig::from(config))
     };
     let host = ContextHost::new(path, vec![host], &allocator, LintOptions::default(), config);
-    let rule = find_rule("eslint", "no-debugger", true).expect("the rule exists");
+    // A port can ask for tokens, so the rule is one that has them
+    let rule = find_rule("eslint", "no-restricted-syntax", true).expect("the rule exists");
     Some(describe(&Rc::new(host).spawn(rule, AllowWarnDeny::Warn)))
 }
 
@@ -165,7 +176,7 @@ pub fn test(port: &str) {
         .join("src/eslint_parity/cases/utils")
         .join(port)
         .with_extension("jsonl");
-    if let Err(difference) = check_port_cases(&file) {
+    if let Err(difference) = super::case::check_recorded_cases(&file, None) {
         panic!("{difference}");
     }
 }

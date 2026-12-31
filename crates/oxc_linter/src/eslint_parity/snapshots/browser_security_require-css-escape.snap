@@ -7,6 +7,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
    Fix: Pass the value through CSS.escape() before it enters the selector. | https://developer.mozilla.org/en-US/docs/Web/API/CSS/escape_static
 1:22-1:44 🔒 CWE-74 CVSS:4.3 | A value inserted into a selector without CSS.escape() can contain quotes, brackets or commas that change what the selector matches, or make it throw. | MEDIUM
    Fix: Pass the value through CSS.escape() before it enters the selector. | https://developer.mozilla.org/en-US/docs/Web/API/CSS/escape_static
+1:31-1:36 🔒 CWE-74 CVSS:4.3 | A value inserted into a selector without CSS.escape() can contain quotes, brackets or commas that change what the selector matches, or make it throw. | MEDIUM
+   Fix: Pass the value through CSS.escape() before it enters the selector. | https://developer.mozilla.org/en-US/docs/Web/API/CSS/escape_static
 1:22-1:23 🔒 CWE-74 CVSS:4.3 | A value inserted into a selector without CSS.escape() can contain quotes, brackets or commas that change what the selector matches, or make it throw. | MEDIUM
    Fix: Pass the value through CSS.escape() before it enters the selector. | https://developer.mozilla.org/en-US/docs/Web/API/CSS/escape_static
 1:26-1:27 🔒 CWE-74 CVSS:4.3 | A value inserted into a selector without CSS.escape() can contain quotes, brackets or commas that change what the selector matches, or make it throw. | MEDIUM

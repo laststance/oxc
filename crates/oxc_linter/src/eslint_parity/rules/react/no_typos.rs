@@ -2,8 +2,6 @@ use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use std::borrow::Cow;
 
-use cow_utils::CowUtils;
-
 use crate::{
     context::LintContext,
     eslint_parity::utils::react::{
@@ -81,7 +79,13 @@ impl Rule for NoTypos {
     fn run_once(&self, ctx: &LintContext) {
         let react = ctx.react();
         let mut checker = Checker { react, prop_types_name: None, react_name: None };
-        for node in react.nodes() {
+        for node in react.nodes_of([
+            Kind::ImportDeclaration,
+            Kind::PropertyDefinition,
+            Kind::MethodDefinition,
+            Kind::MemberExpression,
+            Kind::ObjectExpression,
+        ]) {
             match node.kind() {
                 Kind::ImportDeclaration => checker.visit_import(node),
                 Kind::PropertyDefinition
@@ -93,10 +97,7 @@ impl Rule for NoTypos {
                     checker.check_method(node);
                 }
                 Kind::MemberExpression => checker.visit_member(node),
-                Kind::ObjectExpression
-                    if react.is_es5_component(node)
-                        && react.component(node, node.enter()).is_some() =>
-                {
+                Kind::ObjectExpression if react.is_es5_component(node) => {
                     let properties = node.nodes("properties");
                     for property in properties.filter(|it| !it.is(Kind::SpreadElement)) {
                         let value = property.get("value");
@@ -296,9 +297,11 @@ impl<'c, 'a> Checker<'c, 'a> {
     }
 }
 
-/// Whether two names are the same if case does not matter.
-fn is_same_without_case(one: &str, other: &str) -> bool {
-    one.eq_ignore_ascii_case(other) || one.cow_to_lowercase() == other.cow_to_lowercase()
+/// Whether a name is one that React knows if case does not matter.
+///
+/// `toLowerCase` makes an ASCII letter of `K` (U+212A) only, and React knows no name with a `k`.
+fn is_same_without_case(known: &str, name: &str) -> bool {
+    known.eq_ignore_ascii_case(name)
 }
 
 #[test]

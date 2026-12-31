@@ -118,7 +118,12 @@ impl Check<'_> {
                     .flatten()
                     .any(is_method);
             if !is_ignored_method
-                && !is_property_readonly_in_type(&mut self.types.checker(), ty, *property)
+                && !is_property_readonly_in_type(
+                    &mut self.types.checker(),
+                    self.types.program,
+                    ty,
+                    *property,
+                )
                 && !is_private_name(*property)
             {
                 return false;

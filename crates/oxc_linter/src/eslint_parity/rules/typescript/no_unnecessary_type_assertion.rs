@@ -11,6 +11,7 @@ use oxc_type_aware::{
     TypeServices,
     ast::{self, Kind as TsKind, ModifierFlags, Node, Symbol},
     checker::{Checker, ContextFlags, Signature, Type, TypeFlags},
+    compiler::Program,
     core::P,
 };
 
@@ -20,9 +21,9 @@ use crate::{
     eslint_parity::utils::{
         member_names::static_member_value,
         ts_api_utils::{
-            call_signatures, construct_signatures, is_boolean_literal_type, is_rest_parameter,
-            is_type_parameter, is_type_reference, number_index_type, type_constituents,
-            union_constituents,
+            call_signatures, construct_signatures, get_properties, is_boolean_literal_type,
+            is_rest_parameter, is_type_parameter, is_type_reference, number_index_type,
+            type_constituents, union_constituents,
         },
         type_utils::{
             get_constrained_type_at_location, get_contextual_type, is_nullable_type,
@@ -354,11 +355,10 @@ impl<'a> Check<'_, 'a> {
         }
 
         let Some(call) = Callee::of(parent.kind()) else { return false };
-        let Some(index) = argument_index(parent.kind(), literal) else {
-            // The original goes on with index -1, which only a callee can reach
-            return false;
-        };
-        if call.arguments[..index].iter().any(Argument::is_spread)
+        // The original goes on with index -1 for a callee, and `slice(0, -1)` skips the last argument
+        let index = argument_index(parent.kind(), literal);
+        let end = index.unwrap_or(call.arguments.len().saturating_sub(1));
+        if call.arguments[..end].iter().any(Argument::is_spread)
             // A function that is called at once infers its parameters from the arguments
             || is_function_expression(call.callee)
         {
@@ -367,6 +367,8 @@ impl<'a> Check<'_, 'a> {
         if call.has_type_arguments {
             return true;
         }
+        // Nobody can call a literal, an array or an object, so it has no signature
+        let Some(index) = index else { return false };
 
         let types = ctx.types();
         let callee = types.type_of(call.callee);
@@ -950,6 +952,7 @@ fn is_primitive_type(ty: P<Type>) -> bool {
 
 /// What `is_type_equivalent` has to know about the types around the current ones.
 struct Comparison {
+    program: &'static Program,
     /// The project sets `exactOptionalPropertyTypes`.
     is_exact_optional: bool,
     /// Pairs that are being compared, because a type can contain itself.
@@ -959,7 +962,7 @@ struct Comparison {
 impl Comparison {
     fn new(types: &TypeServices) -> Self {
         let is_exact_optional = types.program.options().exact_optional_property_types.is_true();
-        Self { is_exact_optional, stack: vec![] }
+        Self { program: types.program, is_exact_optional, stack: vec![] }
     }
 }
 
@@ -1050,7 +1053,7 @@ fn is_type_equivalent(
         return uncast.types() == cast.types();
     }
     if !have_same_type_arguments(checker, uncast, cast)
-        || !has_same_properties(checker, uncast, cast)
+        || !has_same_properties(checker, comparison.program, uncast, cast)
     {
         return false;
     }
@@ -1156,14 +1159,19 @@ fn generics_mismatch(checker: &mut Checker, uncast: P<Type>, contextual: P<Type>
     })
 }
 
-fn has_same_properties(checker: &mut Checker, uncast: P<Type>, cast: P<Type>) -> bool {
-    let uncast_properties = checker.get_properties_of_type(uncast);
-    let cast_properties = checker.get_properties_of_type(cast);
+fn has_same_properties(
+    checker: &mut Checker,
+    program: &Program,
+    uncast: P<Type>,
+    cast: P<Type>,
+) -> bool {
+    let uncast_properties = get_properties(checker, uncast);
+    let cast_properties = get_properties(checker, cast);
     uncast_properties.len() == cast_properties.len()
         && uncast_properties.iter().all(|property| {
             cast_properties.iter().find(|it| it.name() == property.name()).is_some_and(|other| {
-                is_property_readonly_in_type(checker, uncast, *property)
-                    == is_property_readonly_in_type(checker, cast, *other)
+                is_property_readonly_in_type(checker, program, uncast, *property)
+                    == is_property_readonly_in_type(checker, program, cast, *other)
             })
         })
 }

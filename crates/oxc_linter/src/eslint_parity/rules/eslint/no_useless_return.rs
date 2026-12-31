@@ -9,7 +9,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        code_path::{CodePathRule, CurrentPath, SegmentId, Segments, analyze_code_paths},
+        code_path::{CodePathRule, CurrentPath, SegmentId, Segments},
         estree_nodes::{is_active_statement, is_function},
     },
     rule::Rule,
@@ -221,6 +221,8 @@ impl<'a> CodePathRule<'a> for Checker<'_, 'a> {
         }
     }
 
+    // A loop leads back from segments that start later. They hold no returns yet, so this does not need
+    // `reads_links`.
     fn on_segment_start(&mut self, segment: SegmentId, segments: &Segments) {
         let mut useless_returns = vec![];
         self.collect_useless_returns(
@@ -284,7 +286,7 @@ impl Rule for NoUselessReturn {
         );
         if has_return {
             let mut checker = Checker { ctx, functions: vec![], segments: FxHashMap::default() };
-            analyze_code_paths(ctx.nodes().program(), &mut checker);
+            ctx.code_paths().tell(&mut checker);
         }
     }
 }

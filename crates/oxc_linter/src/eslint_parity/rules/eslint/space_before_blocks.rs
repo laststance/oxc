@@ -1,21 +1,18 @@
 use schemars::JsonSchema;
 use serde::Deserialize;
 
-use oxc_ast::{AstKind, ast::Statement};
+use oxc_ast::AstKind;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_parser::Kind;
-use oxc_span::{GetSpan, Span};
+use oxc_span::Span;
 
 use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::{
         SourceCode,
-        utils::{
-            eslint_tokens::{is_keyword, switch_case_colon},
-            scope_manager::ecma_version,
-        },
+        utils::{eslint_tokens::is_keyword, scope_manager::ecma_version},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -164,7 +161,9 @@ fn check<'a>(
         || (is_keyword(preceding.kind(), ctx.source_type().is_typescript(), ecma_version(ctx))
             && !is_function_body)
         || (preceding.kind() == Kind::Colon
-            && follows_case_colon(node, preceding.start(), source_code, ctx))
+            && matches!(node.kind(), AstKind::BlockStatement(_))
+            // Only the colon of a `case` can stand right before a block that is its statement
+            && matches!(ctx.nodes().parent_kind(node.id()), AstKind::SwitchCase(_)))
         || !source_code.is_same_line(preceding.end(), block.start)
     {
         return;
@@ -182,22 +181,6 @@ fn check<'a>(
             |fixer| fixer.delete_range(gap),
         );
     }
-}
-
-/// Whether the block is a statement of a `case` and the colon is the one of that `case`.
-fn follows_case_colon<'a>(
-    node: &AstNode<'a>,
-    colon: u32,
-    source_code: &SourceCode<'_>,
-    ctx: &LintContext<'a>,
-) -> bool {
-    if !matches!(node.kind(), AstKind::BlockStatement(_)) {
-        return false;
-    }
-    let AstKind::SwitchCase(case) = ctx.nodes().parent_kind(node.id()) else { return false };
-    // Only the first statement can follow the colon of its `case`
-    matches!(case.consequent.first(), Some(Statement::BlockStatement(first)) if first.span() == node.span())
-        && switch_case_colon(source_code, case).is_some_and(|token| token.start() == colon)
 }
 
 #[test]

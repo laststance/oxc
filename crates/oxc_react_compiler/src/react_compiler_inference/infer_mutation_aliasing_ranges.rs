@@ -546,7 +546,8 @@ impl AliasingState {
                     // closure's captured state, but does not call the closure.
                     // Mirror the backward-capture rule above: reaching a
                     // function node through a Capture edge must not infer a call.
-                    may_call: entry.may_call && edge.kind != EdgeKind::Capture,
+                    may_call: entry.may_call
+                        && (edge.kind != EdgeKind::Capture || env.config.follow_published_compiler),
                 });
             }
 
@@ -603,15 +604,19 @@ impl AliasingState {
                     // example a `map` callback) that only passes a captured `onClick`
                     // handler along still mutates it, but does not run it.
                     let may_call = entry.may_call
-                        && (!matches!(
-                            env.types[env.identifiers[capture_id].type_],
-                            Type::Function { .. }
-                        ) || capturing_function.is_some_and(|function_id| {
-                            self.called_declarations
-                                .entry(function_id)
-                                .or_insert_with(|| directly_called_declarations(env, function_id))
-                                .contains(&env.identifiers[capture_id].declaration_id)
-                        }));
+                        && (env.config.follow_published_compiler
+                            || !matches!(
+                                env.types[env.identifiers[capture_id].type_],
+                                Type::Function { .. }
+                            )
+                            || capturing_function.is_some_and(|function_id| {
+                                self.called_declarations
+                                    .entry(function_id)
+                                    .or_insert_with(|| {
+                                        directly_called_declarations(env, function_id)
+                                    })
+                                    .contains(&env.identifiers[capture_id].declaration_id)
+                            }));
                     self.queue.push(QueueEntry {
                         node_idx: capture_idx,
                         transitive: entry.transitive,

@@ -8,6 +8,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:7-2:18 Add missing 'displayName' for context.
 3:34-3:62 Add missing 'displayName' for context.
 1:7-1:10 Add missing 'displayName' for context.
+1:7-1:8 Add missing 'displayName' for context.
 1:7-1:15 Add missing 'displayName' for context.
 1:7-1:15 Add missing 'displayName' for context.
 1:51-1:57 Add missing 'displayName' for context.

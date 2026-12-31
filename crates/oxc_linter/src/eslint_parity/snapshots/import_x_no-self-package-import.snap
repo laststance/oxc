@@ -2,11 +2,13 @@
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 1:21-1:69 '@no-self-package-import/package/features/a/b.c' imports '@no-self-package-import/package' through its own exports. Use a relative import instead.
+1:15-1:31 'own-self/a/bxc' imports 'own-self' through its own exports. Use a relative import instead.
 1:8-1:41 '@no-self-package-import/package' imports '@no-self-package-import/package' through its own exports. Use a relative import instead.
 1:26-1:59 '@no-self-package-import/package' imports '@no-self-package-import/package' through its own exports. Use a relative import instead.
 1:25-1:58 '@no-self-package-import/package' imports '@no-self-package-import/package' through its own exports. Use a relative import instead.
 1:17-1:66 'no-self-package-import-invalid-targets/fallback' imports 'no-self-package-import-invalid-targets' through its own exports. Use a relative import instead.
 1:17-1:56 'no-self-package-import-string-exports' imports 'no-self-package-import-string-exports' through its own exports. Use a relative import instead.
+1:15-1:31 'own-self/abxba' imports 'own-self' through its own exports. Use a relative import instead.
 1:21-1:54 '@no-self-package-import/package' imports '@no-self-package-import/package' through its own exports. Use a relative import instead.
 1:8-1:41 '@no-self-package-import/package' imports '@no-self-package-import/package' through its own exports. Use a relative import instead.
 1:17-1:54 '@no-self-package-import/package/sub' imports '@no-self-package-import/package' through its own exports. Use a relative import instead.

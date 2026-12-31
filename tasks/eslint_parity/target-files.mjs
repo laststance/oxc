@@ -1,13 +1,28 @@
 /**
  * What `compare-targets.mjs` and `benchmark-eslint.mjs` have to agree on: which files of a real
- * repository they lint, and under which name a config loads each plugin.
+ * repository they lint, under which name a config loads each plugin, and which rules read types.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+
+const RULES = join(import.meta.dirname, "../../crates/oxc_linter/src/eslint_parity/rules");
 
 /** ESLint needs minutes for one bundled file, and nobody lints those. */
 const LARGEST_FILE = 512 * 1024;
+
+/**
+ * Whether the port of a rule reads types with its default options, or `undefined` without a port.
+ *
+ * The plugins do not say it for all of their rules, so this reads `declare_oxc_lint!` in the port.
+ */
+export function needsTypes(plugin, rule) {
+  const file = join(RULES, plugin, rule.replaceAll(/[-/]/g, "_"));
+  const source = [`${file}.rs`, join(file, "mod.rs")].find((path) => existsSync(path));
+  if (!source) return undefined;
+  // This one only reads types if its options ask for them
+  return rule !== "naming-convention" && /^ {4}types,$/m.test(readFileSync(source, "utf8"));
+}
 
 /** The name that a config gives the plugin. Disable comments in the code use it. */
 export const prefixOf = (name) => name.replace(/\/eslint-plugin$/, "").replace("eslint-plugin-", "").replace(/-eslint-plugin$/, "");

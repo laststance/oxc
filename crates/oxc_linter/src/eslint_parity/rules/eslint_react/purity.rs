@@ -15,7 +15,7 @@ use crate::{
             DEFAULT_COMPONENT_DETECTION_HINT, enclosing_function, function_components, hooks,
             identifier_name, text_of, unwrap, unwrap_expression,
         },
-        eslint_react_values::{find_variable, initializer},
+        eslint_react_values::{initializer, variable_named},
         scope_manager::DefinitionKind,
     },
     rule::Rule,
@@ -355,7 +355,7 @@ fn builtin_object<'a>(
         return None;
     }
     seen.push(name);
-    let Some(definition) = find_variable(name, node, ctx).and_then(|it| it.defs.first()) else {
+    let Some(definition) = variable_named(name, node, ctx).and_then(|it| it.defs.first()) else {
         return Some(Builtin { object: name, property: None });
     };
     if definition.kind != DefinitionKind::Variable {

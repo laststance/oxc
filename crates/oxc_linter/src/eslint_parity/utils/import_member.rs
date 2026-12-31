@@ -2,7 +2,7 @@
 
 use oxc_ast::{
     AstKind,
-    ast::{Expression, JSXElementName, JSXMemberExpressionObject, TSTypeName},
+    ast::{Expression, JSXMemberExpressionObject, TSTypeName},
 };
 use oxc_semantic::NodeId;
 use oxc_span::{GetSpan, Span};

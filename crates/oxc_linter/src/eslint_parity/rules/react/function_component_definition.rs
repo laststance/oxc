@@ -111,7 +111,11 @@ impl Rule for FunctionComponentDefinition {
             })
             .collect();
         let mut variable_kind = None;
-        for node in react.nodes().filter(|node| node.kind().is_function_like()) {
+        for node in react.nodes_of([
+            Kind::FunctionDeclaration,
+            Kind::FunctionExpression,
+            Kind::ArrowFunctionExpression,
+        ]) {
             let Some(parent) = node.parent() else { continue };
             if react.component(node, END).is_none() || parent.is(Kind::Property) {
                 continue;
@@ -146,18 +150,20 @@ impl Rule for FunctionComponentDefinition {
 
 /// `const` in a file with modern syntax, and `var` in an old one.
 fn default_variable_kind(react: React) -> &'static str {
-    let is_modern = react.nodes().any(|node| match node.kind() {
-        Kind::VariableDeclaration => matches!(node.string("kind"), Some("const" | "let")),
-        Kind::ImportDeclaration
-        | Kind::ExportNamedDeclaration
-        | Kind::ExportDefaultDeclaration
-        | Kind::ExportAllDeclaration
-        | Kind::ExportSpecifier
-        | Kind::JSXElement
-        | Kind::TSExportAssignment
-        | Kind::TSImportEqualsDeclaration => true,
-        _ => false,
-    });
+    let modern_kinds = [
+        Kind::ImportDeclaration,
+        Kind::ExportNamedDeclaration,
+        Kind::ExportDefaultDeclaration,
+        Kind::ExportAllDeclaration,
+        Kind::ExportSpecifier,
+        Kind::JSXElement,
+        Kind::TSExportAssignment,
+        Kind::TSImportEqualsDeclaration,
+    ];
+    let is_modern = modern_kinds.into_iter().any(|kind| react.has(kind))
+        || react
+            .nodes_of([Kind::VariableDeclaration])
+            .any(|node| matches!(node.string("kind"), Some("const" | "let")));
     if is_modern { "const" } else { "var" }
 }
 

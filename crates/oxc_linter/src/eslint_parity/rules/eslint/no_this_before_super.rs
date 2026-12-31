@@ -12,10 +12,7 @@ use oxc_span::Span;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        code_path::{
-            CodePathRule, CurrentPath, FinishedPath, SegmentId, SegmentWalk, Segments,
-            analyze_code_paths,
-        },
+        code_path::{CodePathRule, CurrentPath, FinishedPath, SegmentId, Segments},
         estree_nodes::{is_expression, parent},
     },
     rule::Rule,
@@ -130,10 +127,6 @@ impl Checker<'_, '_> {
 }
 
 impl<'a> CodePathRule<'a> for Checker<'_, 'a> {
-    fn follows_loops(&self) -> bool {
-        true
-    }
-
     fn on_code_path_start(&mut self, node: AstKind<'a>) {
         let is_derived_constructor = self.is_derived_constructor(node.node_id());
         self.functions.push(FunctionInfo { is_derived_constructor, current: vec![] });
@@ -159,15 +152,12 @@ impl<'a> CodePathRule<'a> for Checker<'_, 'a> {
         });
     }
 
-    fn on_segment_start(&mut self, segment: SegmentId, segments: &Segments) {
-        let Some(function) = self.functions.last_mut() else { return };
-        function.current.push(segment);
-        if !function.is_derived_constructor {
-            return;
+    // The original also marks a segment when all ways to it call `super()`. No report can come from
+    // such a segment: the walk at the end of the code path stops at each call.
+    fn on_segment_start(&mut self, segment: SegmentId, _segments: &Segments) {
+        if let Some(function) = self.functions.last_mut() {
+            function.current.push(segment);
         }
-        let prev = segments.prev(segment);
-        let super_called = !prev.is_empty() && prev.iter().all(|prev| self.is_called(*prev));
-        self.segments.insert(segment, SegmentInfo { super_called, invalid_nodes: vec![] });
     }
 
     fn on_segment_end(&mut self, segment: SegmentId) {
@@ -176,28 +166,15 @@ impl<'a> CodePathRule<'a> for Checker<'_, 'a> {
         }
     }
 
-    fn on_segment_loop(&mut self, walk: &SegmentWalk) {
-        if !self.functions.last().is_some_and(|function| function.is_derived_constructor) {
-            return;
-        }
-        walk.visit(|step| {
-            if self.is_called(step.segment) {
-                return true;
-            }
-            let super_called =
-                !step.prev.is_empty() && step.prev.iter().all(|prev| self.is_called(*prev));
-            self.segments.entry(step.segment).or_default().super_called = super_called;
-            false
-        });
-    }
-
     fn enter_node(&mut self, node: AstKind<'a>, _path: &CurrentPath<'_>) {
         let found = match node {
-            // `<this.name />` has no `ThisExpression` in ESTree
+            // `<this />` and `<this.name />` have no `ThisExpression` in ESTree
             AstKind::ThisExpression(this)
                 if !matches!(
                     self.ctx.nodes().parent_kind(node.node_id()),
                     AstKind::JSXMemberExpression(_)
+                        | AstKind::JSXOpeningElement(_)
+                        | AstKind::JSXClosingElement(_)
                 ) =>
             {
                 (this.span, "this")
@@ -238,7 +215,7 @@ impl Rule for NoThisBeforeSuper {
         });
         if has_constructor {
             let mut checker = Checker { functions: vec![], segments: FxHashMap::default(), ctx };
-            analyze_code_paths(ctx.nodes().program(), &mut checker);
+            ctx.code_paths().tell(&mut checker);
         }
     }
 }
