@@ -13,13 +13,15 @@
 //! Building it walks the whole program, so a rule creates it once per file, and only after it found
 //! something to check.
 
+use std::cell::OnceCell;
+
 use javascript_globals::GLOBALS;
 use rustc_hash::FxHashMap;
 use smallvec::SmallVec;
 
 use oxc_ast::{AstKind, ast::*};
 use oxc_ast_visit::{Visit, walk};
-use oxc_index::{IndexVec, define_index_type};
+use oxc_index::{IndexVec, define_index_type, index_vec};
 use oxc_semantic::NodeId;
 use oxc_span::{GetSpan, Span};
 use oxc_syntax::{identifier::is_identifier_name, scope::ScopeFlags};
@@ -208,6 +210,8 @@ pub struct ScopeManager<'a> {
     pub variables: IndexVec<VariableIndex, Variable<'a>>,
     pub references: IndexVec<ReferenceIndex, Reference<'a>>,
     scopes_of_node: FxHashMap<NodeId, SmallVec<ScopeIndex, 2>>,
+    /// The innermost scope around each node, once a rule asked for one.
+    scope_around: OnceCell<IndexVec<NodeId, Option<ScopeIndex>>>,
     variables_of_node: FxHashMap<NodeId, Vec<VariableIndex>>,
     /// Globals from `/* global */` comments.
     inline_globals: FxHashMap<&'a str, GlobalValue>,
@@ -230,6 +234,7 @@ impl<'a> ScopeManager<'a> {
                 variables: IndexVec::new(),
                 references: IndexVec::new(),
                 scopes_of_node: FxHashMap::default(),
+                scope_around: OnceCell::new(),
                 variables_of_node: FxHashMap::default(),
                 inline_globals: inline_globals(ctx),
             },
@@ -295,10 +300,20 @@ impl<'a> ScopeManager<'a> {
         if node == nodes.program().node_id() {
             return Self::GLOBAL;
         }
-        std::iter::once(node)
-            .chain(nodes.ancestor_ids(node))
-            .find_map(|id| self.scopes_of_node.get(&id)?.last().copied())
-            .unwrap_or(Self::GLOBAL)
+        let scope_around = self.scope_around.get_or_init(|| {
+            let mut scopes = index_vec![None; nodes.len()];
+            for (node, own) in &self.scopes_of_node {
+                scopes[*node] = own.last().copied();
+            }
+            // A parent comes before its children, so it has its answer already
+            for (node, _) in nodes.iter_enumerated() {
+                if scopes[node].is_none() {
+                    scopes[node] = scopes[nodes.parent_id(node)];
+                }
+            }
+            scopes
+        });
+        scope_around[node].unwrap_or(Self::GLOBAL)
     }
 
     /// Outermost scope that a node opens, which ESLint calls `scopeManager.acquire(node)`.
