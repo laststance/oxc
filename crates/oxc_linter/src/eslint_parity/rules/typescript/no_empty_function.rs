@@ -1,16 +1,12 @@
 use schemars::JsonSchema;
 use serde::Deserialize;
 
-use oxc_ast::{
-    AstKind,
-    ast::{MethodDefinitionKind, TSAccessibility},
-};
 use oxc_macros::declare_oxc_lint;
 
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::{estree_nodes, typescript_extends::check_empty_function},
+    eslint_parity::utils::typescript_extends::{Allow, check_empty_function},
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -21,7 +17,22 @@ pub struct NoEmptyFunction(Box<Config>);
 #[serde(rename_all = "camelCase", default, deny_unknown_fields)]
 pub struct Config {
     /// Kinds of functions that may be empty.
-    allow: Vec<String>,
+    allow: Vec<AllowOption>,
+}
+
+/// The extension rule has its own names for two kinds of constructors.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(untagged)]
+enum AllowOption {
+    Constructor(AllowConstructor),
+    Core(Allow),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(rename_all = "kebab-case")]
+enum AllowConstructor {
+    PrivateConstructors,
+    ProtectedConstructors,
 }
 
 declare_oxc_lint!(
@@ -62,41 +73,20 @@ impl Rule for NoEmptyFunction {
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
-        if !matches!(node.kind(), AstKind::ArrowFunctionExpression(_) | AstKind::Function(_))
-            || self.is_allowed_method(node, ctx)
-        {
-            return;
-        }
-        check_empty_function(node, &self.0.allow, ctx);
-    }
-}
-
-impl NoEmptyFunction {
-    /// What the extension rule allows on top of the core rule, for methods only.
-    fn is_allowed_method(&self, node: &AstNode, ctx: &LintContext) -> bool {
-        let AstKind::Function(function) = node.kind() else { return false };
-        let AstKind::MethodDefinition(method) = estree_nodes::parent(node.id(), ctx).kind() else {
-            return false;
+        let has = |option| self.0.allow.contains(&option);
+        let allows = |kind| {
+            has(AllowOption::Core(kind))
+                || match kind {
+                    Allow::PrivateConstructors => {
+                        has(AllowOption::Constructor(AllowConstructor::PrivateConstructors))
+                    }
+                    Allow::ProtectedConstructors => {
+                        has(AllowOption::Constructor(AllowConstructor::ProtectedConstructors))
+                    }
+                    _ => false,
+                }
         };
-        let is_empty = function
-            .body
-            .as_ref()
-            .is_some_and(|body| body.statements.is_empty() && body.directives.is_empty());
-        if !is_empty {
-            return false;
-        }
-        let is_allowed = |name: &str| self.0.allow.iter().any(|allowed| allowed == name);
-        let is_allowed_constructor = method.kind == MethodDefinitionKind::Constructor
-            && (method.accessibility == Some(TSAccessibility::Protected)
-                && is_allowed("protected-constructors")
-                || method.accessibility == Some(TSAccessibility::Private)
-                    && is_allowed("private-constructors")
-                || function.params.items.iter().any(|param| {
-                    param.accessibility.is_some() || param.readonly || param.r#override
-                }));
-        is_allowed_constructor
-            || is_allowed("decoratedFunctions") && !method.decorators.is_empty()
-            || is_allowed("overrideMethods") && method.r#override
+        check_empty_function(node, allows, ctx);
     }
 }
 

@@ -10,7 +10,7 @@ use oxc_syntax::scope::ScopeFlags;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::{eslint_a::function_head_span, estree_nodes::is_function},
+    eslint_parity::utils::{ast_utils::function_head_span, estree_nodes::is_function},
     rule::Rule,
 };
 

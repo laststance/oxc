@@ -11,7 +11,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::SourceCode,
+    eslint_parity::{SourceCode, utils::estree_nodes::is_active_statement},
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -143,35 +143,12 @@ impl Line<'_, '_> {
 /// Whether the original listens to this kind of node.
 fn is_statement(kind: AstKind<'_>) -> bool {
     match kind {
-        AstKind::Class(class) => class.is_declaration(),
-        AstKind::Function(function) => {
-            function.r#type == oxc_ast::ast::FunctionType::FunctionDeclaration
-        }
+        AstKind::Function(function) => function.is_function_declaration(),
         AstKind::BreakStatement(_)
-        | AstKind::ContinueStatement(_)
-        | AstKind::DebuggerStatement(_)
-        | AstKind::DoWhileStatement(_)
-        | AstKind::ExpressionStatement(_)
-        | AstKind::Directive(_)
-        | AstKind::ForInStatement(_)
-        | AstKind::ForOfStatement(_)
-        | AstKind::ForStatement(_)
-        | AstKind::IfStatement(_)
         | AstKind::ImportDeclaration(_)
-        | AstKind::LabeledStatement(_)
         | AstKind::ReturnStatement(_)
-        | AstKind::SwitchStatement(_)
-        | AstKind::ThrowStatement(_)
-        | AstKind::TryStatement(_)
-        | AstKind::VariableDeclaration(_)
-        | AstKind::WhileStatement(_)
-        | AstKind::WithStatement(_)
-        | AstKind::ExportDeclaration(_)
-        | AstKind::ExportNamedDeclaration(_)
-        | AstKind::ExportFromDeclaration(_)
-        | AstKind::ExportDefaultDeclaration(_)
-        | AstKind::ExportAllDeclaration(_) => true,
-        _ => false,
+        | AstKind::VariableDeclaration(_) => true,
+        kind => is_active_statement(kind),
     }
 }
 

@@ -12,7 +12,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_a::precedence_of,
+    eslint_parity::utils::ast_utils::precedence_of,
     rule::{Rule, TupleRuleConfig},
 };
 

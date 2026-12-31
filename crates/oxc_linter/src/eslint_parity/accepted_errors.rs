@@ -6,13 +6,13 @@
 use oxc_ast::{
     AstKind,
     ast::{
-        AccessorPropertyType, AssignmentTarget, ChainElement, Expression, FunctionType, Program,
-        PropertyDefinitionType,
+        AccessorPropertyType, ArrowFunctionExpression, AssignmentTarget, ChainElement, Expression,
+        FunctionType, ImportPhase, Program, PropertyDefinitionType,
     },
 };
 use oxc_ast_visit::Visit;
 use oxc_diagnostics::OxcDiagnostic;
-use oxc_span::GetSpan;
+use oxc_span::{GetSpan, Span};
 use oxc_syntax::{
     identifier::{is_identifier_part, is_white_space_single_line},
     line_terminator::is_line_terminator,
@@ -20,7 +20,7 @@ use oxc_syntax::{
 };
 
 /// Codes of TypeScript errors that typescript-eslint leaves to `tsc`.
-const CODES: [&str; 23] = [
+const CODES: [&str; 24] = [
     "1015",  // a parameter with a question mark and an initializer
     "1016",  // a required parameter after an optional one
     "1019",  // an index signature parameter with a question mark
@@ -44,6 +44,7 @@ const CODES: [&str; 23] = [
     "2390",  // a constructor without an implementation
     "2391",  // a function without an implementation
     "17000", // a JSX attribute with an empty expression
+    "8020",  // a JSDoc type outside of a comment
 ];
 
 /// Parts of messages that name such an error, for the ones without a code or with one that this list
@@ -186,6 +187,9 @@ const MESSAGES: &[&str] = &[
     "is mentioned twice in regular expression literal",
     "only allowed within async functions and at the top levels of modules",
     "Invalid regular expression",
+    "Keywords cannot contain escape characters",
+    "'default' modifier cannot be used here",
+    "Using declarations may not have binding patterns",
 ];
 
 /// Words that stand in front of a declaration or a member.
@@ -214,7 +218,7 @@ const MODIFIERS: [&str; 15] = [
 /// `no-dupe-class-members` and `no-redeclare` could never report in a TypeScript file. The linter
 /// asks for the errors of a file that the parser read to the end.
 pub fn is_accepted_by_typescript_eslint(errors: &[OxcDiagnostic], program: &Program) -> bool {
-    errors.iter().all(|error| is_listed(error) && !is_refused_here(error, program.source_text))
+    errors.iter().all(|error| is_listed(error) && !is_refused_here(error, program))
         && !has_refused_construct(program)
 }
 
@@ -237,7 +241,8 @@ fn is_listed(error: &OxcDiagnostic) -> bool {
 ///
 /// Some messages of Oxc cover places that the original treats two ways. The text around the error
 /// tells them apart. `is_accepted_by_typescript_eslint` calls it for each error.
-fn is_refused_here(error: &OxcDiagnostic, source: &str) -> bool {
+fn is_refused_here(error: &OxcDiagnostic, program: &Program) -> bool {
+    let source = program.source_text;
     let message = &*error.message;
     let Some(label) = error.labels.first() else { return false };
     let (start, end) = (label.offset() as usize, (label.offset() + label.len()) as usize);
@@ -252,6 +257,24 @@ fn is_refused_here(error: &OxcDiagnostic, source: &str) -> bool {
     }
     if message.contains("Decorators are not valid here") {
         return !starts_static_block(after);
+    }
+    if message.contains("'default' modifier cannot be used here") {
+        // Only `@d default class` is read. Oxc builds another tree for `export @d default class`
+        let mut words = before.split_whitespace().rev();
+        let has_decorator = words.next().is_some_and(|word| word.starts_with('@'));
+        return !(has_decorator
+            && words.next() != Some("export")
+            && first_word(after).0 == "class");
+    }
+    if message.contains("Using declarations may not have binding patterns") {
+        // Only `for (await using {} of x)` is read
+        return first_word(after).0 != "of";
+    }
+    if message.contains("Keywords cannot contain escape characters") {
+        let (Ok(start), Ok(end)) = (u32::try_from(start), u32::try_from(end)) else {
+            return true;
+        };
+        return !is_read_escape(program, Span::new(start, end));
     }
     if message.contains("Modifiers cannot appear here")
         || message.contains("Accessibility modifier already seen")
@@ -353,19 +376,113 @@ fn starts_static_block(mut text: &str) -> bool {
     }
 }
 
+/// Whether typescript-eslint reads the keyword with an escape at `keyword`.
+///
+/// It reads one in `new.target`, `import.meta`, `import type`, `import defer` and in a specifier
+/// with `type`, and no other. `is_refused_here` calls it.
+fn is_read_escape(program: &Program, keyword: Span) -> bool {
+    let mut finder = ReadEscape { source: program.source_text, keyword, is_found: false };
+    finder.visit_program(program);
+    finder.is_found
+}
+
+struct ReadEscape<'s> {
+    source: &'s str,
+    keyword: Span,
+    is_found: bool,
+}
+
+impl ReadEscape<'_> {
+    /// Whether the keyword is the word behind `import`.
+    fn is_behind_import(&self, declaration: Span) -> bool {
+        let behind =
+            &self.source[declaration.start as usize + "import".len()..declaration.end as usize];
+        let skipped = behind.len() - skip_trivia(behind).len();
+        self.keyword.start as usize == declaration.start as usize + "import".len() + skipped
+    }
+
+    /// Whether the keyword is `type` of a specifier, or the `as` or name behind it.
+    fn is_in_type_specifier(&self, specifier: Span) -> bool {
+        if !specifier.contains_inclusive(self.keyword) {
+            return false;
+        }
+        // `{ \u0074ype x }`: the escaped word is the modifier itself
+        if self.keyword.start == specifier.start {
+            return true;
+        }
+        let text = &self.source[specifier.start as usize..self.keyword.start as usize];
+        let (first, rest) = first_word(text);
+        let (second, rest) = first_word(rest);
+        // `type \u0061s x` and `type as \u0061s x`, but not `type x \u0061s y`
+        first == "type" && (second.is_empty() || second == "as" && skip_trivia(rest).is_empty())
+    }
+}
+
+impl<'a> Visit<'a> for ReadEscape<'_> {
+    fn enter_node(&mut self, kind: AstKind<'a>) {
+        self.is_found |= match kind {
+            // The name behind the `.` ends the expression
+            AstKind::ImportMeta(meta) => meta.span.end == self.keyword.end,
+            AstKind::NewTarget(meta) => meta.span.end == self.keyword.end,
+            AstKind::ImportDeclaration(declaration) => {
+                (declaration.import_kind.is_type() || declaration.phase == Some(ImportPhase::Defer))
+                    && self.is_behind_import(declaration.span)
+            }
+            AstKind::TSImportEqualsDeclaration(declaration) => {
+                declaration.import_kind.is_type() && self.is_behind_import(declaration.span)
+            }
+            AstKind::ImportSpecifier(specifier) => self.is_in_type_specifier(specifier.span),
+            AstKind::ExportSpecifier(specifier) => self.is_in_type_specifier(specifier.span),
+            _ => false,
+        };
+    }
+}
+
 /// Whether the file has a construct that typescript-estree refuses, and whose errors in Oxc name
 /// other places that it accepts as well.
 fn has_refused_construct(program: &Program) -> bool {
-    let mut finder = RefusedConstruct(false);
+    let mut finder = RefusedConstruct {
+        source: program.source_text,
+        is_found: false,
+        contexts: vec![],
+        type_names: 0,
+    };
     finder.visit_program(program);
-    finder.0
+    finder.is_found
 }
 
-struct RefusedConstruct(bool);
+struct RefusedConstruct<'s> {
+    source: &'s str,
+    is_found: bool,
+    /// Whether `await` and `yield` are keywords, for each function around the node.
+    contexts: Vec<(bool, bool)>,
+    /// How many type names are around the node. There `await` is a name in every function.
+    type_names: u32,
+}
 
-impl<'a> Visit<'a> for RefusedConstruct {
+impl RefusedConstruct<'_> {
+    /// Whether TypeScript takes `name` as a keyword here, so that it names nothing.
+    fn is_keyword(&self, name: &str) -> bool {
+        let (is_async, is_generator) = self.contexts.last().copied().unwrap_or_default();
+        name == "await" && is_async || name == "yield" && is_generator
+    }
+
+    /// Whether the arrow starts with `(await`, which TypeScript reads as `await` in parentheses.
+    fn starts_with_keyword(&self, arrow: &ArrowFunctionExpression) -> bool {
+        let Some(first) = arrow.params.items.first() else { return false };
+        let Some(name) = first.pattern.get_binding_identifier() else { return false };
+        if !self.is_keyword(&name.name) {
+            return false;
+        }
+        let head = skip_trivia(&self.source[arrow.span.start as usize..name.span.start as usize]);
+        let head = skip_trivia(head.strip_prefix("async").unwrap_or(head));
+        head.strip_prefix('(').is_some_and(|rest| skip_trivia(rest).is_empty())
+    }
+}
+
+impl<'a> Visit<'a> for RefusedConstruct<'_> {
     fn enter_node(&mut self, kind: AstKind<'a>) {
-        self.0 |= match kind {
+        self.is_found |= match kind {
             // Only the statement with `declare` itself counts, not one in a `declare namespace`
             AstKind::VariableDeclaration(declaration) if declaration.declare => {
                 declaration.declarations.iter().any(|declarator| {
@@ -404,7 +521,44 @@ impl<'a> Visit<'a> for RefusedConstruct {
                         if matches!(chain.expression, ChainElement::PrivateFieldExpression(_))
                 )
             }
+            // `(await) => 1` in an async function
+            AstKind::ArrowFunctionExpression(arrow) => self.starts_with_keyword(arrow),
+            // `async (a = await) => 1`
+            AstKind::IdentifierReference(reference) => {
+                reference.name == "await" && self.type_names == 0 && self.is_keyword("await")
+            }
+            // `type await = 1` in an async function
+            AstKind::TSTypeAliasDeclaration(declaration) => self.is_keyword(&declaration.id.name),
+            AstKind::TSInterfaceDeclaration(declaration) => self.is_keyword(&declaration.id.name),
+            AstKind::TSEnumDeclaration(declaration) => self.is_keyword(&declaration.id.name),
+            AstKind::TSImportEqualsDeclaration(declaration) => {
+                self.is_keyword(&declaration.id.name)
+            }
+            AstKind::TSNamespaceDeclaration(declaration) => self.is_keyword(&declaration.id.name),
             _ => false,
         };
+        match kind {
+            AstKind::Function(function) => {
+                self.contexts.push((function.r#async, function.generator));
+            }
+            AstKind::ArrowFunctionExpression(arrow) => self.contexts.push((arrow.r#async, false)),
+            AstKind::StaticBlock(_) => self.contexts.push((true, false)),
+            AstKind::PropertyDefinition(_) => self.contexts.push((false, false)),
+            AstKind::TSTypeReference(_) | AstKind::TSTypeQuery(_) => self.type_names += 1,
+            _ => {}
+        }
+    }
+
+    fn leave_node(&mut self, kind: AstKind<'a>) {
+        match kind {
+            AstKind::Function(_)
+            | AstKind::ArrowFunctionExpression(_)
+            | AstKind::StaticBlock(_)
+            | AstKind::PropertyDefinition(_) => {
+                self.contexts.pop();
+            }
+            AstKind::TSTypeReference(_) | AstKind::TSTypeQuery(_) => self.type_names -= 1,
+            _ => {}
+        }
     }
 }

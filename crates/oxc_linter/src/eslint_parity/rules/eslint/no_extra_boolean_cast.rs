@@ -9,15 +9,15 @@ use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_parser::Kind;
 use oxc_span::{GetSpan, Span};
-use oxc_syntax::operator::{BinaryOperator, LogicalOperator, UnaryOperator};
+use oxc_syntax::operator::{LogicalOperator, UnaryOperator};
 
 use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_b::is_global_reference,
+        ast_utils::{is_global_reference, precedence_of},
         eslint_tokens::{can_tokens_be_adjacent, is_parenthesised},
-        estree_nodes::parent,
+        estree_nodes::{parent, test_of},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -88,18 +88,6 @@ fn is_boolean_argument(node: AstKind, child: Span, ctx: &LintContext) -> bool {
         && is_boolean(callee, ctx)
 }
 
-/// The test of a statement or a `?:`, which converts its value to a boolean.
-fn test_of(node: AstKind<'_>) -> Option<&Expression<'_>> {
-    match node {
-        AstKind::IfStatement(statement) => Some(&statement.test),
-        AstKind::DoWhileStatement(statement) => Some(&statement.test),
-        AstKind::WhileStatement(statement) => Some(&statement.test),
-        AstKind::ConditionalExpression(expression) => Some(&expression.test),
-        AstKind::ForStatement(statement) => statement.test.as_ref(),
-        _ => None,
-    }
-}
-
 impl NoExtraBooleanCast {
     /// Whether the value of the node becomes a boolean, maybe after passing through more operators.
     fn is_in_flagged_context(&self, node: &AstNode, ctx: &LintContext) -> bool {
@@ -140,50 +128,6 @@ impl NoExtraBooleanCast {
     }
 }
 
-/// `astUtils.getPrecedence`.
-fn precedence(expression: &Expression) -> i32 {
-    match expression.without_parentheses() {
-        Expression::SequenceExpression(_) => 0,
-        Expression::AssignmentExpression(_)
-        | Expression::ArrowFunctionExpression(_)
-        | Expression::YieldExpression(_) => 1,
-        Expression::ConditionalExpression(_) => 3,
-        Expression::LogicalExpression(logical) => match logical.operator {
-            LogicalOperator::Or | LogicalOperator::Coalesce => 4,
-            LogicalOperator::And => 5,
-        },
-        Expression::BinaryExpression(binary) => binary_precedence(binary.operator),
-        Expression::PrivateInExpression(_) => 10,
-        Expression::UnaryExpression(_) | Expression::AwaitExpression(_) => 16,
-        Expression::UpdateExpression(_) => 17,
-        Expression::CallExpression(_)
-        | Expression::ChainExpression(_)
-        | Expression::ImportExpression(_) => 18,
-        Expression::NewExpression(_) => 19,
-        // ESLint's list of node types has no TypeScript, so those count as the loosest
-        Expression::TSAsExpression(_)
-        | Expression::TSSatisfiesExpression(_)
-        | Expression::TSTypeAssertion(_)
-        | Expression::TSNonNullExpression(_)
-        | Expression::TSInstantiationExpression(_) => -1,
-        _ => 20,
-    }
-}
-
-fn binary_precedence(operator: BinaryOperator) -> i32 {
-    match operator.as_str() {
-        "|" => 6,
-        "^" => 7,
-        "&" => 8,
-        "==" | "!=" | "===" | "!==" => 9,
-        "<" | "<=" | ">" | ">=" | "in" | "instanceof" => 10,
-        "<<" | ">>" | ">>>" => 11,
-        "+" | "-" => 12,
-        "*" | "/" | "%" => 13,
-        _ => 15,
-    }
-}
-
 /// `??` cannot stand next to `||` or `&&` without parentheses.
 fn mixes_with_coalesce(expression: &Expression, around: LogicalOperator) -> bool {
     matches!(
@@ -205,18 +149,19 @@ fn needs_parentheses(previous: &AstNode, replacement: &Expression, ctx: &LintCon
         return false;
     }
     let is_previous = |expression: &Expression| expression.without_parentheses().span() == span;
+    let precedence = precedence_of(AstKind::from_expression(replacement.without_parentheses()));
     match around.kind() {
         AstKind::CallExpression(_) | AstKind::NewExpression(_) => {
             matches!(replacement.without_parentheses(), Expression::SequenceExpression(_))
         }
         AstKind::ConditionalExpression(conditional) => {
             if is_previous(&conditional.test) {
-                precedence(replacement) <= 3
+                precedence <= 3
             } else {
-                precedence(replacement) < 1
+                precedence < 1
             }
         }
-        AstKind::UnaryExpression(_) => precedence(replacement) < 16,
+        AstKind::UnaryExpression(_) => precedence < 16,
         AstKind::LogicalExpression(logical) => {
             let around = match logical.operator {
                 LogicalOperator::Or | LogicalOperator::Coalesce => 4,
@@ -224,9 +169,9 @@ fn needs_parentheses(previous: &AstNode, replacement: &Expression, ctx: &LintCon
             };
             mixes_with_coalesce(replacement, logical.operator)
                 || if is_previous(&logical.left) {
-                    precedence(replacement) < around
+                    precedence < around
                 } else {
-                    precedence(replacement) <= around
+                    precedence <= around
                 }
         }
         _ => false,

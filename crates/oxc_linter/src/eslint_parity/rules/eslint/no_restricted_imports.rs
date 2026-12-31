@@ -9,7 +9,7 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         source_code::is_whitespace,
-        utils::typescript_extends_b::{ModuleUse, RestrictedImports, RestrictedImportsOptions},
+        utils::restricted_imports::{ModuleUse, RestrictedImports, RestrictedImportsOptions},
     },
     rule::Rule,
 };

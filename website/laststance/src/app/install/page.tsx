@@ -177,6 +177,17 @@ export default function InstallPage() {
               Put the option in the config file at the root of your project. It applies to every
               rule that has a version made to match ESLint. All other rules stay as they are.
             </p>
+            <p>The option also changes two things around the rules, as in ESLint:</p>
+            <ul>
+              <li>
+                <code>eslint-disable</code> comments hide exactly the reports that they hide in
+                ESLint.
+              </li>
+              <li>
+                Rules also run on TypeScript files with errors that only <code>tsc</code> reports,
+                for example two members with one name.
+              </li>
+            </ul>
 
             <Heading id="categories" />
             <p>
@@ -192,19 +203,26 @@ export default function InstallPage() {
 
             <Heading id="type-aware" />
             <p>
-              <a href={`${BASE_PATH}/?types=yes`}>Type-aware rules</a> read types from TypeScript,
-              so they need a second package and a <code>tsconfig.json</code>:
+              <a href={`${BASE_PATH}/?types=yes`}>Type-aware rules</a> read the types of your
+              project from its <code>tsconfig.json</code>. They only run with{" "}
+              <code>typeAware</code>. Set both options to get the versions that match
+              typescript-eslint:
+            </p>
+            <CodeBlock
+              code={`{\n  "options": { "typeAware": true, "eslintParity": true },\n  "rules": {\n    "typescript/no-floating-promises": "error"\n  }\n}`}
+              language="json"
+              title=".oxlintrc.json"
+              canCopy
+            />
+            <p>
+              The type checker for them is inside the package, so there is nothing else to install.
+              Without <code>eslintParity</code>, Oxlint runs its own versions, and those need a
+              second package:
             </p>
             <CodeBlock
               code="npm install --save-dev oxlint-tsgolint"
               language="sh"
               title="Terminal"
-              canCopy
-            />
-            <CodeBlock
-              code={`{\n  "options": { "typeAware": true },\n  "rules": {\n    "typescript/no-floating-promises": "error"\n  }\n}`}
-              language="json"
-              title=".oxlintrc.json"
               canCopy
             />
 

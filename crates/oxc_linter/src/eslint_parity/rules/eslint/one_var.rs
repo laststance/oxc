@@ -17,7 +17,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::estree_nodes::{identifier_name, parent},
+    eslint_parity::utils::estree_nodes::{identifier_name, parent, statements_of},
     fixer::RuleFix,
     rule::{DefaultRuleConfig, Rule},
 };
@@ -174,25 +174,13 @@ fn scope_of(node: &AstNode, kind: VariableDeclarationKind, ctx: &LintContext) ->
         .map_or_else(|| ctx.nodes().program().node_id(), AstNode::id)
 }
 
-/// The statements of the list that a node is in, for nodes whose ESTree `body` is a list.
-fn body_of(around: AstKind<'_>) -> &[Statement<'_>] {
-    match around {
-        AstKind::Program(program) => &program.body,
-        AstKind::BlockStatement(block) => &block.body,
-        AstKind::FunctionBody(body) => &body.statements,
-        AstKind::StaticBlock(block) => &block.body,
-        AstKind::TSModuleBlock(block) => &block.body,
-        _ => &[],
-    }
-}
-
 /// The declaration right before this one in the same list of statements.
 struct Previous<'c, 'a> {
     declaration: &'c VariableDeclaration<'a>,
 }
 
 fn previous_of<'c, 'a>(node: &AstNode<'a>, ctx: &'c LintContext<'a>) -> Option<Previous<'c, 'a>> {
-    let body = body_of(ctx.nodes().parent_kind(node.id()));
+    let body = statements_of(ctx.nodes().parent_kind(node.id())).unwrap_or_default();
     let start = node.span().start;
     let index = body.binary_search_by_key(&start, |statement| statement.span().start).ok()?;
     let Statement::VariableDeclaration(declaration) = body.get(index.checked_sub(1)?)? else {

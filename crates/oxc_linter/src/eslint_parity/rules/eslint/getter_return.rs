@@ -12,9 +12,11 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        ast_utils::{get_function_name_with_kind, get_static_property_name},
+        ast_utils::{
+            function_head_span, get_function_name_with_kind, get_static_property_name,
+            is_property_descriptor,
+        },
         code_path::{CodePathRule, CurrentPath, analyze_code_paths},
-        eslint_a::{function_head_span, is_property_descriptor},
         estree_nodes::{is_function, parent},
     },
     rule::{DefaultRuleConfig, Rule},

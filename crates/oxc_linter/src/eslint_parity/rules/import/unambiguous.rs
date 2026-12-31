@@ -4,6 +4,7 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
+        estree_nodes,
         import::{Original, program_span},
         import_export_map::is_module,
     },
@@ -51,7 +52,7 @@ impl Rule for Unambiguous {
 /// The body of the rule. `rules/import_x/unambiguous.rs` runs it too.
 pub fn check(ctx: &LintContext, original: Original) {
     let program = ctx.nodes().program();
-    if ctx.source_type().is_module() && !is_module(program) {
+    if estree_nodes::is_module(ctx) && !is_module(program) {
         ctx.diagnostic(
             OxcDiagnostic::warn("This module could be parsed as a valid script.")
                 .with_label(program_span(ctx, original)),

@@ -5,8 +5,11 @@ use oxc_span::GetSpan;
 use oxc_syntax::operator::{BinaryOperator, UnaryOperator};
 
 use crate::{
-    AstNode, context::LintContext, eslint_parity::utils::eslint_b::is_undeclared_variable,
-    fixer::RuleFixer, rule::Rule,
+    AstNode,
+    context::LintContext,
+    eslint_parity::utils::variables::{is_known_global, scope_of},
+    fixer::RuleFixer,
+    rule::Rule,
 };
 
 #[derive(Debug, Default, Clone)]
@@ -126,8 +129,7 @@ impl Rule for NoCompareNegZero {
 
 /// Whether `Object` means the built-in where the comparison is.
 fn is_builtin_object<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) -> bool {
-    let scopes = ctx.scope_manager();
-    is_undeclared_variable(ctx, scopes, scopes.scope_of(node.id(), ctx), "Object")
+    is_known_global("Object", scope_of(node.id(), ctx), ctx)
 }
 
 #[test]

@@ -1,22 +1,16 @@
 use schemars::JsonSchema;
 use serde::Deserialize;
 
-use oxc_ast::{
-    AstKind,
-    ast::{
-        ClassElement, MethodDefinitionKind, MethodDefinitionType, ObjectMethodKind,
-        ObjectPropertyKind, TSMethodSignatureKind, TSSignature,
-    },
-};
+use oxc_ast::AstKind;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_semantic::NodeId;
 
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_a::{
-        AccessorKey, accessor_key, accessor_name, function_head_span,
+    eslint_parity::utils::{
+        accessors::{Accessors, accessor_name, accessors_of},
+        ast_utils::function_head_span,
     },
     rule::{Rule, TupleRuleConfig},
 };
@@ -95,36 +89,9 @@ declare_oxc_lint!(
     short_description = "Require grouped accessor pairs in object literals and classes.",
 );
 
-/// One getter or setter in a list of members.
-struct Accessor<'a> {
-    /// Place among all members of the list.
-    index: usize,
-    is_getter: bool,
-    key: AccessorKey<'a>,
-    /// The function, or the signature in a type.
-    node: NodeId,
-}
-
-/// A key with its getters and setters, each with its place in the list.
-type Group<'a> = (AccessorKey<'a>, Vec<(usize, NodeId)>, Vec<(usize, NodeId)>);
-
-/// Reports the pairs of one list that are apart, or in the wrong order.
-fn check_list<'a>(
-    accessors: impl Iterator<Item = Accessor<'a>>,
-    order: Order,
-    ctx: &LintContext<'a>,
-) {
-    let mut groups: Vec<Group> = vec![];
-    for accessor in accessors {
-        let index = groups.iter().position(|group| group.0 == accessor.key).unwrap_or_else(|| {
-            groups.push((accessor.key, vec![], vec![]));
-            groups.len() - 1
-        });
-        let group = &mut groups[index];
-        if accessor.is_getter { &mut group.1 } else { &mut group.2 }
-            .push((accessor.index, accessor.node));
-    }
-    for (_, getters, setters) in groups {
+/// Reports the pairs of an object, a class or a type that are apart, or in the wrong order.
+fn check_accessors<'a>(node: &AstNode<'a>, order: Order, ctx: &LintContext<'a>) {
+    for Accessors { getters, setters } in accessors_of(node, ctx) {
         let ([getter], [setter]) = (getters.as_slice(), setters.as_slice()) else { continue };
         let (former, latter) =
             if getter.0 < setter.0 { (getter, setter) } else { (setter, getter) };
@@ -150,21 +117,6 @@ fn check_list<'a>(
     }
 }
 
-/// Checks the signatures of an interface or a type literal, with `enforceForTSTypes`.
-fn check_signatures<'a>(members: &[TSSignature<'a>], order: Order, ctx: &LintContext<'a>) {
-    let accessors = members.iter().enumerate().filter_map(|(index, member)| {
-        let TSSignature::TSMethodSignature(signature) = member else { return None };
-        let is_getter = match signature.kind {
-            TSMethodSignatureKind::Get => true,
-            TSMethodSignatureKind::Set => false,
-            TSMethodSignatureKind::Method => return None,
-        };
-        let node = signature.node_id();
-        Some(Accessor { index, is_getter, key: accessor_key(&signature.key, ctx), node })
-    });
-    check_list(accessors, order, ctx);
-}
-
 impl Rule for GroupedAccessorPairs {
     fn from_configuration(value: serde_json::Value) -> Result<Self, serde_json::Error> {
         serde_json::from_value::<TupleRuleConfig<Config>>(value)
@@ -175,52 +127,13 @@ impl Rule for GroupedAccessorPairs {
         let Config(order, options) = &*self.0;
         let order = order.unwrap_or_default();
         let checks_types = options.as_ref().is_some_and(|options| options.enforce_for_ts_types);
-        match node.kind() {
-            AstKind::ObjectExpression(object) => {
-                let accessors =
-                    object.properties.iter().enumerate().filter_map(|(index, property)| {
-                        let ObjectPropertyKind::MethodProperty(method) = property else {
-                            return None;
-                        };
-                        let is_getter = match method.kind {
-                            ObjectMethodKind::Get => true,
-                            ObjectMethodKind::Set => false,
-                            ObjectMethodKind::Method => return None,
-                        };
-                        let node = method.value.node_id();
-                        let key = accessor_key(&method.key, ctx);
-                        Some(Accessor { index, is_getter, key, node })
-                    });
-                check_list(accessors, order, ctx);
-            }
-            AstKind::ClassBody(body) => {
-                for is_static in [false, true] {
-                    let accessors = body.body.iter().enumerate().filter_map(|(index, element)| {
-                        let ClassElement::MethodDefinition(method) = element else { return None };
-                        if method.r#type != MethodDefinitionType::MethodDefinition
-                            || method.r#static != is_static
-                        {
-                            return None;
-                        }
-                        let is_getter = match method.kind {
-                            MethodDefinitionKind::Get => true,
-                            MethodDefinitionKind::Set => false,
-                            _ => return None,
-                        };
-                        let node = method.value.node_id();
-                        let key = accessor_key(&method.key, ctx);
-                        Some(Accessor { index, is_getter, key, node })
-                    });
-                    check_list(accessors, order, ctx);
-                }
-            }
-            AstKind::TSTypeLiteral(literal) if checks_types => {
-                check_signatures(&literal.members, order, ctx);
-            }
-            AstKind::TSInterfaceBody(body) if checks_types => {
-                check_signatures(&body.body, order, ctx);
-            }
-            _ => {}
+        let is_checked = match node.kind() {
+            AstKind::ObjectExpression(_) | AstKind::ClassBody(_) => true,
+            AstKind::TSTypeLiteral(_) | AstKind::TSInterfaceBody(_) => checks_types,
+            _ => false,
+        };
+        if is_checked {
+            check_accessors(node, order, ctx);
         }
     }
 }

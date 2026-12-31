@@ -19,8 +19,8 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
+        ast_utils::{is_property_descriptor, static_member_name},
         ecma_regex::EcmaRegex,
-        eslint_a::{is_property_descriptor, static_member_name},
         estree_nodes::parent,
         scope_manager::ecma_version,
     },

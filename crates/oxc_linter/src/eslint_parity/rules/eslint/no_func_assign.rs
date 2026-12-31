@@ -5,7 +5,7 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::{eslint_b::modifying_references, scope_manager::DefinitionKind},
+    eslint_parity::utils::{ast_utils::modifying_references, scope_manager::DefinitionKind},
     rule::Rule,
 };
 

@@ -55,6 +55,8 @@ pub struct ImportContext<'c, 'a> {
     file: &'c ImportFile<'a>,
     shared: &'c PerOriginal,
     has_reported_resolver: Cell<bool>,
+    /// Whether `find_from_linted_file` may look.
+    asks_linted_file: bool,
 }
 
 impl<'c, 'a> ImportContext<'c, 'a> {
@@ -84,7 +86,24 @@ impl<'c, 'a> ImportContext<'c, 'a> {
             file,
             shared,
             has_reported_resolver: Cell::new(false),
+            asks_linted_file: true,
         }
+    }
+
+    /// The same for facts about the whole project, which must not depend on the linted file.
+    pub fn for_project(&self) -> Self {
+        Self { has_reported_resolver: Cell::new(false), asks_linted_file: false, ..*self }
+    }
+
+    /// Looks for a package from the linted file, after the file that names it did not find it.
+    ///
+    /// The answer is different for each linted file. Oxlint lints several files at once, so nothing
+    /// that they share may keep it.
+    pub fn find_from_linted_file(&self, specifier: &str) -> Option<Arc<str>> {
+        if !self.asks_linted_file || !self.settings.resolvers.asks_linted_file(specifier) {
+            return None;
+        }
+        self.settings.resolve(specifier, self.path()).ok()?.path().map(Arc::from)
     }
 
     /// Absolute path of the linted file, which ESLint calls `physicalFilename`.
@@ -112,7 +131,7 @@ impl<'c, 'a> ImportContext<'c, 'a> {
         if let Some(known) = self.shared.resolved.borrow().get(specifier) {
             return self.report_resolver_error(known.clone());
         }
-        let resolved = self.settings.resolve(specifier, self.path(), self.path());
+        let resolved = self.settings.resolve(specifier, self.path());
         self.shared.resolved.borrow_mut().insert(specifier.to_string(), resolved.clone());
         self.report_resolver_error(resolved)
     }
@@ -214,12 +233,7 @@ impl ImportSettings {
     ///
     /// # Errors
     /// Returns the text of the error for a resolver that does not exist.
-    pub fn resolve(
-        &self,
-        specifier: &str,
-        file: &str,
-        linted_file: &str,
-    ) -> Result<Resolved, String> {
+    pub fn resolve(&self, specifier: &str, file: &str) -> Result<Resolved, String> {
         if self.core_modules.iter().any(|name| name == specifier) {
             return Ok(Resolved::Core);
         }
@@ -234,7 +248,7 @@ impl ImportSettings {
             let manifest = self.find_package_json(file);
             manifest.map_or_else(|| self.cwd.clone(), |it| node_path::dirname(&it).to_string())
         };
-        let found = self.resolvers.resolve(specifier, file, linted_file, &base_folder)?;
+        let found = self.resolvers.resolve(specifier, file, &base_folder)?;
         resolved.insert(key, (Instant::now(), found.clone()));
         Ok(found)
     }

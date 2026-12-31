@@ -1,0 +1,138 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+7:11-7:12 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+6:41-6:42 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+7:12-7:20 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+6:21-6:37 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+10:24-10:25 The computed key used here does not have a shared enum type with the expected enum 'Fruit'.
+8:5-8:6 The computed key used here does not have a shared enum type with the expected enum 'Fruit'.
+10:1-10:20 The value assigned here does not have a shared enum type with the expected enum 'Flags'.
+7:1-7:12 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+8:33-8:42 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+7:3-7:12 The value returned here does not have a shared enum type with the expected enum 'Fruit'.
+10:11-10:19 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+10:12-10:13 The argument passed here does not have a shared enum type with the expected enum 'Fruit'.
+8:16-8:17 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+11:3-11:40 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+8:7-8:73 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+7:11-7:12 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+7:3-7:12 The value returned here does not have a shared enum type with the expected enum 'Fruit'.
+10:17-10:25 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+7:26-7:27 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+7:29-7:30 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+7:7-7:49 The value assigned here does not have a shared enum type with the expected enum 'Flags'.
+8:15-8:23 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+10:13-10:23 The argument passed here does not have a shared enum type with the expected enum 'Fruit'.
+10:26-10:36 The argument passed here does not have a shared enum type with the expected enum 'Fruit'.
+10:38-10:39 The argument passed here does not have a shared enum type with the expected enum 'Fruit'.
+6:32-6:33 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+8:9-8:45 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+7:7-7:25 The value assigned here does not have a shared enum type with the expected enum 'Direction'.
+6:7-6:61 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+7:1-7:12 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+8:7-8:43 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+9:13-9:32 The argument passed here does not have a shared enum type with the expected enum 'Fruit'.
+7:22-7:23 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+11:3-11:13 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+8:12-8:18 The argument passed here does not have a shared enum type with the expected enum 'Fruit'.
+7:1-7:15 This mutation can produce a value outside of the expected enum 'Fruit'.
+7:3-7:12 The value returned here does not have a shared enum type with the expected enum 'Fruit'.
+7:3-7:10 This mutation can produce a value outside of the expected enum 'Fruit'.
+9:14-9:17 The computed key used here does not have a shared enum type with the expected enum 'Fruit'.
+7:12-7:13 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+6:15-6:25 The value asserted here does not have a shared enum type with the expected enum 'Fruit'.
+6:9-6:18 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+7:7-7:49 The value assigned here does not have a shared enum type with the expected enum 'Flags'.
+9:13-9:31 The argument passed here does not have a shared enum type with the expected enum 'Fruit'.
+10:27-10:35 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+8:33-8:38 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+17:3-17:14 The value returned here does not have a shared enum type with the expected enum 'Fruit'.
+19:3-19:25 The value returned here does not have a shared enum type with the expected enum 'Fruit'.
+8:7-8:8 The argument passed here does not have a shared enum type with the expected enum 'Fruit'.
+8:13-8:14 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+6:35-6:36 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+7:1-7:11 This mutation can produce a value outside of the expected enum 'Fruit'.
+7:10-7:16 The value asserted here does not have a shared enum type with the expected enum 'Fruit'.
+8:39-8:49 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+6:27-6:28 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+8:1-8:17 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+15:3-15:13 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+7:9-7:43 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+7:23-7:39 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+6:45-6:46 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+7:1-7:10 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+7:9-7:50 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+16:5-16:16 The computed key used here does not have a shared enum type with the expected enum 'Fruit', 'Vegetable'.
+11:3-11:13 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+6:29-6:30 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+6:7-6:23 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+10:7-10:41 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+7:7-7:30 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+8:7-8:44 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+8:1-8:25 The value assigned here does not have a shared enum type with the expected enum 'Flags'.
+8:14-8:15 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+8:18-8:19 The argument passed here does not have a shared enum type with the expected enum 'Fruit'.
+8:33-8:34 The argument passed here does not have a shared enum type with the expected enum 'Fruit'.
+10:13-10:25 The argument passed here does not have a shared enum type with the expected enum 'Fruit'.
+8:7-8:18 The computed key used here does not have a shared enum type with the expected enum 'Vegetable'.
+7:3-7:20 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+6:15-6:23 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+8:5-8:6 The computed key used here does not have a shared enum type with the expected enum 'Fruit'.
+7:1-7:12 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+7:20-7:28 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+7:9-7:21 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+8:7-8:59 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+7:3-7:29 The value returned here does not have a shared enum type with the expected enum 'Fruit'.
+11:3-11:13 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+8:12-8:13 The argument passed here does not have a shared enum type with the expected enum 'Fruit'.
+8:20-8:31 The value assigned here does not have a shared enum type with the expected enum 'Vegetable'.
+12:24-12:25 The computed key used here does not have a shared enum type with the expected enum 'Fruit'.
+8:7-8:53 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+8:12-8:13 The argument passed here does not have a shared enum type with the expected enum 'Fruit'.
+7:11-7:12 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+7:12-7:20 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+11:3-11:20 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+7:1-7:8 This mutation can produce a value outside of the expected enum 'Fruit'.
+18:7-18:40 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+6:39-6:50 The value returned here does not have a shared enum type with the expected enum 'Vegetable'.
+7:3-7:12 The value returned here does not have a shared enum type with the expected enum 'Fruit'.
+8:7-8:51 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+15:18-15:19 The argument passed here does not have a shared enum type with the expected enum 'Fruit'.
+8:1-8:11 The value assigned here does not have a shared enum type with the expected enum 'Flags'.
+11:3-11:13 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+11:3-11:22 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+7:7-7:35 The value assigned here does not have a shared enum type with the expected enum 'Flags'.
+7:7-7:30 The value assigned here does not have a shared enum type with the expected enum 'Flags'.
+8:15-8:23 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+8:26-8:38 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+6:41-6:42 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+6:51-6:59 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+7:3-7:29 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+9:7-9:59 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+8:7-8:25 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+8:7-8:32 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+8:24-8:25 The argument passed here does not have a shared enum type with the expected enum 'Fruit'.
+6:33-6:41 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+6:15-6:23 The value asserted here does not have a shared enum type with the expected enum 'Fruit'.
+10:9-10:10 The argument passed here does not have a shared enum type with the expected enum 'Fruit'.
+6:49-6:53 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+6:55-6:69 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+7:7-7:55 The value assigned here does not have a shared enum type with the expected enum 'Flags'.
+6:7-6:41 The value assigned here does not have a shared enum type with the expected enum 'Vegetable'.
+8:15-8:16 The computed key used here does not have a shared enum type with the expected enum 'Fruit'.
+7:9-7:48 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+6:39-6:47 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+6:7-6:43 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+10:7-10:35 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+8:7-8:30 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+7:12-7:20 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+16:5-16:6 The computed key used here does not have a shared enum type with the expected enum 'Fruit', 'Vegetable'.
+8:16-8:17 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+8:25-8:33 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+10:14-10:17 The computed key used here does not have a shared enum type with the expected enum 'Fruit'.
+8:1-8:11 The value assigned here does not have a shared enum type with the expected enum 'Flags'.
+8:7-8:51 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+7:16-7:24 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+8:12-8:20 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
+8:12-8:29 The argument passed here does not have a shared enum type with the expected enum 'Fruit'.
