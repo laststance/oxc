@@ -7,6 +7,7 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { globSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { availableParallelism } from "node:os";
 import { basename, dirname, join, relative } from "node:path";
 import { transformSync } from "@babel/core";
@@ -17,6 +18,8 @@ import { loadRules } from "./original-rules.mjs";
 const ROOT = import.meta.dirname;
 const ORIGINALS = JSON.parse(readFileSync(join(ROOT, "originals.json"), "utf8"));
 const only = process.argv.slice(2);
+/** Babel would look for the name from the folder that the script runs in. */
+const FLOW = createRequire(import.meta.url).resolve("@babel/preset-flow");
 const BUNDLES = join(ROOT, "out/bundles");
 mkdirSync(join(ROOT, "out/cases"), { recursive: true });
 
@@ -74,7 +77,7 @@ async function bundleTest(file, outfile, workspacePackages, placeOf) {
             const tail = [["__dirname", dir], ["__filename", own]].filter(([name]) => contents.includes(name) && !declares(name)).map(([name, value]) => `var ${name} = ${value};`).join("");
             // esbuild cannot read Flow types, so Babel removes them first
             if (/\.js$/.test(args.path) && /@flow|import type |import \{ type /.test(contents)) {
-              contents = transformSync(contents, { filename: args.path, babelrc: false, configFile: false, presets: ["@babel/preset-flow"], parserOpts: { plugins: ["jsx", ["flow", { all: true }]] } }).code;
+              contents = transformSync(contents, { filename: args.path, babelrc: false, configFile: false, presets: [FLOW], parserOpts: { plugins: ["jsx", ["flow", { all: true }]] } }).code;
             }
             const extension = args.path.match(/\.[cm]?([jt]sx?)$/)[1];
             return { contents: tail + contents, loader: extension === "js" ? "jsx" : extension, resolveDir: dirname(args.path) };
