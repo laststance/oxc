@@ -1,0 +1,58 @@
+{"input":{"text":""},"want":"NaN NaN\n"}
+{"input":{"text":" "},"want":"NaN NaN\n"}
+{"input":{"text":"0"},"want":"0 0\n"}
+{"input":{"text":"-0"},"want":"-0 -0\n"}
+{"input":{"text":"+0"},"want":"0 0\n"}
+{"input":{"text":"12"},"want":"12 12\n"}
+{"input":{"text":"-12"},"want":"-12 -12\n"}
+{"input":{"text":"+12"},"want":"12 12\n"}
+{"input":{"text":"+-12"},"want":"NaN NaN\n"}
+{"input":{"text":"--1"},"want":"NaN NaN\n"}
+{"input":{"text":"12px"},"want":"12 12\n"}
+{"input":{"text":"0x1F"},"want":"31 0\n"}
+{"input":{"text":"0X1f"},"want":"31 0\n"}
+{"input":{"text":"-0x1F"},"want":"-31 -0\n"}
+{"input":{"text":"0x"},"want":"NaN 0\n"}
+{"input":{"text":"0xg"},"want":"NaN 0\n"}
+{"input":{"text":"0b11"},"want":"0 0\n"}
+{"input":{"text":"1.5"},"want":"1 1.5\n"}
+{"input":{"text":"-1.5e3"},"want":"-1 -1500\n"}
+{"input":{"text":"1e"},"want":"1 1\n"}
+{"input":{"number":"-57.555555","method":"toPrecision","argument":"6"},"want":"-57.5556\n"}
+{"input":{"number":"-3.505","method":"toString","argument":"20"},"want":"-3.a2\n"}
+{"input":{"text":"-0b58EDF4Efg29cd8e-0","radix":36},"want":"-2.463950585536036e+24 -0\n"}
+{"input":{"literal":"0.000893534594199851"},"want":"false\n"}
+{"input":{"literal":"0X3C530239cfEdfE7c"},"want":"true\n"}
+{"input":{"number":"0.5","method":"toFixed"},"want":"1\n"}
+{"input":{"number":"0","method":"toExponential","argument":"3"},"want":"0.000e+0\n"}
+{"input":{"literal":"0x3FFFFFFFFFFFFE"},"want":"false\n"}
+{"input":{"number":"0.5","method":"toPrecision","argument":"1"},"want":"0.5\n"}
+{"input":{"literal":"9007199254740993"},"want":"true\n"}
+{"input":{"number":"1e20","method":"toString","argument":"36"},"want":"l3r41ifs0p800\n"}
+{"input":{"number":"1.5","method":"toString","argument":"23"},"want":"1.bbbbbbbbbbbc\n"}
+{"input":{"number":"0","method":"toString","argument":"2"},"want":"0\n"}
+{"input":{"number":"1e-7","method":"toFixed","argument":"11"},"want":"0.00000010000\n"}
+{"input":{"number":"0.5","method":"toString","argument":"2"},"want":"0.1\n"}
+{"input":{"number":"9.5","method":"toPrecision","argument":"1"},"want":"1e+1\n"}
+{"input":{"literal":"0b00110111000110"},"want":"false\n"}
+{"input":{"number":"-1.5","method":"toString","argument":"17"},"want":"-1.8888888888888\n"}
+{"input":{"literal":"0o100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"},"want":"false\n"}
+{"input":{"literal":"1.000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"},"want":"false\n"}
+{"input":{"text":"z","radix":36},"want":"35 NaN\n"}
+{"input":{"literal":"6.91060e+329"},"want":"true\n"}
+{"input":{"number":"0","method":"toFixed"},"want":"0\n"}
+{"input":{"literal":"0000005000300406"},"want":"false\n"}
+{"input":{"number":"0","method":"toPrecision"},"want":"0\n"}
+{"input":{"number":"NaN","method":"toFixed"},"want":"NaN\n"}
+{"input":{"literal":"0x10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"},"want":"true\n"}
+{"input":{"number":"1e-7","method":"toString"},"want":"1e-7\n"}
+{"input":{"number":"78","method":"toExponential"},"want":"7.8e+1\n"}
+{"input":{"number":"1","method":"toString","argument":"2"},"want":"1\n"}
+{"input":{"number":"45","method":"toString","argument":"36"},"want":"19\n"}
+{"input":{"number":"Infinity","method":"toExponential"},"want":"Infinity\n"}
+{"input":{"number":"1e-7","method":"toPrecision","argument":"1"},"want":"1e-7\n"}
+{"input":{"number":"-72.53682","method":"toString","argument":"3"},"want":"-2200.11211110002001102022010220121\n"}
+{"input":{"number":"0.49999999999999994","method":"toString","argument":"2"},"want":"0.011111111111111111111111111111111111111111111111111111\n"}
+{"input":{"number":"5e-324","method":"toString","argument":"36"},"want":"0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003\n"}
+{"input":{"number":"0.5555555555555555","method":"toString","argument":"3"},"want":"0.12\n"}
+{"input":{"text":"2000000000000100001","radix":16},"want":"9.444732965739293e+21 2000000000000100000\n"}

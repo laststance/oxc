@@ -30,9 +30,29 @@ pub fn parse_int(string: &str, mut radix: i32) -> f64 {
     if end == 0 {
         return f64::NAN;
     }
+    let digits = &string[..end];
+    if radix != 10 && !radix.is_power_of_two() {
+        return sign * add_up_digits(digits.trim_start_matches('0'), radix);
+    }
     // Through a `BigInt`, because adding up digits rounds more than once
-    let number = BigInt::parse_bytes(&string.as_bytes()[..end], radix).unwrap_or_default();
+    let number = BigInt::parse_bytes(digits.as_bytes(), radix).unwrap_or_default();
     sign * number.to_string().parse::<f64>().unwrap_or(f64::NAN)
+}
+
+/// The value of digits, as V8 adds them up: in parts below 32 bits, with a rounding after each part.
+#[expect(clippy::suboptimal_flops, reason = "V8 rounds after each step")]
+fn add_up_digits(digits: &str, radix: u32) -> f64 {
+    let mut number = 0.0;
+    let (mut part, mut scale) = (0, 1);
+    for digit in digits.chars().filter_map(|char| char.to_digit(radix)) {
+        if scale * radix > u32::MAX / 36 {
+            number = number * f64::from(scale) + f64::from(part);
+            (part, scale) = (0, 1);
+        }
+        part = part * radix + digit;
+        scale *= radix;
+    }
+    number * f64::from(scale) + f64::from(part)
 }
 
 /// `parseFloat`.
@@ -56,10 +76,6 @@ pub fn format_number(method: &str, number: f64, argument: &Value) -> Evaluation<
     if method == "toString" {
         return match if is_missing { 10 } else { places } {
             10 => Ok(number.to_js_string()),
-            // V8 fills up the digits that such a number is not exact enough for in its own way
-            2..=36 if (9_007_199_254_740_992.0..f64::INFINITY).contains(&number.abs()) => {
-                Err(Stop::Unknown)
-            }
             radix @ 2..=36 => Ok(in_radix(number, u32::try_from(radix).unwrap_or(10))),
             _ => Err(Stop::Throws),
         };
@@ -122,7 +138,6 @@ fn rounded_digits(number: f64, count: impl Fn(i32) -> usize) -> (String, i32) {
     if digits.as_bytes()[count] >= b'5' {
         // Only the digits before a run of nines stay
         let stay = kept.trim_end_matches('9').len();
-        let zeros = "0".repeat(count - stay);
         kept.truncate(stay);
         if let Some(last) = kept.pop() {
             kept.push(char::from_u32(u32::from(last) + 1).unwrap_or(last));
@@ -130,9 +145,9 @@ fn rounded_digits(number: f64, count: impl Fn(i32) -> usize) -> (String, i32) {
             kept.push('1');
             exponent += 1;
         }
-        kept.push_str(&zeros);
+        kept.push_str(&"0".repeat(count));
     }
-    // One more digit after `99` became `100`. `toFixed` adds the zero itself.
+    // One digit stays when `0.6` becomes `1`
     kept.truncate(count.max(1));
     (kept, exponent)
 }
@@ -203,29 +218,19 @@ fn fixed(number: f64, places: usize) -> String {
         return if places == 0 { "0".to_string() } else { format!("0.{}", "0".repeat(places)) };
     }
     let wide = i32::try_from(places).unwrap_or(0) + 1;
-    let mut is_too_small = false;
     // A number such as 0.001 has no digit before that place
     let (digits, exponent) = if format!("{number:e}")
         .split_once('e')
         .and_then(|(_, exponent)| exponent.parse::<i32>().ok())
         .is_some_and(|exponent| exponent + wide < 0)
     {
-        is_too_small = true;
         (String::new(), 0)
     } else {
         rounded_digits(number, |exponent| usize::try_from(exponent + wide).unwrap_or(0))
     };
-    let is_zero = is_too_small || (exponent + wide <= 0);
-    let mut all = String::new();
-    if is_zero {
-        all.push('0');
-    } else if exponent < 0 {
-        all.push_str(&"0".repeat(usize::try_from(-exponent).unwrap_or(0)));
-        all.push_str(&digits);
-    } else {
-        all.push_str(&digits);
-    }
-    let whole = if is_zero { 1 } else { usize::try_from(exponent.max(0)).unwrap_or(0) + 1 };
+    let mut all = "0".repeat(usize::try_from(-exponent).unwrap_or(0));
+    all.push_str(&digits);
+    let whole = usize::try_from(exponent).unwrap_or(0) + 1;
     while all.len() < whole + places {
         all.push('0');
     }
@@ -267,15 +272,13 @@ fn in_radix(number: f64, radix: u32) -> String {
             #[expect(clippy::float_cmp, reason = "V8 rounds a half to even")]
             let is_up = fraction > 0.5 || (fraction == 0.5 && place % 2 == 1);
             if is_up && fraction + delta > 1.0 {
-                // Round up, which can go on to the place before
+                // Round up, which can go on to the place before. It never reaches the whole part, because
+                // the fraction starts too far from 1 for that
                 while let Some(place) = places.pop() {
                     if place + 1 < radix {
                         places.push(place + 1);
                         break;
                     }
-                }
-                if places.is_empty() {
-                    whole += 1.0;
                 }
                 break;
             }
@@ -285,6 +288,11 @@ fn in_radix(number: f64, radix: u32) -> String {
         }
     }
     let mut reversed = String::new();
+    // Zeros stand for the digits that such a number is not exact enough for
+    while whole / base >= 9_007_199_254_740_992.0 {
+        whole /= base;
+        reversed.push('0');
+    }
     loop {
         let rest = whole % base;
         #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "below 36")]
@@ -301,4 +309,9 @@ fn in_radix(number: f64, radix: u32) -> String {
         text.extend(places.into_iter().map(digit));
     }
     text
+}
+
+#[test]
+fn test() {
+    crate::eslint_parity::port_cases::test("js_number");
 }
