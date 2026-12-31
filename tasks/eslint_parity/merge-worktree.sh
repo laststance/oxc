@@ -48,6 +48,8 @@ for file in counterexamples/*.jsonl; do
 done
 node write-cases.mjs
 node compare.mjs --check | tail -12
+# The docs must not name a difference that is gone
+node check-not-supported.mjs 2>/dev/null | tail -20
 # The site does not deploy when a rule has no page
 node rule-data.mjs | tail -1
 cd ../..

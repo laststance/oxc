@@ -60,14 +60,23 @@ function applyFix(code, { range: [start, end], text }) {
   return (removesBom ? "" : bom) + body.slice(0, Math.max(0, start)) + text + body.slice(Math.max(0, end));
 }
 
+/** The text of the last file and where its lines start. A large file can have ten thousand reports. */
+let lines;
+function linesOf(code) {
+  if (lines?.code === code) return lines;
+  const text = code.replace(/^\uFEFF/u, "");
+  const starts = [0, ...Array.from(text.matchAll(/\r\n|[\r\n\u2028\u2029]/gu), (found) => found.index + found[0].length)];
+  lines = { code, text, starts };
+  return lines;
+}
+
 /**
  * Names an end that a byte span cannot name by the position it stands for. A few rules end a report
  * at column 0, which is the line break before that line, or on a line behind the last one, which is
  * the end of the file.
  */
 export function realEnd(code, { endLine, endColumn }) {
-  const text = code.replace(/^\uFEFF/u, "");
-  const starts = [0, ...Array.from(text.matchAll(/\r\n|[\r\n\u2028\u2029]/gu), (found) => found.index + found[0].length)];
+  const { text, starts } = linesOf(code);
   if (endLine > starts.length) return { endLine: starts.length, endColumn: text.length - starts.at(-1) + 1 };
   if (endLine === 0) return { endLine: 1, endColumn: 1 };
   // ESLint counts columns from 1 in a report, so 0 is one left of the line
