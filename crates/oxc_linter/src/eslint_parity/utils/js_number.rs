@@ -189,7 +189,7 @@ fn loses_digits(raw: &str, value: f64) -> bool {
     if significant.is_empty() {
         return false;
     }
-    if value == 0.0 || !value.is_finite() || significant.len() > 100 {
+    if !value.is_finite() || significant.len() > 100 {
         return true;
     }
     let magnitude = i64::try_from(whole.len()).unwrap_or(0) - i64::try_from(zeros).unwrap_or(0) - 1;

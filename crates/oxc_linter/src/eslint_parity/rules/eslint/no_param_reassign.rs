@@ -110,7 +110,8 @@ fn is_modifying_property(identifier: NodeId, ctx: &LintContext) -> bool {
             }
             // Not `({ [foo]: a } = bar)`
             AstKind::ObjectProperty(it) if is_key(&it.key, child) => return false,
-            AstKind::ObjectMethodProperty(it) if is_key(&it.key, child) => return false,
+            // Its value is a function, which ends the search. So this comes from the key
+            AstKind::ObjectMethodProperty(_) => return false,
             AstKind::AssignmentTargetPropertyProperty(it) if is_key(&it.name, child) => {
                 return false;
             }
