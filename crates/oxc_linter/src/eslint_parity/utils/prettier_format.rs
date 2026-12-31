@@ -109,6 +109,9 @@ impl FormatSettings {
             bracket_same_line: flag(options, "bracketSameLine")? == Some(true)
                 || flag(options, "jsxBracketSameLine")? == Some(true),
             single_attribute_per_line: flag(options, "singleAttributePerLine")? == Some(true),
+            // The style of Prettier 3.9 and later. Oxfmt stays with the one of 3.8
+            union_on_next_line: true,
+            prettier_exceptions: true,
             ..JsFormatOptions::default()
         };
         if flag(options, "semi")? == Some(false) {

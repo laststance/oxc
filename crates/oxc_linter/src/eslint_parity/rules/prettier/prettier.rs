@@ -64,9 +64,8 @@ declare_oxc_lint!(
     /// checking its format. To check everything but the work of the plugins, leave them out with
     /// `["error", { "plugins": [] }, { "fileInfoOptions": { "plugins": [] } }]`.
     ///
-    /// The result is the one of Prettier 3.8 where a union type does not fit on its line, which
-    /// Prettier 3.9 and later break in another way. Long comma expressions and some code with comments
-    /// in unusual places also differ from Prettier.
+    /// The result is the one of Prettier 3.9 and later. Some code with comments in unusual places and
+    /// some templates with CSS or HTML inside differ from it.
     ///
     /// ### Examples
     ///
