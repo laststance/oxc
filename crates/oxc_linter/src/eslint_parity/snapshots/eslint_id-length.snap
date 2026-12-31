@@ -219,6 +219,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:2-1:4 Identifier name '𐌘' is too short (< 2).
 1:13-1:20 Identifier name 'abcdefg' is too long (> 3).
 1:5-1:8 Identifier name '葛󠄀' is too short (< 2).
+1:56-1:59 Identifier name 'foo' is too short (< 9).
 1:10-1:11 Identifier name 'a' is too short (< 2).
 1:17-1:25 Identifier name 'longName' is too long (> 5).
 1:14-1:15 Identifier name 'a' is too short (< 2).

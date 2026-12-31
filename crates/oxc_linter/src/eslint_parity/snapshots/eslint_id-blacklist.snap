@@ -64,6 +64,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:12-1:23 Identifier 'a' is restricted.
 1:10-1:13 Identifier 'foo' is restricted.
 1:32-1:38 Identifier 'myDate' is restricted.
+1:10-1:11 Identifier 'b' is restricted.
 1:1-1:4 Identifier 'foo' is restricted.
 1:11-1:14 Identifier 'bar' is restricted.
 1:5-1:8 Identifier 'foo' is restricted.

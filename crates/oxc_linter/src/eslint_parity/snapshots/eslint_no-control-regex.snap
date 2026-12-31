@@ -13,6 +13,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:8-1:23 Unexpected control character(s) in regular expression: \x1f.
 1:13-1:34 Unexpected control character(s) in regular expression: \x1f.
 1:8-1:23 Unexpected control character(s) in regular expression: \x1f.
+1:8-1:20 Unexpected control character(s) in regular expression: \x1f.
 1:8-1:22 Unexpected control character(s) in regular expression: \x1f.
 1:5-1:18 Unexpected control character(s) in regular expression: \x01, \x03, \x04.
 1:31-1:34 Unexpected control character(s) in regular expression: \x05.
@@ -42,6 +43,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:368-1:375 Unexpected control character(s) in regular expression: \x07.
 1:385-1:392 Unexpected control character(s) in regular expression: \x08.
 1:8-1:33 Unexpected control character(s) in regular expression: \x1f, \x01.
+1:8-1:25 Unexpected control character(s) in regular expression: \x1f.
 1:8-1:34 Unexpected control character(s) in regular expression: \x01, \x01.
 1:49-1:71 Unexpected control character(s) in regular expression: \x01.
 1:86-1:105 Unexpected control character(s) in regular expression: \x01.

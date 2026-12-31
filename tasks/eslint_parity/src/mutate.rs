@@ -90,7 +90,7 @@ fn text(text: &str) -> Piece {
 }
 
 fn is_on(mutant: usize) -> String {
-    format!("crate::eslint_parity::mutant::is_on({mutant})")
+    format!("oxc_type_aware::mutant::is_on({mutant})")
 }
 
 /// `a && let Some(b) = c` only stands in a condition, so no other operator can replace this one.
@@ -606,13 +606,15 @@ fn main() {
             .collect();
         files.insert(file.to_string(), places.into());
     }
-    let module = root.join("crates/oxc_linter/src/eslint_parity");
+    // `oxc_linter` also depends on this crate, so one switch serves the mutants of both
+    let module = root.join("crates/oxc_type_aware/src");
     let count = format!("\nconst MUTANTS: usize = {};\n", mutants.len());
     fs::write(module.join("mutant.rs"), format!("{SWITCH}{count}")).unwrap();
-    let list = module.join("mod.rs");
+    let list = module.join("lib.rs");
     let text = read(&list.to_string_lossy());
     if !text.contains("mod mutant;") {
-        fs::write(&list, format!("{text}\npub mod mutant;\n")).unwrap();
+        let switch = "extern crate self as oxc_type_aware;\npub mod mutant;\n";
+        fs::write(&list, format!("{text}\n{switch}")).unwrap();
     }
     // The ones without a place are left for `cargo mutants` itself
     let left: Vec<usize> = (1..=mutants.len())

@@ -90,17 +90,16 @@ impl<'a> Checker<'_, 'a> {
     }
 
     /// Whether `onlyDeclarations` and calls let the name be reported.
-    fn should_report(&self, parent_of_name: &NameParent, name: &str) -> bool {
+    fn should_report(&self, parent_of_name: &NameParent) -> bool {
         (!self.options.only_declarations
             || matches!(
                 parent_of_name,
                 NameParent::FunctionDeclaration | NameParent::VariableDeclarator { .. }
             ))
             && !matches!(parent_of_name, NameParent::CallOrNew)
-            && self.is_invalid(name)
     }
 
-    /// Whether the identifier in this place gets reported.
+    /// Whether an identifier that does not match the pattern gets reported in this place.
     fn check(&self, node: &AstNode<'a>, place: &NamePlace<'_, 'a>, name: &str) -> bool {
         if place.is_reference && is_global_name(name, node.id(), self.ctx) {
             return false;
@@ -111,33 +110,31 @@ impl<'a> Checker<'_, 'a> {
         match &place.parent {
             NameParent::Member { member, .. } => self.check_member(member, name),
             NameParent::LiteralProperty { is_key: true, is_computed: false, .. } => {
-                self.options.properties && self.is_invalid(name)
+                self.options.properties
             }
             NameParent::PatternProperty(property) => {
                 let mut is_reported = !self.options.ignore_destructuring
                     && property.is_shorthand
-                    && property.has_default
-                    && self.is_invalid(name);
+                    && property.has_default;
                 let is_same = property.key_name == property.value_name;
                 if !is_same && property.is_key {
                     return is_reported;
                 }
                 is_reported |= property.value_name.is_some()
-                    && self.is_invalid(name)
                     && !(is_same && self.options.ignore_destructuring);
-                is_reported || self.check_value(node, place, property.is_computed, name)
+                is_reported || self.check_value(node, place, property.is_computed)
             }
             NameParent::LiteralProperty { is_computed, .. } => {
-                self.check_value(node, place, *is_computed, name)
+                self.check_value(node, place, *is_computed)
             }
             NameParent::AssignmentPattern { is_left } => {
                 // The right side is never checked
-                *is_left && self.check_value(node, place, false, name)
+                *is_left && self.check_value(node, place, false)
             }
-            NameParent::ImportSpecifier { local, .. } => *local == name && self.is_invalid(name),
-            NameParent::ImportBinding => self.is_invalid(name),
-            NameParent::PropertyDefinition => self.options.class_fields && self.is_invalid(name),
-            parent_of_name => self.should_report(parent_of_name, name),
+            NameParent::ImportSpecifier { local, .. } => *local == name,
+            NameParent::ImportBinding => true,
+            NameParent::PropertyDefinition => self.options.class_fields,
+            parent_of_name => self.should_report(parent_of_name),
         }
     }
 
@@ -147,19 +144,18 @@ impl<'a> Checker<'_, 'a> {
         node: &AstNode<'a>,
         place: &NamePlace<'_, 'a>,
         is_computed: bool,
-        name: &str,
     ) -> bool {
         if (!self.options.properties && !is_computed)
             || (self.options.ignore_destructuring && self.is_in_object_pattern(node))
         {
             return false;
         }
-        self.should_report(&place.parent, name)
+        self.should_report(&place.parent)
     }
 
     /// Whether the object or property name of a member expression gets reported.
     fn check_member(&self, member: &AstNode<'a>, name: &str) -> bool {
-        if !self.options.properties || !self.is_invalid(name) {
+        if !self.options.properties {
             return false;
         }
         // `a` in `a.b`, and also a property of the same name as its object

@@ -61,7 +61,7 @@ pub fn is_import_attribute_key(node: &AstNode, ctx: &LintContext) -> bool {
     let around = parent(node.id(), ctx);
     let key = match around.kind() {
         AstKind::ImportAttribute(attribute) => return attribute.key.span() == node.span(),
-        // Both nodes of a shorthand have this span
+        // Both nodes of a shorthand stand at the same place
         AstKind::ObjectProperty(property) if key_span(&property.key) == node.span() => {
             &property.key
         }
@@ -82,6 +82,7 @@ fn is_key_of_options(property: &AstNode, key: &PropertyKey, ctx: &LintContext) -
         AstKind::ImportExpression(import) => {
             import.options.as_ref().is_some_and(|options| is_expression(options, object.id()))
         }
+        // The next round leaves if the object is part of a computed key
         AstKind::ObjectProperty(outer) => is_key_of_options(around, &outer.key, ctx),
         _ => false,
     }
@@ -224,14 +225,17 @@ pub fn name_places<'c, 'a>(
         AstKind::VariableDeclarator(declarator) => {
             one(NameParent::VariableDeclarator { is_id: declarator.id.span().start == span.start })
         }
-        AstKind::BindingProperty(property) => one(NameParent::PatternProperty(PatternProperty {
-            is_key: key_span(&property.key) == span,
-            is_shorthand: property.shorthand,
-            has_default: matches!(property.value, BindingPattern::AssignmentPattern(_)),
-            is_computed: is_computed_key(&property.key),
-            key_name: key_identifier_name(&property.key),
-            value_name: pattern_value_name(&property.value),
-        })),
+        AstKind::BindingProperty(property) => {
+            // A shorthand has a key node and a value node at the same place
+            one(NameParent::PatternProperty(PatternProperty {
+                is_key: !matches!(node.kind(), AstKind::BindingIdentifier(_)),
+                is_shorthand: property.shorthand,
+                has_default: matches!(property.value, BindingPattern::AssignmentPattern(_)),
+                is_computed: is_computed_key(&property.key),
+                key_name: key_identifier_name(&property.key),
+                value_name: pattern_value_name(&property.value),
+            }))
+        }
         AstKind::AssignmentTargetPropertyProperty(property) => {
             let value_name = match &property.binding {
                 AssignmentTargetMaybeDefault::AssignmentTargetIdentifier(id) => {
@@ -278,7 +282,7 @@ pub fn name_places<'c, 'a>(
             ])
         }
         AstKind::ObjectProperty(property) => one(NameParent::LiteralProperty {
-            is_key: key_span(&property.key) == span,
+            is_key: !is_reference,
             is_computed: is_computed_key(&property.key),
             key_name: key_identifier_name(&property.key),
         }),
