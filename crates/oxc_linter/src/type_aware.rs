@@ -264,8 +264,8 @@ impl TypeAwareLinter {
                 parse_regular_expression: true,
                 allow_return_outside_function: true,
                 build_module_record: true,
-                recover_from_regular_expression_flags: self.linter.eslint_parity()
-                    && source_type.is_typescript(),
+                // `accepts_errors` decides about these errors too
+                recover_from_regular_expression_flags: true,
                 ..ParseOptions::default()
             },
             RuntimeParserConfig::new(self.linter.needs_tokens()),

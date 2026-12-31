@@ -28,10 +28,16 @@ use crate::{
 /// Every test of this file. The compiler warns about one that is missing here, because nothing calls it
 /// outside of `cargo test`.
 pub const PROJECT_RUNS: &[fn()] = &[
+    report_has_its_file_and_place_with_one_thread_and_with_several,
     comment_that_hides_a_report_counts_as_used,
     comment_hides_nothing_if_the_config_turns_comments_off,
+    editor_gets_the_reports_of_the_text_that_it_shows,
+    file_without_a_tsconfig_gets_reports_on_disk_and_in_the_editor,
     await_at_the_top_of_a_file_waits_where_typescript_sees_a_module,
     name_at_the_top_of_a_cjs_file_is_global,
+    file_that_eslint_cannot_parse_gets_only_the_syntax_error,
+    wrong_flag_of_a_regular_expression_does_not_stop_the_rules,
+    rule_for_the_whole_project_reports_only_the_hook_with_one_user,
 ];
 
 const STRICT: &str = r#"{ "compilerOptions": { "strict": true, "target": "esnext", "module": "esnext", "types": [] } }"#;
@@ -138,6 +144,38 @@ fn describe(reports: impl IntoIterator<Item = Error>) -> Vec<String> {
         .collect()
 }
 
+#[cfg_attr(test, test)]
+fn report_has_its_file_and_place_with_one_thread_and_with_several() {
+    // Arrange
+    let project = Project::new(
+        "several-files",
+        &[
+            ("tsconfig.json", STRICT),
+            ("main.ts", "import { names } from './packages/app/src/names';\ndelete names[0];\n"),
+            ("packages/app/tsconfig.json", STRICT),
+            (
+                "packages/app/src/names.ts",
+                "export const names = ['a'];\n\nif (names) delete names[0];\n",
+            ),
+            ("packages/app/src/clean.ts", "import { names } from './names';\nnames.length = 0;\n"),
+        ],
+        &json!({ "typescript/no-array-delete": "error" }),
+    );
+    let files = ["packages/app/src/clean.ts", "packages/app/src/names.ts", "main.ts"];
+
+    // Act
+    let with_one_thread = project.lint(&files, 1);
+    let with_four_threads = project.lint(&files, 4);
+
+    // Assert
+    let expected = [
+        "main.ts:2:1 Using the `delete` operator with an array expression is unsafe.",
+        "packages/app/src/names.ts:3:12 Using the `delete` operator with an array expression is unsafe.",
+    ];
+    assert_eq!(with_one_thread, expected);
+    assert_eq!(with_four_threads, expected);
+}
+
 /// `eslint --fix` and `oxlint --fix` delete an unused comment, and the report would come back.
 #[cfg_attr(test, test)]
 fn comment_that_hides_a_report_counts_as_used() {
@@ -195,6 +233,60 @@ fn comment_hides_nothing_if_the_config_turns_comments_off() {
         reports,
         ["main.ts:2:1 Using the `delete` operator with an array expression is unsafe."]
     );
+}
+
+/// `ESLint.lintText` gave the expected report.
+#[cfg_attr(test, test)]
+fn editor_gets_the_reports_of_the_text_that_it_shows() {
+    // Arrange
+    let project = Project::new(
+        "unsaved-text",
+        &[
+            ("tsconfig.json", STRICT),
+            ("src/names.ts", "export const names = ['a'];\n"),
+            ("src/main.ts", "import { names } from './names';\ndelete names[0];\n"),
+        ],
+        &json!({ "typescript/no-array-delete": "error" }),
+    );
+    let text = "import { names } from './names';
+delete names[0]; // eslint-disable-line
+
+delete names[0];
+";
+
+    // Act
+    let reports = project.lint_in_editor("src/main.ts", text);
+
+    // Assert
+    assert_eq!(
+        reports,
+        ["src/main.ts:4:1 Using the `delete` operator with an array expression is unsafe."]
+    );
+}
+
+/// typescript-eslint only lints such a file with `allowDefaultProject: ["*.ts"]`, which gave the expected report. TypeScript
+/// looks for the package in the folder that the run started in.
+#[cfg_attr(test, test)]
+fn file_without_a_tsconfig_gets_reports_on_disk_and_in_the_editor() {
+    // Arrange
+    let code = "/// <reference types=\"names\" />\ndelete names[0];\n";
+    let project = Project::new(
+        "no-tsconfig",
+        &[
+            ("main.ts", code),
+            ("node_modules/@types/names/index.d.ts", "declare const names: string[];\n"),
+        ],
+        &json!({ "typescript/no-array-delete": "error" }),
+    );
+
+    // Act
+    let on_disk = project.lint(&["main.ts"], 1);
+    let in_editor = project.lint_in_editor("main.ts", code);
+
+    // Assert
+    let expected = ["main.ts:2:1 Using the `delete` operator with an array expression is unsafe."];
+    assert_eq!(on_disk, expected);
+    assert_eq!(in_editor, expected);
 }
 
 /// In a script, `await (1)` calls a function with the name `await`.
@@ -268,4 +360,103 @@ fn name_at_the_top_of_a_cjs_file_is_global() {
             "script.cjs:2:7 Variable name `name` must match one of the following formats: UPPER_CASE",
         ]
     );
+}
+
+/// ESLint reads the `.js` file with its own parser here, which has no types but refuses the file first. The
+/// errors have the words and the places of Oxc.
+#[cfg_attr(test, test)]
+fn file_that_eslint_cannot_parse_gets_only_the_syntax_error() {
+    // Arrange
+    let project = Project::new(
+        "syntax-errors",
+        &[
+            (
+                "tsconfig.json",
+                r#"{ "compilerOptions": { "allowJs": true, "strict": true, "types": [] } }"#,
+            ),
+            ("pattern.js", "const names = ['a'];\ndelete names[0];\n/(/;\n"),
+            (
+                "member.ts",
+                "const names = ['a'];\ndelete names[0];\nclass A { default static {} }\n",
+            ),
+        ],
+        &json!({ "typescript/no-array-delete": "error" }),
+    );
+
+    // Act
+    let reports = project.lint(&["pattern.js", "member.ts"], 1);
+
+    // Assert
+    assert_eq!(
+        reports,
+        [
+            "member.ts:3:11 Modifiers cannot appear here.",
+            "pattern.js:3:2 Invalid regular expression: Unterminated capturing group",
+        ]
+    );
+}
+
+#[cfg_attr(test, test)]
+fn wrong_flag_of_a_regular_expression_does_not_stop_the_rules() {
+    // Arrange
+    let project = Project::new(
+        "wrong-flag",
+        &[
+            ("tsconfig.json", STRICT),
+            ("main.ts", "const names = ['a'];\ndelete names[0];\n/a/gg;\nexport {};\n"),
+        ],
+        &json!({ "typescript/no-array-delete": "error" }),
+    );
+
+    // Act
+    let reports = project.lint(&["main.ts"], 1);
+
+    // Assert
+    assert_eq!(
+        reports,
+        ["main.ts:2:1 Using the `delete` operator with an array expression is unsafe."]
+    );
+}
+
+#[cfg_attr(test, test)]
+fn rule_for_the_whole_project_reports_only_the_hook_with_one_user() {
+    // Arrange
+    let project = Project::new(
+        "hook-files",
+        &[
+            ("package.json", r#"{ "private": true }"#),
+            (
+                "tsconfig.json",
+                r#"{ "compilerOptions": { "jsx": "preserve", "module": "esnext", "types": [] } }"#,
+            ),
+            ("src/useCart.ts", "export function useCart() { return 1 }\n"),
+            ("src/useUser.ts", "export function useUser() { return 1 }\n"),
+            (
+                "src/CartPanel.tsx",
+                "import { useCart } from './useCart';
+import { useUser } from './useUser';
+export function CartPanel() { useCart(); useUser(); return null }
+",
+            ),
+            (
+                "src/UserPanel.tsx",
+                "import { useUser } from './useUser';
+export function UserPanel() { useUser(); return null }
+",
+            ),
+        ],
+        &json!({ "@laststance/react-next/no-single-use-hook-file": "error" }),
+    );
+    let files = ["src/useCart.ts", "src/useUser.ts", "src/CartPanel.tsx", "src/UserPanel.tsx"];
+
+    // Act
+    let with_one_thread = project.lint(&files, 1);
+    let with_four_threads = project.lint(&files, 4);
+
+    // Assert
+    let expected = [
+        r#"src/useCart.ts:1:17 Hook "useCart" is used only by component "CartPanel". Move its definition to module scope in "src/CartPanel.tsx" so its component-specific ownership is explicit."#,
+    ];
+    assert_eq!(with_one_thread, expected);
+    assert_eq!(with_four_threads, expected);
 }

@@ -133,6 +133,7 @@ Some originals of `@typescript-eslint` and `@eslint-react` call the TypeScript c
 - `cargo test` has no npm packages. The declarations that recorded cases need from `node`, `react` and others are in `case_projects/types/`, which stands in for `node_modules`. If a case only fails there, copy the missing declaration in.
 - A rule that has to know the whole project computes it once with `ctx.types().project_value(…)`, and every file of the project reads the same result. That takes long, so `type_aware.rs` does it on one thread before the rule runs. Name the rule in `needs_project` in `eslint_parity/mod.rs`, and in the visitor of `type_aware.rs`. `rules/laststance_react_next/no_single_use_hook_file/` is the example. A recorded case with `project` brings its own files, and the runner writes them to a temp folder.
 - If only some options need types, let `needs_types` in `eslint_parity/mod.rs` say so, as for `naming-convention`. With the others, the rule runs in the regular pass and works without a `tsconfig.json`. `ctx.types()` panics there.
+- `type_aware.rs` runs the rules for the CLI and the language server. A recorded case takes a shorter way, so test what depends on the run in `project_runs.rs`: several files, disable comments, the text of an editor, syntax errors, `--threads`. Both `cargo test` and `mutants.mjs` run those tests.
 - A program where TypeScript 6 and 7 give a node another type can never match. Write it to `not-supported.jsonl`, and name both types in the cause.
 
 ## Rules of the React Compiler

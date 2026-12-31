@@ -1,6 +1,6 @@
 /**
  * Mutation test of the parity rules: changes the code in many small ways, and checks that the recorded
- * cases of the rule notice each change.
+ * cases of the rule, or the tests of `project_runs.rs`, notice each change.
  *
  * Usage: node mutants.mjs [--file <part of a path>]... [--in-diff <diff file>] [--jobs <n>]
  *   [--checkout <folder>] [--shard <k>/<n>] [--build-only] [--again]
@@ -33,6 +33,8 @@ const PARITY = "crates/oxc_linter/src/eslint_parity";
 const TYPES = "crates/oxc_type_aware/src";
 /** Runs the rules with types on a file, and is no part of upstream either. */
 const TYPED_PASS = "crates/oxc_linter/src/type_aware.rs";
+/** Stands for the tests of `project_runs.rs` in place of a case file. See `mutant_cases.rs`. */
+const PROJECT_RUNS = "project_runs";
 const OUT = join(import.meta.dirname, "out/mutants");
 const { values: flags } = parseArgs({
   options: {
@@ -162,7 +164,7 @@ const testMutant = (id, files, timeout, env = {}) => new Promise((done) => {
 const same = new Set();
 
 /**
- * Runs every case file once without a mutant, and notes the mutants whose code it runs.
+ * Runs every case file and `project_runs.rs` once without a mutant, and notes the mutants whose code it runs.
  *
  * The code of a mutant asks `is_on` before it does anything else, so a case file that never asks for a
  * mutant cannot notice it. That takes half a minute for all files. Do not guess from the text of the
@@ -174,7 +176,7 @@ const same = new Set();
  */
 async function findReached() {
   const folder = join(checkout, PARITY, "cases");
-  const queue = readdirSync(folder, { recursive: true }).filter((file) => file.endsWith(".jsonl")).map((file) => join(folder, file));
+  const queue = readdirSync(folder, { recursive: true }).filter((file) => file.endsWith(".jsonl")).map((file) => join(folder, file)).concat(PROJECT_RUNS);
   const runs = [];
   await Promise.all(Array.from({ length: jobs }, async (_, worker) => {
     const list = join(OUT, `reached-${worker}.txt`);
@@ -210,20 +212,22 @@ function rulesOf(id) {
   return cases.length > 0 ? nameRules(cases) : rulesByFile.get(file);
 }
 const rulesByFile = new Map();
-const nameRules = (cases) => [...new Set(cases.map(({ file }) => file.split("/cases/")[1].replace(/\.jsonl$/, "")))];
+const nameRules = (cases) => [...new Set(cases.map(({ file }) => file.split("/cases/").at(-1).replace(/\.jsonl$/, "")))];
 
 /** Runs `cargo mutants` for the mutants that one build cannot hold. */
 function runCargoMutants(ids) {
   const results = new Map();
   for (const file of new Set(ids.map((id) => mutants[id - 1].file))) {
     const wanted = ids.filter((id) => mutants[id - 1].file === file);
-    const rules = [...new Set(wanted.flatMap(rulesOf))];
+    const rules = new Set(wanted.flatMap(rulesOf));
+    // A test of its own always runs those
+    if (rules.size > 1) rules.delete(PROJECT_RUNS);
     const folder = join(OUT, "cargo");
     rmSync(folder, { recursive: true, force: true });
     const exact = wanted.map((id) => `^${mutants[id - 1].name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`);
     spawnSync(cargo, ["mutants", "-p", "oxc_linter", "-p", "oxc_type_aware", "--test-package", "eslint_parity", "-f", file, ...exact.flatMap((name) => ["--re", name]), "--in-place", "--baseline=skip", "--timeout", "120", "-o", folder, "--", "--test", "recorded_cases"], {
       cwd: checkout, stdio: "ignore",
-      env: { ...buildEnv, ...(rules.length === 1 && { ESLINT_PARITY_RULE: rules[0] }) },
+      env: { ...buildEnv, ...(rules.size === 1 && { ESLINT_PARITY_RULE: [...rules][0] }) },
     });
     for (const state of ["caught", "missed", "unviable", "timeout"]) {
       const list = join(folder, "mutants.out", `${state}.txt`);
