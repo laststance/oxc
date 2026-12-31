@@ -718,6 +718,7 @@ pub(crate) mod react {
     pub mod no_arrow_function_lifecycle;
     pub mod no_children_prop;
     pub mod no_danger;
+    pub mod no_danger_with_children;
     pub mod no_deprecated;
     pub mod no_deriving_state_in_effects;
     pub mod no_did_mount_set_state;
@@ -764,6 +765,7 @@ pub(crate) mod react {
     pub mod sort_comp;
     pub mod sort_default_props;
     pub mod sort_prop_types;
+    pub mod state_in_constructor;
     pub mod static_components;
     pub mod static_property_placement;
     pub mod style_prop_object;
