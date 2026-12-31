@@ -246,24 +246,6 @@ pub fn compare_text(a: &str, b: &str) -> Ordering {
     if a.is_ascii() || b.is_ascii() { a.cmp(b) } else { a.encode_utf16().cmp(b.encode_utf16()) }
 }
 
-/// `String.prototype.localeCompare` for ASCII, in the order that Node.js uses for English.
-///
-/// It looks at the letters first, and at capital letters only if all else is the same. Other
-/// characters come after the letters.
-pub fn compare_locale(a: &str, b: &str) -> Ordering {
-    const SIGNS: &str = " _-,;:!?.'\"()[]{}@*/\\&#%`^+<=>|~$";
-    let rank = |char: char| match SIGNS.find(char) {
-        Some(at) => at,
-        None => SIGNS.len() + char.to_ascii_lowercase() as usize,
-    };
-    // A small letter comes before the same letter as a capital
-    let case = |char: char| char.is_ascii_uppercase();
-    a.chars()
-        .map(rank)
-        .cmp(b.chars().map(rank))
-        .then_with(|| a.chars().map(case).cmp(b.chars().map(case)))
-}
-
 /// `Array.prototype.sort` as V8 runs it on short lists.
 ///
 /// Some originals compare in a way that is no real order, for which `sort_by` could panic. The

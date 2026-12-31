@@ -25,7 +25,7 @@ use crate::{
         SourceCode,
         utils::{
             ecma_regex::EcmaRegex,
-            import::{Original, compare_locale, is_space, trim},
+            import::{Original, is_space, trim},
             import_duplicates::{
                 braces, default_name, has_inline_type, has_names, has_namespace,
                 has_problematic_comments, module_key, remove_statement, specifiers_of,
@@ -33,6 +33,7 @@ use crate::{
             import_edits::Edits,
             import_file::ImportContext,
             import_module::{parse, read_text},
+            react_collation::locale_compare,
         },
     },
     rule::{DefaultRuleConfig, Rule},
@@ -331,7 +332,7 @@ impl NoDuplicates {
                 paths.push(request.path());
             }
         }
-        paths.sort_by(|a, b| rank(a).cmp(&rank(b)).then_with(|| compare_locale(a, b)));
+        paths.sort_by(|a, b| rank(a).cmp(&rank(b)).then_with(|| locale_compare(a, b, "en")));
         let mut members: Vec<Vec<&str>> = vec![];
         for path in paths {
             let known = members

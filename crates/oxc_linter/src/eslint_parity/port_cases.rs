@@ -12,6 +12,7 @@ mod js_text;
 mod minimatch;
 mod natural_compare;
 mod node_ignore;
+mod react_collation;
 mod reference_tracker;
 mod regexpp;
 mod scope_manager;
@@ -55,6 +56,7 @@ pub fn describe(port: &str, input: &Value) -> String {
         "minimatch" => minimatch::describe(input),
         "natural_compare" => natural_compare::describe(input),
         "node_ignore" => node_ignore::describe(input),
+        "react_collation" => react_collation::describe(input),
         "reference_tracker" => reference_tracker::describe(input),
         "regexpp" => regexpp::describe(input),
         "scope_manager" => scope_manager::describe(input),

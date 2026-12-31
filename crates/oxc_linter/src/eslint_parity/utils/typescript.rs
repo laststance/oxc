@@ -2,8 +2,6 @@
 //!
 //! Function names follow the original, so a rule reads the same in both languages.
 
-use std::cmp::Ordering;
-
 use oxc_allocator::Allocator;
 use oxc_ast::{AstKind, ast::*};
 use oxc_ast_visit::{Visit, walk};
@@ -1132,28 +1130,6 @@ pub fn requires_quoting(name: &str) -> bool {
     let mut chars = name.chars();
     !chars.next().is_some_and(|first| is_identifier_start(first) && is_in_units(first))
         || !chars.all(|char| is_identifier_part(char) && is_in_units(char))
-}
-
-/// `a.localeCompare(b)` for text of a type, which is nearly always ASCII.
-///
-/// Letters come in the order of the alphabet and only then lower case before upper case. Other
-/// characters come after the letters, in the order of their code points.
-pub fn locale_compare(a: &str, b: &str) -> Ordering {
-    const ORDER: &str =
-        "\t\n\u{b}\u{c}\r _-,;:!?.'\"()[]{}@*/\\&#%`^+<=>|~$0123456789abcdefghijklmnopqrstuvwxyz";
-    let weights = |text: &str| -> Vec<usize> {
-        text.chars()
-            // Control characters do not count
-            .filter(|char| !char.is_control() || char.is_ascii_whitespace() || *char == '\u{b}')
-            .map(|char| {
-                let lower = char.to_ascii_lowercase();
-                ORDER.find(lower).unwrap_or(ORDER.len() + char as usize)
-            })
-            .collect()
-    };
-    let cases =
-        |text: &str| -> Vec<bool> { text.chars().map(|char| char.is_ascii_uppercase()).collect() };
-    weights(a).cmp(&weights(b)).then_with(|| cases(a).cmp(&cases(b)))
 }
 
 /// Whether the member expression reads one of these properties, as in `a.sort` or `a['sort']`.
