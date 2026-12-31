@@ -93,7 +93,7 @@ impl Rule for FuncCallSpacing {
             // Parentheses of a `new` without arguments are optional
             let paren = source_code
                 .token_after_of(callee.end, Kind::LParen)
-                .filter(|paren| paren.end() < span.end);
+                .filter(|paren| span.contains_inclusive(paren.span()));
             let Some(right) = paren else { return };
             let mut left = source_code.token_before(right.start());
             if left.is_some_and(|token| token.kind() == Kind::QuestionDot) {

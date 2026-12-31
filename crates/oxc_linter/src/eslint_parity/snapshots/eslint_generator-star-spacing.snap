@@ -128,6 +128,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:20-1:21 Unexpected space before *.
 1:20-1:21 Unexpected space after *.
 1:12-1:13 Unexpected space after *.
+1:32-1:33 Missing space before *.
 1:12-1:13 Missing space after *.
 1:9-1:10 Missing space before *.
 1:19-1:20 Missing space before *.

@@ -368,9 +368,10 @@ impl Checker<'_, '_> {
         let Some(expected) = expected else { return };
         // Every whitespace character is one UTF-16 unit
         let difference = i64::try_from(whitespace.chars().count()).unwrap_or(i64::MAX) - expected;
+        let has_extra = difference > 0;
         let is_wrong = match mode {
             Mode::Strict => difference != 0,
-            Mode::Minimum => difference < 0 || (difference > 0 && expected == 0),
+            Mode::Minimum => difference < 0 || (has_extra && expected == 0),
         };
         if !is_wrong || (expected != 0 && whitespace.contains(['\n', '\r', '\u{2028}', '\u{2029}']))
         {
@@ -394,7 +395,7 @@ impl Checker<'_, '_> {
         } else {
             self.source_code.text_of(property.key_span()).to_string()
         };
-        if difference > 0 {
+        if has_extra {
             let (message, label, removed) = if side == Side::Key {
                 let end = self.source_code.offset_after(before.end, count);
                 (

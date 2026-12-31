@@ -80,17 +80,17 @@ struct Parameter {
     is_name: bool,
 }
 
-/// The parameter of an arrow function that has exactly one, rest parameter included.
+/// The parameter of an arrow function that has exactly one.
 fn single_parameter(function: &ArrowFunctionExpression<'_>) -> Option<Parameter> {
     let params = &function.params;
     match (params.items.as_slice(), &params.rest) {
+        // A lone rest parameter always has parentheses and keeps them
         ([parameter], None) => Some(Parameter {
             span: parameter.span,
             is_name: matches!(parameter.pattern, BindingPattern::BindingIdentifier(_))
                 && parameter.initializer.is_none()
                 && parameter.type_annotation.is_none(),
         }),
-        ([], Some(rest)) => Some(Parameter { span: rest.span, is_name: false }),
         _ => None,
     }
 }

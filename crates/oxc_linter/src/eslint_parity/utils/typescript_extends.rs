@@ -104,16 +104,9 @@ pub fn is_valid_this<'a>(
 /// method if it is an arrow function.
 fn is_field_value<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) -> bool {
     let value = match estree_nodes::parent(node.id(), ctx).kind() {
-        AstKind::PropertyDefinition(property)
-            if property.r#type == PropertyDefinitionType::PropertyDefinition =>
-        {
-            property.value.as_ref()
-        }
-        AstKind::AccessorProperty(property)
-            if property.r#type == AccessorPropertyType::AccessorProperty =>
-        {
-            property.value.as_ref()
-        }
+        // An abstract field has no value
+        AstKind::PropertyDefinition(property) => property.value.as_ref(),
+        AstKind::AccessorProperty(property) => property.value.as_ref(),
         _ => None,
     };
     value.is_some_and(|value| is_expression(value, node.id()))

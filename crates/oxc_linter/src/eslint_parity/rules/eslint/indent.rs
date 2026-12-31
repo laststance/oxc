@@ -487,7 +487,8 @@ impl<'c> TokenInfo<'c> {
 
     /// Whether a line without tokens lies between two tokens.
     fn has_blank_lines_between(&self, first: TokenId, second: TokenId) -> bool {
-        let (from, to) = (self.get(first).last_line + 1, self.get(second).first_line);
+        // The line where the first token ends always has one
+        let (from, to) = (self.get(first).last_line, self.get(second).first_line);
         (from..to).any(|line| !self.first_of_line.contains_key(&line))
     }
 }
@@ -558,11 +559,8 @@ impl<'c> OffsetStorage<'c> {
             .filter(|from| from.start >= span.start && from.end <= span.end);
         let of_inner = inner.map(|inner| self.offset_at(inner.start));
 
-        let stale: Vec<u32> = if span.start + 1 < span.end {
-            self.offsets.range(span.start + 1..span.end).map(|(key, _)| *key).collect()
-        } else {
-            vec![]
-        };
+        let stale: Vec<u32> =
+            self.offsets.range(span.start..span.end).map(|(key, _)| *key).collect();
         for key in stale {
             self.offsets.remove(&key);
         }
@@ -882,11 +880,11 @@ impl Checker<'_> {
         }
         for (left, right) in pairs.into_iter().rev() {
             if !self.parameter_parens.contains(&left) && !self.parameter_parens.contains(&right) {
-                let is_inside = |id: TokenId| id > left && id < right;
-                for id in left + 1..right {
+                let inside = left + 1..right;
+                for id in inside.clone() {
                     if self.tokens.get(id).kind.is_some()
                         && !self.offsets.first_dependency(id).is_some_and(|from| {
-                            is_inside(from) && self.tokens.get(from).kind.is_some()
+                            inside.contains(&from) && self.tokens.get(from).kind.is_some()
                         })
                     {
                         self.offsets.set_token(id, left, 1);
@@ -1106,12 +1104,7 @@ impl Checker<'_> {
                 if has_parens { self.add_function_call_indent(node) } else { None }
             }
             "Property" => {
-                if tree.is_true(node, "shorthand")
-                    || tree.is_true(node, "method")
-                    || tree.string(node, "kind") != "init"
-                {
-                    return None;
-                }
+                // Shorthands, methods and accessors have no colon there
                 let between = self.between(self.child(node, "key")?, self.child(node, "value")?);
                 let colon = tokens.find_in(between, |id| tokens.is_kind(id, Kind::Colon))?;
                 self.offsets.ignore(tokens.next(colon)?);
@@ -1390,9 +1383,7 @@ impl Checker<'_> {
             let key = self.span(key);
             let opening = tokens.find_before(key.start, |id| tokens.is_kind(id, Kind::LBrack))?;
             let closing = tokens.find_after(key.end, |id| tokens.is_kind(id, Kind::RBrack))?;
-            if opening != first {
-                self.offsets.set_token(opening, first, 0);
-            }
+            self.offsets.set_token(opening, first, 0);
             let (start, end) = (tokens.span(opening).end, tokens.span(closing).start);
             self.set_between(start, end, opening, 1);
             self.offsets.set_token(closing, opening, 0);

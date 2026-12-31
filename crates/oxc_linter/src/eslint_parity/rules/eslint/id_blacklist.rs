@@ -45,17 +45,9 @@ fn should_check<'a>(node: NodeId, kind: AstKind<'a>, name: &str, ctx: &LintConte
         (AstKind::IdentifierName(id), AstKind::ImportSpecifier(specifier)) => {
             return !is_renamed(specifier.local.span, id.span);
         }
-        // `a` in `export { a as b } from "mod"`
-        (AstKind::IdentifierName(id), AstKind::ExportSpecifier(specifier))
-            if id.span == specifier.local.span() =>
-        {
+        // `a` in `export { a as b } from "mod"`. The exported name is never renamed itself.
+        (AstKind::IdentifierName(id), AstKind::ExportSpecifier(specifier)) => {
             return !is_renamed(id.span, specifier.exported.span());
-        }
-        // `{ a }` creates a property with that name
-        (AstKind::IdentifierReference(_), AstKind::ObjectProperty(property))
-            if property.shorthand =>
-        {
-            return true;
         }
         _ => {}
     }

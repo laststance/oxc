@@ -5,6 +5,8 @@ These come from the parser or the CLI, so no rule can remove them. Differences o
 | What | ESLint | `@laststance/oxlint` with `eslintParity` |
 | --- | --- | --- |
 | A file with a byte order mark | Columns on line 1 count from behind the mark | Columns on line 1 are one higher in the CLI output. The comparison corrects for this. |
+| A `#!` line behind a byte order mark | Runs the rules, because it takes the mark away first | Reports a parsing error |
+| `using a = b;` at the top of a script | Runs the rules | Reports a parsing error, as the specification asks |
 | A report that ends at column 0, or behind the last line | Prints that position | Prints the same place as the end of the line before, or the end of the file |
 | A report on line 0, which some rules give without `strictNullChecks` | Prints line 0 | Prints line 1, column 1 |
 | `await (x)` at the top of a TypeScript file without imports, linted with types | TypeScript reads a call of `await`. Another `await x` in the file does not change that. | Reads a call too, but not if the file also has an `await x`. The comparison counts such a program as one that Oxc cannot parse. |
