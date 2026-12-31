@@ -13,6 +13,7 @@ use std::{
     cell::{Cell, Ref, RefCell},
     cmp::Ordering,
     rc::Rc,
+    sync::LazyLock,
 };
 
 use cow_utils::CowUtils;
@@ -53,8 +54,12 @@ macro_rules! kinds {
         }
 
         impl Kind {
-            fn all() -> FxHashMap<&'static str, Self> {
-                FxHashMap::from_iter([$((stringify!($name), Self::$name),)*])
+            const COUNT: usize = [$(stringify!($name)),*].len() + 1;
+
+            fn all() -> &'static FxHashMap<&'static str, Self> {
+                static ALL: LazyLock<FxHashMap<&'static str, Kind>> =
+                    LazyLock::new(|| FxHashMap::from_iter([$((stringify!($name), Kind::$name),)*]));
+                &ALL
             }
         }
     };
@@ -528,6 +533,13 @@ pub struct ReactFile<'a> {
     settings: Settings,
     /// Nodes in the order of the walk. The highest bit marks a step that leaves the node.
     steps: Vec<u32>,
+    /// The nodes of each type, in the order of the walk. The ones of a type stand together.
+    ///
+    /// About 40 rules look for a few types, and going through the whole file for each took longer
+    /// than their checks.
+    by_kind: Vec<EstreeId>,
+    /// Where each type starts in `by_kind`, by its number. The last entry is the end of the list.
+    kind_starts: [u32; Kind::COUNT + 1],
     enter: Vec<Time>,
     exit: Vec<Time>,
     scope_of: Vec<ScopeIndex>,
@@ -538,6 +550,8 @@ pub struct ReactFile<'a> {
     /// Identifiers by start. Filled when a rule first looks for the uses of a variable.
     identifiers: RefCell<FxHashMap<u32, EstreeId>>,
     pub(super) components: RefCell<Components>,
+    /// Whether one of the components can be a class or an object for `createReactClass`.
+    has_class_component: Cell<bool>,
     /// Whether the walk that fills `components` still runs.
     is_detecting: Cell<bool>,
     es6_components: RefCell<FxHashMap<EstreeId, bool>>,
@@ -550,7 +564,8 @@ pub struct ReactFile<'a> {
     depends_on_time: Cell<bool>,
 }
 
-const EXIT: u32 = 1 << 31;
+/// The bit of a step that says that the walk leaves the node. The other bits hold the node.
+const EXIT: u32 = 0x8000_0000;
 
 impl<'a> ReactFile<'a> {
     /// Walks the file the way `Components.detect` does.
@@ -641,6 +656,23 @@ impl<'a> ReactFile<'a> {
             }
         }
 
+        // The walk leaves out plain objects and pairs of parentheses, so this counts its steps
+        let entered = || steps.iter().filter(|step| *step & EXIT == 0);
+        let mut kind_starts = [0; Kind::COUNT + 1];
+        for id in entered() {
+            kind_starts[kinds[*id as usize] as usize + 1] += 1;
+        }
+        for kind in 0..Kind::COUNT {
+            kind_starts[kind + 1] += kind_starts[kind];
+        }
+        let mut by_kind = vec![0; steps.len() / 2];
+        let mut next = kind_starts;
+        for id in entered() {
+            let place = &mut next[kinds[*id as usize] as usize];
+            by_kind[*place as usize] = *id;
+            *place += 1;
+        }
+
         let file = Self {
             tree,
             kinds,
@@ -649,6 +681,8 @@ impl<'a> ReactFile<'a> {
             is_typescript: program.source_type.is_typescript(),
             settings: Settings::new(ctx),
             steps,
+            by_kind,
+            kind_starts,
             enter,
             exit,
             scope_of,
@@ -656,6 +690,11 @@ impl<'a> ReactFile<'a> {
             declarations,
             identifiers: RefCell::default(),
             components: RefCell::default(),
+            // `/** @extends React.Component */` makes a component of any function too
+            has_class_component: Cell::new(program.comments.iter().any(|comment| {
+                let text = ctx.source_range(comment.content_span());
+                text.contains("@extends") || text.contains("@augments")
+            })),
             is_detecting: Cell::new(true),
             es6_components: RefCell::default(),
             class_components: RefCell::default(),
@@ -1211,18 +1250,54 @@ impl<'c, 'a> React<'c, 'a> {
 
     /// Every step of the walk through the file, in the order in which ESLint calls a rule.
     pub fn steps(self) -> impl Iterator<Item = Step<'c, 'a>> {
-        self.file.steps.iter().map(move |step| {
-            if step & EXIT == 0 {
-                Step::Enter(self.node(*step))
-            } else {
-                Step::Exit(self.node(step & !EXIT))
-            }
-        })
+        self.file.steps.iter().map(move |step| self.step(*step))
     }
 
-    /// Every node in the order in which ESLint enters them.
-    pub fn nodes(self) -> impl Iterator<Item = Node<'c, 'a>> {
-        self.file.steps.iter().filter(|step| *step & EXIT == 0).map(move |step| self.node(*step))
+    fn step(self, step: u32) -> Step<'c, 'a> {
+        if step & EXIT == 0 {
+            Step::Enter(self.node(step))
+        } else {
+            Step::Exit(self.node(step & !EXIT))
+        }
+    }
+
+    /// The steps of the walk that enter or leave a node of these types.
+    pub fn steps_of<const N: usize>(self, kinds: [Kind; N]) -> impl Iterator<Item = Step<'c, 'a>> {
+        let ReactFile { enter, exit, .. } = self.file;
+        let mut steps: Vec<(Time, u32)> = kinds
+            .into_iter()
+            .flat_map(|kind| self.ids_of(kind))
+            .flat_map(|id| [(enter[*id as usize], *id), (exit[*id as usize], *id | EXIT)])
+            .collect();
+        steps.sort_unstable();
+        steps.into_iter().map(move |(_, step)| self.step(step))
+    }
+
+    /// Every node of these types, in the order in which ESLint enters them.
+    pub fn nodes_of<const N: usize>(self, kinds: [Kind; N]) -> impl Iterator<Item = Node<'c, 'a>> {
+        let mut ids: Vec<EstreeId> =
+            kinds.into_iter().flat_map(|kind| self.ids_of(kind)).copied().collect();
+        if N > 1 {
+            ids.sort_by_key(|id| self.file.enter[*id as usize]);
+        }
+        ids.into_iter().map(move |id| self.node(id))
+    }
+
+    /// Whether the file has a node of this type.
+    pub fn has(self, kind: Kind) -> bool {
+        !self.ids_of(kind).is_empty()
+    }
+
+    /// Whether a component of the file can be a class or an object for `createReactClass`.
+    ///
+    /// Rules about such components ask it first, because few files have one today.
+    pub fn has_class_component(self) -> bool {
+        self.file.has_class_component.get()
+    }
+
+    fn ids_of(self, kind: Kind) -> &'c [EstreeId] {
+        let starts = &self.file.kind_starts[kind as usize..];
+        &self.file.by_kind[starts[0] as usize..starts[1] as usize]
     }
 
     pub fn pragma(self) -> &'c str {
@@ -1250,6 +1325,12 @@ impl<'c, 'a> React<'c, 'a> {
             .filter(|index| components.list[*index].confidence(END) >= 2)
             .map(|index| Ref::map(self.file.components.borrow(), |found| &found.list[index]))
             .collect()
+    }
+
+    /// Whether [`Self::components`] would find any.
+    pub fn has_components(self) -> bool {
+        let components = self.file.components.borrow();
+        components.list.iter().any(|component| component.confidence(END) >= 2)
     }
 
     /// `components.get(node)`: the component at exactly this node.
@@ -1993,9 +2074,13 @@ impl<'c, 'a> React<'c, 'a> {
                 }
             }
             Kind::ClassExpression | Kind::ClassDeclaration if self.is_es6_component(node) => {
+                self.file.has_class_component.set(true);
                 add(node, 2);
             }
-            Kind::ObjectExpression if self.is_es5_component(node) => add(node, 2),
+            Kind::ObjectExpression if self.is_es5_component(node) => {
+                self.file.has_class_component.set(true);
+                add(node, 2);
+            }
             Kind::FunctionExpression | Kind::FunctionDeclaration
                 if node.is_true("async") && node.is_true("generator") =>
             {
@@ -2140,7 +2225,10 @@ impl<'c, 'a, T: Default> RuleComponents<'c, 'a, T> {
 /// @param `mode` - Whether calls in functions inside of the method count too.
 pub fn report_set_state_in(ctx: &LintContext, methods: &[&str], mode: &AllowedOrDisallowInFunc) {
     let react = ctx.react();
-    for node in react.nodes().filter(|node| node.is(Kind::CallExpression)) {
+    if !react.has(Kind::ThisExpression) {
+        return;
+    }
+    for node in react.nodes_of([Kind::CallExpression]) {
         let Some(callee) = node.get("callee").filter(|it| it.is(Kind::MemberExpression)) else {
             continue;
         };

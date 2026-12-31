@@ -1,6 +1,8 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+1:5-1:31 🔒 CWE-95 OWASP:A03-Injection CVSS:8.1 | 'unsafe-eval' in CSP allows eval(), new Function(), and setTimeout(string). This enables code injection attacks. | HIGH [SOC2,PCI-DSS,ISO27001]
+   Fix: Remove 'unsafe-eval' and refactor code to avoid eval-like patterns. | https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/script-src
 1:13-1:39 🔒 CWE-95 OWASP:A03-Injection CVSS:8.1 | 'unsafe-eval' in CSP allows eval(), new Function(), and setTimeout(string). This enables code injection attacks. | HIGH [SOC2,PCI-DSS,ISO27001]
    Fix: Remove 'unsafe-eval' and refactor code to avoid eval-like patterns. | https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/script-src
 1:44-1:59 🔒 CWE-95 OWASP:A03-Injection CVSS:8.1 | 'unsafe-eval' in CSP allows eval(), new Function(), and setTimeout(string). This enables code injection attacks. | HIGH [SOC2,PCI-DSS,ISO27001]

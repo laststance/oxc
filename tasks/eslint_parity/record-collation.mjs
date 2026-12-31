@@ -9,8 +9,8 @@ import { join } from "node:path";
 
 const TARGET = join(import.meta.dirname, "../../crates/oxc_linter/src/eslint_parity/utils/collation/order.txt");
 const [ACCENT, CASE, SECTION] = ["\uf8fe", "\uf8ff", "\n\uf8fc\n"];
-/** Chinese outside of the basic plane. `not-supported.jsonl` says why the file lacks it. */
-const LAST = 0x1ffff;
+/** All planes with characters but the Chinese ones. `not-supported.jsonl` says why the file lacks these. */
+const PLANES = [[0, 0x1ffff], [0xe0000, 0xe0fff]];
 /** Tangut, Nushu and Khitan sort by their numbers in front of Chinese. */
 const NUMBERED = [[0x17000, 0x187ff], [0x18d00, 0x18d7f], [0x18800, 0x18aff], [0x18d80, 0x18dff], [0x1b170, 0x1b2ff], [0x18b00, 0x18cff]];
 /** Signs that stand for a word, which Unicode does not take apart. */
@@ -23,14 +23,15 @@ const [compareBase, compareAccent, compareAll] = ["base", "accent", "variant"].m
 
 const isBetween = (code, [first, last]) => first <= code && code <= last;
 const isChinese = (char) => /\p{Unified_Ideograph}/u.test(char);
-/** Line breaks, Korean syllables but the first one, and private characters have rules of their own in Rust. */
-const isLeftOut = (code) => [[9, 13], [0xac01, 0xd7a3], [0xd800, 0xf8ff], ...NUMBERED].some((range) => isBetween(code, range));
+const isSyllable = (text) => /^[\uac00-\ud7a3]$/.test(text);
+/** Line breaks, Korean syllables, private characters and the last one of all have rules of their own in Rust. */
+const isLeftOut = (code) => [[9, 13], [0xac00, 0xd7a3], [0xd800, 0xf8ff], [0xfffd, 0xfffd], ...NUMBERED].some((range) => isBetween(code, range));
 
 const chinese = [];
 const chars = [];
 /** Characters that sort like other text, each with that text. */
 const wide = [];
-for (let code = 0; code <= LAST; code++) {
+for (const code of PLANES.flatMap(([first, last]) => Array.from({ length: last - first + 1 }, (_, index) => first + index))) {
   const char = String.fromCodePoint(code);
   if (isLeftOut(code) || /\p{Cn}/u.test(char)) continue;
   if (isChinese(char)) chinese.push(char);
@@ -51,11 +52,11 @@ function chineseOf(char) {
   return low < chinese.length && compareBase(chinese[low], char) === 0 ? chinese[low] : undefined;
 }
 
-/** What a character sorts like if that is other text: `ﬁ` like `fi`, `⓴` like `20`. */
+/** What a character sorts like if that is other text: `ﬁ` like `fi`, `⓴` like `20`, `㉮` like `가`. */
 function textOf(char) {
   if (LETTERS[char]) return LETTERS[char];
   const text = char.normalize("NFKD").normalize("NFC");
-  if (text !== char && [...text].length > 1 && compareBase(text, char) === 0) return text;
+  if (text !== char && ([...text].length > 1 || isSyllable(text)) && compareBase(text, char) === 0) return text;
   if (/[\p{No}\p{So}]/u.test(char)) {
     const found = [...Array.from({ length: 91 }, (_, index) => String(index + 10)), ...WORDS, ...JOINED].find((word) => compareBase(word, char) === 0);
     if (found) return found;
@@ -68,10 +69,23 @@ function textOf(char) {
 }
 
 const single = [];
+/** Characters that sort like the same text, by that text. */
+const alike = new Map();
 for (const char of chars) {
   const text = textOf(char);
   if (text === undefined) single.push(char);
-  else wide.push(`${char}${compareAccent(text, char) === 0 ? CASE : ACCENT}${text}`);
+  else alike.set(text, [...(alike.get(text) ?? []), char]);
+}
+// One more sign for each step away from the text: `æ` and `ǽ`, or the four forms of an Arabic letter
+for (const [text, same] of alike) {
+  let [before, accents, cases] = [text, 0, 0];
+  for (const char of same.sort(compareAll)) {
+    if (compareAll(before, char) > 0) throw new Error(`${char} sorts in front of ${text}`);
+    if (compareAccent(before, char) !== 0) [accents, cases] = [accents + 1, 0];
+    else if (compareAll(before, char) !== 0) cases++;
+    wide.push(`${char}${ACCENT.repeat(accents)}${CASE.repeat(cases)}${text}`);
+    before = char;
+  }
 }
 
 /** Divides sorted characters where two neighbors differ. */

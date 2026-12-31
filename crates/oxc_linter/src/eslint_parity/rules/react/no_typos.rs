@@ -79,7 +79,13 @@ impl Rule for NoTypos {
     fn run_once(&self, ctx: &LintContext) {
         let react = ctx.react();
         let mut checker = Checker { react, prop_types_name: None, react_name: None };
-        for node in react.nodes() {
+        for node in react.nodes_of([
+            Kind::ImportDeclaration,
+            Kind::PropertyDefinition,
+            Kind::MethodDefinition,
+            Kind::MemberExpression,
+            Kind::ObjectExpression,
+        ]) {
             match node.kind() {
                 Kind::ImportDeclaration => checker.visit_import(node),
                 Kind::PropertyDefinition

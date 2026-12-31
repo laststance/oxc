@@ -118,26 +118,23 @@ fn add_prop(prop_types: &mut PropTypes, name: CompactStr, prop: PropType) {
 
 /// `propWrapperUtil.isPropWrapperFunction`.
 pub fn is_prop_wrapper_function(react: React, name: Option<&str>) -> bool {
-    is_in_prop_wrappers(react.prop_wrappers().iter(), name)
+    is_in_prop_wrappers(react.prop_wrappers(), name)
 }
 
 /// Prop wrappers that forbid props without a declaration, which is a setting of its own.
-pub fn exact_prop_wrappers<'c>(react: React<'c, '_>) -> impl Iterator<Item = &'c PropWrapper> {
-    react.prop_wrappers().iter().filter(|wrapper| wrapper.exact)
+pub fn exact_prop_wrappers<'c>(react: React<'c, '_>) -> Vec<&'c PropWrapper> {
+    react.prop_wrappers().iter().filter(|wrapper| wrapper.exact).collect()
 }
 
+/// Whether one of the prop wrappers has this name. With the ones of [`exact_prop_wrappers`] it is
 /// `propWrapperUtil.isExactPropWrapperFunction`.
-pub fn is_exact_prop_wrapper_function(react: React, name: &str) -> bool {
-    is_in_prop_wrappers(exact_prop_wrappers(react), Some(name))
-}
-
-fn is_in_prop_wrappers<'w>(
-    mut wrappers: impl Iterator<Item = &'w PropWrapper>,
+pub fn is_in_prop_wrappers<'w>(
+    wrappers: impl IntoIterator<Item = &'w PropWrapper>,
     name: Option<&str>,
 ) -> bool {
     let Some(name) = name else { return false };
     let parts = name.split_once('.').filter(|(_, rest)| !rest.contains('.'));
-    wrappers.any(|wrapper| {
+    wrappers.into_iter().any(|wrapper| {
         let has_both = parts.is_some_and(|(object, property)| {
             wrapper.object.as_deref() == Some(object)
                 && wrapper.property.as_deref() == Some(property)

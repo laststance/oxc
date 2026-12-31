@@ -42,7 +42,8 @@ declare_oxc_lint!(
 
 impl Rule for ForwardRefUsesRef {
     fn run_once(&self, ctx: &LintContext) {
-        for function in ctx.react().nodes().filter(|node| node.kind().is_function_like_expression())
+        for function in
+            ctx.react().nodes_of([Kind::FunctionExpression, Kind::ArrowFunctionExpression])
         {
             let Some(call) = function.parent().filter(|parent| is_forward_ref_call(*parent)) else {
                 continue;

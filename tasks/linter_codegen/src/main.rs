@@ -5,6 +5,7 @@ use crate::{
     if_else_detector::IfElseKindDetector,
     let_else_detector::LetElseDetector,
     match_detector::MatchDetector,
+    matches_detector::node_types_of_matches,
     member_expression_kinds::get_member_expression_kinds,
     node_type_set::NodeTypeSet,
     rules::{RuleEntry, find_eslint_parity_rules, find_rule_source_file, get_all_rules},
@@ -23,6 +24,7 @@ mod early_diverge_detector;
 mod if_else_detector;
 mod let_else_detector;
 mod match_detector;
+mod matches_detector;
 mod member_expression_kinds;
 mod node_type_set;
 mod regex_node_kinds;
@@ -265,6 +267,10 @@ fn detect_top_level_node_types(
     if let Some(node_types) = node_types
         && !node_types.is_empty()
     {
+        return Some(node_types);
+    }
+
+    if let Some(node_types) = node_types_of_matches(run_func) {
         return Some(node_types);
     }
 

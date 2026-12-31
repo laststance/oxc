@@ -3,6 +3,7 @@
 use std::{
     cell::{Cell, OnceCell, RefCell},
     fs,
+    path::Path,
     sync::{Arc, LazyLock},
     time::{Instant, SystemTime},
 };
@@ -218,6 +219,8 @@ struct Found {
     manifests: FxHashMap<String, Option<String>>,
     /// Each `package.json` by its path.
     packages: FxHashMap<String, Option<Arc<Package>>>,
+    /// Whether a path is a folder.
+    folders: FxHashMap<String, bool>,
 }
 
 thread_local! {
@@ -226,6 +229,19 @@ thread_local! {
 
 /// Files by path. An entry holds as long as the file does not change.
 static PACKAGES: LazyLock<Packages> = LazyLock::new(Packages::default);
+
+/// Whether a path is a folder.
+///
+/// The search for a package asks for `node_modules` in every folder on the way up, for each import of
+/// the file again.
+pub fn is_folder(path: &str) -> bool {
+    if let Some(known) = FOUND.with_borrow(|found| found.folders.get(path).copied()) {
+        return known;
+    }
+    let is_folder = Path::new(path).is_dir();
+    FOUND.with_borrow_mut(|found| found.folders.insert(path.to_string(), is_folder));
+    is_folder
+}
 
 /// Reads a `package.json`.
 ///

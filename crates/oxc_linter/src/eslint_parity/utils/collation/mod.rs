@@ -6,8 +6,8 @@
 //! divides cases of it. The first line holds the accents that stand alone.
 //!
 //! The lines behind U+F8FC hold characters that sort like other text, such as `æ` like `ae`, or like
-//! none. The sign behind such a character says whether it differs from that text in its accent or its
-//! case.
+//! none. The signs behind such a character say whether it differs from that text in its accent or its
+//! case. Of two characters with the same text, the later one has more signs.
 //!
 //! Characters that sort by their numbers follow behind a second U+F8FC, as pairs of the first and the
 //! last of a run. Most of them are Chinese. The ones outside of the basic plane are missing, so they
@@ -50,9 +50,10 @@ static ORDER: LazyLock<Order> = LazyLock::new(|| {
     let (letters, wide, runs) = (section(), section(), section());
     let mut weights = FxHashMap::default();
     for (line_number, line) in (0..).zip(letters.split('\n')) {
-        // The first line holds the accents that stand alone
-        let letter = if line_number == 0 { 0 } else { line_number + LINE_BREAKS };
-        for (accent, group) in (0..).zip(line.split(ACCENT)) {
+        // The first line holds the accents that stand alone. Each of them counts more than no accent
+        let (letter, first) =
+            if line_number == 0 { (0, 1) } else { (line_number + LINE_BREAKS, 0) };
+        for (accent, group) in (first..).zip(line.split(ACCENT)) {
             for (case, chars) in (0..).zip(group.split(CASE)) {
                 let weight = Weight { letter: (letter, 0), accent, case };
                 weights.extend(chars.chars().map(|char| (char, weight)));
@@ -123,12 +124,12 @@ pub fn compare_base_numeric(one: &str, other: &str) -> Ordering {
         let mut keys: Vec<Key> = vec![];
         let mut is_in_number = false;
         for char in text.chars() {
-            for Weight { mut letter, .. } in weights(char.encode_utf8(&mut [0; 4]), Language::Other)
-            {
-                // An accent that stands alone does not end a number
-                if letter.0 == 0 {
-                    continue;
-                }
+            let weights = weights(char.encode_utf8(&mut [0; 4]), Language::Other);
+            let mut letters =
+                weights.iter().map(|weight| weight.letter).filter(|letter| letter.0 > 0).peekable();
+            // An accent that stands alone, or a sign that nobody sees, ends a number too
+            is_in_number &= letters.peek().is_some();
+            for mut letter in letters {
                 let is_digit = digits.contains(&letter.0);
                 // `²` and `①` are no part of a number, and come behind all numbers
                 if !is_digit || !is_identifier_part(char) {
@@ -190,9 +191,18 @@ fn own_letter(char: char, rest: &mut Peekable<Chars>, language: Language) -> Opt
     Some(Weight { letter, accent, case })
 }
 
+/// The two or three letters that a Korean syllable consists of, which it sorts like.
+fn letters_of_syllable(syllable: char) -> impl Iterator<Item = char> {
+    let index = u32::from(syllable) - 0xac00;
+    let last = Some(index % 28).filter(|last| *last > 0).map(|last| 0x11a7 + last);
+    [0x1100 + index / 588, 0x1161 + index / 28 % 21]
+        .into_iter()
+        .chain(last)
+        .filter_map(char::from_u32)
+}
+
 fn weights(text: &str, language: Language) -> Vec<Weight> {
     let order = &*ORDER;
-    let line_of = |char: char| order.weights.get(&char).map_or(0, |weight| weight.letter.0);
     let mut weights = vec![];
     let mut chars = text.chars().peekable();
     while let Some(char) = chars.next() {
@@ -200,15 +210,28 @@ fn weights(text: &str, language: Language) -> Vec<Weight> {
             weights.push(weight);
             continue;
         }
-        if let Some(text) = order.wide.get(&char) {
-            let mut parts = self::weights(text.trim_start_matches([ACCENT, CASE]), Language::Other);
+        // Thai and Lao write these vowels in front of a consonant, and sort them behind it
+        let consonant = chars.next_if(|next| {
+            matches!(
+                (char, *next),
+                ('\u{e40}'..='\u{e44}', '\u{e01}'..='\u{e2e}')
+                    | ('\u{ec0}'..='\u{ec4}', '\u{e81}'..='\u{eae}')
+            )
+        });
+        if let Some(consonant) = consonant {
+            weights.extend([consonant, char].iter().filter_map(|char| order.weights.get(char)));
+            continue;
+        }
+        if let Some(like) = order.wide.get(&char) {
+            let text = like.trim_start_matches([ACCENT, CASE]);
+            let count = |sign: char| -> u32 { like.matches(sign).map(|_| 1).sum() };
+            let mut parts = self::weights(text, Language::Other);
             if let Some(weight) = parts.first_mut() {
-                if text.starts_with(ACCENT) {
-                    // `æ` comes behind `ae` with any other accent
-                    weight.accent = u32::MAX;
-                } else {
-                    weight.case += 1;
+                if like.starts_with(ACCENT) {
+                    // `æ` comes behind `ae` with any accent, and no letter has a thousand of them
+                    weight.accent = count(ACCENT) << 10;
                 }
+                weight.case += count(CASE);
             }
             weights.extend(parts);
             continue;
@@ -227,12 +250,12 @@ fn weights(text: &str, language: Language) -> Vec<Weight> {
             weights.push(Weight { letter: (u32::MAX, rank), accent: 0, case: 0 });
             continue;
         }
-        let block = match char {
-            '\t'..='\r' => LINE_BREAKS,
-            // Korean syllables follow each other, and the file only has the first one
-            '\u{ac00}'..='\u{d7a3}' => line_of('\u{ac00}'),
-            _ => u32::MAX,
-        };
+        if matches!(char, '\u{ac00}'..='\u{d7a3}') {
+            weights
+                .extend(letters_of_syllable(char).filter_map(|letter| order.weights.get(&letter)));
+            continue;
+        }
+        let block = if matches!(char, '\t'..='\r') { LINE_BREAKS } else { u32::MAX };
         let number = half_of(char).map_or(u32::from(char), u32::from);
         weights.push(Weight { letter: (block, number), accent: 0, case: 0 });
     }

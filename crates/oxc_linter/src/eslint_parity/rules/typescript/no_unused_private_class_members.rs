@@ -411,7 +411,6 @@ impl<'a> Analysis<'_, 'a> {
                     };
                     return Some((id, context));
                 }
-                AstKind::Program(_) => return Some((id, None)),
                 _ => {}
             }
         }

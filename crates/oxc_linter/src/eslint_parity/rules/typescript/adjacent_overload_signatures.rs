@@ -34,24 +34,19 @@ struct Method<'a> {
     name: Cow<'a, str>,
     name_type: MemberNameType,
     /// `None` for the kinds of member that have no `static` in ESTree.
+    /// `None` for a signature without a key, so `(): void` is no overload of `call(): void`.
     is_static: Option<bool>,
-    is_call_signature: bool,
 }
 
 impl<'a> Method<'a> {
     fn named(name: &'a str) -> Self {
-        Self {
-            name: Cow::Borrowed(name),
-            name_type: MemberNameType::Normal,
-            is_static: None,
-            is_call_signature: false,
-        }
+        Self { name: Cow::Borrowed(name), name_type: MemberNameType::Normal, is_static: None }
     }
 
     /// Method of a class or an interface, with the name that typescript-eslint gives its key.
     fn of_key(key: &PropertyKey<'a>, is_static: bool, ctx: &LintContext<'a>) -> Self {
         let (name, name_type) = name_from_member(key, ctx);
-        Self { name, name_type, is_static: Some(is_static), is_call_signature: false }
+        Self { name, name_type, is_static: Some(is_static) }
     }
 
     fn of_function(function: &Function<'a>) -> Option<Self> {
@@ -164,9 +159,7 @@ impl AdjacentOverloadSignatures {
                 {
                     Some(Method::of_key(&method.key, false, ctx))
                 }
-                TSSignature::TSCallSignatureDeclaration(_) => {
-                    Some(Method { is_call_signature: true, ..Method::named("call") })
-                }
+                TSSignature::TSCallSignatureDeclaration(_) => Some(Method::named("call")),
                 TSSignature::TSConstructSignatureDeclaration(_) => Some(Method::named("new")),
                 _ => None,
             };

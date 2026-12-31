@@ -1,6 +1,7 @@
 use schemars::JsonSchema;
 use serde::Deserialize;
 
+use oxc_ast::AstKind;
 use oxc_macros::declare_oxc_lint;
 
 use crate::{
@@ -62,6 +63,12 @@ impl Rule for MaxParams {
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
+        if !matches!(
+            node.kind(),
+            AstKind::Function(_) | AstKind::ArrowFunctionExpression(_) | AstKind::TSFunctionType(_)
+        ) {
+            return;
+        }
         let max = limit_of(self.0.maximum, self.0.max, 3);
         // With `countVoidThis` off, the extension drops a leading `this: void` on its own
         let count_this = if self.0.count_void_this == Some(true) {

@@ -55,7 +55,14 @@ type Deprecation = (Version, Option<String>, Option<&'static str>);
 impl Rule for NoDeprecated {
     fn run_once(&self, ctx: &LintContext) {
         let react = ctx.react();
-        for node in react.nodes() {
+        for node in react.nodes_of([
+            Kind::MemberExpression,
+            Kind::ImportDeclaration,
+            Kind::VariableDeclarator,
+            Kind::ClassDeclaration,
+            Kind::ClassExpression,
+            Kind::ObjectExpression,
+        ]) {
             match node.kind() {
                 Kind::MemberExpression => check(react, node, node.text()),
                 Kind::ImportDeclaration => {

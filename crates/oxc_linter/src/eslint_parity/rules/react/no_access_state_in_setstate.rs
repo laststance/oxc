@@ -77,7 +77,16 @@ impl Rule for NoAccessStateInSetstate {
                 .with_label(state.span()),
             );
         };
-        for node in react.nodes() {
+        // Everything starts with `this.state` or `const { state } = this`
+        if !react.has(Kind::ThisExpression) {
+            return;
+        }
+        for node in react.nodes_of([
+            Kind::CallExpression,
+            Kind::MemberExpression,
+            Kind::Identifier,
+            Kind::ObjectPattern,
+        ]) {
             match node.kind() {
                 Kind::CallExpression if react.parent_class_component(node).is_some() => {
                     let name = node.get("callee").and_then(Node::name);

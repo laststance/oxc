@@ -63,7 +63,6 @@ fn is_simple_type(node: &TSType) -> bool {
                     arguments.params.len() == 1 && is_simple_type(&arguments.params[0])
                 })
             }
-            TSTypeName::ThisExpression(_) => false,
             _ => reference.type_arguments.is_none(),
         },
         _ => false,

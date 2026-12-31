@@ -139,11 +139,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:13-2:14 'a' is defined but never used.
 2:21-2:22 'c' is defined but never used.
 2:7-2:10 'foo' is defined but never used.
-1:11-1:12 'x' is defined but never used.
-1:14-1:15 'y' is defined but never used.
-1:40-1:41 'z' is assigned a value but never used.
-1:63-1:64 'w' is defined but never used.
-1:88-1:89 'v' is defined but never used.
 1:5-1:8 'min' is assigned a value but never used.
 3:10-3:17 'Another' is defined but never used.
 2:7-2:8 'A' is assigned a value but only used as a type.
@@ -444,4 +439,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:12-4:13 'a' is defined but never used.
 7:12-7:13 'b' is defined but never used.
 2:29-2:33 'data' is defined but only used as a type.
+1:11-1:12 'x' is defined but never used.
+1:14-1:15 'y' is defined but never used.
+1:40-1:41 'z' is assigned a value but never used.
+1:63-1:64 'w' is defined but never used.
+1:88-1:89 'v' is defined but never used.
 1:14-1:15 'a' is assigned a value but never used.

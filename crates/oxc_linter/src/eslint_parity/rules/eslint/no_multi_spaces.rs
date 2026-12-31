@@ -149,13 +149,13 @@ impl NoMultiSpaces {
         let decorators = decorators_before_export(ctx);
         // Outer nodes come first, so the last one that is still open is the innermost
         let mut nodes: Vec<EstreeId> = vec![];
-        tree.walk(|event| {
-            if let Visit::Enter(node) = event
+        for event in tree.events() {
+            if let Visit::Enter(node) = *event
                 && !decorators.iter().any(|(around, _)| around.contains_inclusive(tree.span(node)))
             {
                 nodes.push(node);
             }
-        });
+        }
 
         let mut nodes = nodes.into_iter().peekable();
         let mut open: Vec<EstreeId> = vec![];

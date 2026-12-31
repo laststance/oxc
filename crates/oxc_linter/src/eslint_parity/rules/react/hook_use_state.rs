@@ -72,7 +72,7 @@ impl Rule for HookUseState {
     fn run_once(&self, ctx: &LintContext) {
         let react = ctx.react();
         let mut imports = Imports::default();
-        for node in react.nodes() {
+        for node in react.nodes_of([Kind::ImportDeclaration, Kind::CallExpression]) {
             match node.kind() {
                 Kind::ImportDeclaration => imports.add(node),
                 Kind::CallExpression if imports.is_use_state(node, react) => {

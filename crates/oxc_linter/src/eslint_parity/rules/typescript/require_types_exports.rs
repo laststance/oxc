@@ -1,4 +1,3 @@
-use cow_utils::CowUtils;
 use rustc_hash::{FxHashMap, FxHashSet};
 
 use oxc_ast::{
@@ -25,7 +24,7 @@ use crate::{
     eslint_parity::utils::{
         estree_nodes,
         scope_manager::{Definition, DefinitionKind, ReferenceIndex, ScopeManager},
-        typescript::has_overload_signatures,
+        typescript::{has_overload_signatures, is_definition_file},
         typescript_return_types::{collect_returns, is_function_expression},
     },
     rule::Rule,
@@ -181,7 +180,6 @@ impl<'a> Checker<'a, '_> {
                     Some(body) => &body.body,
                     None => continue,
                 },
-                AstKind::TSGlobalDeclaration(module) => &module.body.body,
                 _ => continue,
             };
             for statement in body {
@@ -274,7 +272,6 @@ impl<'a> Checker<'a, '_> {
             || nodes.ancestor_kinds(container).any(|kind| match kind {
                 AstKind::TSNamespaceDeclaration(module) => module.declare,
                 AstKind::TSExternalModuleDeclaration(module) => module.declare,
-                AstKind::TSGlobalDeclaration(module) => module.declare,
                 _ => false,
             });
         let body = match nodes.kind(container) {
@@ -842,18 +839,6 @@ declare_oxc_lint!(
 impl Rule for RequireTypesExports {
     fn run_once(&self, ctx: &LintContext) {
         let program = ctx.nodes().program();
-        let file_name = ctx
-            .file_path()
-            .file_name()
-            .and_then(|name| name.to_str())
-            .unwrap_or_default()
-            .cow_to_lowercase();
-        // `.d.ts`, `.d.cts`, `.d.mts` and `.d.css.ts`
-        let is_definition_file = file_name.rsplit_once('.').is_some_and(|(stem, extension)| {
-            let is_after_d = stem.rsplit_once('.').is_some_and(|(_, last)| last == "d");
-            is_after_d && matches!(extension, "cts" | "mts" | "ts")
-                || extension == "ts" && stem.contains(".d.")
-        });
         let scopes = ctx.scope_manager();
         let mut checker = Checker {
             ctx,
@@ -861,7 +846,7 @@ impl Rule for RequireTypesExports {
             references: FxHashMap::default(),
             separately_exported: FxHashSet::default(),
             is_module: program.body.iter().any(is_module_syntax),
-            is_definition_file,
+            is_definition_file: is_definition_file(ctx),
             visited: FxHashSet::default(),
             checked_names: FxHashSet::default(),
             implicit_exports: FxHashMap::default(),

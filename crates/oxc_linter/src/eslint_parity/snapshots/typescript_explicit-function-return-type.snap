@@ -16,6 +16,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:15-1:17 Missing return type on function.
 2:20-2:29 Missing return type on function.
 1:31-1:33 Missing return type on function.
+1:40-1:42 Missing return type on function.
 2:30-2:32 Missing return type on function.
 1:4-1:7 Missing return type on function.
 1:15-1:18 Missing return type on function.

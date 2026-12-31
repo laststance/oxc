@@ -1,5 +1,5 @@
 use oxc_ast::{
-    AstKind,
+    AstKind, AstType,
     ast::{ClassElement, MethodDefinitionKind, PropertyDefinitionType, VariableDeclarationKind},
 };
 use oxc_diagnostics::OxcDiagnostic;
@@ -156,6 +156,22 @@ impl<'a> CodePathRule<'a> for Checker<'_, 'a> {
 
 impl Rule for NoUnreachable {
     fn run_once(&self, ctx: &LintContext) {
+        // Code only becomes unreachable behind one of these, or in the fields of a class
+        let has_cause = [
+            AstType::ReturnStatement,
+            AstType::ThrowStatement,
+            AstType::BreakStatement,
+            AstType::ContinueStatement,
+            AstType::WhileStatement,
+            AstType::DoWhileStatement,
+            AstType::ForStatement,
+            AstType::Class,
+        ]
+        .into_iter()
+        .any(|kind| ctx.nodes().contains(kind));
+        if !has_cause {
+            return;
+        }
         let mut checker = Checker { ctx, range: None, constructors: vec![] };
         ctx.code_paths().tell(&mut checker);
     }

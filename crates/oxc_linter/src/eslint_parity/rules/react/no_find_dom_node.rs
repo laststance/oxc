@@ -49,7 +49,7 @@ declare_oxc_lint!(
 
 impl Rule for NoFindDomNode {
     fn run_once(&self, ctx: &LintContext) {
-        for call in ctx.react().nodes().filter(|node| node.is(Kind::CallExpression)) {
+        for call in ctx.react().nodes_of([Kind::CallExpression]) {
             let Some(callee) = call.get("callee") else { continue };
             if [callee.name(), callee.property_name()].contains(&Some("findDOMNode")) {
                 ctx.diagnostic(
