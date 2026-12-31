@@ -61,6 +61,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
    Fix: Whitelist allowed domains or validate redirect target | https://owasp.org/www-community/vulnerabilities/Unvalidated_Redirects_and_Forwards
 9:15-9:35 🔒 CWE-601 OWASP:A01-Broken CVSS:6.1 | Unvalidated redirect detected - user-controlled URL | HIGH
    Fix: Whitelist allowed domains or validate redirect target | https://owasp.org/www-community/vulnerabilities/Unvalidated_Redirects_and_Forwards
+1:1-1:32 🔒 CWE-601 OWASP:A01-Broken CVSS:6.1 | Unvalidated redirect detected - user-controlled URL | HIGH
+   Fix: Whitelist allowed domains or validate redirect target | https://owasp.org/www-community/vulnerabilities/Unvalidated_Redirects_and_Forwards
+1:67-1:94 🔒 CWE-601 OWASP:A01-Broken CVSS:6.1 | Unvalidated redirect detected - user-controlled URL | HIGH
+   Fix: Whitelist allowed domains or validate redirect target | https://owasp.org/www-community/vulnerabilities/Unvalidated_Redirects_and_Forwards
 1:90-1:114 🔒 CWE-601 OWASP:A01-Broken CVSS:6.1 | Unvalidated redirect detected - user-controlled URL | HIGH
    Fix: Whitelist allowed domains or validate redirect target | https://owasp.org/www-community/vulnerabilities/Unvalidated_Redirects_and_Forwards
 1:1-1:28 🔒 CWE-601 OWASP:A01-Broken CVSS:6.1 | Unvalidated redirect detected - user-controlled URL | HIGH
