@@ -177,7 +177,8 @@ export function generate(random) {
   let pattern = some(chance(55) ? 2 : 4, () => segment(random), 1).join(chance(5) ? "//" : "/");
   if (chance(10)) pattern = pick(["!", "!!", "#", "/", "./", " ", "../"]) + pattern;
   if (chance(5)) pattern += pick(["/", " ", "/**", "/.."]);
-  const version = pick([3, 11]);
+  // Version 3 turns `*(*(a))` into a regular expression that keeps V8 busy for minutes
+  const version = /[+*]\([^)]*[+*]\(/.test(pattern) ? 11 : pick([3, 11]);
   const options = {
     ...(chance(20) && { dot: true }),
     ...(chance(8) && { nocomment: true }),

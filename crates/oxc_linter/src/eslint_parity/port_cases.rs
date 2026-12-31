@@ -36,7 +36,7 @@ use oxc_parser::{ParseOptions, Source, config::RuntimeParserConfig};
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
 
-use super::find_rule;
+use super::{LINT_THREAD_STACK_SIZE, find_rule};
 use crate::{
     AllowWarnDeny, ContextHost, LintOptions, ModuleRecord, Oxlintrc,
     config::LintConfig,
@@ -136,6 +136,15 @@ fn with_context<T>(
 /// # Panics
 /// Panics if the file is missing or not valid.
 pub fn check_port_cases(file: &Path) -> Result<(), String> {
+    // A port can go as deep as its library, which takes the stack that the linter gives its threads
+    std::thread::scope(|scope| {
+        let thread = std::thread::Builder::new().stack_size(LINT_THREAD_STACK_SIZE);
+        thread.spawn_scoped(scope, || compare_cases(file)).unwrap().join()
+    })
+    .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+}
+
+fn compare_cases(file: &Path) -> Result<(), String> {
     let port = file.file_stem().and_then(|stem| stem.to_str()).expect("a file has a name");
     let content = fs::read_to_string(file)
         .unwrap_or_else(|error| panic!("no recorded cases at {}: {error}", file.display()));
