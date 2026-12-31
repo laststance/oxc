@@ -3,7 +3,11 @@
  * cases of the rule notice each change.
  *
  * Usage: node mutants.mjs [--file <part of a path>]... [--in-diff <diff file>] [--jobs <n>]
- *   [--checkout <folder>] [--shard <k>/<n>]
+ *   [--checkout <folder>] [--shard <k>/<n>] [--build-only] [--again]
+ *
+ * `--build-only` stops behind the build, for `library-ports.mjs --screen`.
+ * `--again` tests only the mutants that the last run missed, with the build of that run. It tells in
+ * short time which ones new cases catch. A change in the code needs a run without it.
  *
  * The mutants are the ones that `cargo mutants --list` names. It would build the linter again for each
  * of them, which takes days for all rules. `eslint_parity_mutate` puts them into one build instead.
@@ -26,7 +30,7 @@ const OUT = join(import.meta.dirname, "out/mutants");
 const { values: flags } = parseArgs({
   options: {
     file: { type: "string", multiple: true }, "in-diff": { type: "string" }, jobs: { type: "string" },
-    checkout: { type: "string" }, shard: { type: "string" },
+    checkout: { type: "string" }, shard: { type: "string" }, "build-only": { type: "boolean" }, again: { type: "boolean" },
   },
 });
 /** Next to the other worktrees, also when this runs in one of them. */
@@ -50,7 +54,9 @@ function prepareCheckout() {
     }
   }
   if (checkout === ROOT) return;
-  run("rsync", ["-a", "--delete", "--checksum", "--exclude=target", "--exclude=node_modules", "--exclude=out", "--exclude=originals", ...["crates", "tasks", "Cargo.toml", "Cargo.lock"].map((path) => join(ROOT, path)), checkout]);
+  // Recorded cases need the `node_modules` in `crates/`, so only the ones of this folder stay out
+  const skipped = ["node_modules", "originals", "out"].map((name) => `--exclude=/tasks/eslint_parity/${name}`);
+  run("rsync", ["-a", "--delete", "--checksum", ...skipped, ...["crates", "tasks", "Cargo.toml", "Cargo.lock"].map((path) => join(ROOT, path)), checkout]);
 }
 
 function listMutants() {
@@ -99,16 +105,22 @@ function build(mutants) {
     const before = unviable.size + left.size;
     for (const line of compiled.stdout.split("\n").filter((text) => text.includes('"level":"error"'))) {
       const { message } = JSON.parse(line);
-      for (const { file_name: file, byte_start: start, byte_end: end } of message.spans.filter((span) => span.is_primary)) {
-        const size = ([from, to]) => to - from;
-        const around = (places[file] ?? []).filter(([from, to]) => from <= start && end <= to).sort((a, b) => size(a) - size(b));
+      const size = ([from, to]) => to - from;
+      const placesAround = ({ file_name: file, byte_start: start, byte_end: end }) => (places[file] ?? []).filter(([from, to]) => from <= start && end <= to).sort((a, b) => size(a) - size(b));
+      for (const span of message.spans.filter(({ is_primary }) => is_primary)) {
+        const around = placesAround(span);
         const [own, change, whole] = [0, 1, 2].map((kind) => around.find((place) => place[3] === kind));
         // The code of one mutant is wrong by itself. A `match` that lacks a case says so in `cargo mutants` too.
         if (own) unviable.add(own[2][0]);
         else if (message.code?.code === "E0004" && whole) whole[2].forEach((id) => unviable.add(id));
         // Anything else comes from the way it was put in
         else if (change ?? whole) (change ?? whole)[2].forEach((id) => left.add(id));
-        else throw new Error(`cannot place this error:\n${message.rendered}`);
+        else {
+          // A value that the mutant moved is missing in the code behind it. Another span names the move
+          const moved = message.spans.flatMap(placesAround).find((place) => place[3] !== 0);
+          if (!moved) throw new Error(`cannot place this error:\n${message.rendered}`);
+          moved[2].forEach((id) => left.add(id));
+        }
       }
     }
     console.log(`round ${round}: ${unviable.size + left.size - before} more mutants do not compile`);
@@ -123,77 +135,6 @@ function build(mutants) {
   return { unviable, left };
 }
 
-/**
- * Case files that can run the code that a mutant changes: the own ones of a port of a library, then
- * the ones of the rules that reach the function, the smallest first.
- *
- * A shared helper can serve hundreds of rules, and a mutant that survives runs all of these cases. So
- * this follows calls from function to function. It goes by names: a file can call `parent` of
- * `estree_nodes` if both words are in it.
- */
-function findCaseFiles() {
-  const read = (folder) => readdirSync(join(checkout, PARITY, folder), { recursive: true }).filter((file) => file.endsWith(".rs")).map((file) => `${folder}/${file}`);
-  // `utils/collation/mod.rs` is the module `collation`
-  const moduleOf = (file) => basename(file.replace(/(\/mod)?\.rs$/, ""));
-  const wordsOf = (text) => new Set(text.match(/\w+/g));
-  const textOf = (file) => readFileSync(join(checkout, PARITY, file), "utf8");
-  const rules = read("rules").filter((file) => basename(file) !== "mod.rs").map((file) => ({ file, words: wordsOf(textOf(file)) }));
-  const helpers = [...read("utils").filter((file) => file !== "utils/mod.rs"), "source_code.rs"].map((file) => {
-    const text = textOf(file);
-    // Each function with the words up to the next one
-    const parts = text.split(/^(?=[ \t]*(?:pub(?:\([^)]*\))? )?(?:const |async |unsafe )*fn \w+)/m).slice(1);
-    return { file, words: wordsOf(text), functions: parts.map((part) => ({ name: part.match(/\bfn (?:r#)?(\w+)/)[1], words: wordsOf(part) })) };
-  });
-  const casesOf = (rule) => {
-    const [, plugin, module] = rule.match(/^rules\/(\w+)\/(\w+)/);
-    const folder = join(checkout, PARITY, "cases", plugin);
-    const file = readdirSync(folder).find((name) => basename(name, ".jsonl").replaceAll("-", "_") === module);
-    return file && join(folder, file);
-  };
-  const size = (file) => readFileSync(file).length;
-  // The linter itself reads these comments, so no rule names the file
-  const casesWithDisableComments = () => readdirSync(join(checkout, PARITY, "cases"), { recursive: true }).filter((path) => path.endsWith(".jsonl") && !path.startsWith("utils"))
-    .map((path) => join(checkout, PARITY, "cases", path)).filter((path) => /(?:es|ox)lint-(?:dis|en)able/.test(readFileSync(path, "utf8"))).sort((a, b) => size(a) - size(b));
-  const rulesThatReach = (file, names) => {
-    const found = new Set();
-    const visited = new Set(names.map((name) => `${file} ${name}`));
-    const open = names.map((name) => [file, name]);
-    while (open.length > 0) {
-      const [callee, called] = open.pop();
-      const module = moduleOf(callee);
-      const canCall = (caller, words) => words.has(called) && (caller.file === callee || caller.words.has(module));
-      for (const rule of rules) if (canCall(rule, rule.words)) found.add(rule.file);
-      for (const helper of helpers) {
-        for (const { name: caller, words } of helper.functions) {
-          if (canCall(helper, words) && !visited.has(`${helper.file} ${caller}`)) {
-            visited.add(`${helper.file} ${caller}`);
-            open.push([helper.file, caller]);
-          }
-        }
-      }
-    }
-    return [...found].map(casesOf).filter(Boolean).sort((a, b) => size(a) - size(b));
-  };
-  const known = new Map();
-  return ({ file, function: around }) => {
-    const inside = file.slice(PARITY.length + 1);
-    // Nothing calls a method of a trait by its name, but something makes the `Finder` in
-    // `<impl Visit<'a> for Finder>::visit_function`. A constant has no function around it.
-    const path = around?.function_name;
-    const names = path ? [path.split("::").at(-1).replace(/<.*|^r#/g, ""), ...(path.match(/^<impl .* for (?:&(?:'\w+ )?(?:mut )?)?(\w+)/)?.slice(1) ?? [])]
-      : helpers.find((helper) => helper.file === inside)?.functions.map(({ name }) => name) ?? [];
-    const key = inside.startsWith("utils/") || inside === "source_code.rs" ? `${inside} ${names}` : inside;
-    if (known.has(key)) return known.get(key);
-    // A port in a folder has its cases under the name of the folder
-    const own = join(checkout, PARITY, "cases", `${inside.replace(/(\/mod)?\.rs$/, "")}.jsonl`);
-    const files = inside === "disable_comments.rs" ? casesWithDisableComments()
-      : inside.startsWith("rules/") ? [casesOf(inside)].filter(Boolean)
-        : [...(existsSync(own) ? [own] : []), ...rulesThatReach(inside, names)];
-    known.set(key, files);
-    return files;
-  };
-}
-
 const testMutant = (id, files, timeout, env = {}) => new Promise((done) => {
   const child = spawn(join(OUT, "bin/eslint_parity_mutant_cases"), files, { env: { ...process.env, ESLINT_PARITY_MUTANT: String(id), RAYON_NUM_THREADS: "1", ...env }, stdio: "ignore" });
   const timer = setTimeout(() => child.kill("SIGKILL"), timeout);
@@ -204,42 +145,66 @@ const testMutant = (id, files, timeout, env = {}) => new Promise((done) => {
 });
 
 /**
- * Runs each case file once without a mutant, and notes the mutants whose code it runs.
+ * Runs every case file once without a mutant, and notes the mutants whose code it runs.
  *
- * The other case files cannot notice them. A helper can serve a hundred rules, so this saves most of the
- * time.
+ * The code of a mutant asks `is_on` before it does anything else, so a case file that never asks for a
+ * mutant cannot notice it. That takes half a minute for all files. Do not guess from the text of the
+ * sources which rules call a helper: rules also reach it through `ctx`, or through the rule of another
+ * plugin.
  *
- * @returns The numbers of the mutants and the time of the run in milliseconds, by case file.
+ * @returns The case files of each mutant with the time of their run in milliseconds. The ones of a port
+ * of a library come first, because they catch the most, then the fastest.
  */
-async function findReached(files) {
-  const found = new Map();
-  const queue = [...files.entries()];
-  await Promise.all(Array.from({ length: jobs }, async () => {
-    for (let entry = queue.shift(); entry; entry = queue.shift()) {
-      const [index, file] = entry;
-      const list = join(OUT, `reached-${index}.txt`);
-      const start = Date.now();
-      if (await testMutant(0, [file], 1e9, { ESLINT_PARITY_REACHED: list }) !== "missed") throw new Error(`the recorded cases in ${file} fail without a mutant`);
-      const ids = existsSync(list) ? readFileSync(list, "utf8").split("\n").filter(Boolean).map(Number) : [];
+async function findReached() {
+  const folder = join(checkout, PARITY, "cases");
+  const queue = readdirSync(folder, { recursive: true }).filter((file) => file.endsWith(".jsonl")).map((file) => join(folder, file));
+  const runs = [];
+  await Promise.all(Array.from({ length: jobs }, async (_, worker) => {
+    const list = join(OUT, `reached-${worker}.txt`);
+    for (let file = queue.shift(); file; file = queue.shift()) {
       rmSync(list, { force: true });
-      found.set(file, { ids: new Set(ids), time: Date.now() - start });
+      const start = Date.now();
+      // Such a file would catch every mutant
+      if (await testMutant(0, [file], 1e9, { ESLINT_PARITY_REACHED: list }) !== "missed") {
+        console.log(`left out, because it fails without a mutant: ${file}`);
+        continue;
+      }
+      const ids = existsSync(list) ? readFileSync(list, "utf8").split("\n").filter(Boolean).map(Number) : [];
+      runs.push({ file, ids, time: Date.now() - start });
     }
+    rmSync(list, { force: true });
   }));
+  const found = new Map(mutants.map((_, index) => [index + 1, []]));
+  const isPort = ({ file }) => Number(file.includes("/cases/utils/"));
+  for (const { file, ids, time } of runs.sort((a, b) => isPort(b) - isPort(a) || a.time - b.time)) for (const id of ids) found.get(id).push({ file, time });
   return found;
 }
 
+/** Names of the case files that run the code of a mutant, or if none does, any code in the same file. */
+function rulesOf(id) {
+  const cases = reached.get(id);
+  const { file } = mutants[id - 1];
+  if (cases.length === 0 && !rulesByFile.has(file)) {
+    const near = mutants.flatMap((other, index) => (other.file === file ? reached.get(index + 1) : []));
+    rulesByFile.set(file, nameRules(near));
+  }
+  return cases.length > 0 ? nameRules(cases) : rulesByFile.get(file);
+}
+const rulesByFile = new Map();
+const nameRules = (cases) => [...new Set(cases.map(({ file }) => file.split("/cases/")[1].replace(/\.jsonl$/, "")))];
+
 /** Runs `cargo mutants` for the mutants that one build cannot hold. */
-function runCargoMutants(mutants) {
+function runCargoMutants(ids) {
   const results = new Map();
-  for (const file of new Set(mutants.map((mutant) => mutant.file))) {
-    const wanted = mutants.filter((mutant) => mutant.file === file).map(({ name }) => name);
-    const cases = [...new Set(mutants.filter((mutant) => mutant.file === file).flatMap(caseFiles))];
+  for (const file of new Set(ids.map((id) => mutants[id - 1].file))) {
+    const wanted = ids.filter((id) => mutants[id - 1].file === file);
+    const rules = [...new Set(wanted.flatMap(rulesOf))];
     const folder = join(OUT, "cargo");
     rmSync(folder, { recursive: true, force: true });
-    const exact = wanted.map((name) => `^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`);
+    const exact = wanted.map((id) => `^${mutants[id - 1].name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`);
     spawnSync(cargo, ["mutants", "-p", "oxc_linter", "--test-package", "eslint_parity", "-f", file, ...exact.flatMap((name) => ["--re", name]), "--in-place", "--baseline=skip", "--timeout", "120", "-o", folder, "--", "--test", "recorded_cases"], {
       cwd: checkout, stdio: "ignore",
-      env: { ...buildEnv, ...(cases.length === 1 && { ESLINT_PARITY_RULE: cases[0].split("/cases/")[1].replace(/\.jsonl$/, "") }) },
+      env: { ...buildEnv, ...(rules.length === 1 && { ESLINT_PARITY_RULE: rules[0] }) },
     });
     for (const state of ["caught", "missed", "unviable", "timeout"]) {
       const list = join(folder, "mutants.out", `${state}.txt`);
@@ -249,52 +214,67 @@ function runCargoMutants(mutants) {
   return results;
 }
 
-run(cargo, ["build", "-q", "-p", "eslint_parity", "--bin", "eslint_parity_mutate"], { cwd: ROOT });
-prepareCheckout();
-const mutants = listMutants();
-if (mutants.length === 0) {
-  console.log("no mutants");
-  process.exit(0);
+const RESULTS = join(import.meta.dirname, "out/mutants.json");
+
+/** Builds the mutants of the sources as they are now. No mutant has a state yet, but those that cannot run. */
+function startRun() {
+  run(cargo, ["build", "-q", "-p", "eslint_parity", "--bin", "eslint_parity_mutate"], { cwd: ROOT });
+  prepareCheckout();
+  const mutants = listMutants();
+  if (mutants.length === 0) {
+    console.log("no mutants");
+    process.exit(0);
+  }
+  const names = nameMutants(mutants);
+  const originals = new Map([...new Set(mutants.map(({ file }) => file)), `${PARITY}/mod.rs`].map((file) => [file, readFileSync(join(checkout, file), "utf8")]));
+  const { unviable, left } = build(mutants);
+  // `cargo mutants` needs the sources as they were
+  for (const [file, text] of originals) writeFileSync(join(checkout, file), text);
+  rmSync(join(checkout, PARITY, "mutant.rs"), { force: true });
+  return { mutants, names, states: new Map([...unviable].map((id) => [id, "unviable"])), left };
 }
-const names = nameMutants(mutants);
-const originals = new Map([...new Set(mutants.map(({ file }) => file)), `${PARITY}/mod.rs`].map((file) => [file, readFileSync(join(checkout, file), "utf8")]));
-// The build changes the sources, so this reads them first
-const caseFiles = findCaseFiles();
-const { unviable, left } = build(mutants);
-// The switch around a mutant in a constant does not compile, but the mutant itself can
-const states = new Map([...unviable].filter((id) => !left.has(id)).map((id) => [id, "unviable"]));
-const reached = await findReached([...new Set(mutants.flatMap(caseFiles))]);
-const queue = mutants.map((_, index) => index + 1).filter((id) => !unviable.has(id) && !left.has(id));
+
+/** Takes the mutants and the build of the last run, and the cases as they are now. */
+function continueRun() {
+  run("rsync", ["-a", "--delete", "--checksum", join(ROOT, PARITY, "cases"), join(checkout, PARITY)]);
+  const last = JSON.parse(readFileSync(RESULTS, "utf8"));
+  const mutants = JSON.parse(readFileSync(join(OUT, "list.json"), "utf8"));
+  const states = new Map(last.filter(({ state }) => state !== "missed").map(({ id, state }) => [id, state]));
+  return { mutants, names: last.map(({ mutant }) => mutant), states, left: new Set() };
+}
+
+const { mutants, names, states, left } = flags.again ? continueRun() : startRun();
+if (flags["build-only"]) process.exit(0);
+const reached = await findReached();
+const queue = mutants.map((_, index) => index + 1).filter((id) => !states.has(id) && !left.has(id));
 let finished = 0;
 const total = queue.length;
 await Promise.all(Array.from({ length: jobs }, async () => {
   for (let id = queue.shift(); id; id = queue.shift()) {
-    const files = caseFiles(mutants[id - 1]).filter((path) => reached.get(path).ids.has(id));
-    const time = files.reduce((sum, path) => sum + reached.get(path).time, 0);
-    states.set(id, files.length === 0 ? "missed" : await testMutant(id, files, 10_000 + time * 10));
+    const cases = reached.get(id);
+    const time = cases.reduce((sum, run) => sum + run.time, 0);
+    states.set(id, cases.length === 0 ? "missed" : await testMutant(id, cases.map(({ file }) => file), 10_000 + time * 10));
     if (++finished % 1000 === 0) console.log(`${finished} of ${total}`);
   }
 }));
 
-// `cargo mutants` needs the sources as they were
-for (const [file, text] of originals) writeFileSync(join(checkout, file), text);
-rmSync(join(checkout, PARITY, "mutant.rs"), { force: true });
 const equivalent = new Map(readFileSync(join(import.meta.dirname, "equivalent-mutants.jsonl"), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)).map(({ mutant, why }) => [mutant, why]));
-/** Writes every result so far. A mutant without one counts as `not run`. */
-const writeResults = () => {
-  const results = mutants.map((mutant, index) => ({ mutant: names[index], at: mutant.name.match(/:(\d+:\d+): /)[1], file: mutant.file, id: index + 1, state: states.get(index + 1) ?? "not run", why: equivalent.get(names[index]), rules: caseFiles(mutant).map((path) => path.split("/cases/")[1].replace(/\.jsonl$/, "")) }));
-  writeFileSync(join(import.meta.dirname, "out/mutants.json"), JSON.stringify(results, null, 1));
+/** Writes `out/mutants.json` with what is known so far. */
+function save() {
+  const results = mutants.map(({ file, name }, index) => ({ mutant: names[index], at: name.match(/:(\d+:\d+): /)[1], file, id: index + 1, state: states.get(index + 1) ?? "not run", why: equivalent.get(names[index]), rules: rulesOf(index + 1) }));
+  writeFileSync(RESULTS, JSON.stringify(results, null, 1));
   return results;
-};
-// `cargo mutants` builds the linter once for each mutant, so nobody has to wait for the other results
-let results = writeResults();
-if (left.size > 0) {
-  console.log(`${left.size} mutants go through cargo mutants, out/mutants.json has the others`);
-  const slow = runCargoMutants([...left].map((id) => mutants[id - 1]));
-  for (const id of left) states.set(id, slow.get(mutants[id - 1].name) ?? "not run");
-  results = writeResults();
 }
 
+if (left.size > 0) {
+  // Each of them takes minutes, so the other results do not wait for them
+  save();
+  console.log(`${left.size} mutants go through cargo mutants`);
+  const results = runCargoMutants([...left]);
+  for (const id of left) states.set(id, results.get(mutants[id - 1].name) ?? "not run");
+}
+
+const results = save();
 const count = (state) => results.filter((result) => result.state === state).length;
 const missed = results.filter(({ state, why }) => (state === "missed" || state === "not run") && !why);
 for (const { mutant, at, state } of missed.slice(0, 200)) console.log(`${state.toUpperCase()} ${at} ${mutant}`);

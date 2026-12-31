@@ -6,7 +6,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::jsx_a11y::{
-        Attributes, element_type, is_dom_element, is_hidden_from_screen_reader,
+        Attributes, NoOptions, element_type, is_dom_element, is_hidden_from_screen_reader,
         is_interactive_element, is_presentation_role,
     },
     rule::Rule,
@@ -38,6 +38,7 @@ declare_oxc_lint!(
     ClickEventsHaveKeyEvents,
     jsx_a11y,
     correctness,
+    config = NoOptions,
     version = "1.100.0",
     short_description = "Require key handlers next to `onClick`.",
 );

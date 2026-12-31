@@ -12,9 +12,10 @@ use papaya::HashMap;
 use rustc_hash::{FxBuildHasher, FxHashMap, FxHashSet};
 
 use super::{
-    import::{Original, is_glob},
+    import::Original,
     import_file::ImportContext,
     import_module::Edge,
+    is_glob::is_glob,
     minimatch::{GlobOptions, Minimatch, brace_expand},
     node_path::{self, extname, join, resolve},
 };
@@ -73,7 +74,7 @@ impl ImportContext<'_, '_> {
     fn list_files(&self, patterns: &[String]) -> FxHashSet<String> {
         let mut found = FxHashSet::default();
         let list = Listing { imports: self, dot: false };
-        for pattern in patterns.iter().filter(|pattern| !pattern.is_empty()) {
+        for pattern in patterns {
             match self.original {
                 Original::Import => {
                     // A pattern with a hidden name also finds other hidden files

@@ -2,7 +2,14 @@
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 1:10-1:12 Deprecated: please use 'x' instead.
+1:10-1:13 Deprecated: don't use this!
+2:45-2:48 Deprecated: don't use this!
+3:5-3:8 Deprecated: don't use this!
+1:45-1:46 Deprecated: a gone
 1:10-1:12 Deprecated: This function is terrible.
+1:9-1:11 Deprecated: please use 'x' instead.
+1:42-1:44 Deprecated: please use 'x' instead.
+1:42-1:44 Deprecated: please use 'x' instead.
 1:69-1:87 Deprecated: please stop sending/handling this action type.
 1:10-1:28 Deprecated: please stop sending/handling this action type.
 1:64-1:82 Deprecated: please stop sending/handling this action type.
@@ -24,6 +31,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:10-1:28 Deprecated: please stop sending/handling this action type.
 1:64-1:82 Deprecated: please stop sending/handling this action type.
 1:10-1:28 Deprecated: please stop sending/handling this action type.
+1:9-1:11 Deprecated: please use 'x' instead.
+1:42-1:44 Deprecated: please use 'x' instead.
+1:42-1:44 Deprecated: please use 'x' instead.
 1:1-1:39 Deprecated: this module is the worst.
 1:13-1:31 Deprecated: please stop sending/handling this action type.
 1:43-1:61 Deprecated: please stop sending/handling this action type.
@@ -33,6 +43,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:10-1:12 Deprecated: please use 'x' instead.
 1:10-1:28 Deprecated: Please stop sending/handling this action type.
 1:8-1:24 Parse errors in imported module './malformed.js': 'return' outside of function (1:1)
+1:9-1:11 Deprecated: please use 'x' instead.
+1:42-1:44 Deprecated: please use 'x' instead.
 1:10-1:28 Deprecated: please stop sending/handling this action type.
 1:8-1:21 Deprecated: this is awful, use NotAsBadClass.
 1:10-1:13 Deprecated: don't use this!

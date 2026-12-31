@@ -6,7 +6,6 @@
  */
 
 export function want({ locale = "en", pairs }) {
-  if (!pairs.flat().every((text) => text.isWellFormed())) return undefined;
   // The plugins read `auto` as the locale of the machine, which is English where the originals run
   return `${pairs.map(([a, b]) => Math.sign(a.localeCompare(b, locale === "auto" ? "en" : locale))).join(" ")}\n`;
 }

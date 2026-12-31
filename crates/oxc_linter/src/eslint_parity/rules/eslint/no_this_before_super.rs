@@ -12,9 +12,7 @@ use oxc_span::Span;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        code_path::{
-            CodePathRule, CurrentPath, FinishedPath, SegmentId, Segments, analyze_code_paths,
-        },
+        code_path::{CodePathRule, CurrentPath, FinishedPath, SegmentId, Segments},
         estree_nodes::{is_expression, parent},
     },
     rule::Rule,
@@ -217,7 +215,7 @@ impl Rule for NoThisBeforeSuper {
         });
         if has_constructor {
             let mut checker = Checker { functions: vec![], segments: FxHashMap::default(), ctx };
-            analyze_code_paths(ctx.nodes().program(), &mut checker);
+            ctx.code_paths().tell(&mut checker);
         }
     }
 }

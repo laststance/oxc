@@ -60,10 +60,10 @@ impl Rule for NoNonNullAssertion {
         let is_this =
             |expression: &Expression| expression.without_parentheses().span() == assertion.span;
         let change = match parent.kind() {
-            AstKind::StaticMemberExpression(member) if is_this(&member.object) => {
+            AstKind::StaticMemberExpression(member) => {
                 for_member(member.optional, false, parent, ctx)
             }
-            AstKind::PrivateFieldExpression(member) if is_this(&member.object) => {
+            AstKind::PrivateFieldExpression(member) => {
                 for_member(member.optional, false, parent, ctx)
             }
             AstKind::ComputedMemberExpression(member) if is_this(&member.object) => {

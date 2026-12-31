@@ -3,6 +3,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 9:13-9:34 propType "foo" is not required, but has no corresponding defaultProps declaration.
 6:11-6:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
+1:70-1:78 propType "c" is not required, but has no corresponding defaultProps declaration.
 5:15-5:37 propType "name" is not required, but has no corresponding defaultProps declaration.
 6:11-6:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
 10:11-10:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
@@ -24,6 +25,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 10:11-10:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
 6:11-6:32 propType "foo" is not required, but has no corresponding defaultProps declaration.
 8:15-8:36 propType "foo" is not required, but has no corresponding defaultProps declaration.
+5:146-5:165 propType "a" is not required, but has no corresponding defaultProps declaration.
 10:11-10:32 propType "bar" is not required, but has no corresponding defaultProps declaration.
 10:9-10:50 propType "foo" is not required, but has no corresponding defaultProps declaration.
 5:39-5:44 Must destructure props in the function signature to initialize an optional prop.

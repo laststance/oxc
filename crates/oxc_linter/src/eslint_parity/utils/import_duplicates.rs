@@ -21,7 +21,7 @@ pub fn module_key(specifier: &str, considers_query: bool, imports: &ImportContex
         _ => (specifier, None),
     };
     let resolved = match imports.resolve(path) {
-        Resolved::Path(real) => real.to_string(),
+        Resolved::Path(real) => imports.settings.shown_path(&real).to_string(),
         _ => path.to_string(),
     };
     query.map_or(resolved.clone(), |query| format!("{resolved}?{query}"))

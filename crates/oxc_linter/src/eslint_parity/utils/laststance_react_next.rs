@@ -13,8 +13,7 @@ use oxc_ast::{
         ImportDeclaration, ImportDeclarationSpecifier, JSXAttributeItem, JSXAttributeName,
         JSXAttributeValue, JSXElementName, JSXOpeningElement, MemberExpression, ModuleExportName,
         ObjectExpression, ObjectMethodKind, ObjectPattern, ObjectPropertyKind, PropertyKey,
-        SimpleAssignmentTarget, Statement, StaticMemberExpression, TSModuleReference,
-        VariableDeclarator,
+        Statement, StaticMemberExpression, TSModuleReference, VariableDeclarator,
     },
 };
 use oxc_semantic::NodeId;
@@ -183,6 +182,16 @@ pub struct FunctionId<'a> {
     pub name: Option<&'a str>,
 }
 
+/// The last name of an assignment target: `name`, `object.name` or `object[name]`.
+fn target_name<'a>(target: &AssignmentTarget<'a>) -> Option<&'a str> {
+    match target {
+        AssignmentTarget::AssignmentTargetIdentifier(target) => Some(target.name.as_str()),
+        AssignmentTarget::StaticMemberExpression(member) => Some(member.property.name.as_str()),
+        AssignmentTarget::ComputedMemberExpression(member) => identifier_name(&member.expression),
+        _ => None,
+    }
+}
+
 /// `getFunctionId`: what a function, class or call is assigned to.
 ///
 /// `no-forward-ref` points its report at it, and `no-nested-component-definitions` names
@@ -212,28 +221,13 @@ pub fn function_id<'a>(node_id: NodeId, ctx: &LintContext<'a>) -> Option<Functio
         id(span, identifier_key(key))
     };
     match ctx.nodes().kind(parent_id) {
-        AstKind::VariableDeclarator(parent) if parent.init.as_ref()?.span() == child => {
+        AstKind::VariableDeclarator(parent) => {
             pattern(&parent.id, parent.type_annotation.as_ref().map(|it| it.span))
         }
         AstKind::AssignmentExpression(parent)
             if parent.operator.is_assign() && parent.right.span() == child =>
         {
-            let name = match parent.left.as_simple_assignment_target() {
-                Some(SimpleAssignmentTarget::AssignmentTargetIdentifier(target)) => {
-                    Some(target.name.as_str())
-                }
-                Some(SimpleAssignmentTarget::StaticMemberExpression(member)) => {
-                    Some(member.property.name.as_str())
-                }
-                Some(SimpleAssignmentTarget::ComputedMemberExpression(member)) => {
-                    match member.expression.without_parentheses() {
-                        Expression::Identifier(property) => Some(property.name.as_str()),
-                        _ => None,
-                    }
-                }
-                _ => None,
-            };
-            id(parent.left.span(), name)
+            id(parent.left.span(), target_name(&parent.left))
         }
         AstKind::ObjectProperty(parent)
             if !parent.key.is_computed() && parent.value.span() == child =>
@@ -245,27 +239,14 @@ pub fn function_id<'a>(node_id: NodeId, ctx: &LintContext<'a>) -> Option<Functio
         AstKind::PropertyDefinition(parent) if parent.value.as_ref()?.span() == child => {
             key(&parent.key)
         }
-        AstKind::FormalParameter(parent) if parent.initializer.as_ref()?.span() == child => {
+        AstKind::FormalParameter(parent) => {
             pattern(&parent.pattern, parent.type_annotation.as_ref().map(|it| it.span))
         }
-        AstKind::AssignmentPattern(parent) if parent.right.span() == child => {
-            pattern(&parent.left, None)
+        AstKind::AssignmentPattern(parent) => pattern(&parent.left, None),
+        AstKind::AssignmentTargetWithDefault(parent) => {
+            id(parent.binding.span(), target_name(&parent.binding))
         }
-        AstKind::AssignmentTargetWithDefault(parent) if parent.init.span() == child => {
-            let name = match parent.binding.as_simple_assignment_target() {
-                Some(SimpleAssignmentTarget::AssignmentTargetIdentifier(target)) => {
-                    Some(target.name.as_str())
-                }
-                Some(SimpleAssignmentTarget::StaticMemberExpression(member)) => {
-                    Some(member.property.name.as_str())
-                }
-                _ => None,
-            };
-            id(parent.binding.span(), name)
-        }
-        AstKind::AssignmentTargetPropertyIdentifier(parent)
-            if parent.init.as_ref()?.span() == child =>
-        {
+        AstKind::AssignmentTargetPropertyIdentifier(parent) => {
             id(parent.binding.span, Some(parent.binding.name.as_str()))
         }
         AstKind::TSAsExpression(_)
@@ -419,10 +400,8 @@ pub fn hook_variable<'a>(declarator: &VariableDeclarator<'a>, hook: &str) -> Opt
 pub fn is_intrinsic_name(name: &JSXElementName<'_>) -> bool {
     match name {
         JSXElementName::Identifier(name) => name.name.starts_with(|c: char| c.is_ascii_lowercase()),
-        JSXElementName::IdentifierReference(name) => {
-            name.name.starts_with(|c: char| c.is_ascii_lowercase())
-        }
         JSXElementName::ThisExpression(_) => true,
+        // Oxc keeps a reference only for names that start with something else
         _ => false,
     }
 }
@@ -901,18 +880,15 @@ pub fn find_unstable_props<'a>(
                 }
             }
             AstKind::CallExpression(call) => {
-                if !names.is_create_element(&call.callee) || call.arguments.len() < 2 {
-                    continue;
-                }
-                let Some(component) = call.arguments[0].as_expression().and_then(identifier_name)
-                else {
+                let [component, props, ..] = call.arguments.as_slice() else { continue };
+                let Some(component) = component.as_expression().and_then(identifier_name) else {
                     continue;
                 };
-                if !is_checked(component, &memoized) {
+                if !names.is_create_element(&call.callee) || !is_checked(component, &memoized) {
                     continue;
                 }
                 let Some(Expression::ObjectExpression(props)) =
-                    call.arguments[1].as_expression().map(Expression::without_parentheses)
+                    props.as_expression().map(Expression::without_parentheses)
                 else {
                     continue;
                 };

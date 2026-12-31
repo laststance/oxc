@@ -134,6 +134,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:11-1:17 Class static block has a complexity of 4. Maximum allowed is 3.
 1:14-1:20 Class field initializer has a complexity of 2. Maximum allowed is 1.
 1:1-1:11 Function 'a' has a complexity of 3. Maximum allowed is 1.
+1:11-1:13 Class static block has a complexity of 1. Maximum allowed is 0.
+1:24-1:25 Class static block has a complexity of 1. Maximum allowed is 0.
+1:39-1:45 Class static block has a complexity of 1. Maximum allowed is 0.
 1:1-1:11 Function 'a' has a complexity of 2. Maximum allowed is 1.
 1:1-1:11 Function 'a' has a complexity of 2. Maximum allowed is 1.
 1:1-1:11 Function 'a' has a complexity of 2. Maximum allowed is 1.

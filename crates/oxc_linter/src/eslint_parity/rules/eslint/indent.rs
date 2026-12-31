@@ -14,7 +14,6 @@ use crate::{
         source_code::is_whitespace,
         utils::{
             esquery::{EsTree, Selector},
-            estree_nodes::is_module,
             estree_tree::{EstreeId, EstreeTree, Visit},
         },
     },
@@ -299,9 +298,7 @@ fn selected_nodes(
     if selectors.is_empty() {
         return selected;
     }
-    let program = ctx.nodes().program();
-    let json = ctx.estree_json();
-    let selectable = EsTree::new(json, program, is_module(ctx));
+    let selectable = EsTree::new(ctx, selectors.iter());
     let mut wanted = FxHashSet::default();
     selectable.traverse(&mut |node, is_exit| {
         if !is_exit && selectors.iter().any(|selector| selector.matches(node, &selectable)) {
@@ -530,8 +527,9 @@ impl<'c> TokenInfo<'c> {
 
     /// Whether a line without tokens lies between two tokens.
     fn has_blank_lines_between(&self, first: TokenId, second: TokenId) -> bool {
-        let (from, to) = (self.get(first).last_line + 1, self.get(second).first_line);
-        (from..to).any(|line| self.first_of_line.get(line).copied().flatten().is_none())
+        // The line where the first token ends always has one
+        let (from, to) = (self.get(first).last_line, self.get(second).first_line);
+        (from..to).any(|line| self.first_of_line[line].is_none())
     }
 }
 
@@ -994,11 +992,11 @@ impl Checker<'_> {
         }
         for (left, right) in pairs.into_iter().rev() {
             if !self.parameter_parens.contains(&left) && !self.parameter_parens.contains(&right) {
-                let is_inside = |id: TokenId| id > left && id < right;
-                for id in left + 1..right {
+                let inside = left + 1..right;
+                for id in inside.clone() {
                     if self.tokens.get(id).kind.is_some()
                         && !self.offsets.first_dependency(id).is_some_and(|from| {
-                            is_inside(from) && self.tokens.get(from).kind.is_some()
+                            inside.contains(&from) && self.tokens.get(from).kind.is_some()
                         })
                     {
                         self.offsets.set_token(id, left, 1);
@@ -1218,12 +1216,7 @@ impl Checker<'_> {
                 if has_parens { self.add_function_call_indent(node) } else { None }
             }
             "Property" => {
-                if tree.is_true(node, "shorthand")
-                    || tree.is_true(node, "method")
-                    || tree.string(node, "kind") != "init"
-                {
-                    return None;
-                }
+                // Shorthands, methods and accessors have no colon there
                 let between = self.between(self.child(node, "key")?, self.child(node, "value")?);
                 let colon = tokens.find_in(between, |id| tokens.is_kind(id, Kind::Colon))?;
                 self.offsets.ignore(tokens.next(colon)?);
@@ -1502,9 +1495,7 @@ impl Checker<'_> {
             let key = self.span(key);
             let opening = tokens.find_before(key.start, |id| tokens.is_kind(id, Kind::LBrack))?;
             let closing = tokens.find_after(key.end, |id| tokens.is_kind(id, Kind::RBrack))?;
-            if opening != first {
-                self.offsets.set_token(opening, first, 0);
-            }
+            self.offsets.set_token(opening, first, 0);
             let (start, end) = (tokens.span(opening).end, tokens.span(closing).start);
             self.set_between(start, end, opening, 1);
             self.offsets.set_token(closing, opening, 0);

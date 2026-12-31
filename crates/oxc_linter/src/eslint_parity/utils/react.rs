@@ -16,13 +16,11 @@ use std::{
 };
 
 use cow_utils::CowUtils;
+use lazy_regex::regex_replace_all;
 use rustc_hash::FxHashMap;
 use serde_json::Value as Json;
 
-use oxc_ast::{
-    AstKind, Comment,
-    ast::{Expression, FunctionType},
-};
+use oxc_ast::{AstKind, Comment, ast::Expression};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_index::IndexVec;
 use oxc_semantic::NodeId;
@@ -32,7 +30,8 @@ use oxc_syntax::number::ToJsString;
 
 use super::{
     estree_tree::{EstreeId, EstreeTree, Value},
-    js_text::decode_jsx,
+    import_doc::doctrine_tags,
+    js_text::{decode_jsx, from_units, units},
     react_prop_types::{self, DefaultProps, PropTypes, UsedProp},
     scope_manager::{
         Definition, DefinitionKind, ScopeIndex, ScopeKind, ScopeManager, VariableIndex,
@@ -107,51 +106,7 @@ impl Kind {
         matches!(self, Self::ClassDeclaration | Self::ClassExpression)
     }
 
-    /// ESTree type of a node that opens a scope or declares a variable.
-    fn of_ast(kind: AstKind<'_>) -> Self {
-        match kind {
-            AstKind::Program(_) => Self::Program,
-            AstKind::Function(function) => match function.r#type {
-                FunctionType::FunctionDeclaration => Self::FunctionDeclaration,
-                FunctionType::FunctionExpression => Self::FunctionExpression,
-                FunctionType::TSDeclareFunction => Self::TSDeclareFunction,
-                FunctionType::TSEmptyBodyFunctionExpression => Self::TSEmptyBodyFunctionExpression,
-            },
-            AstKind::ArrowFunctionExpression(_) => Self::ArrowFunctionExpression,
-            AstKind::Class(class) if class.is_declaration() => Self::ClassDeclaration,
-            AstKind::Class(_) => Self::ClassExpression,
-            AstKind::BlockStatement(_) => Self::BlockStatement,
-            AstKind::CatchClause(_) => Self::CatchClause,
-            AstKind::ForInStatement(_) => Self::ForInStatement,
-            AstKind::ForOfStatement(_) => Self::ForOfStatement,
-            AstKind::ForStatement(_) => Self::ForStatement,
-            AstKind::StaticBlock(_) => Self::StaticBlock,
-            AstKind::SwitchStatement(_) => Self::SwitchStatement,
-            AstKind::WithStatement(_) => Self::WithStatement,
-            AstKind::VariableDeclarator(_) => Self::VariableDeclarator,
-            AstKind::ImportSpecifier(_) => Self::ImportSpecifier,
-            AstKind::ImportDefaultSpecifier(_) => Self::ImportDefaultSpecifier,
-            AstKind::ImportNamespaceSpecifier(_) => Self::ImportNamespaceSpecifier,
-            AstKind::TSCallSignatureDeclaration(_) => Self::TSCallSignatureDeclaration,
-            AstKind::TSConditionalType(_) => Self::TSConditionalType,
-            AstKind::TSConstructSignatureDeclaration(_) => Self::TSConstructSignatureDeclaration,
-            AstKind::TSConstructorType(_) => Self::TSConstructorType,
-            AstKind::TSEnumDeclaration(_) => Self::TSEnumDeclaration,
-            AstKind::TSFunctionType(_) => Self::TSFunctionType,
-            AstKind::TSImportEqualsDeclaration(_) => Self::TSImportEqualsDeclaration,
-            AstKind::TSInterfaceDeclaration(_) => Self::TSInterfaceDeclaration,
-            AstKind::TSMappedType(_) => Self::TSMappedType,
-            AstKind::TSMethodSignature(_) => Self::TSMethodSignature,
-            AstKind::TSExternalModuleDeclaration(_)
-            | AstKind::TSNamespaceDeclaration(_)
-            | AstKind::TSGlobalDeclaration(_) => Self::TSModuleDeclaration,
-            AstKind::TSTypeAliasDeclaration(_) => Self::TSTypeAliasDeclaration,
-            AstKind::TSTypeParameter(_) => Self::TSTypeParameter,
-            _ => Self::Other,
-        }
-    }
-
-    /// Whether [`Kind::of_ast`] can return this type, so that a scope or variable can name it.
+    /// Whether a node of this type can open a scope or declare a variable.
     fn is_scope_or_declaration(self) -> bool {
         matches!(
             self,
@@ -239,7 +194,7 @@ impl JsValue {
         match self {
             Self::Undefined | Self::Null => false,
             Self::Bool(value) => *value,
-            Self::Number(value) => *value != 0.0 && !value.is_nan(),
+            Self::Number(value) => *value != 0.0,
             Self::String(text) => !text.is_empty(),
             Self::Other(_) => true,
         }
@@ -309,10 +264,11 @@ pub fn may_be_create_element(callee: &Expression<'_>) -> bool {
 
 /// Orders two strings like `<` in JavaScript, which compares UTF-16 units.
 pub fn compare_utf16(one: &str, other: &str) -> Ordering {
-    if one.is_ascii() && other.is_ascii() {
+    // The order is the same in UTF-8 up to the first sign that is not ASCII, and that one is larger
+    if one.is_ascii() {
         return one.cmp(other);
     }
-    one.encode_utf16().cmp(other.encode_utf16())
+    units(one).cmp(&units(other))
 }
 
 /// Fills `{{ name }}` in a message like ESLint. Unknown names stay as they are.
@@ -379,7 +335,7 @@ pub type Time = u32;
 pub const END: Time = Time::MAX;
 
 /// A step of the walk.
-#[derive(Debug, Clone, Copy)]
+#[derive(Clone, Copy)]
 pub enum Step<'c, 'a> {
     Enter(Node<'c, 'a>),
     Exit(Node<'c, 'a>),
@@ -468,7 +424,6 @@ impl Settings {
 fn react_setting<'c>(ctx: &'c LintContext, key: &str) -> Option<&'c Json> {
     let value = ctx.settings().json.as_ref()?.get("react")?.get(key)?;
     let is_truthy = match value {
-        Json::Null | Json::Bool(false) => false,
         Json::Number(number) => number.as_f64() != Some(0.0),
         Json::String(text) => !text.is_empty(),
         _ => true,
@@ -553,7 +508,7 @@ fn coerce_version(version: &Json) -> Option<Version> {
 
 /// Version of the `react` package that the file would import, for the setting `detect`.
 fn installed_react(ctx: &LintContext) -> Option<Version> {
-    ctx.file_path().ancestors().skip(1).find_map(|folder| {
+    ctx.cwd().join(ctx.file_path()).ancestors().skip(1).find_map(|folder| {
         let package = std::fs::read_to_string(folder.join("node_modules/react/package.json")).ok();
         let package: Json = serde_json::from_str(&package?).ok()?;
         coerce_version(package.get("version")?)
@@ -578,8 +533,8 @@ pub struct ReactFile<'a> {
     scope_of: Vec<ScopeIndex>,
     /// Node that ESLint calls `scope.block`.
     blocks: IndexVec<ScopeIndex, Option<EstreeId>>,
-    /// Nodes that open a scope or declare a variable, by start and type.
-    declarations: FxHashMap<(u32, Kind), EstreeId>,
+    /// Nodes that open a scope or declare a variable.
+    declarations: FxHashMap<Span, EstreeId>,
     /// Identifiers by start. Filled when a rule first looks for the uses of a variable.
     identifiers: RefCell<FxHashMap<u32, EstreeId>>,
     pub(super) components: RefCell<Components>,
@@ -591,7 +546,7 @@ pub struct ReactFile<'a> {
     /// Answers of `is_returning_jsx`, by function, `strict` and `ignore_null`.
     returns: RefCell<FxHashMap<(EstreeId, bool, bool), bool>>,
     stateless_components: RefCell<FxHashMap<EstreeId, Option<EstreeId>>>,
-    /// Set when an answer depended on the components that were known at that time.
+    /// Set when the next question can have another answer or effect, so that nothing keeps this one.
     depends_on_time: Cell<bool>,
 }
 
@@ -622,11 +577,14 @@ impl<'a> ReactFile<'a> {
                 field_values.insert(tree.span(value).start, value);
             }
             if kind.is_scope_or_declaration() {
-                let start = if kind == Kind::Program { 0 } else { tree.span(id).start };
-                declarations.insert((start, kind), id);
+                declarations.insert(tree.span(id), id);
             }
         }
-        let find = |node: NodeId| find_declaration(ctx, &declarations, node);
+        let find = |node: NodeId| match ctx.nodes().kind(node) {
+            // The span of ESTree starts at the first token
+            AstKind::Program(_) => Some(EstreeTree::ROOT),
+            node => declarations.get(&node.span()).copied(),
+        };
 
         // Scopes by the node that opens them. A field's value opens one, whatever its type is.
         let mut blocks: IndexVec<ScopeIndex, Option<EstreeId>> =
@@ -715,18 +673,6 @@ impl<'a> ReactFile<'a> {
     }
 }
 
-/// Finds the ESTree node of a node that opens a scope or declares a variable.
-fn find_declaration(
-    ctx: &LintContext,
-    declarations: &FxHashMap<(u32, Kind), EstreeId>,
-    node: NodeId,
-) -> Option<EstreeId> {
-    let ast_kind = ctx.nodes().kind(node);
-    let kind = Kind::of_ast(ast_kind);
-    let start = if kind == Kind::Program { 0 } else { ast_kind.span().start };
-    declarations.get(&(start, kind)).copied()
-}
-
 /// Runs a rule that has the option `customValidators`.
 ///
 /// The option changes which props the plugin knows, so such a file needs a view of its own. Without
@@ -753,12 +699,6 @@ pub struct Node<'c, 'a> {
 impl PartialEq for Node<'_, '_> {
     fn eq(&self, other: &Self) -> bool {
         self.id == other.id
-    }
-}
-
-impl std::fmt::Debug for Node<'_, '_> {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{} {:?}", self.file.tree.r#type(self.id), self.text())
     }
 }
 
@@ -881,8 +821,22 @@ impl<'c, 'a> Node<'c, 'a> {
                 JsValue::String(decode_jsx(&value, false, self.file.is_typescript).into())
             }
             Ok(Json::String(value)) => JsValue::String(value.into()),
-            // Half a surrogate pair is no valid JSON for this parser
-            _ => JsValue::String(json.trim_matches('"').into()),
+            // `1e999` is no valid JSON for this parser
+            Err(_) if !json.starts_with('"') => JsValue::Number(f64::INFINITY),
+            // Neither is half an emoji, which stands there as `\ud83d`
+            _ => {
+                let json = regex_replace_all!(
+                    r"\\(?:u(d[89a-f][0-9a-f]{2})|.)"i,
+                    json,
+                    |escape: &str, half: &str| {
+                        match u16::from_str_radix(half, 16) {
+                            Ok(half) => from_units([half]),
+                            Err(_) => escape.to_string(),
+                        }
+                    }
+                );
+                JsValue::String(serde_json::from_str::<String>(&json).unwrap_or_default().into())
+            }
         }
     }
 
@@ -1387,7 +1341,8 @@ impl<'c, 'a> React<'c, 'a> {
 
     /// The node that ESLint calls `definition.node`.
     pub fn definition_node(self, definition: &Definition) -> Option<Node<'c, 'a>> {
-        find_declaration(self.ctx, &self.file.declarations, definition.node).map(|id| self.node(id))
+        let span = self.ctx.nodes().kind(definition.node).span();
+        self.file.declarations.get(&span).map(|id| self.node(*id))
     }
 
     /// `variableUtil.findVariableByName`: the first value of a variable.
@@ -1632,11 +1587,7 @@ impl<'c, 'a> React<'c, 'a> {
             && let Some(init) = declaration.get("init")
         {
             // `a = React.a`, `{ a } = React`
-            if (init.is(Kind::MemberExpression)
-                && init.get("object").is_some_and(|object| object.is(Kind::Identifier))
-                && init.object_name() == Some(self.pragma()))
-                || (init.is(Kind::Identifier) && init.name() == Some(self.pragma()))
-            {
+            if [init.object_name(), init.name()].contains(&Some(self.pragma())) {
                 return true;
             }
             // `{ a } = require("react")`, `a = require("react").a`
@@ -1650,12 +1601,11 @@ impl<'c, 'a> React<'c, 'a> {
                         .is_some_and(|argument| argument.value().as_str() == Some(&*package))
             });
         }
-        definition.kind == DefinitionKind::ImportBinding
-            && declaration
-                .parent()
-                .filter(|parent| parent.is(Kind::ImportDeclaration))
-                .and_then(|parent| parent.get("source"))
-                .is_some_and(|source| source.value().as_str() == Some(&*package))
+        declaration
+            .parent()
+            .filter(|parent| parent.is(Kind::ImportDeclaration))
+            .and_then(|parent| parent.get("source"))
+            .is_some_and(|source| source.value().as_str() == Some(&*package))
     }
 
     /// Whether a function returns JSX or `null` somewhere.
@@ -1781,9 +1731,11 @@ impl<'c, 'a> React<'c, 'a> {
     /// `utils.nodeWrapsComponent`: whether the wrapped function renders a component that is already
     /// known, as in `React.memo((props) => <Known {...props} />)`.
     fn wraps_known_component(self, node: Node, at: Time) -> bool {
-        // The original updates the list here, before it knows whether it needs it
+        // The original updates the list here, before it knows whether it needs it. It does so each time,
+        // and the order of the props decides where a rule reports
         if self.file.is_detecting.get() {
             self.file.components.borrow_mut().merge_used_props(self.file, at);
+            self.file.depends_on_time.set(true);
         }
         let body = node.list("arguments").next().flatten().and_then(|node| node.get("body"));
         let element = match body {
@@ -1830,13 +1782,12 @@ impl<'c, 'a> React<'c, 'a> {
         if let Some(known) = self.file.stateless_components.borrow().get(&node.id) {
             return known.map(|id| self.node(id));
         }
-        let depended = self.file.depends_on_time.replace(false);
+        self.file.depends_on_time.set(false);
         let found = self.find_stateless_component(self.node(node.id), at);
         if !self.file.depends_on_time.get() {
             let id = found.map(|node| node.id);
             self.file.stateless_components.borrow_mut().insert(node.id, id);
         }
-        self.file.depends_on_time.set(self.file.depends_on_time.get() || depended);
         found
     }
 
@@ -1866,7 +1817,7 @@ impl<'c, 'a> React<'c, 'a> {
         let is_returned = parent.is(Kind::ReturnStatement);
         let is_arrow_body = parent.is(Kind::ArrowFunctionExpression);
         // `() => { return (props) => null }`, `() => (props) => null`
-        if (is_returned || (is_arrow_body && parent.is_true("expression"))) && !returns_jsx() {
+        if (is_returned || is_arrow_body) && !returns_jsx() {
             return None;
         }
         // `any = () => null`
@@ -2057,14 +2008,10 @@ impl<'c, 'a> React<'c, 'a> {
                     add(component, 2);
                 }
             }
-            // The original means to ban the function, but bans the `this`
-            Kind::ThisExpression
-                if node.parent().is_some_and(|parent| parent.get("property").is_some())
-                    && self
-                        .parent_stateless_component(node, now)
-                        .is_some_and(|component| component.kind().is_function_like()) =>
-            {
-                add(node, 0);
+            // The original looks for the function around `this` to ban it, and bans the `this` in its
+            // place, which changes nothing. But each look merges the props of uncertain components
+            Kind::ThisExpression => {
+                self.parent_stateless_component(node, now);
             }
             _ => {}
         }
@@ -2230,141 +2177,8 @@ pub fn report_set_state_in(ctx: &LintContext, methods: &[&str], mode: &AllowedOr
 ///
 /// @param `comment` - Text between `/*` and `*/`.
 fn extends_react_component(comment: &str) -> bool {
-    if !(comment.contains("extends") || comment.contains("augments")) {
-        return false;
-    }
-    let lines = comment.split_inclusive(is_line_break).map(|line| {
-        let text = line.trim_end_matches(is_line_break);
-        let is_blank = |char: char| is_whitespace(char) && !is_line_break(char);
-        let content = text.trim_start_matches(is_blank);
-        let content = content
-            .strip_prefix('*')
-            .map_or(content, |rest| rest.strip_prefix(is_blank).unwrap_or(rest));
-        format!("{content}{}", &line[text.len()..])
-    });
-    let text: String = lines.collect();
-    let mut text = text.trim_end_matches(is_whitespace);
-    // Text before the first tag can hold an `@` that starts no tag, but `doctrine` takes it as one
-    while let Some(at) = text.find('@') {
-        text = &text[at + 1..];
-        let title_end = text.find(|char: char| !char.is_ascii_alphanumeric()).unwrap_or(text.len());
-        let (title, rest) = text.split_at(title_end);
-        let content = &rest[..tag_end(rest)];
-        let Some(name) = read_tag(&title.cow_to_ascii_lowercase(), content) else { return false };
-        if matches!(title, "extends" | "augments")
-            && matches!(name.as_str(), "React.Component" | "React.PureComponent")
-        {
-            return true;
-        }
-        text = &rest[content.len()..];
-    }
-    false
-}
-
-/// Length of the content of a tag. It ends before the next line that starts with an `@`.
-fn tag_end(text: &str) -> usize {
-    let mut is_line_start = false;
-    for (index, char) in text.char_indices() {
-        if is_line_break(char) {
-            is_line_start = true;
-        } else if is_line_start {
-            if char == '@' {
-                return index;
-            }
-            is_line_start = is_whitespace(char);
-        }
-    }
-    text.len()
-}
-
-/// Reads one JSDoc tag.
-///
-/// @returns The name in the tag, or `None` if `doctrine` finds an error in it.
-fn read_tag(title: &str, content: &str) -> Option<String> {
-    /// Splits off a type in braces.
-    fn split_type(content: &str) -> Result<(bool, &str), ()> {
-        let trimmed = content.trim_start_matches(is_whitespace);
-        if !trimmed.starts_with('{') {
-            return Ok((false, content));
-        }
-        let mut depth = 0;
-        for (index, char) in trimmed.char_indices() {
-            match char {
-                '{' => depth += 1,
-                '}' => depth -= 1,
-                _ => {}
-            }
-            if depth == 0 {
-                return Ok((true, &trimmed[index + 1..]));
-            }
-        }
-        Err(())
-    }
-    /// Splits off a name such as `module:a/b.c`.
-    fn split_name(content: &str) -> (String, &str) {
-        let content = content.trim_start_matches(is_whitespace);
-        let is_part = |char: char| char.is_alphanumeric() || matches!(char, '_' | '$');
-        let mut end = content.find(|char| !is_part(char)).unwrap_or(content.len());
-        while let Some(rest) = content[end..].strip_prefix(['.', '/', '#', '-', '~', ':']) {
-            end = content.len() - rest.len();
-            end += rest.find(|char| !is_part(char)).unwrap_or(rest.len());
-        }
-        (content[..end].to_string(), &content[end..])
-    }
-    let is_empty = |text: &str| text.chars().all(is_whitespace);
-    match title {
-        "" => None,
-        "augments" | "extends" | "constructor" | "class" | "member" | "module" | "var"
-        | "namespace" => {
-            // A type with an error is dropped, and the text behind it still counts
-            let (_, rest) = split_type(content).unwrap_or((false, ""));
-            let (name, rest) = split_name(rest);
-            is_empty(rest).then_some(name)
-        }
-        "alias" | "mixes" | "name" | "requires" | "this" => {
-            let (_, rest) = split_type(content).ok()?;
-            let (name, rest) = split_name(rest);
-            (!name.is_empty() && is_empty(rest)).then_some(name)
-        }
-        "mixin" | "method" | "func" | "function" => {
-            let (name, rest) = split_name(content);
-            is_empty(rest).then_some(name)
-        }
-        "global" | "inner" | "instance" | "readonly" | "static" => {
-            is_empty(content).then(String::new)
-        }
-        "access" => matches!(content.trim(), "private" | "protected" | "public").then(String::new),
-        "kind" => matches!(
-            content.trim(),
-            "class"
-                | "constant"
-                | "event"
-                | "external"
-                | "file"
-                | "function"
-                | "member"
-                | "mixin"
-                | "module"
-                | "namespace"
-                | "typedef"
-        )
-        .then(String::new),
-        "variation" => {
-            let first = content.trim().trim_start_matches(['+', '-', '.']).chars().next();
-            first.is_some_and(|char| char.is_ascii_digit()).then(String::new)
-        }
-        "define" | "enum" | "implements" | "type" | "typedef" => {
-            split_type(content).ok()?.0.then(String::new)
-        }
-        "param" | "argument" | "arg" | "property" | "prop" => {
-            let (has_type, rest) = split_type(content).ok()?;
-            let is_property = matches!(title, "property" | "prop");
-            let (name, _) = split_name(rest);
-            // The name of a parameter may also be in the place of its type
-            let has_name = !name.is_empty() || (has_type && !is_property);
-            ((has_type || !is_property) && has_name).then(String::new)
-        }
-        "return" | "returns" => split_type(content).ok().map(|_| String::new()),
-        _ => Some(String::new()),
-    }
+    doctrine_tags(comment).iter().any(|tag| {
+        matches!(tag.title.as_str(), "extends" | "augments")
+            && matches!(tag.name.as_str(), "React.Component" | "React.PureComponent")
+    })
 }

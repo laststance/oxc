@@ -9,7 +9,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        code_path::{CodePathRule, CurrentPath, SegmentId, Segments, analyze_code_paths},
+        code_path::{CodePathRule, CurrentPath, SegmentId, Segments},
         estree_nodes::{is_active_statement, is_function},
     },
     rule::Rule,
@@ -286,7 +286,7 @@ impl Rule for NoUselessReturn {
         );
         if has_return {
             let mut checker = Checker { ctx, functions: vec![], segments: FxHashMap::default() };
-            analyze_code_paths(ctx.nodes().program(), &mut checker);
+            ctx.code_paths().tell(&mut checker);
         }
     }
 }

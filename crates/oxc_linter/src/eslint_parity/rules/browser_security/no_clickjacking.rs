@@ -147,7 +147,8 @@ impl Rule for NoClickjacking {
                 }
                 AstKind::JSXElement(element) => {
                     let opening = &element.opening_element;
-                    let Some(tag) = tag_name(&opening.name) else { continue };
+                    let JSXElementName::Identifier(tag) = &opening.name else { continue };
+                    let tag = tag.name.as_str();
                     builds_document |= matches!(tag, "html" | "head" | "body");
                     if tag != "iframe" {
                         continue;
@@ -160,9 +161,7 @@ impl Rule for NoClickjacking {
                         report(opening.span, UNSAFE_IFRAME);
                     }
                 }
-                AstKind::StaticMemberExpression(_)
-                | AstKind::ComputedMemberExpression(_)
-                | AstKind::PrivateFieldExpression(_) => {
+                AstKind::StaticMemberExpression(_) | AstKind::ComputedMemberExpression(_) => {
                     let Some(member) = Member::of_kind(node.kind()) else { continue };
                     if !is_frame_ref(member.object)
                         || identifier(member.object).is_some_and(|object| object.name == "self")
@@ -225,15 +224,6 @@ impl Rule for NoClickjacking {
                 report(span, WEAK_PROTECTION);
             }
         }
-    }
-}
-
-/// The name of a tag that ESTree has as a `JSXIdentifier`.
-fn tag_name<'a>(name: &'a JSXElementName<'a>) -> Option<&'a str> {
-    match name {
-        JSXElementName::Identifier(name) => Some(name.name.as_str()),
-        JSXElementName::IdentifierReference(name) => Some(name.name.as_str()),
-        _ => None,
     }
 }
 

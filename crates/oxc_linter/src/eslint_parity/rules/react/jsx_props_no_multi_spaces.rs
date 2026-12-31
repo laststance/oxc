@@ -109,10 +109,10 @@ impl Rule for JsxPropsNoMultiSpaces {
                 .map(|comment| comment.span)
                 .chain([span])
                 .any(|next| {
-                    let gap = next.start > end
-                        && source_code.line_of(next.start) - source_code.line_of(end) >= 2;
+                    let lines =
+                        source_code.line_of(next.start).saturating_sub(source_code.line_of(end));
                     end = next.end;
-                    gap
+                    lines >= 2
                 });
             if has_empty_line {
                 ctx.diagnostic(message("Expected no line gap between"));

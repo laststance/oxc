@@ -56,6 +56,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:21-1:54 Lacked a call of 'super()' in some code paths.
 1:66-1:83 Expected to call 'super()'.
 1:24-1:41 Expected to call 'super()'.
+1:56-1:63 Unexpected 'super()' because 'super' is not a constructor.
 1:21-1:74 Lacked a call of 'super()' in some code paths.
 1:45-1:52 Unexpected 'super()' because 'super' is not a constructor.
 1:75-1:82 Unexpected duplicate 'super()'.

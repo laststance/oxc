@@ -68,6 +68,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 8:9-8:54 `-/components/Export` import should occur before import of `$/components/Import`
 4:9-4:36 `defaults` export should occur before export of `format`
 6:9-6:34 `options` export should occur before export of `parse`
+4:17-4:33 `./foo` import should occur before import of `fs`
 6:9-6:29 `fs` import should occur before import of `async`
 2:27-2:33 `Z` type export should occur before export of `A`
 3:9-3:33 `foo-bar` import should occur after import of `foo/barfoo`
@@ -116,10 +117,15 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:26-2:39 `fs` import should occur before import of `async`
 4:9-4:29 `fs` import should occur before import of `async`
 2:13-2:31 There should be no empty line between import groups
+8:15-8:44 `Bar` type import should occur before import of `Bar`
+9:15-9:44 `foo` type import should occur before import of `foo`
 3:34-3:47 `fs` import should occur before import of `async`
 4:18-4:31 `fs` import should occur before import of `async`
 4:18-4:31 `fs` import should occur before import of `async`
 2:21-2:40 `./config` import should occur after import of `express`
+9:1-9:21 `fs` import should occur before import of `async`
+10:1-10:19 `b` import should occur before import of `./t`
+11:1-11:19 `a` import should occur before import of `./t`
 1:36-1:56 `fs` import should occur before import of `./b`
 1:21-1:41 `./b` import should occur after import of `c/n`
 1:61-1:82 `../d` import should occur after import of `c/n`
@@ -207,8 +213,14 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 9:15-9:44 `Bar` type import should occur before type import of `foo`
 3:15-3:35 `Bar` import should occur before import of `bar`
 9:15-9:44 `Bar` type import should occur before type import of `foo`
+2:1-2:19 `b` import should occur before import of `../a`
+2:20-2:40 There should be no empty line between import groups
+4:1-4:22 `../e` import should occur before import of `./c`
 3:9-3:29 `Bar` import should occur before import of `bar`
 2:18-2:31 There should be at least one empty line between import groups
+4:26-4:27 `D` import should occur before import of `O`
+5:24-5:25 `J` import should occur before import of `K`
+6:18-6:19 `Z` export should occur after export of `Y`
 6:15-6:35 `bar` import should occur before import of `Bar`
 4:9-4:29 `fs` import should occur before import of `async`
 1:1-4:1 Incorrect configuration of the rule: `builtin` is duplicated
@@ -258,6 +270,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 7:9-7:45 `./foo` import should occur before import of `fs`
 1:1-1:5 Incorrect configuration of the rule: `builtin` is duplicated
 5:1-5:21 `fs` import should occur before import of `b`
+6:11-6:15 `A` import should occur before import of `F`
+10:11-10:12 `X` import should occur before import of `Y`
+13:11-13:12 `Z` export should occur after export of `B`
 5:9-5:52 `~/components/Input` import should occur before import of `lodash`
 1:61-1:82 `../d` import should occur after import of `c/n`
 1:83-1:101 `.` import should occur after import of `c/n`
@@ -270,6 +285,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:17-3:33 `async` import should occur before import of `./sibling`
 4:14-4:27 `fs` import should occur before import of `./sibling`
 4:9-4:29 `fs` import should occur before import of `async`
+6:15-6:38 There should be no empty line within import group
+6:15-6:38 `./` import should occur after type import of `foo`
 3:22-3:42 `../parent` import should occur before import of `./sibling`
 1:1-1:18 Incorrect configuration of the rule: `builtin` is duplicated
 4:9-4:29 `fs` import should occur before import of `async`
@@ -348,6 +365,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 12:19-12:31 `c` import should occur before import of `./s`
 3:3-3:22 `fs` import should occur before import of `./a`
 4:3-4:26 `path` import should occur before import of `./a`
+2:19-3:9 `./foo` import should occur after import of `path`
+4:18-4:31 `fs` import should occur after import of `path`
 4:9-4:29 `fs` import should occur before import of `async`
 3:18-3:31 `fs` import should occur before import of `async`
 1:21-1:41 There should be at least one empty line between import groups

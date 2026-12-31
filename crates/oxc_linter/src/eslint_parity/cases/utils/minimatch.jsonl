@@ -1,18 +1,61 @@
 {"input":{"version":3,"pattern":"a/**/b","paths":["a/b","a/x/b","a/x/y/b","a/.x/b","b"]},"want":"negate false\nglobs [\"a/**/b\"]\nmatch 11100\nregex 01110\n"}
-{"input":{"version":11,"pattern":"a/**/b","paths":["a/b","a/x/b","a/x/y/b","a/.x/b","b"]},"want":"negate false\nglobs [\"a/**/b\"]\nmatch 11100\n"}
+{"input":{"version":11,"pattern":"a/**/b","paths":["a/b","a/x/b","a/x/y/b","a/.x/b","b"]},"want":"negate false\nbraces [\"a/**/b\"]\nglobs [\"a/**/b\"]\nmatch 11100\n"}
 {"input":{"version":3,"pattern":"**/*.{js,ts}","paths":["a.js","x/y.ts",".a.js","x/.y/z.js","a.jsx"]},"want":"negate false\nglobs [\"**/*.js\",\"**/*.ts\"]\nmatch 11000\nregex 01000\n"}
-{"input":{"version":11,"pattern":"**/*.{js,ts}","paths":["a.js","x/y.ts",".a.js","x/.y/z.js","a.jsx"]},"want":"negate false\nglobs [\"**/*.js\",\"**/*.ts\"]\nmatch 11000\n"}
+{"input":{"version":11,"pattern":"**/*.{js,ts}","paths":["a.js","x/y.ts",".a.js","x/.y/z.js","a.jsx"]},"want":"negate false\nbraces [\"**/*.js\",\"**/*.ts\"]\nglobs [\"**/*.js\",\"**/*.ts\"]\nmatch 11000\n"}
 {"input":{"version":3,"pattern":"!(a|b)/c","paths":["a/c","d/c",".d/c","ab/c"]},"want":"negate true\nglobs [\"(a|b)/c\"]\nmatch 1111\nregex 1111\n"}
-{"input":{"version":11,"pattern":"!(a|b)/c","paths":["a/c","d/c",".d/c","ab/c"]},"want":"negate true\nglobs [\"(a|b)/c\"]\nmatch 1111\n"}
+{"input":{"version":11,"pattern":"!(a|b)/c","paths":["a/c","d/c",".d/c","ab/c"]},"want":"negate true\nbraces [\"!(a|b)/c\"]\nglobs [\"(a|b)/c\"]\nmatch 1111\n"}
 {"input":{"version":3,"pattern":"[[:alpha:]]?","paths":["a","ab","1b",".b"]},"want":"negate false\nglobs [\"[[:alpha:]]?\"]\nmatch 0000\nregex 0000\n"}
-{"input":{"version":11,"pattern":"[[:alpha:]]?","paths":["a","ab","1b",".b"]},"want":"negate false\nglobs [\"[[:alpha:]]?\"]\nmatch 0100\n"}
+{"input":{"version":11,"pattern":"[[:alpha:]]?","paths":["a","ab","1b",".b"]},"want":"negate false\nbraces [\"[[:alpha:]]?\"]\nglobs [\"[[:alpha:]]?\"]\nmatch 0100\n"}
 {"input":{"version":3,"pattern":"a{1..3}b{a..c}","paths":["a1ba","a4ba","a2bc","a{1..3}b{a..c}"]},"want":"negate false\nglobs [\"a1ba\",\"a1bb\",\"a1bc\",\"a2ba\",\"a2bb\",\"a2bc\",\"a3ba\",\"a3bb\",\"a3bc\"]\nmatch 1010\nregex 1010\n"}
-{"input":{"version":11,"pattern":"a{1..3}b{a..c}","paths":["a1ba","a4ba","a2bc","a{1..3}b{a..c}"]},"want":"negate false\nglobs [\"a1ba\",\"a1bb\",\"a1bc\",\"a2ba\",\"a2bb\",\"a2bc\",\"a3ba\",\"a3bb\",\"a3bc\"]\nmatch 1010\n"}
+{"input":{"version":11,"pattern":"a{1..3}b{a..c}","paths":["a1ba","a4ba","a2bc","a{1..3}b{a..c}"]},"want":"negate false\nbraces [\"a1ba\",\"a1bb\",\"a1bc\",\"a2ba\",\"a2bb\",\"a2bc\",\"a3ba\",\"a3bb\",\"a3bc\"]\nglobs [\"a1ba\",\"a1bb\",\"a1bc\",\"a2ba\",\"a2bb\",\"a2bc\",\"a3ba\",\"a3bb\",\"a3bc\"]\nmatch 1010\n"}
 {"input":{"version":3,"pattern":"#a","paths":["#a","a"]},"want":"negate false\nmatch 00\nregex -\n"}
-{"input":{"version":11,"pattern":"#a","paths":["#a","a"]},"want":"negate false\nmatch 00\n"}
+{"input":{"version":11,"pattern":"#a","paths":["#a","a"]},"want":"negate false\nbraces [\"#a\"]\nmatch 00\n"}
 {"input":{"version":3,"pattern":"!!!a","paths":["a","b","!!!a"]},"want":"negate true\nglobs [\"a\"]\nmatch 011\nregex 011\n"}
-{"input":{"version":11,"pattern":"!!!a","paths":["a","b","!!!a"]},"want":"negate true\nglobs [\"a\"]\nmatch 011\n"}
+{"input":{"version":11,"pattern":"!!!a","paths":["a","b","!!!a"]},"want":"negate true\nbraces [\"!!!a\"]\nglobs [\"a\"]\nmatch 011\n"}
 {"input":{"version":3,"pattern":"a/","paths":["a","a/","a/b"]},"want":"negate false\nglobs [\"a/\"]\nmatch 010\nregex 010\n"}
-{"input":{"version":11,"pattern":"a/","paths":["a","a/","a/b"]},"want":"negate false\nglobs [\"a/\"]\nmatch 010\n"}
+{"input":{"version":11,"pattern":"a/","paths":["a","a/","a/b"]},"want":"negate false\nbraces [\"a/\"]\nglobs [\"a/\"]\nmatch 010\n"}
 {"input":{"version":3,"pattern":"","paths":["","a"]},"want":"negate false\nmatch 10\nregex -\n"}
-{"input":{"version":11,"pattern":"","paths":["","a"]},"want":"negate false\nmatch 10\n"}
+{"input":{"version":11,"pattern":"","paths":["","a"]},"want":"negate false\nbraces [\"\"]\nmatch 10\n"}
+{"input":{"version":11,"pattern":"a/[X]*.js","options":{"nocase":true},"paths":["a/x.js","a/X.js","A/x.js"]},"want":"negate false\nbraces [\"a/[X]*.js\"]\nglobs [\"a/[X]*.js\"]\nmatch 110\n"}
+{"input":{"version":11,"pattern":"a/[!X]*","options":{"nocase":true},"paths":["a/x","a/y"]},"want":"negate false\nbraces [\"a/[!X]*\"]\nglobs [\"a/[!X]*\"]\nmatch 01\n"}
+{"input":{"version":11,"pattern":"A/*.JS","options":{"nocase":true},"paths":["A/a.js","a/a.js"]},"want":"negate false\nbraces [\"A/*.JS\"]\nglobs [\"A/*.JS\"]\nmatch 10\n"}
+{"input":{"version":11,"pattern":"[[:upper:]]?","options":{"nocase":true},"paths":["ab","AB","1b"]},"want":"negate false\nbraces [\"[[:upper:]]?\"]\nglobs [\"[[:upper:]]?\"]\nmatch 110\n"}
+{"input":{"version":11,"pattern":"x/!(A|b)","options":{"nocase":true},"paths":["x/a","x/B","x/c"]},"want":"negate false\nbraces [\"x/!(A|b)\"]\nglobs [\"x/!(A|b)\"]\nmatch 001\n"}
+{"input":{"version":11,"pattern":"[a]/A","options":{"nocase":true},"paths":["a/A","A/a"]},"want":"negate false\nbraces [\"[a]/A\"]\nglobs [\"[a]/A\"]\nmatch 10\n"}
+{"input":{"version":11,"pattern":"\\a*","options":{"nocase":true},"paths":["a","A"]},"want":"negate false\nbraces [\"\\\\a*\"]\nglobs [\"\\\\a*\"]\nmatch 11\n"}
+{"input":{"version":11,"pattern":"É*.[jJ]s","options":{"nocase":true},"paths":["é.JS","é.js","e.js"]},"want":"negate false\nbraces [\"É*.[jJ]s\"]\nglobs [\"É*.[jJ]s\"]\nmatch 110\n"}
+{"input":{"version":11,"pattern":"a*","paths":["a","A","ab"]},"want":"negate false\nbraces [\"a*\"]\nglobs [\"a*\"]\nmatch 101\n"}
+{"input":{"version":11,"pattern":"[.]a","paths":[".a","a"]},"want":"negate false\nbraces [\"[.]a\"]\nglobs [\"[.]a\"]\nmatch 00\n"}
+{"input":{"version":11,"pattern":"[a]b/[.]","paths":["ab/.","a]b/.","ab/a"]},"want":"negate false\nbraces [\"[a]b/[.]\"]\nglobs [\"[a]b/[.]\"]\nmatch 000\n"}
+{"input":{"version":11,"pattern":"./x/..","paths":["./x/..","x","."]},"want":"negate false\nbraces [\"./x/..\"]\nglobs [\"./x/..\"]\nmatch 001\n"}
+{"input":{"version":3,"pattern":"[z-a*]x[b-a?]","paths":["[z-a*]x[b-a?]","[*]x[?]","x"]},"want":"negate false\nglobs [\"[z-a*]x[b-a?]\"]\nmatch 100\nregex 100\n"}
+{"input":{"version":3,"pattern":"+(!(a))b/*(x|!(a))y/?(!(a|b))*","paths":["cb/cy/c","ab/ay/a","b/y/"]},"want":"negate false\nglobs [\"+(!(a))b/*(x|!(a))y/?(!(a|b))*\"]\nmatch 100\nregex 100\n"}
+{"input":{"version":3,"pattern":"+(a\\\\|b","paths":["+(a|b","+(a\\\\|b"]},"want":"negate false\nglobs [\"+(a\\\\\\\\|b\"]\nmatch 01\nregex 01\n"}
+{"input":{"version":3,"pattern":"@(\\\\*|","paths":["@(*|","@(x|"]},"want":"negate false\nglobs [\"@(\\\\\\\\*|\"]\nmatch 00\nregex 00\n"}
+{"input":{"version":11,"pattern":"[a-[:alpha:]]x[!z-a]y[!a-[:alpha:]]","paths":["axby","xx-ya","axcy1"]},"want":"negate false\nbraces [\"[a-[:alpha:]]x[!z-a]y[!a-[:alpha:]]\"]\nglobs [\"[a-[:alpha:]]x[!z-a]y[!a-[:alpha:]]\"]\nmatch 000\n"}
+{"input":{"version":11,"pattern":"[!z-a]","paths":["a","-","]"]},"want":"negate false\nbraces [\"[!z-a]\"]\nglobs [\"[!z-a]\"]\nmatch 111\n"}
+{"input":{"version":11,"pattern":"!(a).x","paths":[".x","a.x","b.x"]},"want":"negate true\nbraces [\"!(a).x\"]\nglobs [\"(a).x\"]\nmatch 111\n"}
+{"input":{"version":11,"pattern":"!(b).*","paths":[".js","b.js","a.js"]},"want":"negate true\nbraces [\"!(b).*\"]\nglobs [\"(b).*\"]\nmatch 111\n"}
+{"input":{"version":11,"pattern":"{{1..{3,4}}}{x{1..{2,3}}}{{a,b}..c}","paths":["{1..3}{x1}a","a"]},"want":"negate false\nbraces [\"{1}{x1}a\",\"{1}{x1}b\",\"{1}{x1}c\",\"{1}{x1}b\",\"{1}{x1}c\",\"{1}{x2}a\",\"{1}{x2}b\",\"{1}{x2}c\",\"{1}{x2}b\",\"{1}{x2}c\",\"{1}{x1}a\",\"{1}{x1}b\",\"{1}{x1}c\",\"{1}{x1}b\",\"{1}{x1}c\",\"{1}{x2}a\",\"{1}{x2}b\",\"{1}{x2}c\",\"{1}{x2}b\",\"{1}{x2}c\",\"{1}{x3}a\",\"{1}{x3}b\",\"{1}{x3}c\",\"{1}{x3}b\",\"{1}{x3}c\",\"{2}{x1}a\",\"{2}{x1}b\",\"{2}{x1}c\",\"{2}{x1}b\",\"{2}{x1}c\",\"{2}{x2}a\",\"{2}{x2}b\",\"{2}{x2}c\",\"{2}{x2}b\",\"{2}{x2}c\",\"{2}{x1}a\",\"{2}{x1}b\",\"{2}{x1}c\",\"{2}{x1}b\",\"{2}{x1}c\",\"{2}{x2}a\",\"{2}{x2}b\",\"{2}{x2}c\",\"{2}{x2}b\",\"{2}{x2}c\",\"{2}{x3}a\",\"{2}{x3}b\",\"{2}{x3}c\",\"{2}{x3}b\",\"{2}{x3}c\",\"{3}{x1}a\",\"{3}{x1}b\",\"{3}{x1}c\",\"{3}{x1}b\",\"{3}{x1}c\",\"{3}{x2}a\",\"{3}{x2}b\",\"{3}{x2}c\",\"{3}{x2}b\",\"{3}{x2}c\",\"{3}{x1}a\",\"{3}{x1}b\",\"{3}{x1}c\",\"{3}{x1}b\",\"{3}{x1}c\",\"{3}{x2}a\",\"{3}{x2}b\",\"{3}{x2}c\",\"{3}{x2}b\",\"{3}{x2}c\",\"{3}{x3}a\",\"{3}{x3}b\",\"{3}{x3}c\",\"{3}{x3}b\",\"{3}{x3}c\",\"{1}{x1}a\",\"{1}{x1}b\",\"{1}{x1}c\",\"{1}{x1}b\",\"{1}{x1}c\",\"{1}{x2}a\",\"{1}{x2}b\",\"{1}{x2}c\",\"{1}{x2}b\",\"{1}{x2}c\",\"{1}{x1}a\",\"{1}{x1}b\",\"{1}{x1}c\",\"{1}{x1}b\",\"{1}{x1}c\",\"{1}{x2}a\",\"{1}{x2}b\",\"{1}{x2}c\",\"{1}{x2}b\",\"{1}{x2}c\",\"{1}{x3}a\",\"{1}{x3}b\",\"{1}{x3}c\",\"{1}{x3}b\",\"{1}{x3}c\",\"{2}{x1}a\",\"{2}{x1}b\",\"{2}{x1}c\",\"{2}{x1}b\",\"{2}{x1}c\",\"{2}{x2}a\",\"{2}{x2}b\",\"{2}{x2}c\",\"{2}{x2}b\",\"{2}{x2}c\",\"{2}{x1}a\",\"{2}{x1}b\",\"{2}{x1}c\",\"{2}{x1}b\",\"{2}{x1}c\",\"{2}{x2}a\",\"{2}{x2}b\",\"{2}{x2}c\",\"{2}{x2}b\",\"{2}{x2}c\",\"{2}{x3}a\",\"{2}{x3}b\",\"{2}{x3}c\",\"{2}{x3}b\",\"{2}{x3}c\",\"{3}{x1}a\",\"{3}{x1}b\",\"{3}{x1}c\",\"{3}{x1}b\",\"{3}{x1}c\",\"{3}{x2}a\",\"{3}{x2}b\",\"{3}{x2}c\",\"{3}{x2}b\",\"{3}{x2}c\",\"{3}{x1}a\",\"{3}{x1}b\",\"{3}{x1}c\",\"{3}{x1}b\",\"{3}{x1}c\",\"{3}{x2}a\",\"{3}{x2}b\",\"{3}{x2}c\",\"{3}{x2}b\",\"{3}{x2}c\",\"{3}{x3}a\",\"{3}{x3}b\",\"{3}{x3}c\",\"{3}{x3}b\",\"{3}{x3}c\",\"{4}{x1}a\",\"{4}{x1}b\",\"{4}{x1}c\",\"{4}{x1}b\",\"{4}{x1}c\",\"{4}{x2}a\",\"{4}{x2}b\",\"{4}{x2}c\",\"{4}{x2}b\",\"{4}{x2}c\",\"{4}{x1}a\",\"{4}{x1}b\",\"{4}{x1}c\",\"{4}{x1}b\",\"{4}{x1}c\",\"{4}{x2}a\",\"{4}{x2}b\",\"{4}{x2}c\",\"{4}{x2}b\",\"{4}{x2}c\",\"{4}{x3}a\",\"{4}{x3}b\",\"{4}{x3}c\",\"{4}{x3}b\",\"{4}{x3}c\"]\nglobs [\"{1}{x1}a\",\"{1}{x1}b\",\"{1}{x1}c\",\"{1}{x2}a\",\"{1}{x2}b\",\"{1}{x2}c\",\"{1}{x3}a\",\"{1}{x3}b\",\"{1}{x3}c\",\"{2}{x1}a\",\"{2}{x1}b\",\"{2}{x1}c\",\"{2}{x2}a\",\"{2}{x2}b\",\"{2}{x2}c\",\"{2}{x3}a\",\"{2}{x3}b\",\"{2}{x3}c\",\"{3}{x1}a\",\"{3}{x1}b\",\"{3}{x1}c\",\"{3}{x2}a\",\"{3}{x2}b\",\"{3}{x2}c\",\"{3}{x3}a\",\"{3}{x3}b\",\"{3}{x3}c\",\"{4}{x1}a\",\"{4}{x1}b\",\"{4}{x1}c\",\"{4}{x2}a\",\"{4}{x2}b\",\"{4}{x2}c\",\"{4}{x3}a\",\"{4}{x3}b\",\"{4}{x3}c\"]\nmatch 00\n"}
+{"input":{"version":11,"pattern":"{x{1..2}}{x${1..2}}{${1..2}}a","paths":["a"]},"want":"negate false\nbraces [\"{x1}{x${1..2}}{${1..2}}a\",\"{x2}{x${1..2}}{${1..2}}a\"]\nglobs [\"{x1}{x${1..2}}{${1..2}}a\",\"{x2}{x${1..2}}{${1..2}}a\"]\nmatch 0\n"}
+{"input":{"version":11,"pattern":"{{{1..2}}..a}{..{1..2}}{{a..bb}x}{a${b}..}","paths":["a"]},"want":"negate false\nbraces [\"{{{1..2}}..a}{..{1..2}}{{a..bb}x}{a${b}..}\"]\nglobs [\"{{{1..2}}..a}{..{1..2}}{{a..bb}x}{a${b}..}\"]\nmatch 0\n"}
+{"input":{"version":11,"pattern":"{a},\n}b","paths":["a"]},"want":"negate false\nbraces [\"{a},\\n}b\"]\nglobs [\"{a},\\n}b\"]\nmatch 0\n"}
+{"input":{"version":11,"pattern":"{a}..\n}b{c}{d},\n{e}}","paths":["a"]},"want":"negate false\nbraces [\"{a}..\\n}b{c}{d},\\n{e}}\"]\nglobs [\"{a}..\\n}b{c}{d},\\n{e}}\"]\nmatch 0\n"}
+{"input":{"version":3,"pattern":"a/**/b/**/c/**/d","paths":["a/b/c/d","a/x/b/y/c/z/d","a/c/b/d","a/b/b/c/c/d","a/b/c/d/","a/.x/b/c/d"]},"want":"negate false\nglobs [\"a/**/b/**/c/**/d\"]\nmatch 110110\nregex 010000\n"}
+{"input":{"version":3,"pattern":"**/a/b/**/c/d/**/e/**/f","paths":["a/b/c/d/e/f","x/a/b/y/c/d/z/e/w/f","a/b/e/c/d/f","c/d/a/b/e/f","a/b/c/d/e/f/"]},"want":"negate false\nglobs [\"**/a/b/**/c/d/**/e/**/f\"]\nmatch 01000\nregex 01000\n"}
+{"input":{"version":3,"pattern":"**/a/**/b/c/**","paths":["a/b/c","a/x/b/c/y","b/c/a","a/b/c/","a/b/x/c"]},"want":"negate false\nglobs [\"**/a/**/b/c/**\"]\nmatch 01010\nregex 00000\n"}
+{"input":{"version":11,"pattern":"[a-[:alpha:]]","paths":["a","x","-"]},"want":"negate false\nbraces [\"[a-[:alpha:]]\"]\nglobs [\"[a-[:alpha:]]\"]\nmatch 000\n"}
+{"input":{"version":11,"pattern":"{a},\n{1..2}\n}","paths":["a"]},"want":"negate false\nbraces [\"{a},\\n{1..2}\\n}\"]\nglobs [\"{a},\\n{1..2}\\n}\"]\nmatch 0\n"}
+{"input":{"version":11,"pattern":"{a}{,\n}}{1..2}","paths":["a"]},"want":"negate false\nbraces [\"{a}}1\",\"{a}}2\",\"{a}\\n}1\",\"{a}\\n}2\"]\nglobs [\"{a}}1\",\"{a}}2\",\"{a}\\n}1\",\"{a}\\n}2\"]\nmatch 0\n"}
+{"input":{"version":11,"pattern":"{{{1..2}..a}}{{..{1..2}}}","paths":["a"]},"want":"negate false\nbraces [\"{{{1..2}..a}}{{..{1..2}}}\"]\nglobs [\"{{{1..2}..a}}{{..{1..2}}}\"]\nmatch 0\n"}
+{"input":{"version":3,"pattern":"+(!(a))","paths":["b","bb","a","aa",""]},"want":"negate false\nglobs [\"+(!(a))\"]\nmatch 11010\nregex 11010\n"}
+{"input":{"version":3,"pattern":"*(x|!(a))y","paths":["y","xy","by","ay","bby"]},"want":"negate false\nglobs [\"*(x|!(a))y\"]\nmatch 11101\nregex 11101\n"}
+{"input":{"version":3,"pattern":"[z-a*]","paths":["[z-axx]","[z-a*]","z"]},"want":"negate false\nglobs [\"[z-a*]\"]\nmatch 110\nregex 110\n"}
+{"input":{"version":3,"pattern":"x[b-a?]","paths":["x[b-az]","x[b-a?]","x"]},"want":"negate false\nglobs [\"x[b-a?]\"]\nmatch 110\nregex 110\n"}
+{"input":{"version":3,"pattern":"@()","paths":["","a","@()"]},"want":"negate false\nglobs [\"@()\"]\nmatch 000\nregex 000\n"}
+{"input":{"version":3,"pattern":"!()","paths":["","a","!()"]},"want":"negate true\nglobs [\"()\"]\nmatch 111\nregex 111\n"}
+{"input":{"version":3,"pattern":"*()","paths":["","a","*()"]},"want":"negate false\nglobs [\"*()\"]\nmatch 000\nregex 000\n"}
+{"input":{"version":3,"pattern":"**/a/**/b","paths":["a/b","x/a/b","a/x/b","a/b/x","b/a"]},"want":"negate false\nglobs [\"**/a/**/b\"]\nmatch 11100\nregex 00000\n"}
+{"input":{"version":11,"pattern":"!(a).x","paths":[".x","x.x","a.x"]},"want":"negate true\nbraces [\"!(a).x\"]\nglobs [\"(a).x\"]\nmatch 111\n"}
+{"input":{"version":11,"pattern":"!(a)*","paths":[".a","a","b"],"options":{"dot":true}},"want":"negate true\nbraces [\"!(a)*\"]\nglobs [\"(a)*\"]\nmatch 111\n"}
+{"input":{"version":3,"pattern":"[!z?ba\\- [a]","paths":["","z","c"]},"want":"negate false\nglobs [\"[!z?ba\\\\- [a]\"]\nmatch 000\nregex 100\n"}

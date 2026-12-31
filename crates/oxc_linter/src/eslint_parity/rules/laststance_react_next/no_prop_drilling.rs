@@ -1,4 +1,4 @@
-use rustc_hash::FxHashMap;
+use rustc_hash::{FxHashMap, FxHashSet};
 
 use oxc_ast::{
     AstKind,
@@ -18,11 +18,12 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
+        estree_nodes::identifier_name,
         laststance_react_next::{
             estree_parent, is_imported_from_react, is_pascal_case, is_react_namespace,
             return_arguments, written_key,
         },
-        scope_manager::{Reference, VariableIndex},
+        scope_manager::{Definition, Reference, VariableIndex},
         variables::{references, scope_of},
     },
     rule::Rule,
@@ -103,15 +104,12 @@ impl Rule for NoPropDrilling {
                 AstKind::VariableDeclarator(declarator) => graph.alias(node.id(), declarator),
                 AstKind::JSXOpeningElement(element) => {
                     let Some(from) = graph.current_component(node.id()) else { continue };
-                    let name = match &element.name {
-                        JSXElementName::Identifier(name) => name.name.as_str(),
-                        JSXElementName::IdentifierReference(name) => name.name.as_str(),
-                        _ => continue,
-                    };
-                    if !is_pascal_case(name) {
+                    // Oxc keeps every name with a capital letter as a reference
+                    let JSXElementName::IdentifierReference(name) = &element.name else { continue };
+                    if !is_pascal_case(&name.name) {
                         continue;
                     }
-                    let target = graph.resolve(name, node.id());
+                    let target = graph.resolve(&name.name, node.id());
                     let function = graph.owning_function(node.id());
                     for attribute in &element.attributes {
                         let (report, prop, value) = match attribute {
@@ -140,25 +138,20 @@ impl Rule for NoPropDrilling {
                 }
                 AstKind::CallExpression(call) => {
                     let Some(from) = graph.current_component(node.id()) else { continue };
-                    if !graph.is_react_api(&call.callee, "createElement")
-                        || call.arguments.len() < 2
-                    {
-                        continue;
-                    }
-                    let Some(Expression::Identifier(target)) =
-                        call.arguments[0].as_expression().map(Expression::without_parentheses)
-                    else {
+                    let [target, props, ..] = call.arguments.as_slice() else { continue };
+                    let Some(target) = target.as_expression().and_then(identifier_name) else {
                         continue;
                     };
                     let Some(Expression::ObjectExpression(props)) =
-                        call.arguments[1].as_expression().map(Expression::without_parentheses)
+                        props.as_expression().map(Expression::without_parentheses)
                     else {
                         continue;
                     };
-                    if !is_pascal_case(&target.name) {
+                    if !is_pascal_case(target) || !graph.is_react_api(&call.callee, "createElement")
+                    {
                         continue;
                     }
-                    let target = graph.resolve(&target.name, node.id());
+                    let target = graph.resolve(target, node.id());
                     let function = graph.owning_function(node.id());
                     for (report, prop, value) in entries_of(props) {
                         let site =
@@ -174,16 +167,15 @@ impl Rule for NoPropDrilling {
 }
 
 /// The props of a `createElement` object. A method is a function, which forwards no prop.
-fn entries_of<'a, 'b>(
-    props: &'b ObjectExpression<'a>,
-) -> impl Iterator<Item = (Span, &'a str, &'b Expression<'a>)> {
-    props.properties.iter().filter_map(|property| match property {
+fn entries_of<'a, 'b>(props: &'b ObjectExpression<'a>) -> Vec<(Span, &'a str, &'b Expression<'a>)> {
+    let entry = |property: &'b ObjectPropertyKind<'a>| match property {
         ObjectPropertyKind::SpreadProperty(spread) => Some((spread.span, ALL, &spread.argument)),
         ObjectPropertyKind::ObjectProperty(property) => {
             Some((property.span, written_key(&property.key)?, &property.value))
         }
         ObjectPropertyKind::MethodProperty(_) => None,
-    })
+    };
+    props.properties.iter().filter_map(entry).collect()
 }
 
 /// The `name` in `object.name` or `object["name"]`.
@@ -213,9 +205,9 @@ impl<'a> Graph<'a, '_> {
         self.ctx.scope_manager().variable_by_name(scope_of(node, self.ctx), name)
     }
 
-    /// The nodes that define a variable. A global has none.
-    fn definitions(&self, variable: VariableIndex) -> impl Iterator<Item = NodeId> {
-        self.ctx.scope_manager().variables[variable].defs.iter().map(|definition| definition.node)
+    /// What defines a variable. A global has no definition.
+    fn definitions(&self, variable: VariableIndex) -> &[Definition] {
+        &self.ctx.scope_manager().variables[variable].defs
     }
 
     fn owning_function(&self, node_id: NodeId) -> Option<NodeId> {
@@ -239,11 +231,11 @@ impl<'a> Graph<'a, '_> {
         match callee.without_parentheses() {
             Expression::Identifier(name) => {
                 let Some(variable) = self.resolve(&name.name, name.node_id()) else { return false };
-                self.definitions(variable).any(|definition| {
-                    matches!(self.ctx.nodes().kind(definition), AstKind::ImportSpecifier(specifier)
+                self.definitions(variable).iter().any(|definition| {
+                    matches!(self.ctx.nodes().kind(definition.node), AstKind::ImportSpecifier(specifier)
                         if !matches!(specifier.imported, ModuleExportName::StringLiteral(_))
                             && specifier.imported.name() == api
-                            && is_imported_from_react(definition, self.ctx))
+                            && is_imported_from_react(definition.node, self.ctx))
                 })
             }
             callee => callee.as_member_expression().is_some_and(|member| {
@@ -412,21 +404,20 @@ impl<'a> Graph<'a, '_> {
         &self,
         variable: Option<VariableIndex>,
         site: Site,
-    ) -> impl Iterator<Item = &Reference<'a>> {
-        variable
-            .into_iter()
-            .flat_map(|variable| {
-                references(&self.ctx.scope_manager().variables[variable], self.ctx)
-            })
-            .filter(move |reference| {
+    ) -> Vec<&Reference<'a>> {
+        let Some(variable) = variable else { return vec![] };
+        references(&self.ctx.scope_manager().variables[variable], self.ctx)
+            .filter(|reference| {
                 reference.identifier.span.start < site.start
                     && self.owning_function(reference.identifier.node) == site.function
             })
+            .collect()
     }
 
     /// Whether the variable is assigned before the site, in the same function.
     fn written_before(&self, variable: Option<VariableIndex>, site: Site) -> bool {
         self.references_before(variable, site)
+            .iter()
             .any(|reference| reference.is_write && !reference.is_init)
     }
 
@@ -437,7 +428,7 @@ impl<'a> Graph<'a, '_> {
         prop: &str,
         site: Site,
     ) -> bool {
-        self.references_before(variable, site).any(|reference| {
+        self.references_before(variable, site).iter().any(|reference| {
             self.mutated_prop(reference.identifier.node)
                 .is_some_and(|mutated| prop == ALL || mutated == ALL || mutated == prop)
         })
@@ -526,52 +517,28 @@ impl<'a> Graph<'a, '_> {
     fn target_of(&self, variable: Option<VariableIndex>) -> Option<NodeId> {
         // A parameter is defined by its function, so it can resolve to that component
         self.definitions(variable?)
-            .find_map(|definition| self.by_definition.get(&definition).copied())
+            .iter()
+            .find_map(|definition| self.by_definition.get(&definition.node).copied())
     }
 
-    /// Follows each passed value from component to component and reports the second level.
+    /// Reports each received prop that is passed on by a component which got it from another one.
+    ///
+    /// The original counts levels until nothing changes. One pass into a component is already the
+    /// first level, so what that component passes on is always the second.
     fn report(&self, passes: &[Pass<'a, '_>]) {
-        // Depths of each received prop, one bit per depth. Two means "two or more".
-        let mut depths: FxHashMap<NodeId, FxHashMap<&str, u8>> = FxHashMap::default();
-        let resolve = |pass: &Pass<'a, '_>| {
-            let component = self.components.get(&pass.from)?;
-            let target = self.target_of(pass.target)?;
-            let source = self.source_prop(pass.value, component, pass.site)?;
-            Some((target, source))
-        };
-        let resolved: Vec<_> =
-            passes.iter().filter_map(|pass| Some((pass, resolve(pass)?))).collect();
-        let source_depths = |depths: &FxHashMap<NodeId, FxHashMap<&str, u8>>, from, source| {
-            // Every prop is received directly, depth zero
-            let mut found = 1_u8;
-            if let Some(props) = depths.get(&from) {
-                if source == ALL {
-                    found = props.values().fold(found, |all, depths| all | depths);
-                } else {
-                    for name in [source, ALL] {
-                        found |= props.get(name).copied().unwrap_or_default();
-                    }
-                }
-            }
-            found
-        };
-        let mut added = true;
-        while added {
-            added = false;
-            for (pass, (target, source)) in &resolved {
-                let found = source_depths(&depths, pass.from, source);
-                // One level down, where depth one and depth two both become two
-                let next = ((found & 0b001) << 1) | (u8::from(found & 0b110 != 0) << 2);
-                let known = depths.entry(*target).or_default().entry(pass.prop).or_default();
-                if *known | next != *known {
-                    *known |= next;
-                    added = true;
-                }
-            }
+        let mut received: FxHashMap<NodeId, FxHashSet<&str>> = FxHashMap::default();
+        let mut forwarded = Vec::new();
+        for pass in passes {
+            let Some(component) = self.components.get(&pass.from) else { continue };
+            let Some(target) = self.target_of(pass.target) else { continue };
+            let Some(source) = self.source_prop(pass.value, component, pass.site) else { continue };
+            received.entry(target).or_default().insert(pass.prop);
+            forwarded.push((pass, source));
         }
-        for (pass, (_, source)) in &resolved {
-            if source_depths(&depths, pass.from, source) & 0b110 != 0 {
-                let name = if *source == ALL { "props" } else { source };
+        for (pass, source) in forwarded {
+            let Some(props) = received.get(&pass.from) else { continue };
+            if source == ALL || props.contains(ALL) || props.contains(source) {
+                let name = if source == ALL { "props" } else { source };
                 self.ctx.diagnostic(
                     OxcDiagnostic::warn(format!(
                         "Avoid forwarding the received prop \"{name}\" through two or more component levels. Read the value closer to its owner or use composition or state management."

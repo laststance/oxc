@@ -291,6 +291,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:19-3:31 Typo in static class property declaration
 3:19-3:36 Typo in static class property declaration
 5:33-5:43 Typo in prop type chain qualifier: isrequired
+1:132-1:133 Typo in declared prop type: f
 3:18-3:35 Typo in static class property declaration
 5:31-5:41 Typo in prop type chain qualifier: isrequired
 8:14-8:24 Typo in prop type chain qualifier: isrequired

@@ -138,7 +138,7 @@ fn is_global(identifier: &IdentifierReference<'_>, ctx: &LintContext<'_>) -> boo
 
 /// Whether the text that the value starts with has no scheme and no `//`.
 fn is_relative<'a>(url: &'a Expression<'a>, ctx: &LintContext<'a>) -> bool {
-    static_prefix(url, ctx, 0).is_some_and(|prefix| !is_absolute(&prefix))
+    static_prefix(url, ctx).is_some_and(|prefix| !is_absolute(&prefix))
 }
 
 /// `/^(?:[a-z][\d+.a-z-]*:|\/\/)/i`.
@@ -151,33 +151,35 @@ fn is_absolute(url: &str) -> bool {
 }
 
 /// `getStaticStringPrefix`: the value if it is known, else what it is known to start with.
-fn static_prefix<'a>(
-    expression: &'a Expression<'a>,
-    ctx: &LintContext<'a>,
-    depth: u32,
-) -> Option<String> {
-    let expression = expression.without_parentheses();
-    if let Some(value) = static_value(expression, ctx) {
-        return to_string(&value);
-    }
-    // `let a = b; let b = a;` overflows the stack of the original
-    if depth > 100 {
-        return None;
-    }
-    match expression {
-        Expression::TemplateLiteral(template) => template.quasis.first().map(|quasi| {
-            quasi
-                .value
-                .cooked
-                .map_or_else(|| quasi.value.raw.to_string(), |cooked| cooked.display().to_string())
-        }),
-        Expression::BinaryExpression(binary) if binary.operator == BinaryOperator::Addition => {
-            static_prefix(&binary.left, ctx, depth + 1)
+fn static_prefix<'a>(mut expression: &'a Expression<'a>, ctx: &LintContext<'a>) -> Option<String> {
+    // The original calls itself, and overflows the stack where names write each other in a circle
+    let mut followed = Vec::new();
+    loop {
+        expression = expression.without_parentheses();
+        if let Some(value) = static_value(expression, ctx) {
+            return to_string(&value);
         }
-        Expression::Identifier(identifier) => {
-            static_prefix(last_written(identifier, ctx)?, ctx, depth + 1)
-        }
-        _ => None,
+        expression = match expression {
+            Expression::TemplateLiteral(template) => {
+                return template.quasis.first().map(|quasi| {
+                    quasi.value.cooked.map_or_else(
+                        || quasi.value.raw.to_string(),
+                        |cooked| cooked.display().to_string(),
+                    )
+                });
+            }
+            Expression::BinaryExpression(binary) if binary.operator == BinaryOperator::Addition => {
+                &binary.left
+            }
+            Expression::Identifier(identifier) => {
+                if followed.contains(&identifier.span.start) {
+                    return None;
+                }
+                followed.push(identifier.span.start);
+                last_written(identifier, ctx)?
+            }
+            _ => return None,
+        };
     }
 }
 

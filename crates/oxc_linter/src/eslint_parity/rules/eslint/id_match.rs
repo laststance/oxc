@@ -2,7 +2,7 @@ use rustc_hash::FxHashSet;
 use schemars::JsonSchema;
 use serde::Deserialize;
 
-use oxc_ast::AstKind;
+use oxc_ast::{AstKind, ast::TSTypeName};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_span::Span;
@@ -162,9 +162,18 @@ impl<'a> Checker<'_, 'a> {
         if !self.options.properties || !self.is_invalid(name) {
             return false;
         }
-        let Some(expression) = member.kind().as_member_expression_kind() else { return false };
         // `a` in `a.b`, and also a property of the same name as its object
-        if identifier_name(expression.object()) == Some(name) {
+        let object = match member.kind() {
+            // Of `implements a.b`
+            AstKind::TSQualifiedName(member) => match &member.left {
+                TSTypeName::IdentifierReference(id) => Some(id.name.as_str()),
+                _ => None,
+            },
+            kind => {
+                kind.as_member_expression_kind().and_then(|member| identifier_name(member.object()))
+            }
+        };
+        if object == Some(name) {
             return true;
         }
         let around = parent(member.id(), self.ctx);
@@ -199,7 +208,7 @@ impl Rule for IdMatch {
                 let is_reported = if identifier.is_private {
                     let is_field = matches!(
                         ctx.nodes().parent_kind(node.id()),
-                        AstKind::PropertyDefinition(_)
+                        AstKind::PropertyDefinition(property) if !property.r#type.is_abstract()
                     );
                     !is_field || checker.options.class_fields
                 } else {

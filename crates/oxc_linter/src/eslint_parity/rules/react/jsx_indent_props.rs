@@ -180,7 +180,7 @@ impl Rule for JsxIndentProps {
                         operators.in_use = false;
                     }
                 }
-                if found == needed || !is_node_first_in_line(&source_code, span.start) {
+                if found == needed || !is_node_first_in_line(&source_code, span.start, ctx) {
                     continue;
                 }
                 let (kind, unit) =

@@ -13,6 +13,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
    Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
 1:1-1:26 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
    Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:9-1:42 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
 1:33-1:67 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
    Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
 1:1-1:68 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
@@ -74,4 +76,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:68 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
    Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
 1:19-1:53 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
+   Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html
+1:24-1:56 🔒 CWE-942 OWASP:A01-Broken CVSS:7.5 | Prevent overly permissive CORS configuration detected - this is a security risk | HIGH
    Fix: Review and apply secure practices | https://cwe.mitre.org/data/definitions/942.html

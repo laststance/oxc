@@ -14,8 +14,6 @@ const character = ({ start, end, value }) => `${start}-${end}:${value.toString(1
 const element = (node) => (node.type === "Character" ? character(node) : node.type === "CharacterClassRange" ? `[${character(node.min)} ${character(node.max)}]` : "other");
 
 export function want({ pattern, flags = "", ecmaVersion = 2025 }) {
-  // Half a surrogate pair cannot reach the port
-  if (!pattern.isWellFormed()) return undefined;
   let tree;
   try {
     tree = new RegExpParser({ ecmaVersion }).parsePattern(pattern, 0, pattern.length, { unicode: flags.includes("u"), unicodeSets: flags.includes("v") });

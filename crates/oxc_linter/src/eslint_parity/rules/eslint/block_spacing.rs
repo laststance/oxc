@@ -88,10 +88,9 @@ impl Rule for BlockSpacing {
             AstKind::StaticBlock(_) => tokens.get(1),
             _ => tokens.first(),
         };
+        // Behind a modifier that only `tsc` refuses, as in `in static {}`, it is the `static` keyword
+        let open = open.filter(|open| open.kind() == Kind::LCurly);
         let (Some(open), Some(close)) = (open, tokens.last()) else { return };
-        if open.kind() != Kind::LCurly || close.kind() != Kind::RCurly {
-            return;
-        }
         let (open, close) = (open.span(), close.span());
         let (Some(first), Some(last)) = (
             source_code.token_or_comment_after(open.end),

@@ -6,6 +6,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:51-1:59 'c' not found in imported namespace 'names'.
 1:66-1:67 'c' not found in imported namespace 'names'.
 1:28-1:44 Parse errors in imported module './malformed.js': 'return' outside of function (1:1)
+1:49-1:52 Unable to validate computed reference to imported namespace 'undefined'.
 1:31-1:44 Assignment to member of namespace 'foo'.
 1:67-1:70 'not' not found in imported namespace 'a'.
 1:86-1:87 'z' not found in imported namespace 'a'.
@@ -16,6 +17,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:244-1:245 'y' not found in deeply imported namespace 'd.b.c.d'.
 1:265-1:266 'q' not found in deeply imported namespace 'd.b.c'.
 1:281-1:284 'Foo' not found in imported namespace 'a'.
+1:61-1:63 'zz' not found in deeply imported namespace 'q.ns'.
 1:41-1:42 'e' not found in deeply imported namespace 'a.b'.
 1:51-1:52 'c' not found in imported namespace 'names'.
 1:44-1:45 'e' not found in deeply imported namespace 'a.b.c'.
@@ -38,6 +40,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:244-1:245 'y' not found in deeply imported namespace 'd.b.c.d'.
 1:265-1:266 'q' not found in deeply imported namespace 'd.b.c'.
 1:281-1:284 'Foo' not found in imported namespace 'a'.
+3:14-3:22 No exported names found in module './jsx/re-export.js'.
+4:23-4:29 'jsxFoo' not found in imported namespace 'foo'.
 3:13-3:16 'bar' not found in imported namespace 'foo'.
 1:61-1:64 Unable to validate computed reference to imported namespace 'names'.
 1:61-1:62 'c' not found in imported namespace 'names'.

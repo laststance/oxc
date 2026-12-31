@@ -51,11 +51,9 @@ declare_oxc_lint!(
 /// The name of a child that is an inline HTML element, which the message shows.
 fn inline_name<'a>(child: &JSXChild<'a>) -> Option<&'a str> {
     let JSXChild::Element(element) = child else { return None };
-    let name = match &element.opening_element.name {
-        JSXElementName::Identifier(name) => name.name.as_str(),
-        JSXElementName::IdentifierReference(name) => name.name.as_str(),
-        _ => return None,
-    };
+    // A name with a capital is another variant
+    let JSXElementName::Identifier(name) = &element.opening_element.name else { return None };
+    let name = name.name.as_str();
     matches!(
         name,
         "a" | "abbr"

@@ -206,8 +206,7 @@ fn is_create_context(node: Node) -> bool {
 #[expect(clippy::option_option, reason = "the original stores contexts without a name too")]
 fn assigned_context<'c>(statement: Node<'c, '_>) -> Option<Option<&'c str>> {
     let assignment = statement.get("expression")?;
-    let is_context = assignment.is(Kind::AssignmentExpression)
-        && assignment.string("operator") == Some("=")
+    let is_context = assignment.string("operator") == Some("=")
         && assignment
             .get("right")
             .is_some_and(|right| right.is(Kind::CallExpression) && is_create_context(right));

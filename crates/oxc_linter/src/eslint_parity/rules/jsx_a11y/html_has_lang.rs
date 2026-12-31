@@ -5,7 +5,7 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::jsx_a11y::{Attributes, element_type},
+    eslint_parity::utils::jsx_a11y::{Attributes, NoOptions, element_type},
     rule::Rule,
 };
 
@@ -35,6 +35,7 @@ declare_oxc_lint!(
     HtmlHasLang,
     jsx_a11y,
     correctness,
+    config = NoOptions,
     version = "1.100.0",
     short_description = "Require `lang` on `<html>`.",
 );
@@ -42,7 +43,8 @@ declare_oxc_lint!(
 impl Rule for HtmlHasLang {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let AstKind::JSXOpeningElement(element) = node.kind() else { return };
-        if element_type(element, ctx).as_deref() != Some("html")
+        // The original also takes the empty name, which only `settings['jsx-a11y'].components` can give
+        if !matches!(element_type(element, ctx).as_deref(), Some("html" | ""))
             || Attributes::new(&element.attributes, ctx).value("lang").is_truthy()
         {
             return;

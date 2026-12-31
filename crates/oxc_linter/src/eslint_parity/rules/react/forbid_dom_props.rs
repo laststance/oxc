@@ -4,7 +4,7 @@ use schemars::JsonSchema;
 use serde::Deserialize;
 
 use crate::{
-    context::{ContextHost, LintContext},
+    context::LintContext,
     eslint_parity::utils::react::{Kind, Node, fill_placeholders, starts_with_lower_case},
     rule::{DefaultRuleConfig, Rule},
 };
@@ -100,10 +100,6 @@ impl ForbidItem {
 impl Rule for ForbidDomProps {
     fn from_configuration(value: serde_json::Value) -> Result<Self, serde_json::Error> {
         DefaultRuleConfig::<Self>::from_value(value).map(DefaultRuleConfig::into_inner)
-    }
-
-    fn should_run(&self, _ctx: &ContextHost) -> bool {
-        !self.0.forbid.is_empty()
     }
 
     fn run_once(&self, ctx: &LintContext) {

@@ -552,7 +552,6 @@ impl Check<'_, '_> {
                         let AstKind::ImportDeclaration(declaration) = parent.kind() else {
                             return None;
                         };
-                        let count = declaration.specifiers.as_ref().map_or(0, |list| list.len());
                         let are_all_unused = || {
                             self.manager
                                 .declared_variables(parent.id())
@@ -560,7 +559,6 @@ impl Check<'_, '_> {
                                 .all(|variable| self.reported.contains(variable))
                         };
                         if matches!(node.kind(), AstKind::ImportNamespaceSpecifier(_))
-                            || count == 1
                             || are_all_unused()
                         {
                             return Some(lines(declaration.span));
@@ -704,9 +702,7 @@ fn is_merged_type_declaration(variable: &Variable, node: NodeId, ctx: &LintConte
         ctx.nodes().kind(node),
         AstKind::TSTypeAliasDeclaration(_) | AstKind::TSInterfaceDeclaration(_)
     ) && ctx.source_type().is_typescript()
-        && (variable.defs.is_empty()
-            || (variable.defs.iter().any(|def| def.kind == DefinitionKind::Type)
-                && variable.defs.iter().any(|def| def.kind != DefinitionKind::Type)))
+        && variable.defs.iter().any(|def| def.kind != DefinitionKind::Type)
 }
 
 fn is_exported(variable: &Variable, ctx: &LintContext) -> bool {
@@ -740,10 +736,7 @@ fn is_used_by_a_reference<'a>(
             _ => {}
         }
     }
-    let is_imported_as_type = variable
-        .defs
-        .iter()
-        .all(|def| def.kind == DefinitionKind::ImportBinding && is_type_import(def.node, ctx));
+    let is_imported_as_type = variable.defs.iter().all(|def| is_type_import(def.node, ctx));
     is_used_variable(variable, manager, ctx, |reference| {
         (!is_imported_as_type && is_type_only(variable, reference, ctx))
             || types.iter().any(|span| span.contains_inclusive(reference.identifier.span))
@@ -780,16 +773,14 @@ fn marked_variables<'a>(
             signatures.extend(params.rest.as_ref().map(|rest| rest.span));
         };
         match nodes.kind(scope.block) {
-            AstKind::TSEnumDeclaration(_) if scope.kind == ScopeKind::TsEnum => {
-                marked.extend(scope.variables.iter().copied());
-            }
+            AstKind::TSEnumDeclaration(_) => marked.extend(scope.variables.iter().copied()),
             AstKind::TSMappedType(mapped) => {
                 marked.extend(
                     manager
                         .variable_in(manager.scope_of(scope.block, ctx), mapped.key.name.as_str()),
                 );
             }
-            AstKind::Class(class) if scope.kind == ScopeKind::Class => {
+            AstKind::Class(class) => {
                 if let Some(id) = &class.id {
                     marked.extend(scope.variables.iter().copied().find(|variable| {
                         manager.variables[*variable]
@@ -808,7 +799,7 @@ fn marked_variables<'a>(
             AstKind::TSMethodSignature(it) => {
                 mark_signature(it.this_param.as_deref(), &it.params);
             }
-            AstKind::Function(function) if scope.kind == ScopeKind::Function => {
+            AstKind::Function(function) => {
                 let is_setter = match nodes.parent_kind(scope.block) {
                     AstKind::MethodDefinition(method) => method.kind == MethodDefinitionKind::Set,
                     AstKind::ObjectMethodProperty(property) => {
@@ -833,7 +824,6 @@ fn marked_variables<'a>(
             AstKind::BindingIdentifier(id) => Some(id.name.as_str()),
             AstKind::IdentifierName(id) => Some(id.name.as_str()),
             AstKind::TSIndexSignatureName(id) => Some(id.name.as_str()),
-            AstKind::TSThisParameter(_) => Some("this"),
             _ => None,
         };
         if let Some(name) = name {
