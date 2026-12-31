@@ -11,7 +11,9 @@ use oxc_ast::{
 
 use crate::context::LintContext;
 
-/// Whether something in the file can stand where no path of the code leads.
+/// Whether a statement or a class field of the file can stand where no path of the code leads.
+///
+/// `for (;; a()) { return }` never runs `a()`, but `no-unreachable` does not report an expression.
 ///
 /// `FileCache` keeps the answer.
 pub fn find_may_have_dead_code(ctx: &LintContext) -> bool {
@@ -24,9 +26,6 @@ pub fn find_may_have_dead_code(ctx: &LintContext) -> bool {
         AstKind::SwitchCase(case) => is_cut(&case.consequent),
         // A `return` in the block leads to no `catch`, unless an error can happen before it
         AstKind::TryStatement(statement) => statement.block.body.iter().any(can_end),
-        // The test and the update run after the body
-        AstKind::DoWhileStatement(statement) => can_end(&statement.body),
-        AstKind::ForStatement(statement) => can_end(&statement.body),
         // Without a call of `super`, the fields of the class never get a value
         AstKind::Class(class) => class.heritage.is_some(),
         _ => false,
