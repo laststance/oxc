@@ -8,7 +8,7 @@ use std::fmt::Write as _;
 use cow_utils::CowUtils;
 use regress::{Match, Regex};
 
-use crate::eslint_parity::utils::ecma_regex::EcmaRegex;
+use crate::eslint_parity::utils::{ecma_regex::EcmaRegex, js_text::js_trim};
 
 #[derive(Debug, Clone, Default)]
 pub struct NodeIgnore(Vec<IgnoreRule>);
@@ -33,7 +33,7 @@ impl NodeIgnore {
         patterns
             .iter()
             .filter(|pattern| {
-                !pattern.trim().is_empty()
+                !js_trim(pattern).is_empty()
                     && ends_in_backslash.find(pattern).is_none()
                     && !pattern.starts_with('#')
             })
@@ -87,7 +87,7 @@ fn regex_source(pattern: &str) -> String {
     // Only pairs of backslashes stay, a single one escapes what follows
     let pairs = |slashes: &str| slashes[..slashes.len() - slashes.len() % 2].to_string();
 
-    let mut source = pattern.trim_start_matches('\u{feff}').to_string();
+    let mut source = pattern.strip_prefix('\u{feff}').unwrap_or(pattern).to_string();
     let mut replace = |regex: &str, is_global: bool, with: &dyn Fn(&str, &Match) -> String| {
         let regex = compile(regex);
         let mut result = String::with_capacity(source.len());
