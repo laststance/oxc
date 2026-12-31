@@ -1,6 +1,7 @@
 name: Release @laststance/oxlint
 
-# Builds every platform that `oxlint` ships. Publishes only when asked to, after the checks passed.
+# Builds every platform that `oxlint` ships. Publishes only when asked to, and only the main branch. A run that
+# publishes also runs every check on its own commit, no matter who or what started it.
 
 on:
   workflow_dispatch:
@@ -17,8 +18,27 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  start:
+    name: Only the main branch gets published
     if: github.repository == 'laststance/oxc'
+    runs-on: ubuntu-latest
+    steps:
+      - if: inputs.publish && github.ref != 'refs/heads/laststance/oxlint'
+        run: |
+          echo "::error::start this workflow on laststance/oxlint to publish, not on $GITHUB_REF_NAME"
+          exit 1
+
+  checks:
+    name: Checks
+    needs: start
+    if: inputs.publish
+    # The called workflow asks for this, and GitHub refuses to start if the caller has less
+    permissions:
+      contents: read
+    uses: ./.github/workflows/laststance_checks.yml
+
+  build:
+    needs: start
     strategy:
       fail-fast: false
       matrix:
@@ -175,8 +195,10 @@ jobs:
           path: npm/laststance-oxlint/out
 
   publish:
-    if: inputs.publish
-    needs: package
+    needs: [checks, package]
+    # Without a status function, GitHub also skips a job when a job further up was skipped, as some of the checks are
+    # https://github.com/actions/runner/issues/2205
+    if: ${{ !cancelled() && inputs.publish && needs.checks.result == 'success' && needs.package.result == 'success' }}
     name: Publish to npm
     runs-on: ubuntu-latest
     permissions:
@@ -219,8 +241,8 @@ jobs:
   report:
     name: Open an issue
     # Any end but a success. `failure()` leaves out a job that ran out of time, which GitHub cancels
-    if: always() && inputs.publish && needs.publish.result != 'success'
-    needs: [build, package, publish]
+    if: always() && inputs.publish && needs.start.result == 'success' && needs.publish.result != 'success'
+    needs: [start, checks, build, package, publish]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -229,7 +251,7 @@ jobs:
       - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
       - env:
           GH_TOKEN: ${{ github.token }}
-          RESULTS: "build ${{ needs.build.result }}, package ${{ needs.package.result }}, publish ${{ needs.publish.result }}"
+          RESULTS: "checks ${{ needs.checks.result }}, build ${{ needs.build.result }}, package ${{ needs.package.result }}, publish ${{ needs.publish.result }}"
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           upstream=$(node -p "require('./npm/laststance-oxlint/version.json').upstream")

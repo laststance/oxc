@@ -235,9 +235,9 @@ const makeCheckedMerge = () => {
   git(fork, "switch", "-q", "laststance/oxlint");
   return { origin, merge };
 };
-const RELEASE = "laststance_release.yml --repo laststance/oxc --ref upstream/oxlint_v1.101.0 -f publish=true";
+const RELEASE = "laststance_release.yml --repo laststance/oxc --ref laststance/oxlint -f publish=true";
 
-test("take-merge.sh moves the branch to the checked merge and starts the release of that commit", () => {
+test("take-merge.sh moves the branch to the checked merge and starts a release of that branch", () => {
   // Arrange
   const { origin, merge } = makeCheckedMerge();
 
@@ -489,6 +489,21 @@ test("no job with a secret or with write access builds or installs code of the r
     "laststance_site.yml deploy",
   ]);
   assert.deepEqual(risky.map(({ name }) => name), []);
+});
+
+test("a run that publishes needs the checks of its own commit and the main branch", () => {
+  // Arrange
+  const text = readFileSync(join(import.meta.dirname, "../../.github/workflows/laststance_release.yml"), "utf8");
+  const jobOf = (name) => text.split(/\n(?=  [\w-]+:\n)/).find((job) => job.startsWith(`  ${name}:\n`));
+
+  // Act
+  const [start, checks, build, publish] = ["start", "checks", "build", "publish"].map(jobOf);
+
+  // Assert
+  assert.match(start, /if: inputs\.publish && github\.ref != 'refs\/heads\/laststance\/oxlint'\n[^]*exit 1/);
+  assert.match(checks, /needs: start\n    if: inputs\.publish\n[^]*uses: \.\/\.github\/workflows\/laststance_checks\.yml\n*$/);
+  assert.match(build, /needs: start\n/);
+  assert.match(publish, /needs: \[checks, package\]\n[^]*if: .*needs\.checks\.result == 'success' && needs\.package\.result == 'success'/);
 });
 
 test("merge-upstream.sh stops when the tag does not exist", () => {

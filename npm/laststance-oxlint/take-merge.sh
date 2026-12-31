@@ -18,5 +18,5 @@ else
   echo "::warning::$branch moved on during the checks. The next run tries $tag again."
   exit 0
 fi
-# The branch of the merge, because the other one can move on before the release starts
-gh workflow run laststance_release.yml --repo "$GITHUB_REPOSITORY" --ref "upstream/$tag" -f publish=true
+# If the branch moves on before the release starts, the release has the new commits too, and checks what it publishes
+gh workflow run laststance_release.yml --repo "$GITHUB_REPOSITORY" --ref "$branch" -f publish=true
