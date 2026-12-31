@@ -311,10 +311,10 @@ fn is_nested(node: NodeId, ctx: &LintContext, original: Original) -> bool {
     })
 }
 
-/// Where a statement starts, or the first decorator of its class.
+/// Where a statement starts, or the first decorator of a class behind `export`. A class without it
+/// already starts there.
 fn start_with_decorators(statement: &Statement) -> u32 {
     let class: Option<&Class> = match statement {
-        Statement::ClassDeclaration(class) => Some(class),
         Statement::ExportDeclaration(export) => match &export.declaration {
             Declaration::ClassDeclaration(class) => Some(class),
             _ => None,

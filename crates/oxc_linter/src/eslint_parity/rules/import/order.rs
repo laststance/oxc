@@ -347,7 +347,7 @@ fn positions_of(paths: &[PathGroup]) -> (Vec<f64>, f64) {
     });
     let positions = positions.collect();
     let max = counts.values().copied().max().unwrap_or(1).max(1) as f64;
-    (positions, if max > 10.0 { 10_f64.powf(max.log10().ceil()) } else { 10.0 })
+    (positions, 10_f64.powf(max.log10().ceil().max(1.0)))
 }
 
 /// Which lists of names get sorted.
@@ -716,7 +716,6 @@ impl<'a> Visit<'_, 'a> {
             let inner = match parent.kind() {
                 AstKind::StaticMemberExpression(member) => &member.object,
                 AstKind::ComputedMemberExpression(member) => &member.object,
-                AstKind::PrivateFieldExpression(member) => &member.object,
                 AstKind::CallExpression(call) => &call.callee,
                 _ => break,
             };

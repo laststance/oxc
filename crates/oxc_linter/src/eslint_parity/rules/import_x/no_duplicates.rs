@@ -308,8 +308,8 @@ impl NoDuplicates {
 
     fn is_split_by_whitelist(&self, requests: &[Request]) -> bool {
         let Some(whitelist) = &self.0.whitelist else { return false };
-        requests.iter().enumerate().all(|(index, request)| {
-            requests[index + 1..].iter().all(|other| {
+        requests.iter().all(|request| {
+            requests.iter().all(|other| {
                 request.path() == other.path()
                     || are_different(whitelist, request.path(), other.path())
             })
@@ -474,8 +474,7 @@ impl NoDuplicates {
         for import in &removed {
             match import.names(source_code) {
                 Some(texts) => names.push((import, texts)),
-                None if !has_names(import.node) => unneeded.push(import),
-                None => {}
+                None => unneeded.push(import),
             }
         }
         let default = defaults.first().filter(|_| {
@@ -511,23 +510,16 @@ impl NoDuplicates {
         let has_trailing_comma = last_in_braces.is_some_and(|it| it.kind() == Kind::Comma);
         let text =
             join_names(&names, known, !has_trailing_comma && has_names(first.node), prefer_inline);
-        match (default, last_in_braces) {
-            (Some(default), None) if !names.is_empty() => {
-                edits.insert(word.end, format!(" {default}, {{{text}}} from"));
+        // Without a default name of its own, the first import has braces here
+        if let Some(default) = default {
+            edits.insert(word.end, format!(" {default},"));
+        }
+        if !names.is_empty() {
+            match (last_in_braces, specifiers_of(first.node).first()) {
+                (Some(last), _) => edits.insert(last.end(), trim_end(&text)),
+                (None, Some(only)) => edits.insert(only.span().end, format!(", {{{text}}}")),
+                (None, None) => edits.insert(word.end, format!(" {{{text}}} from")),
             }
-            (Some(default), None) => edits.insert(word.end, format!(" {default} from")),
-            (Some(default), Some(last)) => {
-                edits.insert(word.end, format!(" {default},"));
-                if !names.is_empty() {
-                    edits.insert(last.end(), trim_end(&text));
-                }
-            }
-            (None, None) if !names.is_empty() => match specifiers_of(first.node).first() {
-                None => edits.insert(word.end, format!(" {{{text}}} from")),
-                Some(only) => edits.insert(only.span().end, format!(", {{{text}}}")),
-            },
-            (None, None) => {}
-            (None, Some(last)) => edits.insert(last.end(), trim_end(&text)),
         }
         for import in names.iter().map(|(import, _)| *import).chain(unneeded) {
             remove_statement(import.request.span, source_code, &mut edits);
@@ -740,8 +732,7 @@ fn moves_past_others(requests: &[Request], ctx: &LintContext) -> bool {
         );
         let span = statement.span();
         has_source
-            && span.start > start
-            && span.start < end
+            && (start..end).contains(&span.start)
             && requests.iter().all(|request| request.span != span)
     })
 }

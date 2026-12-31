@@ -1,0 +1,1 @@
+{ "name": "own-options", "imports": { "#one": "./a.js" }, "internal": { "#two": "./a.js" } }

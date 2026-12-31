@@ -296,7 +296,7 @@ fn moved_by_import_x(imports: &Imports, movable: &[Late], ctx: &LintContext) -> 
     }
     let rest = &source_code.text()[target.end as usize..];
     let line = rest.split('\n').next().unwrap_or_default();
-    let ends_line = line.len() < rest.len() && line.chars().all(is_space);
+    let ends_line = line.chars().all(is_space);
     if (is_after_directive || !moved.ends_with(';')) && !ends_line {
         moved.push('\n');
     }

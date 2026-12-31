@@ -3,7 +3,7 @@
 //! A resolver is an npm package with JavaScript code. `node` and `typescript` are rebuilt here.
 //! Any other one that is installed cannot run, so `node` answers in its place.
 
-use std::{fmt, path::Path, sync::Arc};
+use std::{path::Path, sync::Arc};
 
 use nodejs_built_in_modules::is_nodejs_builtin_module;
 use oxc_resolver::{
@@ -13,7 +13,9 @@ use papaya::HashMap;
 use rustc_hash::{FxBuildHasher, FxHashMap};
 use serde_json::{Map, Value};
 
-use super::{import::Original, import_type::is_external_looking_name, node_path};
+use super::{
+    import::Original, import_file::real_path, import_type::is_external_looking_name, node_path,
+};
 
 /// Where a specifier leads.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -65,7 +67,6 @@ impl Answers {
 }
 
 /// The resolvers of a config, in the order in which they get asked.
-#[derive(Debug)]
 pub struct Resolvers {
     original: Original,
     list: Vec<NamedResolver>,
@@ -73,7 +74,6 @@ pub struct Resolvers {
     error: Option<String>,
 }
 
-#[derive(Debug)]
 enum NamedResolver {
     /// `eslint-import-resolver-node`
     LegacyNode(LegacyNode),
@@ -302,7 +302,10 @@ fn resolve_with(resolver: &Resolver, specifier: &str, file: &str) -> Resolved {
         let found = resolver.resolve(folder, specifier).ok()?;
         Some(found.full_path().to_string_lossy().into_owned())
     };
-    let Some(found) = resolve(specifier, node_path::dirname(file)) else {
+    let folder = node_path::dirname(file);
+    // A resolver that follows links starts in the real folder of the file
+    let real = resolver.options().symlinks.then(|| real_path(folder)).flatten();
+    let Some(found) = resolve(specifier, real.as_deref().unwrap_or(folder)) else {
         return Resolved::NotFound;
     };
     // The build of the resolver that the originals use is older. It prefers `node_modules/a.js` to the
@@ -434,7 +437,6 @@ fn import_x_node(options: &Value) -> Vec<Resolver> {
 /// `eslint-import-resolver-node`, which uses the npm package `resolve`.
 ///
 /// It knows no `exports` of a `package.json`, and prefers `module` over `main`.
-#[derive(Debug)]
 struct LegacyNode {
     extensions: Vec<String>,
     module_directories: Vec<String>,
@@ -520,7 +522,7 @@ impl LegacyNode {
                     // With a slash at the end, extensions follow it: `foo/.js`
                     is_folder.then(|| self.file(&format!("{path}/"))).flatten()
                 })
-                .or_else(|| self.folder(&path).ok().flatten());
+                .or_else(|| self.folder(&path, &mut vec![]).ok().flatten());
         }
         let mut start = folder.to_string();
         let mut candidates = vec![];
@@ -543,7 +545,7 @@ impl LegacyNode {
                 return Some(found);
             }
             // A `main` that leads nowhere ends the search
-            if let Some(found) = self.folder(&path).ok()? {
+            if let Some(found) = self.folder(&path, &mut vec![]).ok()? {
                 return Some(found);
             }
         }
@@ -563,9 +565,16 @@ impl LegacyNode {
 
     /// Finds the entry point of a folder.
     ///
+    /// @param `seen` - Folders on the way here. A `main` that leads back to one of them is an error,
+    /// because the original overflows its stack and catches that.
+    ///
     /// # Errors
     /// Returns an error if its `package.json` names a file that does not exist.
-    fn folder(&self, path: &str) -> Result<Option<String>, ()> {
+    fn folder(&self, path: &str, seen: &mut Vec<String>) -> Result<Option<String>, ()> {
+        if seen.iter().any(|other| other == path) {
+            return Err(());
+        }
+        seen.push(path.to_string());
         let manifest = std::fs::read(node_path::join(path, "package.json"))
             .ok()
             .and_then(|text| serde_json::from_slice::<Value>(&text).ok());
@@ -580,10 +589,7 @@ impl LegacyNode {
         if let Some(found) = self.file(&main) {
             return Ok(Some(found));
         }
-        // `main` can name a folder, but not the one it is in
-        if main != node_path::resolve(path, ".")
-            && let Some(found) = self.folder(&main)?
-        {
+        if let Some(found) = self.folder(&main, seen)? {
             return Ok(Some(found));
         }
         self.file(&index).map(Some).ok_or(())
@@ -614,12 +620,6 @@ struct TypeScript {
     /// One per project. A single one has no project, or the only project.
     resolvers: Vec<(String, Resolver)>,
     always_try_types: bool,
-}
-
-impl fmt::Debug for TypeScript {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_list().entries(self.resolvers.iter().map(|(project, _)| project)).finish()
-    }
 }
 
 impl TypeScript {
@@ -715,12 +715,10 @@ impl TypeScript {
         let specifier = specifier.rfind('?').map_or(specifier, |query| &specifier[..query]);
         // The project closest to the file goes first
         let mut resolvers: Vec<_> = self.resolvers.iter().collect();
-        if resolvers.len() > 1 {
-            let folder = node_path::dirname(file);
-            resolvers.sort_by_key(|(project, _)| {
-                node_path::relative(node_path::dirname(project), folder).split('/').count()
-            });
-        }
+        let folder = node_path::dirname(file);
+        resolvers.sort_by_key(|(project, _)| {
+            node_path::relative(node_path::dirname(project), folder).split('/').count()
+        });
         resolvers
             .into_iter()
             .map(|(_, resolver)| self.resolve_in(resolver, specifier, file))

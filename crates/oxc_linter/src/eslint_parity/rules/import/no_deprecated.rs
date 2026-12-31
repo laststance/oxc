@@ -1,6 +1,6 @@
 use oxc_ast::{
     AstKind,
-    ast::{ImportDeclaration, ImportDeclarationSpecifier, ModuleExportName, PropertyKey},
+    ast::{ImportDeclaration, ImportDeclarationSpecifier, ModuleExportName},
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
@@ -11,10 +11,11 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
+        estree_nodes::estree_span,
         import::{Original, declared_scope, declared_scope_of_tag, declared_variable},
         import_exported::{Exported, Module},
         import_file::ImportContext,
-        import_member::{Member, TagMember, is_in_closing_tag, is_opening_tag, parent_of},
+        import_member::{Member, TagMember, is_in_closing_tag, parent_of},
         import_module::name_of,
         scope_manager::ScopeKind,
     },
@@ -200,8 +201,6 @@ impl<'a> Visit<'_, 'a> {
         if is_tag {
             if self.is_import_x()
                 && !is_in_closing_tag(node.id(), ctx)
-                && !(is_opening_tag(node.id(), ctx)
-                    && name.starts_with(|it: char| it.is_ascii_lowercase()))
                 && declared_scope_of_tag(ctx, name, node.id()) == Some(ScopeKind::Module)
             {
                 self.report(description, node.span());
@@ -212,7 +211,7 @@ impl<'a> Visit<'_, 'a> {
             return;
         }
         for _ in 0..self.count_in_estree(node, parent) {
-            self.report(description, node.span());
+            self.report(description, estree_span(ctx, node));
         }
     }
 
@@ -222,11 +221,9 @@ impl<'a> Visit<'_, 'a> {
     /// ESLint's own parser puts one and the same node into both places of `export { a }`.
     fn count_in_estree(&self, node: &AstNode<'a>, parent: &AstNode<'a>) -> usize {
         let is_twice = match parent.kind() {
-            AstKind::ObjectProperty(property) => {
-                !self.is_import_x()
-                    && property.shorthand
-                    && !matches!(property.key, PropertyKey::StringLiteral(_))
-            }
+            AstKind::ObjectProperty(property) => !self.is_import_x() && property.shorthand,
+            // `{ a } = b`, which Oxc keeps apart from the patterns of declarations
+            AstKind::AssignmentTargetPropertyIdentifier(_) => !self.is_import_x(),
             AstKind::BindingProperty(property) => !self.is_import_x() && property.shorthand,
             AstKind::ExportSpecifier(specifier) => {
                 specifier.local.span() == specifier.exported.span()
