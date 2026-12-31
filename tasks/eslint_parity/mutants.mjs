@@ -133,8 +133,9 @@ function findCaseFiles() {
   const usedBy = new Map([...utils.keys()].map((name) => [name, []]));
   const textOf = (file) => readFileSync(join(checkout, PARITY, file), "utf8");
   for (const file of [...read("rules").map((rule) => `rules/${rule}`), ...utils.values()]) {
-    const words = new Set(textOf(file).match(/\w+/g));
-    for (const name of utils.keys()) if (words.has(name) && utils.get(name) !== file) usedBy.get(name).push(file);
+    // `react` alone is also a word in most comments. Code names a helper as `react::Kind` or `ctx.react()`
+    const names = new Set(Array.from(textOf(file).matchAll(/(\w+)::|\.(\w+)\(\)/g), ([, module, method]) => module ?? method));
+    for (const name of utils.keys()) if (names.has(name) && utils.get(name) !== file) usedBy.get(name).push(file);
   }
   const casesOf = (rule) => {
     const [, plugin, module] = rule.match(/^rules\/(\w+)\/(\w+)/);
