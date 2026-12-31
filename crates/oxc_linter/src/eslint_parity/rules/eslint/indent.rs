@@ -599,7 +599,7 @@ impl Offset {
 struct OffsetMap {
     /// A bit for each position that is a key.
     keys: Vec<u64>,
-    /// A bit for each word of `keys` with a key, so that a search can skip the others.
+    /// A bit for each word of `keys` that ever had a key, so that a search can skip the others.
     words: Vec<u64>,
     /// The packed offset at each position that is a key. The system gives such a list of zeros
     /// without writing it, and most positions never get an offset.
@@ -631,10 +631,10 @@ impl OffsetMap {
         let position = position as usize;
         let mut word = position / 64;
         let mut bits = self.keys[word] & (u64::MAX >> (63 - position % 64));
-        if bits == 0 {
+        // A word can have lost its keys. The key at 0 ends the search
+        while bits == 0 {
             let mut group = word / 64;
             let mut live = self.words[group] & ((1 << (word % 64)) - 1);
-            // The key at 0 ends the search
             while live == 0 {
                 group -= 1;
                 live = self.words[group];
@@ -665,9 +665,6 @@ impl OffsetMap {
                     removed &= u64::MAX >> (63 - last % 64);
                 }
                 self.keys[word] &= !removed;
-                if self.keys[word] == 0 {
-                    self.words[group] &= !(1 << (word % 64));
-                }
             }
         }
     }
