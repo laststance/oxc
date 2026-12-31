@@ -298,16 +298,11 @@ fn convert(raw: &str, new_quote: char) -> String {
                     continue;
                 }
                 let is_placeholder = rest.starts_with("${");
-                let length =
-                    if is_placeholder || rest.starts_with("\r\n") { 2 } else { escaped.len_utf8() };
-                let sequence = &rest[..length];
-                rest = &rest[length..];
-                let unescape = (length == escaped.len_utf8() && escaped == old_quote)
-                    || (old_quote == '`' && is_placeholder);
-                if !unescape {
+                rest = &rest[escaped.len_utf8()..];
+                if escaped != old_quote && !(old_quote == '`' && is_placeholder) {
                     result.push('\\');
                 }
-                result.push_str(sequence);
+                result.push(escaped);
             }
             '"' | '\'' | '`' => {
                 if char == new_quote {

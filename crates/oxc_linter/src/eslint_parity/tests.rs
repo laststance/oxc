@@ -127,6 +127,22 @@ fn disable_comment_for_import_x_leaves_the_report_of_import_alone() {
     assert_eq!(count_reports(&import_x), 0);
 }
 
+/// ESLint does not read `oxlint-` comments, so no recorded case can hold one.
+#[test]
+fn oxlint_disable_comment_turns_off_only_the_rule_that_it_names() {
+    // Arrange
+    let count = |comment: &str| {
+        let code = format!("require('a'); // oxlint-disable-line {comment}");
+        count_reports(&case("import", "no-commonjs", "file.js", &code))
+    };
+
+    // Act, Assert
+    assert_eq!(count("no-commonjs"), 0);
+    assert_eq!(count("import/no-commonjs"), 0);
+    assert_eq!(count("no-undef no-commonjs"), 0);
+    assert_eq!(count("no-undef"), 1);
+}
+
 /// The recursion of such a rule took more than the usual stack, which ends the whole process.
 #[test]
 fn a_very_long_member_chain_does_not_overflow_the_stack() {
