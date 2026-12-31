@@ -40,6 +40,12 @@ doctest = false
 test = false
 
 [[bin]]
+name = "eslint_parity_ports"
+path = "src/ports.rs"
+doctest = false
+test = false
+
+[[bin]]
 name = "eslint_parity_static_value"
 path = "src/static_value.rs"
 doctest = false

@@ -340,3 +340,8 @@ fn property_key<'a>(key: &'a PropertyKey<'a>, ctx: &LintContext<'a>) -> Option<S
         key => constant_text(key.as_expression()?, ctx),
     }
 }
+
+#[test]
+fn test() {
+    crate::eslint_parity::port_cases::test("reference_tracker");
+}

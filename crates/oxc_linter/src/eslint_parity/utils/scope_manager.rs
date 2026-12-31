@@ -2001,3 +2001,8 @@ impl<'a> Visit<'a> for Builder<'a> {
         self.visit_type_annotation(predicate.type_annotation.as_deref());
     }
 }
+
+#[test]
+fn test() {
+    crate::eslint_parity::port_cases::test("scope_manager");
+}

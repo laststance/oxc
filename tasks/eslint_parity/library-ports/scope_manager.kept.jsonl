@@ -1,0 +1,7 @@
+{"code": "enum E { 'a' = 1, b = a }", "type": "ts"}
+{"code": "let v: Promise<void> = new Promise<void>(() => {});", "type": "ts"}
+{"code": "const data = 1; export as namespace data;", "type": "ts"}
+{"code": "[(obj.a as Foo) = 1, ...arr[i]!] = b;", "type": "ts"}
+{"code": "[(d[e] satisfies Baz)!, a.b as Foo as Bar] = c;", "type": "ts"}
+{"code": "(<Foo>obj.a) = 1; (obj.b as Foo)++; (<Foo>obj.c) += 1; (obj.d satisfies Foo)++;", "type": "ts"}
+{"code": "f<A>(b); new G<C>(d); h<E>`${i}`; const j = <K>l;", "type": "ts"}

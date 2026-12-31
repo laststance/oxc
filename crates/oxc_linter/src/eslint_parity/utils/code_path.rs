@@ -1676,3 +1676,8 @@ fn is_always_true(node: AstKind) -> bool {
         _ => false,
     }
 }
+
+#[test]
+fn test() {
+    crate::eslint_parity::port_cases::test("code_path");
+}

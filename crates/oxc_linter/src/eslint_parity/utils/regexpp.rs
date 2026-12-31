@@ -1407,3 +1407,8 @@ impl<'s> Validator<'s> {
         true
     }
 }
+
+#[test]
+fn test() {
+    crate::eslint_parity::port_cases::test("regexpp");
+}

@@ -61,6 +61,14 @@ Some originals of `@typescript-eslint` and `@eslint-react` call the TypeScript c
 - `cargo test` has no npm packages. The declarations that recorded cases need from `node`, `react` and others are in `case_projects/types/`. If a case only fails there, copy the missing declaration in, and list a new package in `lint_committed_typed` of `case.rs`.
 - A program where TypeScript 6 and 7 give a node another type can never match. Write it to `not-supported.jsonl`, and name both types in the cause.
 
+## Ports of libraries
+
+`utils/code_path.rs`, `esquery.rs`, `scope_manager.rs`, `regexpp.rs` and `reference_tracker.rs` port a library. The cases of rules reach only a part of such a file, so it has cases of its own in `cases/utils/<port>.jsonl`, with the answers of the library.
+
+- `tasks/eslint_parity/library-ports/<port>.mjs` makes inputs and asks the library. `port_cases/<port>.rs` says the same about the port, in the same words.
+- After a change to a port: `cargo build -p eslint_parity && node tasks/eslint_parity/library-ports.mjs <port> --seed 2`.
+- For the missed mutants of a port: `node tasks/eslint_parity/mutants.mjs --file utils/<port>.rs --jobs 2`, then `node tasks/eslint_parity/library-ports.mjs <port> --kill`.
+
 ## Writing the rule
 
 - Follow the control flow of the original. Rebuild its quirks and bugs too, and mark a surprising one with a one-line comment.
