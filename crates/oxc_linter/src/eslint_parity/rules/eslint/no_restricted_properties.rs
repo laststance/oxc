@@ -14,9 +14,8 @@ use oxc_span::Span;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        ast_utils::get_static_property_name,
+        ast_utils::{get_static_property_name, member_node_name},
         estree_nodes::{default_value, estree_span, identifier_name, member_expression, parent},
-        member_name::member_node_name,
     },
     rule::Rule,
 };

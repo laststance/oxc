@@ -19,9 +19,10 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_b::{is_undeclared_variable, member_property},
         eslint_tokens::{can_tokens_be_adjacent, is_parenthesised},
         estree_nodes::parent,
+        global_object::member_property,
+        variables::{is_known_global, scope_of},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -241,9 +242,7 @@ impl NoImplicitCoercion {
                 else {
                     return;
                 };
-                let scopes = ctx.scope_manager();
-                let scope = scopes.scope_of(node.id(), ctx);
-                let offer = if is_undeclared_variable(ctx, scopes, scope, "Boolean") {
+                let offer = if is_known_global("Boolean", scope_of(node.id(), ctx), ctx) {
                     Offer::Fix
                 } else {
                     Offer::Suggestion

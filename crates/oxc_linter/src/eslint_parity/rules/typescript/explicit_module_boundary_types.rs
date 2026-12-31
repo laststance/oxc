@@ -19,11 +19,12 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         estree_nodes,
+        member_names::static_member_value,
         scope_manager::{DefinitionKind, ScopeManager},
-        typescript_a::{
-            ancestor_has_return_type, function_head_loc, has_overload_signatures,
-            immediately_returns_function, is_function_expression, is_typed_function_expression,
-            is_valid_function_return_type, returns_const_assertion, static_member_value,
+        typescript::{function_head_loc, has_overload_signatures},
+        typescript_return_types::{
+            ancestor_has_return_type, immediately_returns_function, is_function_expression,
+            is_typed_function_expression, is_valid_function_return_type, returns_const_assertion,
         },
     },
     rule::{DefaultRuleConfig, Rule},

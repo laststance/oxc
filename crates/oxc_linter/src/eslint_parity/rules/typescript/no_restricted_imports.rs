@@ -8,7 +8,7 @@ use serde::Deserialize;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::typescript_extends_b::{
+    eslint_parity::utils::restricted_imports::{
         ImportedName, ModuleMatcher, ModuleUse, PatternOption, RestrictedImports,
         RestrictedImportsOptions, trimmed_module,
     },

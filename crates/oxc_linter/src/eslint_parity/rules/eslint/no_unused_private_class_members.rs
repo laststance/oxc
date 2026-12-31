@@ -15,7 +15,7 @@ use oxc_span::{GetSpan, Span};
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::{eslint_a::needs_preceding_semicolon, estree_nodes::parent},
+    eslint_parity::utils::{automatic_semicolons::needs_preceding_semicolon, estree_nodes::parent},
     rule::Rule,
 };
 

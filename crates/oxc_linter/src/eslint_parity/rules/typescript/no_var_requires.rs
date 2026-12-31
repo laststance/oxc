@@ -9,8 +9,8 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        ecma_regex::EcmaRegex,
-        typescript_b::{deserialize_patterns, estree_parent, is_allowed_module},
+        ecma_regex::EcmaRegex, estree_nodes, rule_options::deserialize_patterns,
+        typescript::is_allowed_module,
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -73,9 +73,9 @@ impl Rule for NoVarRequires {
         {
             return;
         }
-        let mut parent = estree_parent(node.id(), ctx);
+        let mut parent = estree_nodes::parent(node.id(), ctx);
         if matches!(parent.kind(), AstKind::ChainExpression(_)) {
-            parent = estree_parent(parent.id(), ctx);
+            parent = estree_nodes::parent(parent.id(), ctx);
         }
         if !matches!(
             parent.kind(),

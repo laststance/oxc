@@ -22,7 +22,7 @@ use crate::{
         },
         type_utils::{TypeText, heritage_clauses, is_promise_like},
         typescript::{
-            FunctionNode, constrained_type_of, get_function_head_loc,
+            FunctionNode, constrained_type_of, function_head_loc,
             is_array_method_call_with_predicate, parse_promise_call, unparenthesized,
         },
     },
@@ -593,7 +593,7 @@ fn check_method_property<'a>(property: &'a ObjectMethodProperty<'a>, ctx: &LintC
 fn report_function<'a>(function: FunctionNode<'a>, ctx: &LintContext<'a>) {
     let span = match function.return_type() {
         Some(annotation) => annotation.type_annotation.without_parenthesized().span(),
-        None => get_function_head_loc(function, ctx),
+        None => function_head_loc(ctx.nodes().get_node(function.kind().node_id()), ctx),
     };
     report(ctx, span, PROPERTY);
 }

@@ -11,6 +11,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
+        estree_nodes::chain_element_kind,
         ts_api_utils::{is_type_flag_set, is_type_reference, union_constituents},
         type_utils::{TypeText, is_type_any_type, is_type_never_type, is_type_unknown_type},
         typescript::{
@@ -212,18 +213,7 @@ fn computed_key(node: AstKind<'_>) -> Option<AstKind<'_>> {
 fn never_value<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> Option<AstKind<'a>> {
     match node {
         AstKind::ChainExpression(it) => {
-            return never_value(
-                match &it.expression {
-                    ChainElement::CallExpression(it) => AstKind::CallExpression(it),
-                    ChainElement::TSNonNullExpression(it) => AstKind::TSNonNullExpression(it),
-                    ChainElement::ComputedMemberExpression(it) => {
-                        AstKind::ComputedMemberExpression(it)
-                    }
-                    ChainElement::StaticMemberExpression(it) => AstKind::StaticMemberExpression(it),
-                    ChainElement::PrivateFieldExpression(it) => AstKind::PrivateFieldExpression(it),
-                },
-                ctx,
-            );
+            return never_value(chain_element_kind(&it.expression), ctx);
         }
         AstKind::TSSatisfiesExpression(it) => {
             return never_value(expression_node(&it.expression), ctx);

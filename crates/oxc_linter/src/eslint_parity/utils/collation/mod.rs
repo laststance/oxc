@@ -1,4 +1,4 @@
-//! `localeCompare` of JavaScript, for rules that sort names with it.
+//! `localeCompare` and `Intl.Collator` of JavaScript, for rules that sort names with them.
 //!
 //! `order.txt` holds the characters in the order that Node 24 (ICU 78) gives them. It was written by
 //! sorting with `Intl.Collator` itself, so nobody has to keep a table of accents. A line break divides
@@ -13,6 +13,8 @@
 use std::{cmp::Ordering, iter::Peekable, str::Chars, sync::LazyLock};
 
 use rustc_hash::FxHashMap;
+
+use oxc_syntax::identifier::is_identifier_part;
 
 /// What the collator compares: the letter first, then the accent, then the case.
 #[derive(Debug, Clone, Copy, Default)]
@@ -99,6 +101,51 @@ pub fn locale_compare(one: &str, other: &str, locale: &str) -> Ordering {
         .then_with(|| level(&one, |it| it.case).cmp(&level(&other, |it| it.case)))
 }
 
+/// `new Intl.Collator('en', { numeric: true, sensitivity: 'base' }).compare(one, other)`.
+///
+/// Accents and cases do not count, and a run of digits counts as one number, so `a10` comes behind
+/// `A9`. `typescript/sort-type-constituents` calls it.
+pub fn compare_base_numeric(one: &str, other: &str) -> Ordering {
+    // Each letter with the digits of the number that stands there. The longer number is larger
+    type Key = ((u32, u32), usize, Vec<u32>);
+    let keys = |text: &str| -> Vec<Key> {
+        let line_of = |digit: char| ORDER.weights[&digit].letter.0;
+        let digits = line_of('0')..=line_of('9');
+        let mut keys: Vec<Key> = vec![];
+        let mut is_in_number = false;
+        for char in text.chars() {
+            for Weight { mut letter, .. } in weights(char.encode_utf8(&mut [0; 4]), Language::Other)
+            {
+                // An accent that stands alone does not end a number
+                if letter.0 == 0 {
+                    continue;
+                }
+                let is_digit = digits.contains(&letter.0);
+                // `²` and `①` are no part of a number, and come behind all numbers
+                if !is_digit || !is_identifier_part(char) {
+                    letter.1 = letter.1.max(u32::from(is_digit));
+                    is_in_number = false;
+                    keys.push((letter, 0, vec![]));
+                    continue;
+                }
+                if !is_in_number {
+                    is_in_number = true;
+                    keys.push(((*digits.start(), 0), 0, vec![]));
+                }
+                if let Some((_, length, number)) = keys.last_mut()
+                    // Zeros in front do not count
+                    && (letter.0 > *digits.start() || !number.is_empty())
+                {
+                    *length += 1;
+                    number.push(letter.0);
+                }
+            }
+        }
+        keys
+    };
+    keys(one).cmp(&keys(other))
+}
+
 /// The weight of a letter that Czech or Slovak has of its own, if one starts here: `ch` behind `h`,
 /// and an accented letter behind its base letter.
 fn own_letter(char: char, rest: &mut Peekable<Chars>, language: Language) -> Option<Weight> {
@@ -181,7 +228,7 @@ fn weights(text: &str, language: Language) -> Vec<Weight> {
 mod test {
     use std::cmp::Ordering;
 
-    use super::locale_compare;
+    use super::{compare_base_numeric, locale_compare};
 
     #[test]
     fn names_sort_like_locale_compare_sorts_them() {
@@ -201,6 +248,26 @@ mod test {
                     "{one} before {other}"
                 );
             }
+        }
+    }
+
+    #[test]
+    fn numbers_in_names_sort_by_their_value_and_accents_do_not_count() {
+        // Arrange
+        // `new Intl.Collator("en", { numeric: true, sensitivity: "base" })` of Node sorts them so
+        let sorted =
+            ["_a", "$1", "2", "10", "²", "A9", "á10", "a010b", "ab", "é2", "E10", "ß", "z", "漢"];
+        let equal = [("a", "Á"), ("a01", "A1"), ("ß", "SS"), ("１", "1")];
+
+        // Act, Assert
+        for (index, one) in sorted.iter().enumerate() {
+            for other in &sorted[index + 1..] {
+                let ordering = compare_base_numeric(one, other);
+                assert_eq!(ordering, Ordering::Less, "{one} before {other}");
+            }
+        }
+        for (one, other) in equal {
+            assert_eq!(compare_base_numeric(one, other), Ordering::Equal, "{one} equals {other}");
         }
     }
 

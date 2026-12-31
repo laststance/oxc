@@ -1,13 +1,15 @@
 use schemars::JsonSchema;
 use serde::Deserialize;
 
-use oxc_ast::{AstKind, ast::FunctionType};
 use oxc_macros::declare_oxc_lint;
 
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::typescript_extends::{CountThis, check_max_params},
+    eslint_parity::utils::{
+        rule_options::limit_of,
+        typescript_extends::{CountThis, check_max_params},
+    },
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -20,9 +22,9 @@ pub struct Config {
     /// Counts `this: void` as a parameter.
     count_void_this: Option<bool>,
     /// Most parameters that a function may have.
-    max: Option<u32>,
+    max: Option<u64>,
     /// Older name of `max`.
-    maximum: Option<u32>,
+    maximum: Option<u64>,
 }
 
 declare_oxc_lint!(
@@ -60,27 +62,14 @@ impl Rule for MaxParams {
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
-        if !matches!(
-            node.kind(),
-            AstKind::ArrowFunctionExpression(_) | AstKind::TSFunctionType(_) | AstKind::Function(_)
-        ) || matches!(node.kind(), AstKind::Function(function)
-            if function.r#type == FunctionType::TSEmptyBodyFunctionExpression)
-        {
-            return;
-        }
-        // The core rule reads `maximum || max`, so a lone `maximum: 0` sets no limit at all
-        let max = if self.0.max.is_none() && self.0.maximum.is_none() {
-            Some(3)
-        } else {
-            self.0.maximum.filter(|&maximum| maximum != 0).or(self.0.max)
-        };
+        let max = limit_of(self.0.maximum, self.0.max, 3);
         // With `countVoidThis` off, the extension drops a leading `this: void` on its own
         let count_this = if self.0.count_void_this == Some(true) {
             CountThis::Always
         } else {
             CountThis::ExceptVoid
         };
-        check_max_params(node, max.map(f64::from), count_this, ctx);
+        check_max_params(node, max, count_this, ctx);
     }
 }
 

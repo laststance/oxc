@@ -241,11 +241,6 @@ pub fn declared_scope_of_tag(ctx: &LintContext<'_>, name: &str, node: NodeId) ->
     None
 }
 
-/// Compares two texts the way `<` does in JavaScript, by UTF-16 units.
-pub fn compare_text(a: &str, b: &str) -> Ordering {
-    if a.is_ascii() || b.is_ascii() { a.cmp(b) } else { a.encode_utf16().cmp(b.encode_utf16()) }
-}
-
 /// `String.prototype.localeCompare` for ASCII, in the order that Node.js uses for English.
 ///
 /// It looks at the letters first, and at capital letters only if all else is the same. Other
@@ -262,39 +257,6 @@ pub fn compare_locale(a: &str, b: &str) -> Ordering {
         .map(rank)
         .cmp(b.chars().map(rank))
         .then_with(|| a.chars().map(case).cmp(b.chars().map(case)))
-}
-
-/// `Array.prototype.sort` as V8 runs it on short lists.
-///
-/// Some originals compare in a way that is no real order, for which `sort_by` could panic. The
-/// result then depends on which items get compared, so this follows the same steps.
-pub fn sort_like_v8<T>(items: &mut [T], compare: impl Fn(&T, &T) -> Ordering) {
-    if items.len() < 2 {
-        return;
-    }
-    // It keeps the part at the start that is in order already
-    let is_descending = compare(&items[1], &items[0]) == Ordering::Less;
-    let mut run = 2;
-    while run < items.len()
-        && (compare(&items[run], &items[run - 1]) == Ordering::Less) == is_descending
-    {
-        run += 1;
-    }
-    if is_descending {
-        items[..run].reverse();
-    }
-    for index in run..items.len() {
-        let (mut left, mut right) = (0, index);
-        while left < right {
-            let middle = left + (right - left) / 2;
-            if compare(&items[index], &items[middle]) == Ordering::Less {
-                right = middle;
-            } else {
-                left = middle + 1;
-            }
-        }
-        items[left..=index].rotate_right(1);
-    }
 }
 
 /// Name and range of a key, if ESTree has an identifier there. That includes `[key]`.

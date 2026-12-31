@@ -8,7 +8,7 @@ use oxc_syntax::operator::UnaryOperator;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        eslint_a::{skip_chain_to_member, static_member_name},
+        ast_utils::{skip_chain_to_member, static_member_name},
         estree_nodes::{is_argument, member_expression, parent},
         scope_manager::{ScopeKind, ScopeManager},
     },

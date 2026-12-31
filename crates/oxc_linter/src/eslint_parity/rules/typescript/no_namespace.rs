@@ -9,7 +9,7 @@ use oxc_span::GetSpan;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::typescript_b::is_definition_file,
+    eslint_parity::utils::typescript::is_definition_file,
     rule::{DefaultRuleConfig, Rule},
 };
 

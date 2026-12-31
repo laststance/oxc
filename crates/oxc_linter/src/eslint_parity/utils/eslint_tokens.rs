@@ -3,12 +3,15 @@
 use schemars::JsonSchema;
 use serde::Deserialize;
 
-use oxc_ast::ast::SwitchCase;
+use oxc_ast::ast::{Statement, SwitchCase};
+use oxc_diagnostics::OxcDiagnostic;
 use oxc_parser::{Kind, Token};
 use oxc_span::{GetSpan, Span};
 
-use crate::eslint_parity::SourceCode;
-use oxc_ast::ast::Statement;
+use crate::{
+    context::LintContext,
+    eslint_parity::{SourceCode, source_code::is_whitespace},
+};
 
 /// Whether `right` starts on the line where `left` ends, `astUtils.isTokenOnSameLine`.
 ///
@@ -234,6 +237,26 @@ impl StarPreset {
             Self::Neither => (false, false),
         };
         Sides { before, after }
+    }
+}
+
+/// Reports an unwanted line break. The fix gives up if a comment sits in it.
+///
+/// `brace-style` and `nonblock-statement-body-position` call it.
+///
+/// @param `gap` - From the end of the token before the line break to the start of the one behind it.
+pub fn join_lines(
+    message: &'static str,
+    label: Span,
+    gap: Span,
+    source_code: &SourceCode<'_>,
+    ctx: &LintContext<'_>,
+) {
+    let diagnostic = OxcDiagnostic::warn(message).with_label(label);
+    if source_code.text_of(gap).chars().all(is_whitespace) {
+        ctx.diagnostic_with_fix(diagnostic, |fixer| fixer.replace(gap, " "));
+    } else {
+        ctx.diagnostic(diagnostic);
     }
 }
 

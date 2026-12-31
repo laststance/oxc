@@ -24,8 +24,10 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
+        estree_nodes::is_optional_accessor,
+        js_text::compare_text,
+        member_names::{literal_value, member_name},
         natural_compare::natural_compare,
-        typescript_a::{compare_code_units, is_optional_accessor, literal_value, member_name},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -647,10 +649,9 @@ fn is_out_of_order(name: &str, previous: &str, order: Order) -> bool {
         natural_compare(&a, &b) != Ordering::Greater
     };
     match order {
-        Order::Alphabetically => compare_code_units(name, previous) == Ordering::Less,
+        Order::Alphabetically => compare_text(name, previous) == Ordering::Less,
         Order::AlphabeticallyCaseInsensitive => {
-            compare_code_units(&name.cow_to_lowercase(), &previous.cow_to_lowercase())
-                == Ordering::Less
+            compare_text(&name.cow_to_lowercase(), &previous.cow_to_lowercase()) == Ordering::Less
         }
         Order::Natural => natural(name, previous),
         Order::NaturalCaseInsensitive => {

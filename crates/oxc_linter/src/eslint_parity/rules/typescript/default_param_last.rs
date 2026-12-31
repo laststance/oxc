@@ -1,10 +1,8 @@
-use oxc_ast::{AstKind, ast::FunctionType};
-use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 
 use crate::{
     AstNode, context::LintContext,
-    eslint_parity::utils::typescript_extends::misplaced_default_params, rule::Rule,
+    eslint_parity::utils::typescript_extends::check_default_param_last, rule::Rule,
 };
 
 #[derive(Debug, Default, Clone)]
@@ -39,23 +37,7 @@ declare_oxc_lint!(
 
 impl Rule for DefaultParamLast {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
-        let params = match node.kind() {
-            AstKind::ArrowFunctionExpression(arrow) => &arrow.params,
-            AstKind::Function(function)
-                if matches!(
-                    function.r#type,
-                    FunctionType::FunctionDeclaration | FunctionType::FunctionExpression
-                ) =>
-            {
-                &function.params
-            }
-            _ => return,
-        };
-        for span in misplaced_default_params(params, true) {
-            ctx.diagnostic(
-                OxcDiagnostic::warn("Default parameters should be last.").with_label(span),
-            );
-        }
+        check_default_param_last(node, ctx);
     }
 }
 

@@ -8,7 +8,10 @@ use oxc_span::Span;
 
 use crate::{
     context::LintContext,
-    eslint_parity::{source_code::is_whitespace, utils::eslint_a::NumberOr},
+    eslint_parity::{
+        source_code::is_whitespace,
+        utils::{comments::comment_lines, rule_options::NumberOr},
+    },
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -57,32 +60,6 @@ declare_oxc_lint!(
     version = "1.100.0",
     short_description = "Enforce a maximum number of lines per file.",
 );
-
-/// Zero-based lines that hold a comment and no code.
-fn comment_lines(ctx: &LintContext) -> FxHashSet<usize> {
-    let source_code = ctx.source_code();
-    let mut lines = FxHashSet::default();
-    // A `#!` line is a comment too, and the lines of the others are the same
-    for comment in source_code.comment_spans() {
-        let mut start = source_code.line_of(comment.start);
-        let mut end = source_code.line_of(comment.end) + 1;
-        // A line that code shares with the comment is not a comment line
-        if source_code
-            .token_before(comment.start)
-            .is_some_and(|token| source_code.is_same_line(token.end(), comment.start))
-        {
-            start += 1;
-        }
-        if source_code
-            .token_after(comment.end)
-            .is_some_and(|token| source_code.is_same_line(comment.end, token.start()))
-        {
-            end -= 1;
-        }
-        lines.extend(start..end);
-    }
-    lines
-}
 
 impl Rule for MaxLines {
     fn from_configuration(value: serde_json::Value) -> Result<Self, serde_json::Error> {
