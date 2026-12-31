@@ -26,7 +26,7 @@ import { availableParallelism, tmpdir } from "node:os";
 import { basename, join, relative } from "node:path";
 import { parseArgs } from "node:util";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
-import { NEEDS_ESLINT_9, realEnd } from "./lint-original.mjs";
+import { NEEDS_ESLINT_9, realEnd, reportOfThrow } from "./lint-original.mjs";
 import { loadRules } from "./original-rules.mjs";
 import { PLUGIN_NAMES } from "./runner-case.mjs";
 import { filesOf, needsTypes, prefixOf } from "./target-files.mjs";
@@ -125,7 +125,9 @@ async function runOriginalShare({ name, rules, typed, options, files, folder, sh
       messages = rules.flatMap((rule) => {
         try {
           return lint(configFor([rule]));
-        } catch {
+        } catch (error) {
+          const report = reportOfThrow(rule, error);
+          if (report) return { ...report, ruleId: plugin ? `${prefix}/${rule}` : rule };
           crashed.push(rule);
           return [];
         }

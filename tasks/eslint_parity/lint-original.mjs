@@ -97,6 +97,20 @@ function restoreTypedFile(filename, parserOptions) {
   replaced = { filename, parserOptions };
 }
 
+/**
+ * What Oxlint reports where `no-single-use-hook-file` throws because it cannot read the whole project.
+ *
+ * The original ends the lint run with this text. Oxlint goes on, and the rule reports the text at the start of
+ * each file. `lintWithOriginal` and `compare-targets.mjs` call it for each throw, so they compare the text.
+ *
+ * @returns The report, or `undefined` for any other throw.
+ */
+export function reportOfThrow(rule, error) {
+  const [message] = error.message.split("\n");
+  const isOnPurpose = rule === "no-single-use-hook-file" && message.startsWith(rule);
+  return isOnPurpose ? { message, line: 1, column: 1, endLine: 1, endColumn: 1 } : undefined;
+}
+
 /** TypeScript errors about something that is "referenced directly or indirectly" in itself. */
 const CIRCULAR = new Set([2310, 2313, 2456, 2502, 2506, 2615, 7022, 7023, 7024]);
 
@@ -454,13 +468,8 @@ export async function lintWithOriginal(name, testCase) {
     const verify = () => new Linter({ cwd: base }).verify(testCase.code, configs, { filename });
     messages = testCase.mockedFile === undefined ? verify() : withMockedFile(testCase.mockedFile, verify);
   } catch (error) {
-    const [message] = error.message.split("\n");
-    // It ends the lint run if it cannot read the whole project. Oxlint goes on, so the rule reports this
-    // text at the start of each file
-    if (testCase.rule === "no-single-use-hook-file" && message.startsWith(testCase.rule)) {
-      return { reports: [{ message, line: 1, column: 1, endLine: 1, endColumn: 1 }] };
-    }
-    return { crash: message };
+    const report = reportOfThrow(testCase.rule, error);
+    return report ? { reports: [report] } : { crash: error.message.split("\n")[0] };
   }
   const fatal = messages.find((message) => message.fatal);
   // Some tests hold TypeScript but name no parser. Oxc reads both, so the original should too.
