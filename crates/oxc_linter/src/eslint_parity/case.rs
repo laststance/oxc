@@ -400,6 +400,10 @@ fn build_config(case: &Case) -> Result<(Config, ExternalPluginStore), Outcome> {
     });
     for name in &case.also {
         config["rules"][name] = json!("error");
+        // The name of a plugin can hold a slash itself, as in `@laststance/react-next`
+        if name.strip_prefix(&case.plugin).is_some_and(|rest| rest.starts_with('/')) {
+            continue;
+        }
         if let (Some((plugin, _)), Some(plugins)) =
             (name.split_once('/'), config["plugins"].as_array_mut())
         {
