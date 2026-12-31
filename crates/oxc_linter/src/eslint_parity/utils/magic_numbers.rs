@@ -44,9 +44,6 @@ impl MagicNumber {
             Some(digits) => (true, digits),
             None => (false, digits.strip_prefix('+').unwrap_or(digits)),
         };
-        if digits.is_empty() || !digits.bytes().all(|byte| byte.is_ascii_digit()) {
-            return None;
-        }
         Some(Self::bigint(is_negative, digits))
     }
 

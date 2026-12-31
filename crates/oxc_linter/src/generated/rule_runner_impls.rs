@@ -7241,7 +7241,12 @@ impl RuleRunner
 impl RuleRunner
     for crate::eslint_parity::rules::eslint::no_restricted_imports::NoRestrictedImports
 {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::ExportAllDeclaration,
+        AstType::ExportFromDeclaration,
+        AstType::ImportDeclaration,
+        AstType::TSImportEqualsDeclaration,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -10986,7 +10991,12 @@ impl RuleRunner for crate::eslint_parity::rules::typescript::no_require_imports:
 impl RuleRunner
     for crate::eslint_parity::rules::typescript::no_restricted_imports::NoRestrictedImports
 {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::ExportAllDeclaration,
+        AstType::ExportFromDeclaration,
+        AstType::ImportDeclaration,
+        AstType::TSImportEqualsDeclaration,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 

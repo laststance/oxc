@@ -56,11 +56,12 @@ pub fn is_type_literal_type(ty: P<Type>) -> bool {
 /// Whether writing this property on a value of this type is an error.
 pub fn is_property_readonly_in_type(
     checker: &mut Checker,
+    program: &Program,
     ty: P<Type>,
     property: P<Symbol>,
 ) -> bool {
     property.check_flags().intersects(CheckFlags::Readonly)
-        || ts_api_utils::is_property_readonly_in_type(checker, ty, property.name())
+        || ts_api_utils::is_property_readonly_in_type(checker, program, ty, property.name())
 }
 
 /// Whether the type is or accepts `null` or `undefined`.

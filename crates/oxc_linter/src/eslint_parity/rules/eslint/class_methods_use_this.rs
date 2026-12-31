@@ -180,9 +180,7 @@ impl Rule for ClassMethodsUseThis {
 
     fn run_once(&self, ctx: &LintContext) {
         let config = &*self.0;
-        for (function, member) in
-            member_functions_without_this(ctx, config.enforce_for_class_fields)
-        {
+        for (function, member) in member_functions_without_this(ctx) {
             if config.is_checked_member(member, ctx) {
                 let name = get_function_name_with_kind(function, ctx);
                 ctx.diagnostic(

@@ -26,6 +26,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:48 Unexpected 'todo' comment: 'any block comment with TODO, FIXME or...'.
 1:1-1:48 Unexpected 'fixme' comment: 'any block comment with TODO, FIXME or...'.
 1:1-1:48 Unexpected 'xxx' comment: 'any block comment with TODO, FIXME or...'.
+1:1-1:47 Unexpected 'todo' comment: 'eslint-disable xno-warning-comments todo'.
 1:1-1:74 Unexpected 'todo' comment: '...'.
 1:1-1:60 Unexpected 'todo' comment: '!TODO comment starting with term...'.
 1:1-1:13 Unexpected 'fixme' comment: 'any fixme'.
@@ -44,6 +45,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:39 Unexpected 'fixme' comment: 'any comment with TODO, FIXME or XXX'.
 1:1-1:39 Unexpected 'xxx' comment: 'any comment with TODO, FIXME or XXX'.
 1:1-1:58 Unexpected '!todo' comment: '!TODO comment starting with term...'.
+1:1-1:28 Unexpected 'todo' comment: 'todo no-warning-comments'.
 1:1-1:25 Unexpected 'todo' comment: 'TODO: something small'.
 1:1-1:77 Unexpected '!todo' comment: '!!!TODO comment starting with term...'.
 1:1-1:24 Unexpected 'one' comment: 'eslint one-var: 2'.

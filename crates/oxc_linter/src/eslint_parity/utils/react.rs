@@ -564,7 +564,8 @@ fn installed_react(ctx: &LintContext) -> Option<Version> {
 ///
 /// `FileCache` holds one per file, and `LintContext::react` hands it to rules.
 pub struct ReactFile<'a> {
-    tree: EstreeTree,
+    /// The same view that `indent` reads, one for the file.
+    tree: Rc<EstreeTree>,
     kinds: Vec<Kind>,
     source: &'a str,
     comments: &'a [Comment],
@@ -603,7 +604,7 @@ impl<'a> ReactFile<'a> {
     /// a view of their own if it is set.
     pub fn new(ctx: &LintContext<'a>, custom_validators: &[String]) -> Self {
         let program = ctx.nodes().program();
-        let tree = EstreeTree::new(program);
+        let tree = ctx.estree_tree();
         let names = Kind::all();
         let count = tree.len();
         let kinds: Vec<Kind> = (0..count)

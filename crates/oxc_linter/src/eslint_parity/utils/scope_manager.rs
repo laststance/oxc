@@ -30,7 +30,7 @@ use crate::{
     eslint_parity::{
         source_code::is_whitespace,
         utils::{
-            comments::directive_value,
+            comments::directive,
             estree_nodes::{estree_span, is_module},
         },
     },
@@ -749,9 +749,11 @@ fn inline_globals<'a>(ctx: &LintContext<'a>) -> FxHashMap<&'a str, GlobalValue> 
 ///
 /// @param `text` - The comment without `/*` and `*/`.
 pub fn global_directive(text: &str) -> Vec<(&str, GlobalValue)> {
-    let list = directive_value(text, "globals").or_else(|| directive_value(text, "global"));
+    let Some((_, list)) = directive(text, |label| matches!(label, "global" | "globals")) else {
+        return vec![];
+    };
     let mut words = Vec::new();
-    for word in list.unwrap_or_default().split(|char: char| is_whitespace(char) || char == ',') {
+    for word in list.split(|char: char| is_whitespace(char) || char == ',') {
         // Spaces can surround the colon, so `a : true` arrives as three words
         match words.last_mut() {
             Some((_, value @ None)) if word.starts_with(':') => {
@@ -1365,16 +1367,28 @@ impl<'a> Builder<'a> {
     }
 
     fn visit_jsx_name(&mut self, name: &JSXElementName<'a>) {
-        if let JSXElementName::Identifier(id) = name {
-            // Oxc and ESLint agree on ASCII names, but only ESLint sees `<日本 />` as a component
-            let is_component = id.name.chars().next().is_some_and(|c| c.to_uppercase().eq([c]));
-            if is_component {
-                let identifier =
-                    Identifier { name: id.name.as_str(), span: id.span, node: id.node_id() };
-                self.read(identifier, Space::Value);
+        let identifier = |id: &JSXIdentifier<'a>| Identifier {
+            name: id.name.as_str(),
+            span: id.span,
+            node: id.node_id(),
+        };
+        match name {
+            JSXElementName::Identifier(id) => {
+                // Oxc and ESLint agree on ASCII names, but only ESLint sees `<日本 />` as a component
+                if id.name.chars().next().is_some_and(|c| c.to_uppercase().eq([c])) {
+                    self.read(identifier(id), Space::Value);
+                }
             }
-        } else {
-            self.visit_jsx_element_name(name);
+            // typescript-eslint takes both parts of `<a:b />` for variables, and `this` in `<this />`
+            JSXElementName::NamespacedName(name) if self.is_typescript => {
+                self.read(identifier(&name.namespace), Space::Value);
+                self.read(identifier(&name.name), Space::Value);
+            }
+            JSXElementName::ThisExpression(this) if self.is_typescript => {
+                let this = Identifier { name: "this", span: this.span, node: this.node_id() };
+                self.read(this, Space::Value);
+            }
+            name => self.visit_jsx_element_name(name),
         }
     }
 }
