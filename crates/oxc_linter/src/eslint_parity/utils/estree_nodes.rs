@@ -90,6 +90,11 @@ pub fn is_module(ctx: &LintContext) -> bool {
     ctx.source_type().is_module() || ctx.file_extension().is_some_and(|ext| ext == "cts")
 }
 
+/// Whether ESLint treats the file as CommonJS, where `require`, `module` and `exports` are globals.
+pub fn is_commonjs(ctx: &LintContext) -> bool {
+    ctx.source_type().is_commonjs() && !is_module(ctx)
+}
+
 /// Whether an assignment or a destructuring pattern writes to a member expression.
 pub fn is_assigned_member(member: NodeId, ctx: &LintContext) -> bool {
     match parent(member, ctx).kind() {

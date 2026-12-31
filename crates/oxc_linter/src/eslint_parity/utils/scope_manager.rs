@@ -33,7 +33,7 @@ use crate::{
         source_code::is_whitespace,
         utils::{
             comments::directive,
-            estree_nodes::{estree_span, is_module},
+            estree_nodes::{estree_span, is_commonjs, is_module},
         },
     },
 };
@@ -735,7 +735,7 @@ fn environment_global(name: &str, ctx: &LintContext) -> Option<GlobalValue> {
         }
     }
     // A script with `globalReturn` runs as CommonJS too, but it does not get these names
-    if ctx.source_type().is_commonjs() && !has_global_return(ctx) {
+    if is_commonjs(ctx) && !has_global_return(ctx) {
         match name {
             "exports" => return Some(GlobalValue::Writable),
             "global" | "module" | "require" => return Some(GlobalValue::Readonly),

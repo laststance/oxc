@@ -43,3 +43,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:38-1:39 'a' is not defined.
 1:28-1:29 'b' is not defined.
 1:38-1:39 'a' is not defined.
+1:1-1:7 'module' is not defined.
+1:21-1:28 'exports' is not defined.
+1:36-1:43 'require' is not defined.
+1:50-1:56 'global' is not defined.
