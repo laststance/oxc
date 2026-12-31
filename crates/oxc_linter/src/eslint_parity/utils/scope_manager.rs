@@ -746,10 +746,10 @@ fn builtin_since(name: &str) -> Option<u64> {
 
 /// Reads a global that an environment or the file type provides.
 fn environment_global(name: &str, ctx: &LintContext) -> Option<GlobalValue> {
-    if let Some(since) = builtin_since(name) {
-        if since <= ecma_version(ctx) {
-            return Some(GlobalValue::Readonly);
-        }
+    if let Some(since) = builtin_since(name)
+        && since <= ecma_version(ctx)
+    {
+        return Some(GlobalValue::Readonly);
     }
     // A script with `globalReturn` runs as CommonJS too, but it does not get these names. Nor does a
     // `.cts` file, which ESLint reads as a module

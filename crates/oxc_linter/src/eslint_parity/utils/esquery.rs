@@ -1372,7 +1372,7 @@ impl<'s> Parser<'s> {
             while let Some(atom) = parser.atom()? {
                 atoms.push(atom);
             }
-            Ok((!atoms.is_empty()).then(|| (Matcher::Compound(atoms), is_subject)))
+            Ok((!atoms.is_empty()).then_some((Matcher::Compound(atoms), is_subject)))
         })
     }
 

@@ -429,8 +429,7 @@ impl<'ast> Visit<'ast> for Finder<'_> {
             pattern => (pattern, None),
         };
         let guard_range = guard.map(|guard| guard.span().byte_range());
-        let replaced =
-            guard_range.as_ref().map(|range| self.at(range, "MatchArmGuard")).unwrap_or_default();
+        let replaced = guard_range.as_ref().map_or_default(|range| self.at(range, "MatchArmGuard"));
         let may_change_guard = !guard.is_some_and(has_let);
         let mut pieces = vec![];
         let mut mutants = vec![];

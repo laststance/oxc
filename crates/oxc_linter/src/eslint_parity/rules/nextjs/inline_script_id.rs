@@ -56,15 +56,17 @@ impl Rule for InlineScriptId {
                 AstKind::ImportDeclaration(import) if import.source.value == "next/script" => {
                     script = specifiers_of(import).first().map(|first| first.local().name.as_str());
                 }
-                AstKind::JSXElement(element) if script.is_some() => {
-                    if element_name(&element.opening_element.name) == script && lacks_id(element) {
-                        ctx.diagnostic(
+                AstKind::JSXElement(element)
+                    if script.is_some()
+                        && element_name(&element.opening_element.name) == script
+                        && lacks_id(element) =>
+                {
+                    ctx.diagnostic(
                             OxcDiagnostic::warn(
                                 "`next/script` components with inline content must specify an `id` attribute. See: https://nextjs.org/docs/messages/inline-script-id",
                             )
                             .with_label(element.span),
                         );
-                    }
                 }
                 _ => {}
             }
