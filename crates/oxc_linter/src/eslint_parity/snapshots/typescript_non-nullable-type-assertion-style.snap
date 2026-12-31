@@ -1,0 +1,13 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:13-3:28 Use a ! assertion to more succinctly remove null and undefined from the type.
+4:11-4:37 Use a ! assertion to more succinctly remove null and undefined from the type.
+5:11-5:30 Use a ! assertion to more succinctly remove null and undefined from the type.
+3:30-3:43 Use a ! assertion to more succinctly remove null and undefined from the type.
+3:13-3:28 Use a ! assertion to more succinctly remove null and undefined from the type.
+3:13-3:28 Use a ! assertion to more succinctly remove null and undefined from the type.
+4:13-4:26 Use a ! assertion to more succinctly remove null and undefined from the type.
+5:10-5:45 Use a ! assertion to more succinctly remove null and undefined from the type.
+5:11-5:30 Use a ! assertion to more succinctly remove null and undefined from the type.
+6:13-6:31 Use a ! assertion to more succinctly remove null and undefined from the type.

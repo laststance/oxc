@@ -383,7 +383,7 @@ impl<'c, 'a, 'o> Sorter<'c, 'a, 'o> {
         }
         order.then_with(|| {
             if config.ignore_case {
-                locale_compare(&one_name, &other_name)
+                locale_compare(&one_name, &other_name, "auto")
             } else {
                 compare_utf16(&one_name, &other_name)
             }

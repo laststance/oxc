@@ -6,7 +6,10 @@ use oxc_macros::declare_oxc_lint;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::{scope_manager::Identifier, typescript_extends_b::check_redeclarations},
+    eslint_parity::utils::{
+        scope_manager::Identifier,
+        typescript_extends_b::{RedeclareOptions, check_redeclarations},
+    },
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -78,9 +81,9 @@ impl Rule for NoRedeclare {
     }
 
     fn run_once(&self, ctx: &LintContext<'_>) {
-        check_redeclarations(self.0.builtin_globals, ctx, |identifiers| {
-            self.declarations(identifiers, ctx)
-        });
+        let options =
+            RedeclareOptions { builtin_globals: self.0.builtin_globals, is_core_rule: false };
+        check_redeclarations(options, ctx, |identifiers| self.declarations(identifiers, ctx));
     }
 }
 

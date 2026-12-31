@@ -33,7 +33,11 @@ use super::{
         Definition, DefinitionKind, ScopeIndex, ScopeKind, ScopeManager, VariableIndex,
     },
 };
-use crate::{context::LintContext, utils::AllowedOrDisallowInFunc};
+use crate::{
+    context::LintContext,
+    eslint_parity::source_code::{is_line_break, is_whitespace},
+    utils::AllowedOrDisallowInFunc,
+};
 
 macro_rules! kinds {
     ($($name:ident)*) => {
@@ -346,17 +350,13 @@ impl Settings {
     fn new(ctx: &LintContext) -> Self {
         let json = ctx.settings().json.as_ref();
         let top = |key: &str| json.and_then(|settings| settings.get(key));
-        let react = |key: &str| top("react").and_then(|react| react.get(key));
         let text = |value: Option<&Json>| {
             value.and_then(Json::as_str).filter(|text| !text.is_empty()).map(ToString::to_string)
         };
         let field = |entry: &Json, key: &str| text(entry.get(key));
         let list = |key: &str| top(key).and_then(Json::as_array).into_iter().flatten();
 
-        let pragma = jsx_annotation(ctx)
-            .or_else(|| text(react("pragma")))
-            .filter(|pragma| is_ascii_identifier(pragma))
-            .unwrap_or_else(|| "React".to_string());
+        let pragma = pragma(ctx).to_string();
         let mut wrappers: Vec<Wrapper> = list("componentWrapperFunctions")
             .map(|entry| match entry.as_str() {
                 Some(name) => Wrapper { object: None, property: Some(name.to_string()) },
@@ -381,45 +381,80 @@ impl Settings {
                 exact: entry.get("exact") == Some(&Json::Bool(true)),
             })
             .collect();
-        let default_version = react("defaultVersion").and_then(coerce_version).unwrap_or(LATEST);
-        let react_version = match react("version") {
-            Some(version) if version == "detect" => installed_react(ctx).unwrap_or(default_version),
-            Some(version) if version.as_str() != Some("") => {
-                coerce_version(version).unwrap_or(default_version)
-            }
-            _ => default_version,
-        };
         Self {
-            create_class: text(react("createClass"))
+            create_class: text(react_setting(ctx, "createClass"))
                 .unwrap_or_else(|| "createReactClass".to_string()),
             wrappers,
             prop_wrappers,
-            react_version,
-            flow_version: react("flowVersion").and_then(coerce_version),
+            react_version: react_version(ctx),
+            flow_version: react_setting(ctx, "flowVersion").and_then(coerce_version),
             pragma,
         }
     }
 }
 
+/// A setting under `react` that JavaScript counts as true, as the plugin asks for each.
+fn react_setting<'c>(ctx: &'c LintContext, key: &str) -> Option<&'c Json> {
+    let value = ctx.settings().json.as_ref()?.get("react")?.get(key)?;
+    let is_truthy = match value {
+        Json::Null | Json::Bool(false) => false,
+        Json::Number(number) => number.as_f64() != Some(0.0),
+        Json::String(text) => !text.is_empty(),
+        _ => true,
+    };
+    is_truthy.then_some(value)
+}
+
+/// `pragmaUtil.getFromContext`: the name that the classic JSX transform calls, `React` unless a
+/// `@jsx` comment or `settings.react.pragma` names another.
+///
+/// Rules that look for `React` without the components of the file call it. `ctx.react()` keeps the
+/// answer for the others.
+pub fn pragma<'c>(ctx: &'c LintContext) -> &'c str {
+    jsx_annotation(ctx)
+        .or_else(|| react_setting(ctx, "pragma").and_then(Json::as_str))
+        .filter(|pragma| is_ascii_identifier(pragma))
+        .unwrap_or("React")
+}
+
+/// `pragmaUtil.getFragmentFromContext`: the name of the fragment component.
+///
+/// Rules that look for `<Fragment>` call it.
+pub fn fragment_name<'c>(ctx: &'c LintContext) -> &'c str {
+    react_setting(ctx, "fragment").and_then(Json::as_str).unwrap_or("Fragment")
+}
+
+/// The version that `testReactVersion` of the plugin compares with: the one in the settings, the
+/// installed one for `detect`, or else the latest.
+///
+/// Rules that depend on the React version call it. With `detect` it reads files, so call it once
+/// per file or only where the answer matters.
+pub fn react_version(ctx: &LintContext) -> Version {
+    let default_version =
+        react_setting(ctx, "defaultVersion").and_then(coerce_version).unwrap_or(LATEST);
+    match react_setting(ctx, "version") {
+        Some(version) if version == "detect" => installed_react(ctx).unwrap_or(default_version),
+        Some(version) => coerce_version(version).unwrap_or(default_version),
+        None => default_version,
+    }
+}
+
 /// First name in a `/* @jsx h */` comment.
-fn jsx_annotation(ctx: &LintContext) -> Option<String> {
-    ctx.comments().iter().find_map(|comment| {
-        let mut text = ctx.source_range(comment.content_span());
+fn jsx_annotation<'c>(ctx: &'c LintContext) -> Option<&'c str> {
+    // ESLint also counts the `#!` line as a comment
+    let hashbang = ctx.source_text().strip_prefix("#!").and_then(|line| line.lines().next());
+    let comments = ctx.comments().iter().map(|comment| ctx.source_range(comment.content_span()));
+    hashbang.into_iter().chain(comments).find_map(|mut text| {
         while let Some(at) = text.find("@jsx") {
             text = &text[at + "@jsx".len()..];
-            let name = text.trim_start_matches(is_js_space);
+            let name = text.trim_start_matches(is_whitespace);
             if name.len() < text.len() && !name.is_empty() {
-                let name = name.split(is_js_space).next().unwrap_or_default();
-                return Some(name.split('.').next().unwrap_or_default().to_string());
+                let name = name.split(is_whitespace).next().unwrap_or_default();
+                return Some(name.split('.').next().unwrap_or_default());
             }
         }
         None
     })
-}
-
-/// `\s` in a JavaScript regular expression.
-pub fn is_js_space(char: char) -> bool {
-    char == '\u{feff}' || (char.is_whitespace() && char != '\u{85}')
 }
 
 fn is_ascii_identifier(text: &str) -> bool {
@@ -950,7 +985,7 @@ fn last_return<'c, 'a>(
 
 /// Text behind the spaces and comments at its start.
 fn skip_trivia(text: &str) -> &str {
-    let mut text = text.trim_start_matches(is_js_space);
+    let mut text = text.trim_start_matches(is_whitespace);
     loop {
         let rest = if let Some(comment) = text.strip_prefix("/*") {
             comment.split_once("*/").map_or("", |(_, rest)| rest)
@@ -959,12 +994,8 @@ fn skip_trivia(text: &str) -> &str {
         } else {
             return text;
         };
-        text = rest.trim_start_matches(is_js_space);
+        text = rest.trim_start_matches(is_whitespace);
     }
-}
-
-pub fn is_line_break(char: char) -> bool {
-    matches!(char, '\n' | '\r' | '\u{2028}' | '\u{2029}')
 }
 
 /// A component as the plugin stores it.
@@ -1426,7 +1457,7 @@ impl<'c, 'a> React<'c, 'a> {
     }
 
     fn is_blank(self, start: u32, end: u32) -> bool {
-        Span::new(start, end).source_text(self.file.source).chars().all(is_js_space)
+        Span::new(start, end).source_text(self.file.source).chars().all(is_whitespace)
     }
 
     /// The comment right before a node, with nothing but spaces in between.
@@ -2106,7 +2137,7 @@ fn extends_react_component(comment: &str) -> bool {
     }
     let lines = comment.split_inclusive(is_line_break).map(|line| {
         let text = line.trim_end_matches(is_line_break);
-        let is_blank = |char: char| is_js_space(char) && !is_line_break(char);
+        let is_blank = |char: char| is_whitespace(char) && !is_line_break(char);
         let content = text.trim_start_matches(is_blank);
         let content = content
             .strip_prefix('*')
@@ -2114,7 +2145,7 @@ fn extends_react_component(comment: &str) -> bool {
         format!("{content}{}", &line[text.len()..])
     });
     let text: String = lines.collect();
-    let mut text = text.trim_end_matches(is_js_space);
+    let mut text = text.trim_end_matches(is_whitespace);
     // Text before the first tag can hold an `@` that starts no tag, but `doctrine` takes it as one
     while let Some(at) = text.find('@') {
         text = &text[at + 1..];
@@ -2142,7 +2173,7 @@ fn tag_end(text: &str) -> usize {
             if char == '@' {
                 return index;
             }
-            is_line_start = is_js_space(char);
+            is_line_start = is_whitespace(char);
         }
     }
     text.len()
@@ -2154,7 +2185,7 @@ fn tag_end(text: &str) -> usize {
 fn read_tag(title: &str, content: &str) -> Option<String> {
     /// Splits off a type in braces.
     fn split_type(content: &str) -> Result<(bool, &str), ()> {
-        let trimmed = content.trim_start_matches(is_js_space);
+        let trimmed = content.trim_start_matches(is_whitespace);
         if !trimmed.starts_with('{') {
             return Ok((false, content));
         }
@@ -2173,7 +2204,7 @@ fn read_tag(title: &str, content: &str) -> Option<String> {
     }
     /// Splits off a name such as `module:a/b.c`.
     fn split_name(content: &str) -> (String, &str) {
-        let content = content.trim_start_matches(is_js_space);
+        let content = content.trim_start_matches(is_whitespace);
         let is_part = |char: char| char.is_alphanumeric() || matches!(char, '_' | '$');
         let mut end = content.find(|char| !is_part(char)).unwrap_or(content.len());
         while let Some(rest) = content[end..].strip_prefix(['.', '/', '#', '-', '~', ':']) {
@@ -2182,7 +2213,7 @@ fn read_tag(title: &str, content: &str) -> Option<String> {
         }
         (content[..end].to_string(), &content[end..])
     }
-    let is_empty = |text: &str| text.chars().all(is_js_space);
+    let is_empty = |text: &str| text.chars().all(is_whitespace);
     match title {
         "" => None,
         "augments" | "extends" | "constructor" | "class" | "member" | "module" | "var"

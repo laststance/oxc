@@ -29,6 +29,12 @@ function withNewestParser(name, testCase) {
 }
 
 /**
+ * Whether a comment such as `/* eslint semi: 0 *\/` sets up the rule. Oxlint only reads the config, so
+ * every other option that the property test gives such a program would look like a difference.
+ */
+const isConfiguredInCode = (code, rule) => [...code.matchAll(/\/\*\s*eslint\s([\s\S]*?)\*\//g)].some(([, settings]) => settings.includes(`${rule}:`) || settings.includes(`${rule}":`));
+
+/**
  * @param name - npm name of the original plugin.
  * @param rule - Name of the rule in that plugin.
  * @returns Path of the file for `eslint_parity_property`.
@@ -39,7 +45,7 @@ export function writeSeeds(name, rule) {
   const isNotSupported = readNotSupported(name);
   const seeds = readFileSync(join(ROOT, "out/expected", `${fileName}.jsonl`), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line))
     // Huge programs make the search slow and add little
-    .filter((testCase) => testCase.rule === rule && !isNotSupported(testCase) && testCase.expected?.reports && !isFlow(testCase) && testCase.code.length < 4000)
+    .filter((testCase) => testCase.rule === rule && !isNotSupported(testCase) && testCase.expected?.reports && !isFlow(testCase) && testCase.code.length < 4000 && !isConfiguredInCode(testCase.code, rule))
     // Babel's parser makes no references for JSX names like `<Comp />`. The parsers of ESLint and
     // typescript-eslint do, and Oxlint stands for those two. Recorded cases keep their own parser.
     .map((testCase) => (/babel|hermes/.test(testCase.language.parser ?? "") ? { ...testCase, language: { ...testCase.language, parser: undefined } } : testCase))

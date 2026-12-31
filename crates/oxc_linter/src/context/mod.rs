@@ -9,7 +9,7 @@ use oxc_ast::ast::IdentifierReference;
 use oxc_cfg::ControlFlowGraph;
 use oxc_diagnostics::{OxcDiagnostic, Severity};
 use oxc_semantic::{IsGlobalReference, Semantic};
-use oxc_span::Span;
+use oxc_span::{GetSpan, Span};
 use oxc_type_aware::TypeServices;
 
 #[cfg(debug_assertions)]
@@ -25,7 +25,7 @@ use crate::{
             react::React,
             react_compiler_lint::{CompilerOptions, CompilerReport},
             react_you_might_not_need_an_effect::EffectIndex,
-            scope_manager::{ScopeKind, ScopeManager},
+            scope_manager::{ScopeKind, ScopeManager, Variable},
         },
     },
     fixer::{Fix, FixKind, Message, PossibleFixes, RuleFix, RuleFixer},
@@ -162,7 +162,8 @@ impl<'a> LintContext<'a> {
     /// `sourceCode.markVariableAsUsed(name, node)`: marks the nearest variable of that name.
     ///
     /// Rules that see a use which scope analysis does not, such as `react/jsx-uses-react`, call
-    /// it. `no-unused-vars` then does not report the variable.
+    /// it, and `eslint_parity::marks_variables` lists them. `no-unused-vars` then does not report
+    /// the variable.
     pub fn mark_variable_as_used(&self, name: &str, node: &crate::AstNode<'a>) {
         let scopes = self.scope_manager();
         let scope = scopes.scope_of(node.id(), self);
@@ -174,8 +175,22 @@ impl<'a> LintContext<'a> {
             return;
         }
         if let Some(identifier) = variable.identifiers.first() {
-            self.parent.eslint_parity_cache().mark_variable_as_used(identifier.span.start);
+            let marked_at = node.span().start;
+            self.parent
+                .eslint_parity_cache()
+                .mark_variable_as_used(identifier.span.start, marked_at);
         }
+    }
+
+    /// Whether a rule marked the variable because of code before `end`. ESLint calls this
+    /// `variable.eslintUsed`.
+    ///
+    /// Rules that mark variables run first. A rule that ESLint runs while it walks the file passes
+    /// where it is, `no-unused-vars` passes `u32::MAX`.
+    pub fn is_marked_as_used(&self, variable: &Variable<'_>, end: u32) -> bool {
+        variable.identifiers.first().is_some_and(|identifier| {
+            self.parent.eslint_parity_cache().is_marked_as_used(identifier.span.start, end)
+        })
     }
 
     /// Get what the ESLint parity rules of the import plugins know about the file.

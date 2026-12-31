@@ -6,7 +6,7 @@ use oxc_ast::{
     AstKind,
     ast::{
         BindingPattern, Expression, ForStatementLeft, FormalParameters, ImportDeclaration,
-        ImportOrExportKind, MethodDefinitionKind, ObjectMethodKind, Statement, TSThisParameter,
+        MethodDefinitionKind, ObjectMethodKind, Statement, TSThisParameter,
         VariableDeclarationKind,
     },
 };
@@ -30,7 +30,8 @@ use crate::{
                 estree_parent, is_definition_file, is_in_type_predicate, is_in_type_query,
             },
             typescript_extends_b::{
-                has_rest_sibling, is_inside_blocks, is_used_variable, name_in_comment, regex_text,
+                has_rest_sibling, is_inside_blocks, is_type_import, is_used_variable,
+                name_in_comment, regex_text,
             },
         },
     },
@@ -695,25 +696,6 @@ fn is_type_only<'a>(
             && !reference.is_value_reference())
 }
 
-fn is_type_import(definition: NodeId, ctx: &LintContext) -> bool {
-    let is_type_declaration = || {
-        matches!(ctx.nodes().parent_kind(definition), AstKind::ImportDeclaration(import)
-            if import.import_kind == ImportOrExportKind::Type)
-    };
-    match ctx.nodes().kind(definition) {
-        AstKind::ImportSpecifier(specifier) => {
-            specifier.import_kind == ImportOrExportKind::Type || is_type_declaration()
-        }
-        AstKind::ImportDefaultSpecifier(_) | AstKind::ImportNamespaceSpecifier(_) => {
-            is_type_declaration()
-        }
-        AstKind::TSImportEqualsDeclaration(import) => {
-            import.import_kind == ImportOrExportKind::Type
-        }
-        _ => false,
-    }
-}
-
 /// An interface or type alias whose name is also a value elsewhere.
 fn is_merged_type_declaration(variable: &Variable, node: NodeId, ctx: &LintContext) -> bool {
     matches!(
@@ -891,6 +873,15 @@ fn marked_variables<'a>(
         }
     }
     mark_ambient(manager, ctx, &mut marked);
+    // `react/jsx-uses-react` and its kind
+    let is_marked = |variable: &Variable| ctx.is_marked_as_used(variable, u32::MAX);
+    marked.extend(
+        manager
+            .variables
+            .iter_enumerated()
+            .filter(|(_, variable)| is_marked(variable))
+            .map(|(index, _)| index),
+    );
     marked
 }
 

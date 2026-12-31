@@ -7,15 +7,52 @@
  * patterns in options match those. Cases name that folder `/recorded-files`, because its real path differs
  * between machines.
  */
-import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
+import { createHash } from "node:crypto";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
+import { basename, dirname, join, resolve, sep } from "node:path";
 
 /** What a case calls the folder of its package. Some tests write the path in capitals. */
 export const FILES_ROOT = "/recorded-files";
 const FILES_ROOT_IN_CAPITALS = FILES_ROOT.toUpperCase();
 
-/** Replaces the real path of the folder with its recorded name in a text. */
-export const withoutRealPaths = (text, folder) => text.replaceAll(folder, FILES_ROOT).replaceAll(folder.toUpperCase(), FILES_ROOT_IN_CAPITALS);
+/**
+ * Replaces the real path of the folder with its recorded name in a text.
+ *
+ * A relative path to the root of the disk, as in `../../../../../../../../../a`, has as many steps as
+ * the folder is deep. It gets the steps that it has from the recorded name.
+ */
+export const withoutRealPaths = (text, folder) => text.replaceAll(folder, FILES_ROOT).replaceAll(folder.toUpperCase(), FILES_ROOT_IN_CAPITALS)
+  .replaceAll("../".repeat(folder.split(sep).length - 1), "../");
+
+/**
+ * Takes the folder of the checkout out of a text, whichever checkout and computer wrote it.
+ *
+ * A path into a clone keeps `/tasks/eslint_parity/originals/…`, and `typedRootOf` finds the clone from
+ * there. The files of a package get their recorded name. The repository is public, so no committed file
+ * may hold more of a path. A test in `tests.rs` checks that.
+ */
+export const withoutCheckout = (text) => /eslint_parity/i.test(text)
+  ? text.replaceAll(/(?:\/[^/\s"'`\\]+)+(?=\/tasks\/eslint_parity\/originals\/)/g, "")
+    .replaceAll(/(?:\/[^/\s"'`\\]+)+\/crates\/oxc_linter\/eslint_parity_files\/[^/\s"'`\\]+/g, FILES_ROOT)
+    .replaceAll(/(?:\/[^/\s"'`\\]+)+\/CRATES\/OXC_LINTER\/ESLINT_PARITY_FILES\/[^/\s"'`\\]+/g, FILES_ROOT_IN_CAPITALS)
+  : text;
+
+/**
+ * Keeps a program that the original tests lack. `run-original.mjs` treats it like a recorded test.
+ *
+ * `property.mjs`, `kill-mutants.mjs` and `add-case.mjs` call it.
+ *
+ * @param name - npm name of the original plugin.
+ * @param testCase - Rule, code, options, settings and language of the program.
+ * @param from - The script that found it.
+ */
+export function addCounterexample(name, testCase, from) {
+  const { id: _id, kind: _kind, from: _from, ...identity } = JSON.parse(withoutCheckout(JSON.stringify(testCase)));
+  const id = createHash("sha256").update(JSON.stringify(identity)).digest("hex").slice(0, 16);
+  const folder = join(import.meta.dirname, "counterexamples");
+  mkdirSync(folder, { recursive: true });
+  appendFileSync(join(folder, `${name.replace("/", "__")}.jsonl`), `${JSON.stringify({ id, ...identity, kind: "linter", from })}\n`);
+}
 
 const ORIGINALS = JSON.parse(readFileSync(join(import.meta.dirname, "originals.json"), "utf8"));
 const FOLDERS = join(import.meta.dirname, "../../crates/oxc_linter/eslint_parity_files");
@@ -42,9 +79,13 @@ export function ignoresCasing({ code, filename }, folder) {
   const start = dirname(resolve(folder, filename ?? "file.js"));
   return Array.from(withRealPaths(code, folder).matchAll(/["'`]([./][^"'`\n]*)["'`]/g), ([, specifier]) => resolve(start, specifier)).some((path) => {
     // Outside of the folder, `/users/1` in a URL would look like `/Users` of a Mac
-    for (let current = path; current.startsWith(`${folder}/`); current = dirname(current)) {
-      const names = existsSync(dirname(current)) ? readdirSync(dirname(current)) : [];
-      const spellings = names.flatMap((name) => [name, name.replace(/\.[^.]+$/, "")]);
+    if (!path.toLowerCase().startsWith(`${folder.toLowerCase()}/`)) return false;
+    const spellingsIn = (parent) => (existsSync(parent) ? readdirSync(parent) : []).flatMap((name) => [name, name.replace(/\.[^.]+$/, "")]);
+    // The path of the folder can be in capitals, and Linux then finds nothing in it
+    const inside = folder + path.slice(folder.length);
+    if (inside !== path && spellingsIn(dirname(inside)).includes(basename(inside))) return true;
+    for (let current = inside; current.startsWith(`${folder}/`); current = dirname(current)) {
+      const spellings = spellingsIn(dirname(current));
       const isSame = (name) => name.toLowerCase() === basename(current).toLowerCase();
       if (!spellings.includes(basename(current)) && spellings.some(isSame)) return true;
     }

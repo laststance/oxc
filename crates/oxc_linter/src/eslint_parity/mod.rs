@@ -77,6 +77,16 @@ pub fn find_import_x_rule(rule_name: &str, eslint_parity: bool) -> Option<&'stat
     if eslint_parity { own().or_else(upstream) } else { upstream().or_else(own) }
 }
 
+/// Whether the rule calls `LintContext::mark_variable_as_used`.
+///
+/// The linter runs these before all others, because `no-unused-vars` reads the marks. ESLint gets the
+/// same order by reporting unused variables at the end of the file.
+pub fn marks_variables(rule: &RuleEnum) -> bool {
+    rule.is_eslint_parity()
+        && rule.plugin_name() == "react"
+        && matches!(rule.name(), "jsx-uses-react" | "jsx-uses-vars")
+}
+
 /// Finds the ESLint parity version of an upstream rule, if there is one.
 ///
 /// Categories and CLI filters only know upstream rules, so the config loader swaps their picks.

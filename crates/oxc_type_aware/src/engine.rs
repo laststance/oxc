@@ -26,7 +26,7 @@ use tsrs_tsoptions::{
 };
 use tsrs_vfs::{FS, bundled, cachedvfs, osvfs, wrapvfs};
 
-use crate::TypeServices;
+use crate::{TypeServices, services::ProjectValues};
 
 /// The files of one run.
 #[derive(Default)]
@@ -719,11 +719,13 @@ fn visit_files(
         })
         .collect::<Result<Vec<P<SourceFile>>, String>>()?;
     let context = Context::default();
+    let project_values = Arc::new(ProjectValues::default());
     // No file is type-checked first, because typescript-eslint does not do it either. The type of a
     // variable that uses itself depends on which question the checker gets first.
     let pooled = program.for_each_checker_group(&context, &files, |checker, index, file| {
         // SAFETY: the visitor only gets a reference, so the value ends with this call
-        let types = unsafe { TypeServices::new(program, checker, file) };
+        let types =
+            unsafe { TypeServices::new(program, checker, file, Arc::clone(&project_values)) };
         (visit.visit)(&types, visit.indexes[&names[index]]);
     });
     if pooled { Ok(()) } else { Err("the program has no checker pool".into()) }

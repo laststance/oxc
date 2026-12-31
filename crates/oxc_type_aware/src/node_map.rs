@@ -49,6 +49,8 @@ impl NodeMap {
                     )
                 });
             }
+            // A file starts at its first token here, but `Program` can start with blank lines
+            AstKind::Program(_) => return Some(self.file.as_node()),
             node => node,
         };
         let ty = node.ty();

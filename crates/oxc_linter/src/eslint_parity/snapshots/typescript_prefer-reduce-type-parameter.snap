@@ -1,0 +1,17 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:46-1:58 Unnecessary assertion: Array#reduce accepts a type parameter for the default value.
+3:29-3:58 Unnecessary assertion: Array#reduce accepts a type parameter for the default value.
+1:45-1:59 Unnecessary assertion: Array#reduce accepts a type parameter for the default value.
+3:44-3:77 Unnecessary assertion: Array#reduce accepts a type parameter for the default value.
+7:3-7:32 Unnecessary assertion: Array#reduce accepts a type parameter for the default value.
+1:45-1:57 Unnecessary assertion: Array#reduce accepts a type parameter for the default value.
+9:3-9:32 Unnecessary assertion: Array#reduce accepts a type parameter for the default value.
+7:3-7:32 Unnecessary assertion: Array#reduce accepts a type parameter for the default value.
+3:41-3:55 Unnecessary assertion: Array#reduce accepts a type parameter for the default value.
+1:46-1:60 Unnecessary assertion: Array#reduce accepts a type parameter for the default value.
+3:48-3:62 Unnecessary assertion: Array#reduce accepts a type parameter for the default value.
+3:41-3:55 Unnecessary assertion: Array#reduce accepts a type parameter for the default value.
+8:5-8:42 Unnecessary assertion: Array#reduce accepts a type parameter for the default value.
+7:3-7:30 Unnecessary assertion: Array#reduce accepts a type parameter for the default value.
