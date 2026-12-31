@@ -65,6 +65,7 @@ impl<'c, 'a> ImportContext<'c, 'a> {
             Original::ImportX => &file.import_x,
         };
         let shared = cell.get_or_init(|| {
+            FOUND.take();
             let settings = ImportSettings::of(ctx, original);
             let path = node_path::resolve(&settings.cwd, &ctx.file_path().to_string_lossy());
             PerOriginal {
@@ -188,6 +189,22 @@ pub type Package = Result<Value, String>;
 
 type Packages = HashMap<String, (Option<SystemTime>, Arc<Package>), FxBuildHasher>;
 
+/// What the rules of this thread have found on disk since they started on the linted file.
+///
+/// Several rules ask for the `package.json` of the file and of each import, and every question was a
+/// few system calls. `ImportContext::new` empties it, so no answer outlives the lint of one file.
+#[derive(Default)]
+struct Found {
+    /// The closest `package.json` above each folder.
+    manifests: FxHashMap<String, Option<String>>,
+    /// Each `package.json` by its path.
+    packages: FxHashMap<String, Option<Arc<Package>>>,
+}
+
+thread_local! {
+    static FOUND: RefCell<Found> = RefCell::default();
+}
+
 /// Files by path. An entry holds as long as the file does not change.
 static PACKAGES: LazyLock<Packages> = LazyLock::new(Packages::default);
 
@@ -195,6 +212,16 @@ static PACKAGES: LazyLock<Packages> = LazyLock::new(Packages::default);
 ///
 /// @returns `None` if there is no such file, and an error if it holds no JSON.
 pub fn read_json(path: &str) -> Option<Arc<Package>> {
+    if let Some(known) = FOUND.with_borrow(|found| found.packages.get(path).cloned()) {
+        return known;
+    }
+    let package = read_changed_json(path);
+    FOUND.with_borrow_mut(|found| found.packages.insert(path.to_string(), package.clone()));
+    package
+}
+
+/// `read_json` for a file that this thread has not asked about yet.
+fn read_changed_json(path: &str) -> Option<Arc<Package>> {
     let modified = fs::metadata(path).ok()?.modified().ok();
     let packages = PACKAGES.pin();
     if let Some((known, package)) = packages.get(path)
@@ -247,17 +274,29 @@ impl ImportSettings {
 
     /// Finds the closest `package.json` above a file or folder.
     pub fn find_package_json(&self, start: &str) -> Option<String> {
+        // Each folder on the way up gets the same answer
+        let mut passed = vec![];
         let mut folder = start;
-        loop {
+        let manifest = loop {
+            if let Some(known) = FOUND.with_borrow(|found| found.manifests.get(folder).cloned()) {
+                break known;
+            }
+            passed.push(folder);
             let path = node_path::join(folder, "package.json");
             if self.exists(&path) {
-                return Some(path);
+                break Some(path);
             }
             if folder == "/" {
-                return None;
+                break None;
             }
             folder = node_path::dirname(folder);
-        }
+        };
+        FOUND.with_borrow_mut(|found| {
+            for folder in passed {
+                found.manifests.insert(folder.to_string(), manifest.clone());
+            }
+        });
+        manifest
     }
 
     /// Reads the closest `package.json` above a file, and gives its path as well.
