@@ -14,7 +14,10 @@ use rustc_hash::{FxBuildHasher, FxHashMap};
 use serde_json::{Map, Value};
 
 use super::{
-    import::Original, import_file::is_folder, import_type::is_external_looking_name, node_path,
+    import::Original,
+    import_file::{is_folder, may_exist},
+    import_type::is_external_looking_name,
+    node_path,
 };
 
 /// Where a specifier leads.
@@ -514,7 +517,7 @@ impl LegacyNode {
     }
 
     fn file(&self, path: &str) -> Option<String> {
-        let is_file = |path: &str| Path::new(path).is_file();
+        let is_file = |path: &str| may_exist(path) && Path::new(path).is_file();
         if is_file(path) && !path.ends_with('/') {
             return Some(path.to_string());
         }
@@ -529,6 +532,9 @@ impl LegacyNode {
     /// # Errors
     /// Returns an error if its `package.json` names a file that does not exist.
     fn folder(&self, path: &str) -> Result<Option<String>, ()> {
+        if !may_exist(path) {
+            return Ok(None);
+        }
         let manifest = std::fs::read(node_path::join(path, "package.json"))
             .ok()
             .and_then(|text| serde_json::from_slice::<Value>(&text).ok());
