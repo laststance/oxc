@@ -219,6 +219,7 @@ pub(crate) mod eslint {
     pub mod no_new_require;
     pub mod no_new_symbol;
     pub mod no_new_wrappers;
+    pub mod no_nonoctal_decimal_escape;
     pub mod no_obj_calls;
     pub mod no_object_constructor;
     pub mod no_octal;
