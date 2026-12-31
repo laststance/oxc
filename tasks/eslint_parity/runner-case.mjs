@@ -154,6 +154,7 @@ export function toRunnerCase(name, plugin, testCase) {
   return {
     plugin: PLUGIN_NAMES[plugin] ?? plugin,
     rule: testCase.rule,
+    ...(testCase.also && { also: testCase.also }),
     code: testCase.code,
     options: testCase.options,
     settings: settingsFor(testCase, readsFiles, typed),
