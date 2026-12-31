@@ -472,7 +472,13 @@ fn describe_all(case: &Case, mut messages: Vec<Message>) -> Outcome {
 /// `tasks/eslint_parity` calls it for the comparison tables, and every parity rule's test calls
 /// it for that rule's recorded cases.
 pub fn lint(case: &Case) -> Outcome {
-    let case = &case.with_real_paths();
+    let mut case = case.with_real_paths();
+    // A rule that reads files finds the ones of the case in a folder on disk
+    let mut folders = ProjectFolders::default();
+    if let Some(project) = case.typed.as_ref().filter(|project| !project.files.is_empty()) {
+        case.cwd = folders.add(project).expect("the temp folder takes new files");
+    }
+    let case = &case;
     let path = case.cwd.join(&case.path);
     let outcome = build_config(case)
         .and_then(|(config, plugins)| lint_syntax(case, &path, config, plugins))
@@ -765,6 +771,19 @@ impl ProjectFolders {
         }
         Ok(moved(&project.root.to_string_lossy()).into())
     }
+
+    /// Gives the folder its recorded name again in the messages about one of its files.
+    fn with_recorded_names(&self, path: &Path, mut outcome: Outcome) -> Outcome {
+        if let Outcome::Reports { reports } = &mut outcome
+            && let Some(folder) = self.0.iter().find(|folder| path.starts_with(folder))
+        {
+            for Report { message, .. } in reports {
+                *message =
+                    message.cow_replace(&*folder.to_string_lossy(), PROJECT_ROOT).into_owned();
+            }
+        }
+        outcome
+    }
 }
 
 impl Drop for ProjectFolders {
@@ -960,7 +979,8 @@ fn lint_typed_with(
                         } else if let Some(fatal) = marked(UNPARSED) {
                             Outcome::Fatal { fatal: fatal.to_string() }
                         } else {
-                            describe_all(&cases[index], messages)
+                            let outcome = describe_all(&cases[index], messages);
+                            project_folders.with_recorded_names(&path, outcome)
                         }
                     }
                     None => Outcome::Reports { reports: vec![] },
@@ -1011,6 +1031,18 @@ struct RecordedCase {
 /// # Panics
 /// Panics if the file is missing or not valid.
 pub fn check_recorded_cases(file: &Path, alias: Option<&str>) -> Result<String, String> {
+    // Oxlint gives its threads this stack too, and some cases need more than the usual one
+    std::thread::scope(|scope| {
+        std::thread::Builder::new()
+            .stack_size(super::LINT_THREAD_STACK_SIZE)
+            .spawn_scoped(scope, || check_cases_on_this_thread(file, alias))
+            .unwrap()
+            .join()
+            .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+    })
+}
+
+fn check_cases_on_this_thread(file: &Path, alias: Option<&str>) -> Result<String, String> {
     // A file of `cases/utils/` holds cases of a port, which the tests run like the ones of rules
     if file.parent().is_some_and(|folder| folder.ends_with("cases/utils")) {
         return super::port_cases::check_port_cases(file).map(|()| String::new());

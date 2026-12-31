@@ -452,7 +452,13 @@ export async function lintWithOriginal(name, testCase) {
     const verify = () => new Linter({ cwd: base }).verify(testCase.code, configs, { filename });
     messages = testCase.mockedFile === undefined ? verify() : withMockedFile(testCase.mockedFile, verify);
   } catch (error) {
-    return { crash: error.message.split("\n")[0] };
+    const [message] = error.message.split("\n");
+    // It ends the lint run if it cannot read the whole project. Oxlint goes on, so the rule reports this
+    // text at the start of each file
+    if (testCase.rule === "no-single-use-hook-file" && message.startsWith(testCase.rule)) {
+      return { reports: [{ message, line: 1, column: 1, endLine: 1, endColumn: 1 }] };
+    }
+    return { crash: message };
   }
   const fatal = messages.find((message) => message.fatal);
   // Some tests hold TypeScript but name no parser. Oxc reads both, so the original should too.
