@@ -119,10 +119,10 @@ impl Rule for PreferAt {
         let source = ctx.source_code();
         let Some(bracket) = source.token_after_of(object.span().end, Kind::LBrack) else { return };
         let mut argument = String::new();
-        for comment in source.comments_in(member.span) {
+        for comment in source.comments_in(Span::new(bracket.start(), member.span.end)) {
             let is_around_offset =
                 comment.span.end <= offset.span().start || comment.span.start >= offset.span().end;
-            if comment.span.start > bracket.start() && is_around_offset {
+            if is_around_offset {
                 argument.push_str(source.text_of(comment.span));
                 argument.push(if comment.is_line() { '\n' } else { ' ' });
             }

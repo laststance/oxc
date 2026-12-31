@@ -233,12 +233,11 @@ fn without_chain(node: AstKind<'_>) -> AstKind<'_> {
     }
 }
 
-/// What a member expression or call starts with.
+/// What a member expression or call starts with. No chain goes through a private name.
 fn object_of(node: AstKind<'_>) -> Option<&Expression<'_>> {
     Some(match node {
         AstKind::StaticMemberExpression(it) => &it.object,
         AstKind::ComputedMemberExpression(it) => &it.object,
-        AstKind::PrivateFieldExpression(it) => &it.object,
         AstKind::CallExpression(it) => &it.callee,
         AstKind::TSNonNullExpression(it) => &it.expression,
         _ => return None,

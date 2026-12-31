@@ -130,9 +130,7 @@ impl<'a> Gather<'_, 'a> {
                     Operand::Invalid
                 }
             }
-            Expression::LogicalExpression(_) | Expression::PrivateInExpression(_) => {
-                Operand::Invalid
-            }
+            // `a || b` and `#a in b` come here too. No chain goes on from them, as from an invalid one
             _ if is_last || self.can_be_nullish_check(node, LogicalOperator::And) => {
                 valid(node, NullishComparison::Boolean)
             }

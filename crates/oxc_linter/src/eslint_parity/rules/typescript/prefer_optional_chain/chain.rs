@@ -321,15 +321,13 @@ impl<'a> ChainAnalyzer<'_, 'a> {
     fn report_span(&self, first: &Expression<'a>, last: &Expression<'a>, boundary: Span) -> Span {
         let source = self.ctx.source_code();
         let (mut start, mut end) = (first.span().start, last.span().end);
-        while start > boundary.start
-            && let Some(token) = source.token_before(start)
+        while let Some(token) = source.token_before(start)
             && token.kind() == Kind::LParen
             && token.start() >= boundary.start
         {
             start = token.start();
         }
-        while end < boundary.end
-            && let Some(token) = source.token_after(end)
+        while let Some(token) = source.token_after(end)
             && token.kind() == Kind::RParen
             && token.end() <= boundary.end
         {
@@ -365,7 +363,7 @@ impl<'a> ChainAnalyzer<'_, 'a> {
             }
         }
         let fixer = fixer.for_multifix();
-        let mut fix = fixer.new_fix_with_capacity(dangling.len() + 1);
+        let mut fix = fixer.new_fix_with_capacity(dangling.len());
         fix.push(fixer.replace(span, code));
         for parenthesis in dangling {
             fix.push(fixer.delete_range(parenthesis));

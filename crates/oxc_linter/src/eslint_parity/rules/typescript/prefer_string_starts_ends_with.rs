@@ -243,7 +243,6 @@ impl<'a> Access<'a, '_> {
                 matches!(self.value(key), Some(Value::String(name)) if name == "length")
                     .then_some(&it.object)
             }
-            AstKind::PrivateFieldExpression(_) => None,
             _ => {
                 let Some(Value::String(text)) = self.value(text) else { return false };
                 let length = u32::try_from(text.encode_utf16().count()).unwrap_or(u32::MAX);
@@ -438,7 +437,7 @@ fn parse_regex<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> Option<(Place, S
     // A `$` after an odd number of backslashes is a plain character
     let is_end = source.strip_suffix('$').is_some_and(|rest| {
         let before = rest.trim_end_matches('\\');
-        !before.is_empty() && (rest.len() - before.len()) % 2 == 0
+        !before.is_empty() && rest[before.len()..].len() % 2 == 0
     });
     if is_start == is_end || flags.contains(['i', 'm']) {
         return None;
