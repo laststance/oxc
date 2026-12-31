@@ -1092,7 +1092,7 @@ pub struct Component {
     pub declared_prop_types: Option<PropTypes>,
     pub ignore_props_validation: bool,
     /// Shared like the array of the original, because it adds to one list from two places.
-    pub(super) used: Option<Rc<RefCell<Vec<UsedProp>>>>,
+    pub(super) used: Option<Rc<RefCell<Vec<Rc<UsedProp>>>>>,
     pub ignore_unused_prop_types_validation: bool,
     pub default_props: Option<DefaultProps>,
 }
@@ -1120,17 +1120,20 @@ impl Component {
     }
 
     /// Props that the component reads.
-    pub fn used_prop_types(&self) -> Vec<UsedProp> {
+    pub fn used_prop_types(&self) -> Vec<Rc<UsedProp>> {
         self.used.as_ref().map_or_else(Vec::new, |used| used.borrow().clone())
     }
 
     /// Merges a list into the used props, and starts a new list like `concat` does.
-    pub(super) fn add_used(&mut self, props: &[UsedProp]) {
+    pub(super) fn add_used(&mut self, list: &Rc<RefCell<Vec<Rc<UsedProp>>>>) {
         let mut merged = self.used_prop_types();
-        let known = merged.len();
-        for prop in props {
-            if !merged[..known].iter().any(|other| other.is_same(prop)) {
-                merged.push(prop.clone());
+        // Mostly the list is the one of the component, which holds nothing that is new to itself
+        if !self.used.as_ref().is_some_and(|used| Rc::ptr_eq(used, list)) {
+            let known = merged.len();
+            for prop in &*list.borrow() {
+                if !merged[..known].iter().any(|other| other.is_same(prop)) {
+                    merged.push(Rc::clone(prop));
+                }
             }
         }
         self.used = Some(Rc::new(RefCell::new(merged)));
@@ -1183,7 +1186,7 @@ impl Components {
 
     /// `components.list()`: gives the used props of an unsure component to the one around it.
     fn merge_used_props(&mut self, file: &ReactFile, now: Time) {
-        let mut merged: Vec<(usize, Vec<UsedProp>)> = vec![];
+        let mut merged: Vec<(usize, Vec<Rc<UsedProp>>)> = vec![];
         for component in &self.list {
             if component.confidence(now) >= 2 {
                 continue;
@@ -1213,7 +1216,7 @@ impl Components {
         }
         for (index, props) in merged {
             if self.list[index].confidence(now) >= 2 {
-                self.list[index].add_used(&props);
+                self.list[index].add_used(&Rc::new(RefCell::new(props)));
             }
         }
     }

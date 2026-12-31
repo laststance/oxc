@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use schemars::JsonSchema;
@@ -94,7 +96,7 @@ impl Rule for NoUnusedPropTypes {
 
 impl NoUnusedPropTypes {
     /// `reportUnusedPropType`, for one prop and the props in it.
-    fn check(&self, react: React, prop: &PropType, used: &[UsedProp]) {
+    fn check(&self, react: React, prop: &PropType, used: &[Rc<UsedProp>]) {
         let is_shape = matches!(prop.shape, Some(PropShape::Shape(_)));
         if is_shape && self.0.skip_shape_props {
             return;
@@ -132,7 +134,7 @@ impl NoUnusedPropTypes {
 }
 
 /// `isPropUsed`. One used prop is enough for a shape, whatever its name is.
-fn is_used(prop: &PropType, is_shape: bool, used: &[UsedProp]) -> bool {
+fn is_used(prop: &PropType, is_shape: bool, used: &[Rc<UsedProp>]) -> bool {
     let is_any_key = prop.name.as_str() == Some("__ANY_KEY__");
     used.iter().any(|used| is_shape || is_any_key || used.name == prop.name)
 }

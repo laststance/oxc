@@ -87,17 +87,22 @@ pub struct UsedProp {
     pub name: JsValue,
     /// `["a", "b"]` for `props.a.b`.
     pub all_names: Vec<JsValue>,
+    /// `all_names.join("")`. Every new prop is compared with all others of the component, so a chain with
+    /// hundreds of members would take minutes if each comparison joined the names again.
+    joined_names: String,
     /// The name in a member expression, or the property in a pattern.
     pub node: EstreeId,
 }
 
 impl UsedProp {
+    fn new(name: JsValue, all_names: Vec<JsValue>, node: EstreeId) -> Rc<Self> {
+        let joined_names = all_names.iter().map(|name| name.to_joined().to_string()).collect();
+        Rc::new(Self { name, all_names, joined_names, node })
+    }
+
     /// `usedPropTypesAreEquivalent`.
     pub(super) fn is_same(&self, other: &Self) -> bool {
-        let joined = |prop: &Self| {
-            prop.all_names.iter().map(|name| name.to_joined().to_string()).collect::<String>()
-        };
-        self.name == other.name && joined(self) == joined(other)
+        self.name == other.name && self.joined_names == other.joined_names
     }
 }
 
@@ -330,7 +335,7 @@ impl<'c, 'a, 'o> Detector<'c, 'a, 'o> {
                     node.get("argument").is_some_and(|node| node.is(Kind::ObjectExpression));
                 let component = self.parent_component(node);
                 self.set(component.unwrap_or(node), |component| {
-                    component.add_used(&[]);
+                    component.add_used(&Rc::default());
                     component.ignore_unused_prop_types_validation = !is_object;
                 });
             }
@@ -404,7 +409,7 @@ impl<'c, 'a, 'o> Detector<'c, 'a, 'o> {
         let result = self.read_declaration(types, root, &mut declared, &mut is_ignored);
         self.set(node, |component| {
             if result.is_ok() {
-                component.add_used(&[]);
+                component.add_used(&Rc::default());
                 component.ignore_props_validation = is_ignored;
             }
             // The original changes a list that is already there before it runs out of stack
@@ -731,7 +736,7 @@ impl<'c, 'a, 'o> Detector<'c, 'a, 'o> {
             let types = arguments.nodes("params").nth(1);
             if let Ok(is_ignored) = self.read_type(types, root, &mut declared) {
                 self.set(node, |component| {
-                    component.add_used(&[]);
+                    component.add_used(&Rc::default());
                     component.declared_prop_types = Some(declared);
                     component.ignore_props_validation = is_ignored;
                 });
@@ -970,10 +975,8 @@ impl<'c, 'a, 'o> Detector<'c, 'a, 'o> {
                         }
                     }
                     if name != "__COMPUTED_PROP__" && !is_object_method(&name) {
-                        used = node.get("property").map(|property| UsedProp {
-                            name: JsValue::String(name),
-                            all_names,
-                            node: property.id(),
+                        used = node.get("property").map(|property| {
+                            UsedProp::new(JsValue::String(name), all_names, property.id())
                         });
                     }
                 }
@@ -1016,11 +1019,7 @@ impl<'c, 'a, 'o> Detector<'c, 'a, 'o> {
                 break;
             }
             let all_names = with(name.clone());
-            list.borrow_mut().push(UsedProp {
-                name,
-                all_names: all_names.clone(),
-                node: property.id(),
-            });
+            list.borrow_mut().push(UsedProp::new(name, all_names.clone(), property.id()));
             let Some(value) = property.get("value") else { continue };
             if value.is(Kind::ObjectPattern) {
                 self.mark_as_used(value, &all_names);
@@ -1031,7 +1030,7 @@ impl<'c, 'a, 'o> Detector<'c, 'a, 'o> {
             }
         }
         self.set(component.unwrap_or(node), |component| {
-            component.add_used(&list.borrow());
+            component.add_used(&list);
             component.ignore_unused_prop_types_validation = is_ignored;
         });
     }
@@ -1186,7 +1185,7 @@ impl<'c, 'a, 'o> Detector<'c, 'a, 'o> {
             if matches!(component.default_props, Some(DefaultProps::Unresolved)) {
                 return;
             }
-            component.add_used(&[]);
+            component.add_used(&Rc::default());
             match (&mut component.default_props, props) {
                 (Some(DefaultProps::Props(known)), DefaultProps::Props(props)) => {
                     known.extend(props);

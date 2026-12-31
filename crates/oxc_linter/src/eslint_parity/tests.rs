@@ -204,6 +204,26 @@ fn a_very_long_member_chain_does_not_overflow_the_stack() {
     assert_eq!(reports, 0);
 }
 
+/// Every React rule needs the props that a component reads. Comparing each link of the chain with all others
+/// took minutes. The original has the same problem, so no recorded case can hold this.
+#[test]
+fn react_rules_end_on_a_very_long_member_chain_of_props() {
+    // Arrange
+    let code = format!("function A(props) {{ return <p>{{props{}}}</p>; }}", ".a".repeat(3000));
+    let long_chain = case("react", "button-has-type", "file.jsx", &code);
+    let (done, is_done) = std::sync::mpsc::channel();
+
+    // Act
+    std::thread::Builder::new()
+        .stack_size(LINT_THREAD_STACK_SIZE)
+        .spawn(move || done.send(count_reports(&long_chain)))
+        .unwrap();
+
+    // Assert
+    let reports = is_done.recv_timeout(std::time::Duration::from_secs(60));
+    assert_eq!(reports.expect("the rule never ends"), 0);
+}
+
 /// ESLint's `no-unused-vars` skips a variable that another rule marked as used.
 #[test]
 fn eslint_parity_rule_that_marks_a_variable_silences_no_unused_vars() {
