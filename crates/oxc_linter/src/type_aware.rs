@@ -106,7 +106,7 @@ impl TypeAwareRun {
                         message.move_offset(BYTE_ORDER_MARK.len_utf8() as u32);
                     }
                 }
-                let found = without_disabled(found, directives.get(&path).as_ref());
+                let found = directives.without_disabled(&path, found);
                 let source_type = SourceType::from_path(&path)
                     .ok()
                     .map(|it| if it.is_javascript() { it.with_jsx(true) } else { it });
@@ -193,7 +193,7 @@ impl TypeAwareLinter {
         Ok(output
             .messages
             .into_iter()
-            .flat_map(|(path, messages)| without_disabled(messages, directives.get(&path).as_ref()))
+            .flat_map(|(path, messages)| directives.without_disabled(&path, messages))
             .collect())
     }
 
@@ -291,7 +291,7 @@ impl TypeAwareLinter {
             0,
             ContextSubHostOptions {
                 parser_tokens: parsed.tokens.into_boxed_slice(),
-                respect_eslint_disable_directives: false,
+                applies_disable_comments: false,
                 ..ContextSubHostOptions::default()
             },
         ))
@@ -409,8 +409,8 @@ fn lintable(files: &[Arc<OsStr>]) -> Vec<String> {
 
 /// Removes the messages that a comment such as `eslint-disable-line` turns off.
 ///
-/// Call it with what the regular pass collected, so the comment counts as used.
-///
+/// Call it with what the regular pass collected, and not with a copy. The comment then counts as used, and
+/// nobody reports or deletes it.
 pub fn without_disabled(
     messages: Vec<Message>,
     directives: Option<&DisableDirectives>,

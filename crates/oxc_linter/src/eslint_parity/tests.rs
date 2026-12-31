@@ -9,6 +9,7 @@ use std::{path::Path, sync::Arc};
 use super::{
     LINT_THREAD_STACK_SIZE,
     case::{Case, Outcome, check_recorded_cases, lint, read_config},
+    project_runs::write_project,
 };
 use crate::{
     ConfigStore, FixKind, LintOptions, LintRunner, LintServiceOptions, Linter, rule::RuleMeta,
@@ -225,18 +226,6 @@ fn eslint_parity_suggestion_removes_one_character_for_half_an_emoji() {
     // Assert
     let Outcome::Reports { reports } = outcome else { panic!("{outcome:?}") };
     assert_eq!(reports[0].suggestions[0].fixed, r##"<a rel="#55357;" />;"##);
-}
-
-/// Writes files to a new folder. The settings of the import plugins keep answers per working folder,
-/// so two folders never share one.
-fn write_project(name: &str, files: &[(&str, &str)]) -> std::path::PathBuf {
-    let folder = std::env::temp_dir().join(format!("{name}-{}", std::process::id()));
-    for (path, text) in files {
-        let path = folder.join(path);
-        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-        std::fs::write(path, text).unwrap();
-    }
-    folder
 }
 
 /// Oxlint lints files in several threads, so their order changes from run to run. A file must not
