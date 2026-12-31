@@ -2,5 +2,7 @@
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 1:65-1:66 No default export found in imported module "./named-exports".
+1:15-1:35 Parse errors in imported module './named-trampoline': Declaration or statement expected. (1:0)
 1:8-1:18 No default export found in imported module "./re-export".
 1:8-1:11 No default export found in imported module "./named-exports".
+1:15-1:28 Parse errors in imported module './flowtypes': Declaration or statement expected. (14:0)
