@@ -12,6 +12,7 @@ import * as typescriptParser from "@typescript-eslint/parser";
 import { Linter as Linter10 } from "eslint";
 import { Linter as Linter9 } from "eslint-9";
 import ts from "typescript";
+import { readsAsName } from "./reads-as-name.mjs";
 import { filesFolderOf, fixturesOf, withRealPaths, withRecordedPaths, withoutRealPaths } from "./case-files.mjs";
 import { loadRules } from "./original-rules.mjs";
 import { MOCK_CWD, typedRootOf } from "./runner-case.mjs";
@@ -326,24 +327,7 @@ function hasRepeatedStatement(code, jsx, sourceType = "module") {
  * `await` of the same file as `await`. No module parser accepts that file, so Oxc reads all of
  * it as a script.
  */
-function namesAwaitInModule(code, jsx, sourceType = "module") {
-  if (sourceType !== "module" || !code.includes("await")) return false;
-  // Keys under which `await` is the name of a property or of another module's export
-  const isPropertyName = (node, key) =>
-    (key === "property" || key === "key") ? !node.computed : key === "exported" || key === "imported";
-  const names = (node) => {
-    if (Array.isArray(node)) return node.some(names);
-    if (typeof node?.type !== "string") return false;
-    if (node.type === "Identifier" && node.name === "await") return true;
-    return Object.entries(node).some(([key, child]) => key !== "parent" && !isPropertyName(node, key) && names(child));
-  };
-  try {
-    return names(typescriptParser.parse(code, { sourceType, ecmaFeatures: { jsx }, jsx }));
-  } catch {
-    // The linter reports the parse error itself
-    return false;
-  }
-}
+const namesAwaitInModule = (code, jsx, sourceType = "module") => sourceType === "module" && readsAsName("await", code, { sourceType, ecmaFeatures: { jsx }, jsx });
 
 /**
  * The name that the config gives the plugin.
