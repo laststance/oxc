@@ -11830,6 +11830,7 @@ impl RuleRunner for crate::eslint_parity::rules::typescript::typedef::Typedef {
         AstType::ObjectAssignmentTarget,
         AstType::ObjectPattern,
         AstType::PropertyDefinition,
+        AstType::TSIndexSignature,
         AstType::TSPropertySignature,
         AstType::VariableDeclarator,
     ]));

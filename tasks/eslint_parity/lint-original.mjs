@@ -26,9 +26,6 @@ export const NEEDS_ESLINT_9 = new Set(["eslint-plugin-import", "eslint-plugin-js
 // `no-extraneous-dependencies` of `eslint-plugin-import-x` names the tool that started this script
 delete process.env.npm_config_user_agent;
 
-/** ESLint's own parser, in the version that ESLint uses. */
-const espree = createRequire(createRequire(import.meta.url).resolve("eslint"))("espree");
-
 const TABLE_RESOLVER = join(import.meta.dirname, "table-resolver.cjs");
 
 // `no-unused-modules` of `eslint-plugin-import` lists files with a part of ESLint that 10 removed
@@ -435,9 +432,6 @@ export async function lintWithOriginal(name, testCase) {
   }
   if (typescript && splitsAwaitUsing(testCase.code)) {
     return { fatal: "the TypeScript parser of the original reads one declaration over a line break between await and using" };
-  }
-  if (!typescript && !babel && readsLetAsName(testCase.code, language, jsx)) {
-    return { fatal: "the parser of the original reads let as a name" };
   }
   // A typed test names its project. Its file has to be one that project includes.
   const typedRoot = typedRootOf(testCase);

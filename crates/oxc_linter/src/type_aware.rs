@@ -264,14 +264,12 @@ impl TypeAwareLinter {
                 parse_regular_expression: true,
                 allow_return_outside_function: true,
                 build_module_record: true,
-                recover_from_regular_expression_flags: self.linter.eslint_parity()
-                    && source_type.is_typescript(),
-                ..ParseOptions::default()
+                ..self.linter.parity_parse_options(path, source_type)
             },
             RuntimeParserConfig::new(self.linter.needs_tokens()),
         );
         let accepts = |errors: &[OxcDiagnostic], program: &Program| {
-            self.linter.accepts_errors(source_type, errors, program)
+            self.linter.accepts_errors(path, source_type, errors, program)
         };
         if !parsed.diagnostics.is_empty()
             && (parsed.fatal_error || !accepts(&parsed.diagnostics, &parsed.program))

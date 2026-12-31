@@ -35,7 +35,7 @@ pub(crate) mod utils;
 /// thread really uses.
 pub const LINT_THREAD_STACK_SIZE: usize = 64 << 20;
 
-pub use accepted_errors::is_accepted_by_typescript_eslint;
+pub use accepted_errors::{is_accepted_by_espree, is_accepted_by_typescript_eslint};
 pub use disable_comments::DisableComments;
 pub use file_cache::FileCache;
 pub use source_code::SourceCode;

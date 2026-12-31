@@ -27,7 +27,7 @@ use oxc_span::{GetSpan, Span};
 use oxc_syntax::{identifier::is_identifier_name, scope::ScopeFlags};
 
 use crate::{
-    config::GlobalValue,
+    config::{GlobalValue, OxlintSettings},
     context::LintContext,
     eslint_parity::{
         source_code::is_whitespace,
@@ -644,7 +644,14 @@ const TS_LIB_TYPES: [&str; 148] = [
 ///
 /// @param `path` - Path below `languageOptions`, such as `/ecmaVersion`.
 pub fn language_option<'c>(ctx: &'c LintContext, path: &str) -> Option<&'c serde_json::Value> {
-    ctx.settings().json.as_ref()?.get("languageOptions")?.pointer(path)
+    language_option_of(ctx.settings(), path)
+}
+
+fn language_option_of<'c>(
+    settings: &'c OxlintSettings,
+    path: &str,
+) -> Option<&'c serde_json::Value> {
+    settings.json.as_ref()?.get("languageOptions")?.pointer(path)
 }
 
 /// Whether the config lets a script use `return`, which puts it in a function scope.
@@ -658,7 +665,17 @@ fn has_global_return(ctx: &LintContext) -> bool {
 /// ES3 and ES5 keep their numbers. Without the option, this is the version that ESLint uses by
 /// default.
 pub fn ecma_version(ctx: &LintContext) -> u64 {
-    let version = language_option(ctx, "/ecmaVersion").and_then(serde_json::Value::as_u64);
+    ecma_version_of(ctx.settings())
+}
+
+/// ECMAScript version that ESLint reads a JavaScript file with. Babel always reads the newest one.
+pub fn parsed_ecma_version(settings: &OxlintSettings) -> u64 {
+    let parser = language_option_of(settings, "/parser").and_then(serde_json::Value::as_str);
+    if parser.is_some_and(|name| name.contains("babel")) { 2026 } else { ecma_version_of(settings) }
+}
+
+fn ecma_version_of(settings: &OxlintSettings) -> u64 {
+    let version = language_option_of(settings, "/ecmaVersion").and_then(serde_json::Value::as_u64);
     match version {
         Some(version @ 6..2015) => version + 2009,
         Some(version) => version,

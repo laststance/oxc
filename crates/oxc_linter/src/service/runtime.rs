@@ -1500,16 +1500,14 @@ impl Runtime {
                 parse_regular_expression: true,
                 allow_return_outside_function: true,
                 build_module_record: true,
-                recover_from_regular_expression_flags: self.linter.eslint_parity()
-                    && section_source.source_type.is_typescript(),
-                ..ParseOptions::default()
+                ..self.linter.parity_parse_options(path, section_source.source_type)
             },
             RuntimeParserConfig::new(collect_tokens),
         );
 
         // With `eslintParity`, rules also run on what typescript-eslint can read
         let accepts = |errors: &[OxcDiagnostic], program: &Program| {
-            self.linter.accepts_errors(section_source.source_type, errors, program)
+            self.linter.accepts_errors(path, section_source.source_type, errors, program)
         };
         if !ret.diagnostics.is_empty()
             && (ret.fatal_error || !accepts(&ret.diagnostics, &ret.program))

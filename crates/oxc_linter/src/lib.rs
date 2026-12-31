@@ -40,7 +40,7 @@ use oxc_ast_visit::utf8_to_utf16::Utf8ToUtf16;
 #[cfg(all(target_pointer_width = "64", target_endian = "little"))]
 use oxc_estree_tokens::update_tokens_as_js;
 #[cfg(all(target_pointer_width = "64", target_endian = "little"))]
-use oxc_parser::{Source, Token};
+use oxc_parser::{ParseOptions, Source, Token};
 #[cfg(all(target_pointer_width = "64", target_endian = "little"))]
 use oxc_span::Span;
 
@@ -361,17 +361,41 @@ impl Linter {
         self.config.eslint_parity()
     }
 
+    /// The options of the parser that only `eslintParity` sets. Without it, these are the defaults.
+    pub(crate) fn parity_parse_options(
+        &self,
+        path: &Path,
+        source_type: SourceType,
+    ) -> ParseOptions {
+        let is_typescript = source_type.is_typescript();
+        ParseOptions {
+            recover_like_typescript: self.eslint_parity() && is_typescript,
+            let_is_identifier: self.eslint_parity()
+                && !is_typescript
+                && eslint_parity::parsed_ecma_version(self.config.settings(path)) < 2015,
+            ..ParseOptions::default()
+        }
+    }
+
     /// Whether rules run on a file in spite of these errors. Only `eslintParity` allows that, and
     /// only where ESLint would lint the file too.
     pub(crate) fn accepts_errors(
         &self,
+        path: &Path,
         source_type: SourceType,
         errors: &[OxcDiagnostic],
         program: &Program,
     ) -> bool {
-        self.eslint_parity()
-            && source_type.is_typescript()
-            && eslint_parity::is_accepted_by_typescript_eslint(errors, program)
+        if !self.eslint_parity() {
+            return false;
+        }
+        if source_type.is_typescript() {
+            return eslint_parity::is_accepted_by_typescript_eslint(errors, program);
+        }
+        eslint_parity::is_accepted_by_espree(
+            errors,
+            eslint_parity::parsed_ecma_version(self.config.settings(path)),
+        )
     }
 
     /// Whether a rule of the config reports what its ESLint original reports.

@@ -777,15 +777,20 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             self.error(diagnostics::jsx_type_parameter_in_mts_cts(type_params.params[0].name.span));
         }
 
-        let (this_param, params) = self.parse_formal_parameters(
+        let (this_param, mut params) = self.parse_formal_parameters(
             FunctionKind::Expression,
             FormalParameterKind::ArrowFormalParameters,
         );
 
         if let Some(this_param) = this_param {
             // const x = (this: number) => {};
-            self.error(diagnostics::ts_arrow_function_this_parameter(this_param.span));
-            self.unassign_comments(this_param.span);
+            let error = diagnostics::ts_arrow_function_this_parameter(this_param.span);
+            if self.options.recover_like_typescript {
+                self.recover_first_this_parameter(this_param, &mut params, error);
+            } else {
+                self.error(error);
+                self.unassign_comments(this_param.span);
+            }
         }
 
         let return_type = if self.is_ts { self.parse_ts_return_type_annotation() } else { None };
