@@ -873,6 +873,15 @@ fn marked_variables<'a>(
         }
     }
     mark_ambient(manager, ctx, &mut marked);
+    // `react/jsx-uses-react` and its kind
+    let is_marked = |variable: &Variable| ctx.is_marked_as_used(variable, u32::MAX);
+    marked.extend(
+        manager
+            .variables
+            .iter_enumerated()
+            .filter(|(_, variable)| is_marked(variable))
+            .map(|(index, _)| index),
+    );
     marked
 }
 

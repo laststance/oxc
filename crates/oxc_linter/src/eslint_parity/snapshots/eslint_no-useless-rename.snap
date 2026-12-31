@@ -1,0 +1,134 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:22-1:34 Export foo unnecessarily renamed.
+1:3-1:15 Destructuring assignment foo unnecessarily renamed.
+1:17-1:31 Destructuring assignment bar unnecessarily renamed.
+1:33-1:41 Destructuring assignment baz unnecessarily renamed.
+1:12-1:20 Destructuring assignment bar unnecessarily renamed.
+1:3-1:19 Destructuring assignment foo unnecessarily renamed.
+1:9-1:20 Import a unnecessarily renamed.
+1:9-1:19 Import foo unnecessarily renamed.
+1:3-1:11 Destructuring assignment foo unnecessarily renamed.
+1:34-1:44 Export foo unnecessarily renamed.
+1:46-1:56 Export bar unnecessarily renamed.
+1:9-1:25 Import a unnecessarily renamed.
+1:22-1:32 Export foo unnecessarily renamed.
+1:3-1:17 Destructuring assignment foo unnecessarily renamed.
+1:3-1:20 Destructuring assignment foo unnecessarily renamed.
+1:9-1:17 Destructuring assignment foo unnecessarily renamed.
+1:3-1:11 Destructuring assignment foo unnecessarily renamed.
+1:18-1:32 Export foo unnecessarily renamed.
+1:9-1:19 Export foo unnecessarily renamed.
+1:6-1:15 Destructuring assignment a unnecessarily renamed.
+1:3-1:16 Destructuring assignment foo unnecessarily renamed.
+1:31-1:41 Export foo unnecessarily renamed.
+1:12-1:24 Destructuring assignment bar unnecessarily renamed.
+1:26-1:40 Destructuring assignment baz unnecessarily renamed.
+1:9-1:23 Import foo unnecessarily renamed.
+1:8-1:16 Destructuring assignment foo unnecessarily renamed.
+1:18-1:26 Destructuring assignment bar unnecessarily renamed.
+1:3-2:4 Destructuring assignment foo unnecessarily renamed.
+1:6-1:23 Destructuring assignment foo unnecessarily renamed.
+1:9-1:22 Import foo unnecessarily renamed.
+1:47-1:57 Export baz unnecessarily renamed.
+1:14-1:24 Import foo unnecessarily renamed.
+1:21-1:31 Import baz unnecessarily renamed.
+1:3-1:20 Destructuring assignment foo unnecessarily renamed.
+1:14-1:24 Destructuring assignment bar unnecessarily renamed.
+1:27-1:37 Destructuring assignment baz unnecessarily renamed.
+1:12-1:20 Destructuring assignment bar unnecessarily renamed.
+1:23-1:31 Destructuring assignment baz unnecessarily renamed.
+1:16-1:24 Destructuring assignment baz unnecessarily renamed.
+1:16-1:28 Destructuring assignment foo unnecessarily renamed.
+1:22-1:32 Import foo unnecessarily renamed.
+1:14-1:24 Export foo unnecessarily renamed.
+1:9-1:23 Export foo unnecessarily renamed.
+1:3-1:16 Destructuring assignment foo unnecessarily renamed.
+1:47-1:57 Export baz unnecessarily renamed.
+1:18-2:5 Export foo unnecessarily renamed.
+1:6-1:18 Destructuring assignment foo unnecessarily renamed.
+1:20-1:34 Destructuring assignment bar unnecessarily renamed.
+1:36-1:44 Destructuring assignment baz unnecessarily renamed.
+1:9-1:21 Export foo unnecessarily renamed.
+1:3-2:3 Destructuring assignment foo unnecessarily renamed.
+1:6-1:14 Destructuring assignment foo unnecessarily renamed.
+1:18-1:28 Destructuring assignment baz unnecessarily renamed.
+1:16-1:24 Destructuring assignment foo unnecessarily renamed.
+1:6-1:14 Destructuring assignment foo unnecessarily renamed.
+1:9-1:19 Import foo unnecessarily renamed.
+1:21-1:31 Import bar unnecessarily renamed.
+1:8-1:16 Destructuring assignment foo unnecessarily renamed.
+1:9-1:21 Import type unnecessarily renamed.
+1:3-1:11 Destructuring assignment foo unnecessarily renamed.
+1:13-1:21 Destructuring assignment bar unnecessarily renamed.
+1:3-1:11 Destructuring assignment foo unnecessarily renamed.
+1:13-1:21 Destructuring assignment baz unnecessarily renamed.
+1:6-1:16 Destructuring assignment foo unnecessarily renamed.
+1:9-1:25 Export a unnecessarily renamed.
+1:18-1:31 Export foo unnecessarily renamed.
+1:9-1:17 Export  unnecessarily renamed.
+1:3-1:15 Destructuring assignment foo unnecessarily renamed.
+1:6-1:14 Destructuring assignment foo unnecessarily renamed.
+1:16-1:24 Destructuring assignment bar unnecessarily renamed.
+1:6-1:20 Destructuring assignment foo unnecessarily renamed.
+1:9-1:19 Import foo unnecessarily renamed.
+1:9-1:20 Export a unnecessarily renamed.
+1:3-1:30 Destructuring assignment foo unnecessarily renamed.
+1:9-1:19 Import foo unnecessarily renamed.
+1:9-1:19 Import foo unnecessarily renamed.
+1:9-1:19 Export foo unnecessarily renamed.
+1:21-1:31 Export bar unnecessarily renamed.
+1:14-1:24 Destructuring assignment bar unnecessarily renamed.
+1:3-1:21 Destructuring assignment foo unnecessarily renamed.
+1:12-1:25 Destructuring assignment bar unnecessarily renamed.
+1:9-1:25 Export  👍  unnecessarily renamed.
+1:6-1:15 Destructuring assignment a unnecessarily renamed.
+1:16-1:24 Destructuring assignment foo unnecessarily renamed.
+1:26-1:34 Destructuring assignment bar unnecessarily renamed.
+1:3-1:28 Destructuring assignment foo unnecessarily renamed.
+1:25-1:41 Export a unnecessarily renamed.
+1:9-2:7 Import foo unnecessarily renamed.
+1:3-1:11 Destructuring assignment foo unnecessarily renamed.
+1:18-1:28 Export foo unnecessarily renamed.
+1:21-1:29 Destructuring assignment bar unnecessarily renamed.
+1:20-1:31 Export a unnecessarily renamed.
+1:9-1:20 Import a unnecessarily renamed.
+1:9-1:24 Export foo unnecessarily renamed.
+1:3-1:17 Destructuring assignment foo unnecessarily renamed.
+1:16-1:28 Destructuring assignment foo unnecessarily renamed.
+1:30-1:44 Destructuring assignment bar unnecessarily renamed.
+1:46-1:54 Destructuring assignment baz unnecessarily renamed.
+1:3-1:13 Destructuring assignment foo unnecessarily renamed.
+1:6-1:20 Destructuring assignment a unnecessarily renamed.
+1:16-1:24 Destructuring assignment foo unnecessarily renamed.
+1:22-1:35 Destructuring assignment bar unnecessarily renamed.
+1:35-1:45 Export foo unnecessarily renamed.
+1:25-1:36 Export a unnecessarily renamed.
+1:3-1:29 Destructuring assignment foo unnecessarily renamed.
+1:23-1:33 Export foo unnecessarily renamed.
+1:9-1:20 Export a unnecessarily renamed.
+1:18-1:32 Export foo unnecessarily renamed.
+1:22-1:34 Destructuring assignment bar unnecessarily renamed.
+1:36-1:50 Destructuring assignment baz unnecessarily renamed.
+1:9-1:22 Destructuring assignment bar unnecessarily renamed.
+1:16-1:24 Destructuring assignment foo unnecessarily renamed.
+1:9-1:24 Import foo unnecessarily renamed.
+1:9-1:23 Import foo unnecessarily renamed.
+1:6-1:16 Destructuring assignment foo unnecessarily renamed.
+1:18-1:28 Destructuring assignment bar unnecessarily renamed.
+1:3-1:21 Destructuring assignment foo unnecessarily renamed.
+1:3-1:17 Destructuring assignment foo unnecessarily renamed.
+1:9-1:21 Destructuring assignment bar unnecessarily renamed.
+1:23-1:37 Destructuring assignment baz unnecessarily renamed.
+1:40-1:50 Export bar unnecessarily renamed.
+1:23-1:33 Export foo unnecessarily renamed.
+1:26-1:36 Import bar unnecessarily renamed.
+1:9-1:21 Export foo unnecessarily renamed.
+1:3-2:2 Destructuring assignment foo unnecessarily renamed.
+1:26-1:34 Destructuring assignment baz unnecessarily renamed.
+1:8-1:16 Destructuring assignment foo unnecessarily renamed.
+1:6-1:16 Destructuring assignment foo unnecessarily renamed.
+1:3-2:5 Destructuring assignment foo unnecessarily renamed.
+1:9-1:21 Import foo unnecessarily renamed.
+1:9-1:19 Export foo unnecessarily renamed.

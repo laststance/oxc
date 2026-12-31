@@ -1,0 +1,20 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:54-1:60 Unsafe usage of BreakStatement.
+1:75-1:106 Unsafe usage of ReturnStatement.
+1:75-1:113 Unsafe usage of ReturnStatement.
+1:86-1:94 Unsafe usage of ReturnStatement.
+1:104-1:112 Unsafe usage of ReturnStatement.
+1:68-1:74 Unsafe usage of BreakStatement.
+1:75-1:83 Unsafe usage of ReturnStatement.
+1:59-1:71 Unsafe usage of BreakStatement.
+1:54-1:63 Unsafe usage of ContinueStatement.
+7:2-7:10 Unsafe usage of BreakStatement.
+1:70-1:81 Unsafe usage of ContinueStatement.
+1:84-1:92 Unsafe usage of BreakStatement.
+1:74-1:81 Unsafe usage of ReturnStatement.
+1:84-1:93 Unsafe usage of ContinueStatement.
+7:2-7:11 Unsafe usage of ReturnStatement.
+1:98-1:106 Unsafe usage of BreakStatement.
+1:75-1:92 Unsafe usage of ThrowStatement.

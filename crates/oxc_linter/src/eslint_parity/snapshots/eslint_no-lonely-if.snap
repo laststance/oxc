@@ -1,0 +1,17 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:20-1:35 Unexpected if as the only statement in an else block.
+4:3-4:15 Unexpected if as the only statement in an else block.
+4:3-6:4 Unexpected if as the only statement in an else block.
+4:3-6:4 Unexpected if as the only statement in an else block.
+1:20-1:35 Unexpected if as the only statement in an else block.
+4:3-10:4 Unexpected if as the only statement in an else block.
+4:3-6:4 Unexpected if as the only statement in an else block.
+4:39-6:4 Unexpected if as the only statement in an else block.
+3:3-3:17 Unexpected if as the only statement in an else block.
+3:3-3:18 Unexpected if as the only statement in an else block.
+4:3-6:4 Unexpected if as the only statement in an else block.
+1:20-1:34 Unexpected if as the only statement in an else block.
+1:19-1:29 Unexpected if as the only statement in an else block.
+3:3-3:17 Unexpected if as the only statement in an else block.

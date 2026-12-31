@@ -1,0 +1,37 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:21 Capture group '(bc)' should be converted to a named or non-capturing group.
+1:1-1:39 Capture group '(a)' should be converted to a named or non-capturing group.
+1:1-1:31 Capture group '(a)' should be converted to a named or non-capturing group.
+1:1-1:21 Capture group '(b)' should be converted to a named or non-capturing group.
+3:17-3:52 Capture group '([0-9]{4})' should be converted to a named or non-capturing group.
+1:1-1:17 Capture group '(a)' should be converted to a named or non-capturing group.
+1:1-1:24 Capture group '(ab)' should be converted to a named or non-capturing group.
+1:1-1:25 Capture group '(b)' should be converted to a named or non-capturing group.
+1:1-2:6 Capture group '(b
+c)' should be converted to a named or non-capturing group.
+1:1-1:25 Capture group '([0-9]{4})' should be converted to a named or non-capturing group.
+1:1-1:30 Capture group '([[A--B]])' should be converted to a named or non-capturing group.
+1:1-1:29 Capture group '(\w{5})' should be converted to a named or non-capturing group.
+1:1-1:25 Capture group '(5)' should be converted to a named or non-capturing group.
+1:1-1:23 Capture group '(a)' should be converted to a named or non-capturing group.
+1:1-1:32 Capture group '([0-9]{4})' should be converted to a named or non-capturing group.
+1:1-1:27 Capture group '(a)' should be converted to a named or non-capturing group.
+1:1-1:17 Capture group '(a)' should be converted to a named or non-capturing group.
+1:1-1:36 Capture group '(b)' should be converted to a named or non-capturing group.
+1:1-1:35 Capture group '(b)' should be converted to a named or non-capturing group.
+1:1-1:21 Capture group '([0-9]{4})' should be converted to a named or non-capturing group.
+1:1-1:36 Capture group '([0-9]{4})' should be converted to a named or non-capturing group.
+1:1-1:34 Capture group '(a)' should be converted to a named or non-capturing group.
+1:1-1:34 Capture group '(b)' should be converted to a named or non-capturing group.
+1:1-1:17 Capture group '([0-9]{4})' should be converted to a named or non-capturing group.
+1:1-1:17 Capture group '(5)' should be converted to a named or non-capturing group.
+1:1-1:21 Capture group '([0-9]{4})' should be converted to a named or non-capturing group.
+1:1-1:21 Capture group '(\w{5})' should be converted to a named or non-capturing group.
+1:1-2:3 Capture group '(a)' should be converted to a named or non-capturing group.
+1:1-1:16 Capture group '(a)' should be converted to a named or non-capturing group.
+1:1-1:16 Capture group '(b)' should be converted to a named or non-capturing group.
+1:1-1:21 Capture group '(ab)' should be converted to a named or non-capturing group.
+1:1-1:27 Capture group '(bc)' should be converted to a named or non-capturing group.
+1:1-1:13 Capture group '([0-9]{4})' should be converted to a named or non-capturing group.

@@ -9,9 +9,11 @@ use serde::Deserialize;
 use oxc_ast::{
     AstKind,
     ast::{
-        Argument, BindingPattern, Class, ClassBody, ClassElement, Expression, ExpressionStatement,
-        MethodDefinition, MethodDefinitionKind, MethodDefinitionType, PropertyDefinitionType,
-        Statement, TSAccessibility, VariableDeclarationKind,
+        Argument, BindingPattern, Class, ClassBody, ClassElement, ExportAllDeclaration,
+        ExportFromDeclaration, Expression, ExpressionStatement, ImportDeclaration,
+        ImportDeclarationSpecifier, ImportOrExportKind, MethodDefinition, MethodDefinitionKind,
+        MethodDefinitionType, PropertyDefinitionType, Statement, StringLiteral, TSAccessibility,
+        VariableDeclarationKind,
     },
 };
 use oxc_diagnostics::OxcDiagnostic;
@@ -31,11 +33,11 @@ use crate::{
             ast_utils::get_static_property_name,
             automatic_semicolons::needs_preceding_semicolon,
             ecma_regex::EcmaRegex,
-            estree_nodes,
+            estree_nodes::{self, is_static_block_directive},
             node_ignore::NodeIgnore,
             scope_manager::{
                 DefinitionKind, Identifier, Reference, ReferenceIndex, ScopeIndex, ScopeKind,
-                ScopeManager, Variable, global_directive,
+                ScopeManager, Variable, VariableIndex, global_directive,
             },
         },
     },
@@ -269,16 +271,22 @@ impl UnusedExpressionOptions {
     ) {
         if !self.is_disallowed(expression)
             || (self.ignore_directives && is_in_directive_prologue(node, ctx))
+            || is_static_block_directive(node.id(), ctx)
         {
             return;
         }
-        ctx.diagnostic(
-            OxcDiagnostic::warn(
-                "Expected an assignment or function call and instead saw an expression.",
-            )
-            .with_label(statement.span),
-        );
+        report_unused_expression(statement.span, ctx);
     }
+}
+
+/// The report of both versions of `no-unused-expressions`.
+pub fn report_unused_expression(statement: Span, ctx: &LintContext) {
+    ctx.diagnostic(
+        OxcDiagnostic::warn(
+            "Expected an assignment or function call and instead saw an expression.",
+        )
+        .with_label(statement),
+    );
 }
 
 /// Whether only string statements stand in front of this one in a file or a function body, and it
@@ -849,6 +857,68 @@ pub struct ModuleUse {
     pub is_type_only: bool,
 }
 
+/// The module of a declaration, without spaces around it.
+pub fn trimmed_module(source: &StringLiteral) -> String {
+    source.value.display().to_string().trim_matches(is_whitespace).to_string()
+}
+
+impl ModuleUse {
+    pub fn of_import(import: &ImportDeclaration) -> Self {
+        let names: Vec<ImportedName> = import
+            .specifiers
+            .iter()
+            .flatten()
+            .map(|specifier| {
+                let (name, is_type_only) = match specifier {
+                    ImportDeclarationSpecifier::ImportDefaultSpecifier(_) => {
+                        ("default".to_string(), false)
+                    }
+                    ImportDeclarationSpecifier::ImportNamespaceSpecifier(_) => {
+                        ("*".to_string(), false)
+                    }
+                    ImportDeclarationSpecifier::ImportSpecifier(it) => {
+                        (it.imported.name().to_string(), it.import_kind == ImportOrExportKind::Type)
+                    }
+                };
+                ImportedName { name, span: specifier.span(), is_type_only }
+            })
+            .collect();
+        let is_type_only = import.import_kind == ImportOrExportKind::Type || are_all_types(&names);
+        Self { module: trimmed_module(&import.source), span: import.span, names, is_type_only }
+    }
+
+    /// `export { a } from "b"`.
+    pub fn of_export(export: &ExportFromDeclaration) -> Self {
+        let names: Vec<ImportedName> = export
+            .specifiers
+            .iter()
+            .map(|specifier| ImportedName {
+                name: specifier.local.name().to_string(),
+                span: specifier.span,
+                is_type_only: specifier.export_kind == ImportOrExportKind::Type,
+            })
+            .collect();
+        let is_type_only = export.export_kind == ImportOrExportKind::Type || are_all_types(&names);
+        Self { module: trimmed_module(&export.source), span: export.span, names, is_type_only }
+    }
+
+    /// `export * from "a"`.
+    pub fn of_export_all(export: &ExportAllDeclaration, ctx: &LintContext) -> Option<Self> {
+        // The original takes the second token for the `*`, also in `export type *`
+        let star = ctx.source_code().tokens_in(export.span).get(1)?.span();
+        Some(Self {
+            module: trimmed_module(&export.source),
+            span: export.span,
+            names: vec![ImportedName { name: "*".to_string(), span: star, is_type_only: false }],
+            is_type_only: export.export_kind == ImportOrExportKind::Type,
+        })
+    }
+}
+
+fn are_all_types(names: &[ImportedName]) -> bool {
+    !names.is_empty() && names.iter().all(|name| name.is_type_only)
+}
+
 impl RestrictedImports {
     /// @param `options` - The rule's options from the config.
     ///
@@ -1115,6 +1185,14 @@ enum Declared {
     Syntax,
 }
 
+/// What sets one version of `no-redeclare` apart from the other.
+#[derive(Debug, Clone, Copy)]
+pub struct RedeclareOptions {
+    pub builtin_globals: bool,
+    /// The core rule looks into `static` blocks, and counts comments after the code.
+    pub is_core_rule: bool,
+}
+
 /// `no-redeclare`: reports every declaration of a name after the first one in a scope.
 ///
 /// Both versions of the rule call it once per file.
@@ -1122,7 +1200,7 @@ enum Declared {
 /// @param `syntax` - Which of the declarations in the code count. The TypeScript rule drops the
 /// ones that TypeScript merges.
 pub fn check_redeclarations<'a>(
-    builtin_globals: bool,
+    options: RedeclareOptions,
     ctx: &LintContext<'a>,
     syntax: impl Fn(&[Identifier<'a>]) -> Vec<Identifier<'a>>,
 ) {
@@ -1137,6 +1215,7 @@ pub fn check_redeclarations<'a>(
             | AstKind::ForOfStatement(_)
             | AstKind::ForStatement(_)
             | AstKind::SwitchStatement(_) => true,
+            AstKind::StaticBlock(_) => options.is_core_rule,
             AstKind::Function(function) => function.body.is_some(),
             _ => false,
         };
@@ -1157,7 +1236,9 @@ pub fn check_redeclarations<'a>(
             let mut declarations: Vec<(Declared, Span)> = vec![];
             if is_global {
                 let comment = comments.get(name);
-                if builtin_globals && is_builtin(name, comment.map(|(value, _)| *value), ctx) {
+                if options.builtin_globals
+                    && is_builtin(name, comment.map(|(value, _)| *value), ctx)
+                {
                     declarations.push((Declared::Builtin, Span::default()));
                 }
                 if let Some((value, spans)) = comment
@@ -1175,6 +1256,9 @@ pub fn check_redeclarations<'a>(
                     .into_iter()
                     .map(|identifier| (Declared::Syntax, identifier.span)),
             );
+            if options.is_core_rule {
+                declarations.sort_by_key(|(kind, _)| *kind == Declared::Comment);
+            }
             let Some(((first, _), extra)) = declarations.split_first() else { continue };
             for (kind, span) in extra {
                 let what = if kind == first {
@@ -1244,11 +1328,14 @@ pub fn name_in_comment(comment: Span, name: &str, ctx: &LintContext) -> Span {
 ///
 /// `no-use-before-define` calls it, in both versions.
 pub fn is_in_initializer(variable: &Variable, reference: &Reference, ctx: &LintContext) -> bool {
-    if variable.scope != reference.from {
-        return false;
-    }
+    variable.scope == reference.from
+        && is_in_first_value(variable, reference.identifier.span.end, ctx)
+}
+
+/// Whether a position lies in what gives the variable its first value: its initializer, its default
+/// value, or the right side of `for (const a of b)`.
+pub fn is_in_first_value(variable: &Variable, end: u32, ctx: &LintContext) -> bool {
     let Some(first) = variable.identifiers.first() else { return false };
-    let end = reference.identifier.span.end;
     let holds = |span: Span| span.start <= end && end <= span.end;
     for node in ctx.nodes().ancestors(first.node) {
         match node.kind() {
@@ -1346,13 +1433,66 @@ fn first_value_of(identifier: NodeId, ctx: &LintContext) -> Option<Span> {
     value.map(|value| value.without_parentheses().span())
 }
 
+/// What a name means outside of the scope that declares it again.
+pub struct OuterVariable {
+    /// `None` for a global that only the config or `lib.d.ts` declares.
+    pub variable: Option<VariableIndex>,
+    pub is_value: bool,
+    pub is_eslint_global: bool,
+}
+
+/// `isValueVariable` of the TypeScript scope manager, for a variable from code.
+pub fn is_value_variable(variable: &Variable) -> bool {
+    variable.defs.is_empty() || variable.defs.iter().any(|def| def.kind != DefinitionKind::Type)
+}
+
+/// `findVariable` from a scope outwards, also for globals that the file never mentions.
+pub fn find_outer_variable<'a>(
+    scope: ScopeIndex,
+    name: &str,
+    manager: &ScopeManager<'a>,
+    ctx: &LintContext<'a>,
+) -> Option<OuterVariable> {
+    let variable = manager.variable_by_name(scope, name);
+    let is_global =
+        variable.is_none_or(|variable| manager.variables[variable].scope == ScopeManager::GLOBAL);
+    let is_typescript = ctx.source_type().is_typescript();
+    let lib = (is_global && is_typescript).then(|| ScopeManager::lib_global(name)).flatten();
+    let is_configured = is_global && manager.configured_global(name, ctx).is_some();
+    if variable.is_none() && lib.is_none() && !is_configured {
+        return None;
+    }
+    // A variable from `lib.d.ts` keeps what that says, whatever the code adds to it
+    let is_value = match lib {
+        Some((is_value, _)) => is_value,
+        None => variable.is_none_or(|variable| is_value_variable(&manager.variables[variable])),
+    };
+    Some(OuterVariable { variable, is_value, is_eslint_global: lib.is_some() || is_configured })
+}
+
+/// Whether the function of a parameter is only a type.
+pub fn is_signature(function: NodeId, ctx: &LintContext) -> bool {
+    match ctx.nodes().kind(function) {
+        AstKind::TSCallSignatureDeclaration(_)
+        | AstKind::TSFunctionType(_)
+        | AstKind::TSMethodSignature(_)
+        | AstKind::TSConstructSignatureDeclaration(_)
+        | AstKind::TSConstructorType(_) => true,
+        AstKind::Function(function) => function.body.is_none(),
+        _ => false,
+    }
+}
+
 /// Whether the inner variable belongs to a callback that runs while the outer variable gets its
 /// first value, as in `const a = find((a) => a)`.
 ///
 /// `no-shadow` calls it for `ignoreOnInitialization`, in both versions.
+///
+/// @param `counts_new` - Whether a callback of `new` counts too, which only the core rule does.
 pub fn is_init_pattern_node(
     variable: &Variable,
     outer: &Variable,
+    counts_new: bool,
     manager: &ScopeManager,
     ctx: &LintContext,
 ) -> bool {
@@ -1377,6 +1517,7 @@ pub fn is_init_pattern_node(
     }
     let call = ctx.nodes().ancestors(scope.block).find_map(|node| match node.kind() {
         AstKind::CallExpression(call) => Some(call.span),
+        AstKind::NewExpression(new) if counts_new => Some(new.span),
         _ => None,
     });
     let Some(call) = call else { return false };

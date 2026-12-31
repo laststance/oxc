@@ -13,7 +13,7 @@ use oxc_semantic::{AstNode, NodeId};
 use oxc_span::{GetSpan, Span};
 use oxc_syntax::{
     number::ToJsString,
-    operator::{BinaryOperator, LogicalOperator},
+    operator::{AssignmentOperator, BinaryOperator, LogicalOperator},
 };
 
 use crate::{
@@ -821,5 +821,47 @@ pub fn precedence_of(kind: AstKind) -> i8 {
         | AstKind::TSExportAssignment(_)
         | AstKind::Decorator(_) => -1,
         _ => 20,
+    }
+}
+
+/// Whether an expression can give an `Error` object, `astUtils.couldBeError`.
+///
+/// Rules about `throw` and rejected promises call it, to report values that never are one.
+pub fn could_be_error(expression: &Expression) -> bool {
+    match expression.without_parentheses() {
+        Expression::Identifier(_)
+        | Expression::CallExpression(_)
+        | Expression::NewExpression(_)
+        | Expression::StaticMemberExpression(_)
+        | Expression::ComputedMemberExpression(_)
+        | Expression::PrivateFieldExpression(_)
+        | Expression::TaggedTemplateExpression(_)
+        | Expression::YieldExpression(_)
+        | Expression::AwaitExpression(_)
+        | Expression::ChainExpression(_) => true,
+        Expression::AssignmentExpression(assignment) => match assignment.operator {
+            AssignmentOperator::Assign | AssignmentOperator::LogicalAnd => {
+                could_be_error(&assignment.right)
+            }
+            AssignmentOperator::LogicalOr | AssignmentOperator::LogicalNullish => {
+                matches!(assignment.left, AssignmentTarget::AssignmentTargetIdentifier(_))
+                    || assignment.left.is_member_expression()
+                    || could_be_error(&assignment.right)
+            }
+            // All others give a number or a string
+            _ => false,
+        },
+        Expression::SequenceExpression(sequence) => {
+            sequence.expressions.last().is_some_and(could_be_error)
+        }
+        // A falsy left side is no error
+        Expression::LogicalExpression(logical) => {
+            (logical.operator != LogicalOperator::And && could_be_error(&logical.left))
+                || could_be_error(&logical.right)
+        }
+        Expression::ConditionalExpression(conditional) => {
+            could_be_error(&conditional.consequent) || could_be_error(&conditional.alternate)
+        }
+        _ => false,
     }
 }

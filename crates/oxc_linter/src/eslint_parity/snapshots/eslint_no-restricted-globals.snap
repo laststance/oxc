@@ -1,0 +1,104 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:4 Unexpected use of 'foo'.
+1:1-1:6 Unexpected use of 'event'.
+1:70-1:75 Unexpected use of 'event'.
+1:10-1:13 Unexpected use of 'foo'.
+1:68-1:73 Unexpected use of 'event'.
+1:6-1:11 Unexpected use of 'foo'.
+1:1-1:6 Unexpected use of 'event'.
+1:1-1:4 Unexpected use of 'foo'.
+1:1-1:4 Unexpected use of 'foo'.
+1:17-1:20 Unexpected use of 'foo'.
+1:1-1:4 Unexpected use of 'foo'. Use bar instead.
+1:1-1:4 Unexpected use of 'foo'.
+1:66-1:71 Unexpected use of 'event'.
+1:17-1:20 Unexpected use of 'foo'.
+1:23-1:26 Unexpected use of 'foo'.
+1:1-1:4 Unexpected use of 'foo'. Use bar instead.
+1:1-1:6 Unexpected use of 'event'. Use local event parameter.
+1:1-1:4 Unexpected use of 'foo'.
+1:1-1:4 Unexpected use of 'foo'.
+1:15-1:18 Unexpected use of 'foo'.
+1:12-1:15 Unexpected use of 'foo'.
+1:23-1:26 Unexpected use of 'foo'.
+1:1-1:6 Unexpected use of 'event'.
+1:23-1:26 Unexpected use of 'foo'.
+1:1-1:4 Unexpected use of 'foo'. Use bar instead.
+1:6-1:9 Unexpected use of 'foo'.
+1:1-1:4 Unexpected use of 'foo'. Use bar instead.
+1:11-1:14 Unexpected use of 'foo'.
+1:17-1:20 Unexpected use of 'foo'.
+1:1-1:4 Unexpected use of 'foo'. Use bar instead.
+1:25-1:32 Unexpected use of 'Promise'.
+1:1-1:4 Unexpected use of 'foo'.
+1:1-1:4 Unexpected use of 'foo'. Use bar instead.
+1:1-1:4 Unexpected use of 'foo'.
+1:1-1:4 Unexpected use of 'foo'. Use bar instead.
+1:64-1:69 Unexpected use of 'event'.
+1:1-1:6 Unexpected use of 'event'.
+1:1-1:4 Unexpected use of 'foo'.
+1:1-1:6 Unexpected use of 'event'. Use local event parameter.
+1:10-1:15 Unexpected use of 'foo'.
+1:17-1:20 Unexpected use of 'foo'.
+1:23-1:26 Unexpected use of 'foo'.
+1:19-1:22 Unexpected use of 'foo'.
+1:1-1:4 Unexpected use of 'foo'.
+1:23-1:26 Unexpected use of 'foo'. Use bar instead.
+1:1-1:6 Unexpected use of 'event'. Use local event parameter.
+1:15-1:19 Unexpected use of 'self'.
+1:1-1:4 Unexpected use of 'foo'.
+1:1-1:4 Unexpected use of 'foo'.
+1:1-1:4 Unexpected use of 'foo'.
+1:1-1:4 Unexpected use of 'foo'.
+1:17-1:20 Unexpected use of 'foo'.
+1:1-1:4 Unexpected use of 'foo'.
+1:17-1:20 Unexpected use of 'foo'.
+1:17-1:20 Unexpected use of 'foo'.
+1:17-1:20 Unexpected use of 'foo'.
+1:1-1:4 Unexpected use of 'foo'.
+1:9-1:12 Unexpected use of 'foo'.
+1:17-1:20 Unexpected use of 'foo'. Use bar instead.
+1:1-1:4 Unexpected use of 'foo'.
+1:1-1:6 Unexpected use of 'event'.
+1:20-1:34 Unexpected use of 'hasOwnProperty'.
+1:12-1:17 Unexpected use of 'foo'.
+1:1-1:4 Unexpected use of 'foo'.
+1:15-1:18 Unexpected use of 'foo'.
+1:10-1:13 Unexpected use of 'foo'.
+1:31-1:34 Unexpected use of 'bar'.
+1:1-1:4 Unexpected use of 'foo'. Use bar instead.
+1:1-1:4 Unexpected use of 'foo'.
+1:1-1:4 Unexpected use of 'foo'. Use bar instead.
+1:8-1:13 Unexpected use of 'foo'.
+1:1-1:6 Unexpected use of 'event'.
+1:1-1:4 Unexpected use of 'foo'.
+1:8-1:11 Unexpected use of 'foo'.
+1:24-1:27 Unexpected use of 'foo'.
+1:1-1:4 Unexpected use of 'foo'.
+1:17-1:20 Unexpected use of 'foo'. Use bar instead.
+1:1-1:4 Unexpected use of 'foo'.
+1:1-1:4 Unexpected use of 'foo'.
+1:1-1:4 Unexpected use of 'foo'.
+1:17-1:20 Unexpected use of 'foo'. Use bar instead.
+1:8-1:11 Unexpected use of 'foo'.
+1:23-1:26 Unexpected use of 'foo'.
+1:18-1:32 Unexpected use of 'hasOwnProperty'.
+1:23-1:26 Unexpected use of 'foo'. Use bar instead.
+1:1-1:4 Unexpected use of 'foo'.
+1:68-1:71 Unexpected use of 'foo'.
+1:17-1:20 Unexpected use of 'foo'. Use bar instead.
+1:17-1:20 Unexpected use of 'foo'.
+1:1-1:4 Unexpected use of 'foo'.
+1:1-1:4 Unexpected use of 'foo'.
+1:1-1:4 Unexpected use of 'foo'. Use bar instead.
+1:1-1:4 Unexpected use of 'foo'. Use bar instead.
+1:7-1:10 Unexpected use of 'foo'.
+1:18-1:32 Unexpected use of 'hasOwnProperty'.
+1:1-1:4 Unexpected use of 'foo'.
+1:13-1:16 Unexpected use of 'foo'.
+1:1-1:4 Unexpected use of 'foo'.
+1:6-1:9 Unexpected use of 'bar'. No bar.
+1:53-1:58 Unexpected use of 'bar'. No bar.
+1:1-1:4 Unexpected use of 'foo'. Use bar instead.

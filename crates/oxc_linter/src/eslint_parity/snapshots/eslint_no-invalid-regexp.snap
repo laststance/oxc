@@ -1,0 +1,51 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:22 Invalid flags supplied to RegExp constructor 'a'.
+1:1-1:22 Duplicate flags ('u') supplied to RegExp constructor.
+1:1-1:17 Invalid regular expression: /\/: \ at end of pattern.
+1:1-1:17 Invalid flags supplied to RegExp constructor 'a'.
+1:19-1:36 Invalid flags supplied to RegExp constructor 'aa'.
+1:38-1:54 Invalid flags supplied to RegExp constructor 'z'.
+1:56-1:81 Regex 'u' and 'v' flags cannot be used together.
+1:83-1:100 Duplicate flags ('g') supplied to RegExp constructor.
+1:1-1:22 Invalid flags supplied to RegExp constructor 'a'.
+1:1-1:24 Invalid regular expression: /(?ii:foo)/: Duplicated flag 'i'.
+1:1-1:17 Invalid flags supplied to RegExp constructor 'A'.
+1:1-1:17 Invalid flags supplied to RegExp constructor 'a'.
+1:1-1:24 Invalid regular expression: /(?-u:foo)/: Invalid group.
+1:1-1:23 Invalid regular expression: /\a/u: Invalid escape.
+1:1-1:23 Invalid regular expression: /\a/u: Invalid escape.
+1:1-1:21 Invalid flags supplied to RegExp constructor 'a'.
+1:1-1:26 Invalid flags supplied to RegExp constructor 'z'.
+1:1-1:25 Invalid regular expression: /(?-ii:foo)/: Duplicated flag 'i'.
+1:19-1:36 Duplicate flags ('a') supplied to RegExp constructor.
+1:38-1:56 Invalid flags supplied to RegExp constructor 'b'.
+1:58-1:76 Duplicate flags ('g') supplied to RegExp constructor.
+1:98-1:115 Invalid regular expression: /\/: \ at end of pattern.
+1:1-1:29 Invalid regular expression: /(?<k>a)(?<k>b)/: Duplicate capture group name.
+1:1-1:23 Duplicate flags ('z') supplied to RegExp constructor.
+1:1-1:26 Regex 'u' and 'v' flags cannot be used together.
+1:1-1:17 Invalid flags supplied to RegExp constructor 'a'.
+1:1-1:23 Duplicate flags ('a') supplied to RegExp constructor.
+1:1-1:23 Invalid regular expression: /[[]/v: Unterminated character class.
+1:1-1:57 Invalid regular expression: /[A--B]/u: Range out of order in character class.
+1:1-1:12 Invalid regular expression: /[/: Unterminated character class.
+1:1-1:23 Invalid flags supplied to RegExp constructor 'oo'.
+1:1-1:18 Invalid regular expression: /\u{0}*/: Nothing to repeat.
+1:1-1:16 Invalid regular expression: /)/: Unmatched ')'.
+1:1-1:22 Invalid regular expression: /\u{0}*/: Nothing to repeat.
+1:1-1:22 Invalid flags supplied to RegExp constructor 'A'.
+1:1-1:21 Invalid flags supplied to RegExp constructor 'z'.
+1:1-1:17 Invalid flags supplied to RegExp constructor 'z'.
+1:1-1:61 Invalid regular expression: /[[]\u{0}*/v: Unterminated character class.
+1:1-1:23 Invalid regular expression: /(?-:foo)/: Invalid empty flags.
+1:1-1:27 Invalid flags supplied to RegExp constructor 'a'.
+1:1-1:25 Invalid regular expression: /(?i-i:foo)/: Duplicated flag 'i'.
+1:1-1:26 Invalid regular expression: /\u{0}*/: Nothing to repeat.
+1:1-1:22 Regex 'u' and 'v' flags cannot be used together.
+1:1-1:23 Duplicate flags ('a') supplied to RegExp constructor.
+1:1-1:27 Invalid regular expression: /\u{0}*/: Nothing to repeat.
+1:1-1:22 Duplicate flags ('a') supplied to RegExp constructor.
+1:1-1:23 Invalid regular expression: /(?g:foo)/: Invalid group.
+1:1-1:18 Invalid regular expression: /\u{0}*/: Nothing to repeat.

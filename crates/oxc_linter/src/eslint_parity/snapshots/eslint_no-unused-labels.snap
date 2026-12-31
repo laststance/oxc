@@ -1,0 +1,41 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:2 'A:' is defined but never used.
+1:1-1:2 'A:' is defined but never used.
+2:1-2:2 'A:' is defined but never used.
+1:1-1:2 'A:' is defined but never used.
+1:4-1:5 'B:' is defined but never used.
+1:7-1:8 'C:' is defined but never used.
+1:10-1:11 'D:' is defined but never used.
+1:13-1:14 'E:' is defined but never used.
+2:1-2:2 'A:' is defined but never used.
+1:1-1:2 'A:' is defined but never used.
+1:1-1:2 'A:' is defined but never used.
+2:1-2:2 'A:' is defined but never used.
+1:1-1:2 'A:' is defined but never used.
+1:4-1:5 'B:' is defined but never used.
+1:7-1:8 'C:' is defined but never used.
+1:10-1:11 'D:' is defined but never used.
+1:1-1:2 'A:' is defined but never used.
+1:12-1:15 'bar:' is defined but never used.
+1:1-1:2 'A:' is defined but never used.
+1:23-1:24 'A:' is defined but never used.
+2:1-2:2 'A:' is defined but never used.
+2:1-2:2 'A:' is defined but never used.
+1:35-1:36 'B:' is defined but never used.
+1:1-1:2 'A:' is defined but never used.
+1:15-1:18 'foo:' is defined but never used.
+1:1-1:2 'A:' is defined but never used.
+1:1-1:2 'A:' is defined but never used.
+1:1-1:2 'A:' is defined but never used.
+1:4-1:5 'B:' is defined but never used.
+1:1-1:2 'A:' is defined but never used.
+1:1-1:2 'A:' is defined but never used.
+1:4-1:5 'B:' is defined but never used.
+1:7-1:8 'C:' is defined but never used.
+2:1-2:2 'A:' is defined but never used.
+2:1-2:2 'A:' is defined but never used.
+1:1-1:2 'A:' is defined but never used.
+1:1-1:2 'A:' is defined but never used.
+2:1-2:2 'A:' is defined but never used.
