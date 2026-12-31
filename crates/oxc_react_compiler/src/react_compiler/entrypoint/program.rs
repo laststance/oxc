@@ -1844,7 +1844,11 @@ fn discover_candidate_scopes(
 
     let mut candidates = Vec::new();
     let mut skip_span: Option<Span> = None;
-    let mut hook_checker = HookCallChecker::new(program.source_text, program.source_type.is_jsx());
+    // The search in the text does not find `(useName)()`
+    let mut hook_checker = HookCallChecker::new(
+        program.source_text,
+        program.source_type.is_jsx() || opts.environment.follow_published_compiler,
+    );
 
     for scope_id in scoping.scope_descendants_from_root() {
         if !scoping.scope_flags(scope_id).is_function() {

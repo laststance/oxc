@@ -29,6 +29,17 @@ Modifying component props or hook arguments is not allowed. Consider using a loc
 
 > 1 | function C([foo, ...rest]) { foo = 1; rest += 2; return <a b={() => foo + rest} />; }
     |                              ^^^ `foo` cannot be modified
+8:6-8:7 Error: This value cannot be modified
+
+Modifying a value used previously in JSX is not allowed. Consider moving the modification before the JSX.
+
+   6 |
+   7 |   // x is Frozen at this point
+>  8 |   (((x?.push)?.(props["p2"])));
+     |      ^ value cannot be modified
+   9 |
+  10 |   /* c */return <div>{_}</div>/** @x */;
+  11 | }
 7:49-7:55 Error: Cannot reassign variable after render completes
 
 Reassigning `cached` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
@@ -760,6 +771,14 @@ Modifying component props or hook arguments is not allowed. Consider using a loc
 
 > 1 | function C(p) { for (let {x} of p.a) { x = 1; f(() => x); } return 1; }
     |                                        ^ `x` cannot be modified
+1:53-1:54 Error: This value cannot be modified
+
+Modifying a value used previously in JSX is not allowed. Consider moving the modification before the JSX.
+
+react.tsx:1:53
+> 1 | function C(p) { let x = []; const y = <a b={x} />; (x?.push)?.(p.a); return y; }
+    |                                                     ^ value cannot be modified
+  2 |
 4:3-4:6 Error: This value cannot be modified
 
 Modifying a variable defined outside a component or hook is not allowed. Consider using an effect.
@@ -771,6 +790,14 @@ Modifying a variable defined outside a component or hook is not allowed. Conside
   5 |   return wat;
   6 | }
   7 |
+1:53-1:54 Error: This value cannot be modified
+
+Modifying a value used previously in JSX is not allowed. Consider moving the modification before the JSX.
+
+react.tsx:1:53
+> 1 | function C(p) { let x = []; const y = <a b={x} />; (x?.push)?.(p.a); return y; }
+    |                                                     ^ value cannot be modified
+  2 |
 5:3-5:4 Error: This value cannot be modified
 
 Modifying a value used previously in JSX is not allowed. Consider moving the modification before the JSX.
@@ -1106,6 +1133,17 @@ react.tsx:1:47
 > 1 | function A() { useEffect(() => { f(x) }, []); const x: number = 1; return <p /> }
     |                                               ^^^^^^^^^^^^^^^^^^^^ `x` is declared here
   2 |
+6:3-6:8 Error: This value cannot be modified
+
+Modifying a value returned from 'useState()', which should not be modified directly. Use the setter function to update instead.
+
+  4 |   let /** @x */[state, setState
+  5 | ] = ((useState))( /* é */ ({}));
+> 6 |   state.foo = 1;
+    |   ^^^^^ value cannot be modified
+  7 |   return state;
+  8 | }
+  9 |
 1:58-1:59 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -1145,6 +1183,14 @@ component.tsx:3:3
   4 |   return <div />;
   5 | }
   6 |
+1:54-1:55 Error: This value cannot be modified
+
+Modifying a value used previously in JSX is not allowed. Consider moving the modification before the JSX.
+
+react.tsx:1:54
+> 1 | function C(p) { let x = []; const y = <a b={x} />; ((x?.["push"]))?.(p.a); return y; }
+    |                                                      ^ value cannot be modified
+  2 |
 4:3-4:4 Error: This value cannot be modified
 
 Modifying a value used previously in JSX is not allowed. Consider moving the modification before the JSX.
@@ -1500,6 +1546,14 @@ Modifying a value used previously in JSX is not allowed. Consider moving the mod
   23 |   items.push(
   24 |     <Stringify
   25 |       key={i}
+1:54-1:55 Error: This value cannot be modified
+
+Modifying a value used previously in JSX is not allowed. Consider moving the modification before the JSX.
+
+react.tsx:1:54
+> 1 | function C(p) { let x = []; const y = <a b={x} />; ((x?.["push"]))?.(p.a); return y; }
+    |                                                      ^ value cannot be modified
+  2 |
 18:31-18:32 Error: This value cannot be modified
 
 Modifying a value used previously in JSX is not allowed. Consider moving the modification before the JSX.
