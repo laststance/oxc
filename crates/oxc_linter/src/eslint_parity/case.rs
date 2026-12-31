@@ -25,6 +25,7 @@ use serde_json::{Value, json};
 use oxc_allocator::Allocator;
 use oxc_parser::Source;
 use oxc_span::SourceType;
+use oxc_type_aware::Request;
 
 use super::{find_rule, needs_types, utils::node_path::HAS_CASE_SENSITIVE_FILES};
 use crate::{
@@ -417,7 +418,9 @@ fn build_config(case: &Case) -> Result<(Config, ExternalPluginStore), Outcome> {
     read_config(&config)
 }
 
-pub(super) fn read_config(config: &serde_json::Value) -> Result<(Config, ExternalPluginStore), Outcome> {
+pub(super) fn read_config(
+    config: &serde_json::Value,
+) -> Result<(Config, ExternalPluginStore), Outcome> {
     let refused = |config: String| Outcome::Config { config };
     let oxlintrc = Oxlintrc::from_json_value(config).map_err(|error| refused(error.to_string()))?;
     let mut plugins = ExternalPluginStore::default();
@@ -543,7 +546,12 @@ pub fn lint_files_with_types(
             let paths = files.iter().map(|(path, _)| path.to_string_lossy().to_string());
             let texts =
                 files.iter().map(|(path, code)| (path.to_string_lossy().to_string(), code.clone()));
-            linter.lint(paths.collect(), texts.collect(), cwd, None)?
+            linter.lint(Request {
+                files: paths.collect(),
+                source_overrides: texts.collect(),
+                cwd: cwd.to_string_lossy().into_owned(),
+                ..Request::default()
+            })?
         }
         None => TypeAwareOutput::default(),
     };
@@ -899,7 +907,14 @@ fn lint_typed_with(
                 .map(|(path, code)| (path.to_string_lossy().to_string(), code.to_string())),
         );
         let files = paths.iter().map(|(_, path)| path.to_string_lossy().to_string()).collect();
-        linter.lint(files, memory, &cwd, default_lib.map(str::to_string)).map(|output| {
+        let request = Request {
+            files,
+            source_overrides: memory,
+            cwd: cwd.to_string_lossy().into_owned(),
+            default_lib: default_lib.map(str::to_string),
+            ..Request::default()
+        };
+        linter.lint(request).map(|output| {
             let found = output.messages.into_iter().flat_map(|(path, messages)| {
                 without_disabled(messages, directives.get(&path))
                     .into_iter()
