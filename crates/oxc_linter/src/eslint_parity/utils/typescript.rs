@@ -1287,8 +1287,7 @@ pub fn plain_regex_text(pattern: &str, flags: &str, anchor: Anchor) -> Option<St
     let parsed = parser.parse().ok()?;
     let [alternative] = parsed.body.body.as_slice() else { return None };
     let terms = match (anchor, alternative.body.as_slice()) {
-        (Anchor::Start, [_, terms @ ..]) | (Anchor::End, [terms @ .., _]) => terms,
-        (_, terms) => terms,
+        (Anchor::Start, [_, terms @ ..]) | (Anchor::End, [terms @ .., _]) | (_, terms) => terms,
     };
     let mut units: Vec<u16> = vec![];
     for term in terms {
@@ -1376,11 +1375,11 @@ pub struct TypeConstituentTokens<'c> {
 
 impl TypeConstituentTokens<'_> {
     pub fn outer_start(&self) -> u32 {
-        self.operator_before.map_or(self.start, |token| token.start())
+        self.operator_before.map_or(self.start, Token::start)
     }
 
     pub fn outer_end(&self) -> u32 {
-        self.operator_after.map_or(self.end, |token| token.end())
+        self.operator_after.map_or(self.end, Token::end)
     }
 }
 
