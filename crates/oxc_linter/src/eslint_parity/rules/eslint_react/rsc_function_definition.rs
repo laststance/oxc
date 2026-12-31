@@ -169,16 +169,6 @@ fn require_async<'a>(ctx: &LintContext<'a>, node: AstKind<'a>, message: &'static
     }
 }
 
-/// Whether `check_function` can report anything for a body. `run` asks before it searches the file.
-fn has_directive_like(body: &FunctionBody) -> bool {
-    let is_wanted = |directive: &Directive| {
-        directive.directive == "use server"
-            || directive.expression.value.as_str().and_then(directive_name).is_some()
-    };
-    body.directives.iter().any(is_wanted)
-        || body.statements.iter().any(|statement| match_directive(statement).is_some())
-}
-
 /// Checks the directives of one function, and that a Server Function is `async`.
 fn check_function<'a>(ctx: &LintContext<'a>, node: AstKind<'a>, body: &FunctionBody<'a>) {
     let report = |message: String, span: Span| {
@@ -224,15 +214,12 @@ impl Rule for RscFunctionDefinition {
             AstKind::Function(function) => {
                 if is_function(node.kind())
                     && let Some(body) = &function.body
-                    && has_directive_like(body)
                 {
                     check_function(ctx, node.kind(), body);
                 }
             }
             AstKind::ArrowFunctionExpression(arrow) => {
-                if let ArrowFunctionBody::FunctionBody(body) = &arrow.body
-                    && has_directive_like(body)
-                {
+                if let ArrowFunctionBody::FunctionBody(body) = &arrow.body {
                     check_function(ctx, node.kind(), body);
                 }
             }
