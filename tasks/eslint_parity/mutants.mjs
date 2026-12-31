@@ -141,7 +141,7 @@ function findCaseFiles() {
   const helpers = [...read("utils").filter((file) => file !== "utils/mod.rs"), "source_code.rs"].map((file) => {
     const text = textOf(file);
     // Each function with the words up to the next one
-    const parts = text.split(/^(?=\s*(?:pub(?:\([^)]*\))? )?(?:const |async |unsafe )*fn \w+)/m).slice(1);
+    const parts = text.split(/^(?=[ \t]*(?:pub(?:\([^)]*\))? )?(?:const |async |unsafe )*fn \w+)/m).slice(1);
     return { file, words: wordsOf(text), functions: parts.map((part) => ({ name: part.match(/\bfn (\w+)/)[1], words: wordsOf(part) })) };
   });
   const casesOf = (rule) => {
