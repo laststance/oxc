@@ -131,8 +131,14 @@ pub fn compare_base_numeric(one: &str, other: &str) -> Ordering {
         let digits = line_of('0')..=line_of('9');
         let mut keys: Vec<Key> = vec![];
         let mut is_in_number = false;
-        for char in compose(text).chars() {
-            let weights = weights(char.encode_utf8(&mut [0; 4]), Language::Other);
+        let text = compose(text);
+        let mut rest = &*text;
+        while let Some(char) = rest.chars().next() {
+            let next = rest[char.len_utf8()..].chars().next();
+            let consonant = next.filter(|next| is_in_front_of_consonant(char, *next));
+            let length = char.len_utf8() + consonant.map_or(0, char::len_utf8);
+            let weights = weights(&rest[..length], Language::Other);
+            rest = &rest[length..];
             let mut letters =
                 weights.iter().map(|weight| weight.letter).filter(|letter| letter.0 > 0).peekable();
             // An accent that stands alone, or a sign that nobody sees, ends a number too
@@ -209,6 +215,17 @@ fn letters_of_syllable(syllable: char) -> impl Iterator<Item = char> {
         .filter_map(char::from_u32)
 }
 
+/// Whether two characters are a vowel and its consonant that change places before they get sorted.
+///
+/// Thai and Lao write these vowels in front of a consonant, and sort them behind it.
+fn is_in_front_of_consonant(char: char, next: char) -> bool {
+    matches!(
+        (char, next),
+        ('\u{e40}'..='\u{e44}', '\u{e01}'..='\u{e2e}')
+            | ('\u{ec0}'..='\u{ec4}', '\u{e81}'..='\u{eae}')
+    )
+}
+
 fn weights(text: &str, language: Language) -> Vec<Weight> {
     let order = &*ORDER;
     let mut weights = vec![];
@@ -218,15 +235,7 @@ fn weights(text: &str, language: Language) -> Vec<Weight> {
             weights.push(weight);
             continue;
         }
-        // Thai and Lao write these vowels in front of a consonant, and sort them behind it
-        let consonant = chars.next_if(|next| {
-            matches!(
-                (char, *next),
-                ('\u{e40}'..='\u{e44}', '\u{e01}'..='\u{e2e}')
-                    | ('\u{ec0}'..='\u{ec4}', '\u{e81}'..='\u{eae}')
-            )
-        });
-        if let Some(consonant) = consonant {
+        if let Some(consonant) = chars.next_if(|next| is_in_front_of_consonant(char, *next)) {
             weights.extend([consonant, char].iter().filter_map(|char| order.weights.get(char)));
             continue;
         }

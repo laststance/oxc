@@ -1174,7 +1174,8 @@ fn sequence(body: &str, allows_plus: bool) -> Option<Vec<String>> {
         digits.len() > 1 && digits.starts_with('0')
     };
     let width = start.len().max(end.len());
-    let pads = is_numeric && (is_padded(start) || is_padded(end));
+    // The step of `{1..5..02}` counts too
+    let pads = is_numeric && parts.iter().any(|part| is_padded(part));
     let write = |number: i64| {
         if !is_numeric {
             // A backslash between `A` and `z` disappears
