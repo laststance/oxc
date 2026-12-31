@@ -4,6 +4,7 @@ use std::{
 };
 
 use super::utils::{
+    code_path::CodePaths,
     esquery,
     estree_tree::EstreeTree,
     import_file::ImportFile,
@@ -31,6 +32,7 @@ pub struct FileCache<'a> {
     scopes: OnceCell<ScopeManager<'a>>,
     estree_json: OnceCell<String>,
     estree_tree: OnceCell<Rc<EstreeTree>>,
+    code_paths: OnceCell<CodePaths<'a>>,
     effects: OnceCell<EffectIndex>,
     used_variables: RefCell<Vec<UsedVariable>>,
     react: OnceCell<ReactFile<'a>>,
@@ -82,6 +84,11 @@ impl<'a> FileCache<'a> {
             self.estree_tree
                 .get_or_init(|| Rc::new(EstreeTree::new(ctx.nodes().program(), ctx.nodes().len()))),
         )
+    }
+
+    /// The code paths of the file the way ESLint finds them.
+    pub fn code_paths(&self, ctx: &LintContext<'a>) -> &CodePaths<'a> {
+        self.code_paths.get_or_init(|| CodePaths::new(ctx.nodes().program(), ctx.nodes().len()))
     }
 
     /// Effects of the file, for the `react-you-might-not-need-an-effect` rules.

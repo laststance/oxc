@@ -15,7 +15,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         ast_utils::{first_token_span, get_function_name_with_kind, is_es5_constructor},
-        code_path::{CodePathRule, CurrentPath, analyze_code_paths},
+        code_path::{CodePathRule, CurrentPath},
         estree_nodes::{identifier_name, is_function, parent},
     },
     rule::{DefaultRuleConfig, Rule},
@@ -236,7 +236,7 @@ pub fn check_returns<'a>(
         return;
     }
     let mut checker = Checker { treat_undefined_as_unspecified, read, functions: vec![], ctx };
-    analyze_code_paths(ctx.nodes().program(), &mut checker);
+    ctx.code_paths().tell(&mut checker);
 }
 
 #[test]
