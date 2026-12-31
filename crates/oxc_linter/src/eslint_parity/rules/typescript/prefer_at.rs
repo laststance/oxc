@@ -205,10 +205,7 @@ fn is_same_value<'a>(a: &'a Expression<'a>, b: &'a Expression<'a>, ctx: &LintCon
         let tokens = source.tokens_in(expression.span());
         let mut values = Vec::with_capacity(tokens.len());
         let mut non_null = NonNullMarks::default();
-        // Most expressions have no `!` at all
-        if tokens.iter().any(|token| token.kind() == Kind::Bang) {
-            non_null.visit_expression(expression);
-        }
+        non_null.visit_expression(expression);
         for (index, token) in tokens.iter().enumerate() {
             match token.kind() {
                 Kind::Bang if non_null.0.contains(&token.start()) => {}

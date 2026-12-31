@@ -5,6 +5,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:261-1:264 Caution: `bar` also has a named export `foo`. Check if you meant to write `import {foo} from './bar'` instead.
 1:340-1:345 Caution: `e` also has a named export `foo`. Check if you meant to write `import {foo} from './export-default-string-and-named'` instead.
 1:66-1:73 Caution: `bar` also has a named export `foo`. Check if you meant to write `import {foo} from './export-default-string-and-named'` instead.
+1:36-1:39 Caution: `bar` also has a named export `foo`. Check if you meant to write `import {foo} from './bar'` instead.
 1:26-1:33 Caution: `bar` also has a named export `foo`. Check if you meant to write `import {foo} from './bar'` instead.
 1:33-1:36 Caution: `bar` also has a named export `foo`. Check if you meant to write `import {foo} from './bar'` instead.
 1:38-1:45 Caution: `bar` also has a named export `foo`. Check if you meant to write `import {foo} from './bar'` instead.

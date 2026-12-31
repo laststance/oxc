@@ -65,6 +65,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:12-3:18 Strings not allowed in JSX files: "'Test'"
 4:26-4:30 Missing JSX expression container around literal string: "test"
 4:23-4:27 Missing JSX expression container around literal string: "test"
+1:81-1:82 Strings not allowed in JSX files: "c"
 1:11-1:16 Strings not allowed in JSX files: "`foo`"
 1:19-1:24 Strings not allowed in JSX files: "`bar`"
 5:20-7:15 Missing JSX expression container around literal string: "asdjfl"
