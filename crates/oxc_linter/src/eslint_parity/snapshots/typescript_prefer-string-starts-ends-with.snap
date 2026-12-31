@@ -59,6 +59,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:3-4:19 Use 'String#startsWith' method instead.
 3:3-3:22 Use 'String#startsWith' method instead.
 3:3-3:14 Use 'String#startsWith' method instead.
+1:65-1:100 Use the 'String#endsWith' method instead.
 3:11-3:27 Use 'String#startsWith' method instead.
 2:150-2:165 Use 'String#startsWith' method instead.
 2:167-2:182 Use the 'String#endsWith' method instead.
@@ -79,6 +80,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:3-3:17 Use the 'String#endsWith' method instead.
 3:3-3:18 Use the 'String#endsWith' method instead.
 3:3-3:18 Use the 'String#endsWith' method instead.
+1:26-1:40 Use the 'String#endsWith' method instead.
 3:3-3:23 Use 'String#startsWith' method instead.
 3:3-3:53 Use the 'String#endsWith' method instead.
 3:3-3:24 Use the 'String#endsWith' method instead.

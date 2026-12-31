@@ -3,7 +3,7 @@ use serde::Deserialize;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::react::report_set_state_in,
+    eslint_parity::utils::react::{react_version, report_set_state_in},
     rule::{DefaultRuleConfig, Rule},
     utils::AllowedOrDisallowInFunc,
 };
@@ -64,7 +64,7 @@ impl Rule for NoWillUpdateSetState {
 
     fn run_once(&self, ctx: &LintContext) {
         // The `UNSAFE_` names came with React 16.3
-        let has_unsafe_name = ctx.react().react_version() >= (16, 3, 0);
+        let has_unsafe_name = react_version(ctx) >= (16, 3, 0);
         let methods = ["componentWillUpdate", "UNSAFE_componentWillUpdate"];
         report_set_state_in(ctx, &methods[..=usize::from(has_unsafe_name)], &self.0);
     }

@@ -1,3 +1,4 @@
+use oxc_ast::AstType;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use schemars::JsonSchema;
@@ -62,6 +63,9 @@ impl Rule for NoDanger {
     }
 
     fn run_once(&self, ctx: &LintContext) {
+        if !ctx.nodes().contains(AstType::JSXAttribute) {
+            return;
+        }
         for attribute in ctx.react().nodes_of([Kind::JSXAttribute]) {
             if attribute.get("name").and_then(Node::name) != Some("dangerouslySetInnerHTML") {
                 continue;

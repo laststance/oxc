@@ -191,6 +191,9 @@ impl Rule for SortComp {
     }
 
     fn run_once(&self, ctx: &LintContext) {
+        if !ctx.may_have_components() {
+            return;
+        }
         let react = ctx.react();
         let components = react.components();
         if components.is_empty() {

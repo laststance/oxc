@@ -62,6 +62,9 @@ struct Class<'c, 'a> {
 
 impl Rule for NoUnusedState {
     fn run_once(&self, ctx: &LintContext) {
+        if !ctx.may_have_components() {
+            return;
+        }
         let react = ctx.react();
         if !react.has_class_component() {
             return;

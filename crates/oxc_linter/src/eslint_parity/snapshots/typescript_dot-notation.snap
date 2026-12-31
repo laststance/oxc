@@ -7,6 +7,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 8:3-8:9 ["prop"] is better written in dot notation.
 7:3-7:19 ["protected_prop"] is better written in dot notation.
 7:3-7:13 ["pub_prop"] is better written in dot notation.
+1:47-1:50 ["a"] is better written in dot notation.
 1:5-1:10 ["bar"] is better written in dot notation.
 1:5-1:8 ["c"] is better written in dot notation.
 1:5-1:10 ["bar"] is better written in dot notation.

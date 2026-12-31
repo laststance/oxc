@@ -3,7 +3,10 @@ use oxc_macros::declare_oxc_lint;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::react::{Kind, Node},
+    eslint_parity::utils::{
+        react::{Kind, Node},
+        react_presence::may_name,
+    },
     fixer::{RuleFix, RuleFixer},
     rule::Rule,
 };
@@ -42,6 +45,9 @@ declare_oxc_lint!(
 
 impl Rule for ForwardRefUsesRef {
     fn run_once(&self, ctx: &LintContext) {
+        if !may_name("forwardRef", ctx) {
+            return;
+        }
         for function in
             ctx.react().nodes_of([Kind::FunctionExpression, Kind::ArrowFunctionExpression])
         {

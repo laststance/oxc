@@ -2,6 +2,7 @@
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 4:8-4:23 Function 'foo' expected no return value.
+1:71-1:78 Async function 'f' expected a return value.
 4:8-4:15 Async function 'foo' expected a return value.
 4:8-4:23 Async function 'foo' expected no return value.
 5:3-5:10 Function 'foo' expected a return value.

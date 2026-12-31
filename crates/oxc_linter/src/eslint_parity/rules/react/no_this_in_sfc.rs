@@ -1,3 +1,4 @@
+use oxc_ast::AstType;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 
@@ -39,11 +40,11 @@ declare_oxc_lint!(
 
 impl Rule for NoThisInSfc {
     fn run_once(&self, ctx: &LintContext) {
-        let react = ctx.react();
         // It only reports what starts with `this`
-        if !react.has(Kind::ThisExpression) {
+        if !ctx.nodes().contains(AstType::ThisExpression) {
             return;
         }
+        let react = ctx.react();
         for node in react.nodes_of([Kind::MemberExpression]) {
             if !node.get("object").is_some_and(|object| object.is(Kind::ThisExpression)) {
                 continue;

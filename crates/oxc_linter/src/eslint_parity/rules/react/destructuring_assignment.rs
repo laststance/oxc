@@ -88,6 +88,9 @@ impl Rule for DestructuringAssignment {
     }
 
     fn run_once(&self, ctx: &LintContext) {
+        if !ctx.may_have_components() {
+            return;
+        }
         let react = ctx.react();
         let is_always = self.0.0 == AlwaysNever::Always;
         let mut parameters = Parameters::default();

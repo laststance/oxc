@@ -32,6 +32,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:3-3:35 Member 'overlappingClassVariable' is never reassigned; mark it as `readonly`.
 3:3-3:15 Member 'prop' is never reassigned; mark it as `readonly`.
 14:3-14:15 Member 'prop' is never reassigned; mark it as `readonly`.
+1:11-1:20 Member 'a' is never reassigned; mark it as `readonly`.
+1:26-1:35 Member 'b' is never reassigned; mark it as `readonly`.
+1:41-1:50 Member 'c' is never reassigned; mark it as `readonly`.
 3:3-3:15 Member 'prop' is never reassigned; mark it as `readonly`.
 3:3-3:12 Member 'a' is never reassigned; mark it as `readonly`.
 4:3-4:19 Member 'b' is never reassigned; mark it as `readonly`.
@@ -94,6 +97,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:3-3:34 Member '#incorrectlyModifiablePostMinus' is never reassigned; mark it as `readonly`.
 8:3-8:15 Member 'prop' is never reassigned; mark it as `readonly`.
 3:3-3:18 Member 'testObj' is never reassigned; mark it as `readonly`.
+1:120-1:145 Member 'Symbol.iterator' is never reassigned; mark it as `readonly`.
+1:180-1:211 Member 'Symbol?.asyncIterator' is never reassigned; mark it as `readonly`.
 3:3-3:18 Member 'testObj' is never reassigned; mark it as `readonly`.
 3:3-3:18 Member 'testObj' is never reassigned; mark it as `readonly`.
 3:3-3:39 Member 'incorrectlyModifiableDelayed' is never reassigned; mark it as `readonly`.
@@ -102,6 +107,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:3-3:18 Member 'testObj' is never reassigned; mark it as `readonly`.
 3:3-3:50 Member 'incorrectlyModifiableStaticArrow' is never reassigned; mark it as `readonly`.
 5:3-5:15 Member 'prop' is never reassigned; mark it as `readonly`.
+1:23-1:32 Member 'x?' is never reassigned; mark it as `readonly`.
+1:35-1:44 Member 'y?: number' is never reassigned; mark it as `readonly`.
+1:55-1:64 Member 'z' is never reassigned; mark it as `readonly`.
 3:3-3:41 Member 'childClassExpressionModifiable' is never reassigned; mark it as `readonly`.
 3:3-3:11 Member '#testObj' is never reassigned; mark it as `readonly`.
 4:3-4:14 Member '1' is never reassigned; mark it as `readonly`.

@@ -32,6 +32,9 @@ If a function does not access `this`, it can be annotated with `this: void`.
 5:11-5:26 A method that is not declared with `this: void` may cause unintentional scoping of `this` when separated from its object.
 Consider using an arrow function or explicitly `.bind()`ing the method to avoid calling the method with an unintended `this` value. 
 If a function does not access `this`, it can be annotated with `this: void`.
+1:60-1:63 A method that is not declared with `this: void` may cause unintentional scoping of `this` when separated from its object.
+Consider using an arrow function or explicitly `.bind()`ing the method to avoid calling the method with an unintended `this` value. 
+If a function does not access `this`, it can be annotated with `this: void`.
 6:3-6:8 This function uses `this`, but 'Record<"bound", () => unknown>' allows 'bound' to be called unbound. Consider using an arrow function or avoiding `this`.
 3:5-3:12 A method that is not declared with `this: void` may cause unintentional scoping of `this` when separated from its object.
 Consider using an arrow function or explicitly `.bind()`ing the method to avoid calling the method with an unintended `this` value. 
@@ -45,6 +48,15 @@ If a function does not access `this`, it can be annotated with `this: void`.
 Consider using an arrow function or explicitly `.bind()`ing the method to avoid calling the method with an unintended `this` value. 
 If a function does not access `this`, it can be annotated with `this: void`.
 7:3-7:8 This function uses `this`, but '{ bound: () => number; }' allows 'bound' to be called unbound. Consider using an arrow function or avoiding `this`.
+1:49-1:54 A method that is not declared with `this: void` may cause unintentional scoping of `this` when separated from its object.
+Consider using an arrow function or explicitly `.bind()`ing the method to avoid calling the method with an unintended `this` value. 
+If a function does not access `this`, it can be annotated with `this: void`.
+1:61-1:66 A method that is not declared with `this: void` may cause unintentional scoping of `this` when separated from its object.
+Consider using an arrow function or explicitly `.bind()`ing the method to avoid calling the method with an unintended `this` value. 
+If a function does not access `this`, it can be annotated with `this: void`.
+1:74-1:79 A method that is not declared with `this: void` may cause unintentional scoping of `this` when separated from its object.
+Consider using an arrow function or explicitly `.bind()`ing the method to avoid calling the method with an unintended `this` value. 
+If a function does not access `this`, it can be annotated with `this: void`.
 3:11-3:27 A method that is not declared with `this: void` may cause unintentional scoping of `this` when separated from its object.
 Consider using an arrow function or explicitly `.bind()`ing the method to avoid calling the method with an unintended `this` value. 
 If a function does not access `this`, it can be annotated with `this: void`.
@@ -187,6 +199,7 @@ If a function does not access `this`, it can be annotated with `this: void`.
 11:3-11:8 This function uses `this`, but 'Foo' allows 'bound' to be called unbound. Consider using an arrow function or avoiding `this`.
 7:4-7:11 This function uses `this`, but 'Foo' allows 'bound' to be called unbound. Consider using an arrow function or avoiding `this`.
 7:3-7:8 This function uses `this`, but 'Foo' allows 'bound' to be called unbound. Consider using an arrow function or avoiding `this`.
+1:61-1:69 This function uses `this`, but 'J' allows '['__@foo']' to be called unbound. Consider using an arrow function or avoiding `this`.
 10:15-10:26 A method that is not declared with `this: void` may cause unintentional scoping of `this` when separated from its object.
 Consider using an arrow function or explicitly `.bind()`ing the method to avoid calling the method with an unintended `this` value. 
 If a function does not access `this`, it can be annotated with `this: void`.
@@ -234,6 +247,7 @@ Consider using an arrow function or explicitly `.bind()`ing the method to avoid 
 9:5-9:21 A method that is not declared with `this: void` may cause unintentional scoping of `this` when separated from its object.
 Consider using an arrow function or explicitly `.bind()`ing the method to avoid calling the method with an unintended `this` value. 
 If a function does not access `this`, it can be annotated with `this: void`.
+1:43-1:50 This function uses `this`, but 'A' allows '#x' to be called unbound. Consider using an arrow function or avoiding `this`.
 7:9-7:10 A method that is not declared with `this: void` may cause unintentional scoping of `this` when separated from its object.
 Consider using an arrow function or explicitly `.bind()`ing the method to avoid calling the method with an unintended `this` value. 
 If a function does not access `this`, it can be annotated with `this: void`.
@@ -362,6 +376,13 @@ If a function does not access `this`, it can be annotated with `this: void`.
 6:1-6:7 A method that is not declared with `this: void` may cause unintentional scoping of `this` when separated from its object.
 Consider using an arrow function or explicitly `.bind()`ing the method to avoid calling the method with an unintended `this` value. 
 If a function does not access `this`, it can be annotated with `this: void`.
+1:11-1:23 A method that is not declared with `this: void` may cause unintentional scoping of `this` when separated from its object.
+Consider using an arrow function or explicitly `.bind()`ing the method to avoid calling the method with an unintended `this` value. 
+1:35-1:51 A method that is not declared with `this: void` may cause unintentional scoping of `this` when separated from its object.
+Consider using an arrow function or explicitly `.bind()`ing the method to avoid calling the method with an unintended `this` value. 
+If a function does not access `this`, it can be annotated with `this: void`.
+1:63-1:75 A method that is not declared with `this: void` may cause unintentional scoping of `this` when separated from its object.
+Consider using an arrow function or explicitly `.bind()`ing the method to avoid calling the method with an unintended `this` value. 
 5:16-5:23 A method that is not declared with `this: void` may cause unintentional scoping of `this` when separated from its object.
 Consider using an arrow function or explicitly `.bind()`ing the method to avoid calling the method with an unintended `this` value. 
 If a function does not access `this`, it can be annotated with `this: void`.
@@ -412,6 +433,7 @@ If a function does not access `this`, it can be annotated with `this: void`.
 1:11-1:22 A method that is not declared with `this: void` may cause unintentional scoping of `this` when separated from its object.
 Consider using an arrow function or explicitly `.bind()`ing the method to avoid calling the method with an unintended `this` value. 
 If a function does not access `this`, it can be annotated with `this: void`.
+1:46-1:47 This function uses `this`, but 'T' allows 'x' to be called unbound. Consider using an arrow function or avoiding `this`.
 3:11-3:14 A method that is not declared with `this: void` may cause unintentional scoping of `this` when separated from its object.
 Consider using an arrow function or explicitly `.bind()`ing the method to avoid calling the method with an unintended `this` value. 
 If a function does not access `this`, it can be annotated with `this: void`.

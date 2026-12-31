@@ -15,7 +15,7 @@ use serde_json::{Map, Value};
 
 use super::{
     import::Original,
-    import_file::{is_folder, real_path},
+    import_file::{is_folder, may_exist, real_path},
     import_type::is_external_looking_name,
     node_path,
 };
@@ -554,7 +554,7 @@ impl LegacyNode {
     }
 
     fn file(&self, path: &str) -> Option<String> {
-        let is_file = |path: &str| Path::new(path).is_file();
+        let is_file = |path: &str| may_exist(path) && Path::new(path).is_file();
         if is_file(path) && !path.ends_with('/') {
             return Some(path.to_string());
         }
@@ -572,6 +572,9 @@ impl LegacyNode {
     /// # Errors
     /// Returns an error if its `package.json` names a file that does not exist.
     fn folder(&self, path: &str, seen: &mut Vec<String>) -> Result<Option<String>, ()> {
+        if !may_exist(path) {
+            return Ok(None);
+        }
         if seen.iter().any(|other| other == path) {
             return Err(());
         }

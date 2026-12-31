@@ -207,7 +207,17 @@ impl Rule for NoUnusedVars {
 
     fn run_once(&self, ctx: &LintContext<'_>) {
         let manager = ctx.scope_manager();
-        let marked = marked_variables(manager, ctx);
+        let mut marked = marked_variables(manager, ctx);
+        mark_ambient(manager, ctx, &mut marked);
+        // `react/jsx-uses-react` and its kind
+        let is_marked = |variable: &Variable| ctx.is_marked_as_used(variable, u32::MAX);
+        marked.extend(
+            manager
+                .variables
+                .iter_enumerated()
+                .filter(|(_, variable)| is_marked(variable))
+                .map(|(index, _)| index),
+        );
         let mut check =
             Check { config: &self.0, ctx, manager, marked, reported: FxHashSet::default() };
         check.run();
@@ -216,7 +226,8 @@ impl Rule for NoUnusedVars {
 
 /// `collectVariables(context).unusedVariables`.
 ///
-/// `naming-convention` calls it if its options ask for the modifier `unused`.
+/// `naming-convention` calls it if its options ask for the modifier `unused`. The original does so
+/// before any rule marks a variable, so what stands in `declare global` can be unused here.
 pub fn unused_variables(ctx: &LintContext<'_>) -> FxHashSet<VariableIndex> {
     let manager = ctx.scope_manager();
     let marked = marked_variables(manager, ctx);
@@ -855,16 +866,6 @@ fn marked_variables<'a>(
     for name in exported_names(ctx) {
         marked.extend(manager.variable_in(ScopeManager::GLOBAL, name));
     }
-    mark_ambient(manager, ctx, &mut marked);
-    // `react/jsx-uses-react` and its kind
-    let is_marked = |variable: &Variable| ctx.is_marked_as_used(variable, u32::MAX);
-    marked.extend(
-        manager
-            .variables
-            .iter_enumerated()
-            .filter(|(_, variable)| is_marked(variable))
-            .map(|(index, _)| index),
-    );
     marked
 }
 

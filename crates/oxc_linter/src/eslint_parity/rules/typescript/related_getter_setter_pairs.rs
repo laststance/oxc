@@ -1,8 +1,8 @@
 use oxc_ast::{
     AstKind,
     ast::{
-        ClassElement, FormalParameter, FormalParameters, MethodDefinitionKind,
-        TSMethodSignatureKind, TSSignature, TSTypeAnnotation,
+        ClassElement, FormalParameters, MethodDefinitionKind, TSMethodSignatureKind, TSSignature,
+        TSThisParameter, TSTypeAnnotation,
     },
 };
 use oxc_diagnostics::OxcDiagnostic;
@@ -54,7 +54,7 @@ declare_oxc_lint!(
 /// One accessor, with what the rule needs from it.
 enum Accessor<'a> {
     Getter(AstKind<'a>, &'a TSTypeAnnotation<'a>),
-    Setter(&'a FormalParameter<'a>),
+    Setter(AstKind<'a>),
 }
 
 impl Rule for RelatedGetterSetterPairs {
@@ -84,7 +84,7 @@ impl Rule for RelatedGetterSetterPairs {
             let Some(parameter) = setter.filter(|_| !is_replaced) else { continue };
             let types = ctx.types();
             let given = types.type_at(*getter);
-            let taken = types.type_at(AstKind::FormalParameter(parameter));
+            let taken = types.type_at(parameter);
             if !types.checker().is_type_assignable_to_exported(given, taken) {
                 let span = return_type.type_annotation.without_parenthesized().span();
                 let message = "`get()` type should be assignable to its equivalent `set()` type.";
@@ -108,7 +108,9 @@ fn class_accessor<'a>(
             let node = AstKind::MethodDefinition(method);
             Accessor::Getter(node, function.return_type.as_deref()?)
         }
-        MethodDefinitionKind::Set => Accessor::Setter(only_parameter(&function.params)?),
+        MethodDefinitionKind::Set => {
+            Accessor::Setter(only_parameter(function.this_param.as_deref(), &function.params)?)
+        }
         _ => return None,
     };
     Some((name_from_member(&method.key, ctx).0.into_owned(), accessor))
@@ -124,15 +126,23 @@ fn signature_accessor<'a>(
             let node = AstKind::TSMethodSignature(method);
             Accessor::Getter(node, method.return_type.as_deref()?)
         }
-        TSMethodSignatureKind::Set => Accessor::Setter(only_parameter(&method.params)?),
+        TSMethodSignatureKind::Set => {
+            Accessor::Setter(only_parameter(method.this_param.as_deref(), &method.params)?)
+        }
         TSMethodSignatureKind::Method => return None,
     };
     Some((name_from_member(&method.key, ctx).0.into_owned(), accessor))
 }
 
-fn only_parameter<'a>(parameters: &'a FormalParameters<'a>) -> Option<&'a FormalParameter<'a>> {
-    match parameters.items.as_slice() {
-        [parameter] if parameters.rest.is_none() => Some(parameter),
+/// The parameter of a setter, if it has one. ESTree also counts `this` and `...rest`.
+fn only_parameter<'a>(
+    this: Option<&'a TSThisParameter<'a>>,
+    parameters: &'a FormalParameters<'a>,
+) -> Option<AstKind<'a>> {
+    match (this, parameters.items.as_slice(), parameters.rest.as_deref()) {
+        (Some(this), [], None) => Some(AstKind::TSThisParameter(this)),
+        (None, [parameter], None) => Some(AstKind::FormalParameter(parameter)),
+        (None, [], Some(rest)) => Some(AstKind::FormalParameterRest(rest)),
         _ => None,
     }
 }
