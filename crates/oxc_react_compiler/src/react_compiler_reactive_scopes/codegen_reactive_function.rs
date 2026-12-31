@@ -1751,16 +1751,11 @@ fn ox_codegen_terminal<'a: 'ir, 'ir>(
             )))
         }
         ReactiveTerminal::For { init, test, update, loop_block, loop_block_span, .. } => {
-            let init_val = ox_codegen_for_init(cx, init)?;
+            let init_val = ox_codegen_for_init(cx, init, source_span)?;
             if cx.env.config.follow_published_compiler
                 && !matches!(init_val, Some(oxc::ForStatementInit::VariableDeclaration(_)))
             {
-                return Err(diagnostics::unsupported_in_published_compiler(
-                    diagnostics::ErrorCategory::Invariant,
-                    "Expected a variable declaration",
-                    Some(source_span),
-                )
-                .with_help("Got ExpressionStatement"));
+                return Err(published_for_init_error(source_span));
             }
             let test_expr = ox_codegen_instruction_value_to_expression(cx, test)?;
             let update_expr = update
@@ -2027,9 +2022,19 @@ fn ox_prepend_expressions<'a>(
     oxc_ast::ast::Expression::new_sequence_expression(span, exprs, ast)
 }
 
+fn published_for_init_error(span: Span) -> OxcDiagnostic {
+    diagnostics::unsupported_in_published_compiler(
+        diagnostics::ErrorCategory::Invariant,
+        "Expected a variable declaration",
+        Some(span),
+    )
+    .with_help("Got ExpressionStatement")
+}
+
 fn ox_codegen_for_init<'a: 'ir, 'ir>(
     cx: &mut OxcContext<'a, 'ir, '_>,
     init: &ReactiveValue<'ir>,
+    span: Span,
 ) -> Result<Option<oxc::ForStatementInit<'a>>, OxcDiagnostic> {
     if let ReactiveValue::SequenceExpression { instructions, .. } = init {
         // An omitted initializer is represented by a synthetic `undefined`
@@ -2077,6 +2082,9 @@ fn ox_codegen_for_init<'a: 'ir, 'ir>(
                                 Some(ox_prepend_expressions(&cx.ast, &mut pending_exprs, rhs));
                         }
                         continue;
+                    }
+                    if cx.env.config.follow_published_compiler {
+                        return Err(published_for_init_error(span));
                     }
                     pending_exprs.push(expr);
                 }
@@ -2511,6 +2519,9 @@ fn ox_hoist_sequence_declarations<'ir>(
     instructions: &[ReactiveInstruction<'ir>],
     only_promoted: bool,
 ) {
+    if cx.env.config.follow_published_compiler {
+        return;
+    }
     for instr in instructions {
         let place = match &instr.value {
             ReactiveValue::Instruction(InstructionValue::StoreLocal { lvalue, .. })
@@ -2594,8 +2605,21 @@ fn ox_codegen_instruction_value<'a: 'ir, 'ir>(
                     oxc::Statement::ExpressionStatement(es) => {
                         expressions.push(es.unbox().expression);
                     }
-                    oxc::Statement::VariableDeclaration(_) => {
-                        cx.record_error(diagnostics::todo_codegen_reactive_function_codegen_instruction_value_cannot_declare_variables_value_block())?;
+                    oxc::Statement::VariableDeclaration(declaration) => {
+                        let declarator = &declaration.declarations[0];
+                        cx.record_error(if cx.env.config.follow_published_compiler {
+                            let name = match &declarator.id {
+                                oxc::BindingPattern::BindingIdentifier(id) => id.name.as_str(),
+                                _ => "undefined",
+                            };
+                            diagnostics::unsupported_in_published_compiler(
+                                diagnostics::ErrorCategory::Todo,
+                                format!("(CodegenReactiveFunction::codegenInstructionValue) Cannot declare variables in a value block, tried to declare '{name}'"),
+                                Some(declarator.span),
+                            )
+                        } else {
+                            diagnostics::todo_codegen_reactive_function_codegen_instruction_value_cannot_declare_variables_value_block()
+                        })?;
                         expressions.push(oxc_ast::ast::Expression::new_string_literal(
                             span,
                             "TODO handle declaration",

@@ -15,6 +15,7 @@ use crate::{
     eslint_parity::utils::{
         collation::locale_compare,
         estree_tree::EstreeId,
+        js_text::from_units,
         react::{JsValue, Kind, Node, React, compare_utf16},
         react_presence::may_name,
         react_prop_types::is_prop_wrapper_function,
@@ -322,7 +323,7 @@ impl<'c, 'a, 'o> Sorter<'c, 'a, 'o> {
         let start = range(&self, declarations.first()).start;
         let end = range(&self, declarations.last()).end;
         let units = slice(&sorted, self.offset(start), self.offset(end));
-        (Span::new(start, end), String::from_utf16_lossy(units))
+        (Span::new(start, end), from_units(units.iter().copied()))
     }
 
     /// Position in UTF-16 of a position in the source text.

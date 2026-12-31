@@ -1,4 +1,3 @@
-use cow_utils::CowUtils;
 use schemars::JsonSchema;
 use serde::Deserialize;
 
@@ -15,7 +14,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         ast_utils::is_global_name,
-        js_text::{half_of, js_text, units},
+        js_text::{js_text, units},
         regexpp::{LATEST_ECMA_VERSION, Mode, parse_pattern},
     },
     rule::{DefaultRuleConfig, Rule},
@@ -71,8 +70,6 @@ fn string_of(argument: &Argument) -> Option<String> {
 }
 
 fn report(message: &str, span: Span, ctx: &LintContext) {
-    // A message can quote half an emoji, which the text of a report cannot hold
-    let message = message.cow_replace(|char| half_of(char).is_some(), "\u{fffd}");
     ctx.diagnostic(OxcDiagnostic::warn(format!("{message}.")).with_label(span));
 }
 

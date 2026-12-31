@@ -14,6 +14,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
+        js_text::js_text,
         ts_api_utils::{is_type_parameter, type_constituents},
         type_utils::is_string_like,
         typescript::unparenthesized,
@@ -200,7 +201,7 @@ impl<'a> Inserted<'a> {
         };
         Some(match self {
             Self::Value(expression) => match expression {
-                Expression::StringLiteral(it) => string(it.span, it.value.display().to_string()),
+                Expression::StringLiteral(it) => string(it.span, js_text(it.value).into_owned()),
                 Expression::NumericLiteral(it) => Literal::Other(it.value.to_js_string()),
                 Expression::BigIntLiteral(it) => Literal::Other(it.value.to_string()),
                 Expression::BooleanLiteral(it) => Literal::Other(it.value.to_string()),
@@ -211,7 +212,7 @@ impl<'a> Inserted<'a> {
                 _ => return None,
             },
             Self::Type(TSType::TSLiteralType(it)) => match &it.literal {
-                TSLiteral::StringLiteral(it) => string(it.span, it.value.display().to_string()),
+                TSLiteral::StringLiteral(it) => string(it.span, js_text(it.value).into_owned()),
                 TSLiteral::NumericLiteral(it) => Literal::Other(it.value.to_js_string()),
                 TSLiteral::BigIntLiteral(it) => Literal::Other(it.value.to_string()),
                 TSLiteral::BooleanLiteral(it) => Literal::Other(it.value.to_string()),

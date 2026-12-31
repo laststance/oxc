@@ -21,6 +21,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
+        js_text::to_typescript,
         member_names::static_member_value,
         scope_manager::ScopeIndex,
         ts_api_utils::{
@@ -890,7 +891,7 @@ fn get_declared_types(
                 PathKey::Index(index) => index.to_string(),
                 PathKey::Name(name) => name.clone(),
             };
-            if let Some(property) = checker.get_property_of_type(part, &name) {
+            if let Some(property) = checker.get_property_of_type(part, &to_typescript(&name)) {
                 found.push(Some(checker.get_type_of_symbol_exported(property)));
                 continue;
             }

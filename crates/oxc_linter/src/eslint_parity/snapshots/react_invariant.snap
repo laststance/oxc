@@ -94,6 +94,16 @@ react.tsx:1:108
 
 > 1 | function useX() { const fbt = require('fbt'); return <fbt desc="a">b</fbt>; }
     |                                                       ^^^ <fbt> tags should be module-level imports
+5:3-5:44 Invariant: Expected a variable declaration
+
+Got ExpressionStatement.
+
+  3 |   let s = 0;
+  4 |   for (let i = ++x.a; i < 3; i++) s += i;
+> 5 |   for (const k = x.a--; s < 3; s++) s += k;
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Expected a variable declaration
+  6 |   return <p>{s}{x}</p>;
+  7 | }
 1:28-1:57 Invariant: Destructure should never be Reassign as it would be an Object/ArrayPattern
 
 > 1 | function C(props) { let z; for (z in props.a) { foo(z) } return z; }
@@ -191,6 +201,21 @@ react.tsx:11:36
   12 |     }
   13 |   }
   14 |
+15:3-17:4 Invariant: Expected a variable declaration
+
+Got ExpressionStatement.
+
+  13 |   };
+  14 |   let sum = 0;
+> 15 |   for (let i = counter.a++; i < 3; i++) {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 16 |     sum += i;
+     | ^^^^^^^^^^^^^
+> 17 |   }
+     | ^^^^ Expected a variable declaration
+  18 |   for (let i = 0, j = ++counter.b; i < 2; i++) {
+  19 |     sum += i + j;
+  20 |   }
 1:40-1:41 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
 
 <unknown> e$2.

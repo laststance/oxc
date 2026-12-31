@@ -50,6 +50,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:119-1:143 Unexpected control character(s) in regular expression: \x01.
 1:345-1:359 Unexpected control character(s) in regular expression: \x01, \x02.
 1:402-1:427 Unexpected control character(s) in regular expression: \x01.
+1:12-1:28 Unexpected control character(s) in regular expression: \x1f.
 1:1-1:12 Unexpected control character(s) in regular expression: \x1f.
 1:12-1:29 Unexpected control character(s) in regular expression: \x1f.
 1:8-1:16 Unexpected control character(s) in regular expression: \x01.

@@ -2,7 +2,7 @@
 //!
 //! Function names follow the original, so a rule reads the same in both languages.
 
-use std::{fmt::Write, path::Path};
+use std::{borrow::Cow, fmt::Write, path::Path};
 
 use cow_utils::CowUtils;
 use schemars::JsonSchema;
@@ -21,6 +21,7 @@ use oxc_type_aware::{
 
 use super::{
     ecma_regex::EcmaRegex,
+    js_text::{from_typescript, from_units, units},
     node_path,
     ts_api_utils::{
         self, call_signatures, construct_signatures, intersection_constituents, intrinsic_name,
@@ -790,9 +791,14 @@ impl TypeText for Checker {
     }
 }
 
+/// `symbol.name`, for a message or to compare it with a name in the file.
+pub fn symbol_name(symbol: &P<Symbol>) -> Cow<'_, str> {
+    from_typescript(symbol.name())
+}
+
 /// `symbol.escapedName`. TypeScript puts one more `_` in front of a name that starts with `__`.
 pub fn escaped_name(symbol: P<Symbol>) -> String {
-    let name = symbol.name();
+    let name = symbol_name(&symbol);
     if let Some(internal) = name.strip_prefix(INTERNAL_SYMBOL_NAME_PREFIX) {
         return format!("__{internal}");
     }
@@ -803,13 +809,14 @@ pub fn escaped_name(symbol: P<Symbol>) -> String {
 fn as_version_6(text: String) -> String {
     /// Both versions cut a longer text off, and `...` takes its last three places.
     const LONGEST: usize = 320;
-    let text = with_parentheses_around_generics(with_written_constraints(text));
+    let text = with_parentheses_around_generics(with_literals(text));
     // The changes make a text longer that is cut off already, or one that fits without them
-    let units: Vec<u16> = text.encode_utf16().collect();
+    let mut units = units(&text);
     if units.len() < LONGEST {
         return text;
     }
-    String::from_utf16_lossy(&units[..LONGEST - 3]) + "..."
+    units.truncate(LONGEST - 3);
+    from_units(units) + "..."
 }
 
 /// Changes `Promise<<T>(a: T) => T>` to `Promise<(<T>(a: T) => T)>`.
@@ -826,31 +833,73 @@ fn with_parentheses_around_generics(mut text: String) -> String {
     text
 }
 
-/// Changes the constraint of a type parameter to the text of version 6.
+/// Changes the texts in quotes to the ones of version 6.
 ///
-/// Version 7 copies it from the code. Version 6 writes each text in it again, also the names of properties:
-/// `<T extends { 'x-y': 'é' }>` becomes `<T extends { "x-y": "\u00E9" }>`.
-fn with_written_constraints(text: String) -> String {
+/// Version 7 copies the constraint of a type parameter from the code. Version 6 writes each text in it again, also
+/// the names of properties: `<T extends { 'x-y': 'é' }>` becomes `<T extends { "x-y": "\u00E9" }>`.
+/// Everywhere else, version 6 writes half an emoji as it is, and version 7 its number.
+fn with_literals(text: String) -> String {
     const KEYWORD: &str = " extends ";
     let mut result = String::new();
     let mut rest = text.as_str();
     while let Some(start) = find_in_code(rest, KEYWORD) {
         let (before, after) = rest.split_at(start + KEYWORD.len());
         let (constraint, after) = after.split_at(end_of_type(after));
-        result.push_str(before);
+        write_halves(before, &mut result);
         // `T extends 'a' ? 1 : 2` is no constraint
         if after.starts_with('?') {
-            result.push_str(constraint);
+            write_halves(constraint, &mut result);
         } else {
             write_literals(constraint, &mut result);
         }
         rest = after;
     }
-    if result.is_empty() {
-        return text;
-    }
-    result.push_str(rest);
+    write_halves(rest, &mut result);
     result
+}
+
+/// Copies a type with half an emoji for the `\uD800` in a text. The name of a property keeps the number, and so
+/// does a template.
+fn write_halves(text: &str, result: &mut String) {
+    let mut copied = 0;
+    if text.contains("\\uD") {
+        for (start, _) in code_of(text).filter(|(_, char)| matches!(char, '\'' | '"')) {
+            let end = start + length_of_literal(&text[start..]);
+            let is_name = text[end..].starts_with([':', '?', '(', '<'])
+                // `(typeof Enum)["x-y"]`
+                || text[..start].ends_with(")[");
+            if !is_name {
+                result.push_str(&text[copied..start]);
+                result.push_str(&with_halves(&text[start..end]));
+                copied = end;
+            }
+        }
+    }
+    result.push_str(&text[copied..]);
+}
+
+/// Changes `\uD800` in a text to a character that stands for this half of an emoji.
+fn with_halves(literal: &str) -> Cow<'_, str> {
+    if !literal.contains("\\u") {
+        return Cow::Borrowed(literal);
+    }
+    let mut units = units(literal);
+    let mut at = 0;
+    while at < units.len() {
+        if units[at] == u16::from(b'\\') {
+            let half = units.get(at + 2..at + 6).and_then(|digits| {
+                let digits = String::from_utf16(digits).ok()?;
+                u16::from_str_radix(&digits, 16).ok().filter(|it| (0xD800..0xE000).contains(it))
+            });
+            if let Some(half) = half.filter(|_| units[at + 1] == u16::from(b'u')) {
+                units.splice(at..at + 6, [half]);
+            } else {
+                at += 1;
+            }
+        }
+        at += 1;
+    }
+    Cow::Owned(from_units(units))
 }
 
 /// Copies a type with `"` around each text, and `\u00E9` for `é`.
@@ -869,11 +918,11 @@ fn write_literals(text: &str, result: &mut String) {
         } else {
             inner.to_string()
         };
-        for char in inner.chars() {
+        for char in with_halves(&inner).chars() {
             if char.is_ascii() {
                 result.push(char);
             } else {
-                for unit in char.encode_utf16(&mut [0; 2]) {
+                for unit in units(char.encode_utf8(&mut [0; 4])) {
                     let _ = write!(result, "\\u{unit:04X}");
                 }
             }
@@ -1063,4 +1112,35 @@ pub fn alias_matches_some_specifier(
                 )
         }
     })
+}
+
+#[cfg(test)]
+mod test {
+    use super::{as_version_6, from_units};
+
+    /// Expected texts are what `checker.typeToString` of TypeScript 6 gives. No recorded case can
+    /// hold them, because Rust has no text with half an emoji.
+    #[test]
+    fn a_literal_holds_half_an_emoji_and_a_name_its_number() {
+        let half = from_units([0xD800]);
+        let cases = [
+            (r#"{ a: "b\uD800"; }"#, format!(r#"{{ a: "b{half}"; }}"#)),
+            (r#"{ "a\uD800": 1; }"#, r#"{ "a\uD800": 1; }"#.to_string()),
+            (r#"(typeof E)["a\uD800"]"#, r#"(typeof E)["a\uD800"]"#.to_string()),
+            (r#""a\\uD800""#, r#""a\\uD800""#.to_string()),
+            (r#"`a${string}\uD800`"#, r#"`a${string}\uD800`"#.to_string()),
+            // A constraint, and a type that only looks like one
+            (
+                r#"<T extends { 'n\ud800': '\ud800' }>(a: T) => T"#,
+                r#"<T extends { "n\uD800": "\uD800" }>(a: T) => T"#.to_string(),
+            ),
+            (
+                r#"<T>(a: T extends "\uD800" ? 1 : 2) => T"#,
+                format!(r#"<T>(a: T extends "{half}" ? 1 : 2) => T"#),
+            ),
+        ];
+        for (text, wanted) in cases {
+            assert_eq!(as_version_6(text.to_string()), wanted);
+        }
+    }
 }

@@ -9,7 +9,10 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         source_code::is_whitespace,
-        utils::restricted_imports::{ModuleUse, RestrictedImports, RestrictedImportsOptions},
+        utils::{
+            js_text::js_text,
+            restricted_imports::{ModuleUse, RestrictedImports, RestrictedImportsOptions},
+        },
     },
     rule::Rule,
 };
@@ -69,7 +72,7 @@ impl Rule for NoRestrictedImports {
                     return;
                 };
                 let used = ModuleUse {
-                    module: reference.expression.value.display().to_string(),
+                    module: js_text(reference.expression.value).into_owned(),
                     span: import.span,
                     // The original only checks the module here
                     names: vec![],

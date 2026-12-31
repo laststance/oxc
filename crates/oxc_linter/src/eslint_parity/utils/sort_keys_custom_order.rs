@@ -12,7 +12,7 @@ use oxc_span::Span;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::{matches_glob::matches_glob, node_path},
+    eslint_parity::utils::{js_text::compare_text, matches_glob::matches_glob, node_path},
 };
 
 /// Order of the keys that `orderedKeys` does not list.
@@ -64,7 +64,7 @@ fn compare(a: &str, b: &str, ordered_keys: &[String], sorting: Sorting) -> Order
                         .map(|byte| byte.to_ascii_lowercase())
                         .cmp(b.bytes().map(|byte| byte.to_ascii_lowercase()));
                 }
-                a.cow_to_lowercase().encode_utf16().cmp(b.cow_to_lowercase().encode_utf16())
+                compare_text(&a.cow_to_lowercase(), &b.cow_to_lowercase())
             };
             match sorting {
                 Sorting::Asc => ordering(),

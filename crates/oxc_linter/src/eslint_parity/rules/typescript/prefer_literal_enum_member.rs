@@ -12,7 +12,7 @@ use oxc_syntax::operator::{BinaryOperator, UnaryOperator};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::ast_utils::static_string_value,
+    eslint_parity::utils::{ast_utils::static_string_value, js_text::js_text},
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -142,7 +142,7 @@ fn has_member(declaration: &TSEnumDeclaration, name: &str) -> bool {
     declaration.body.members.iter().any(|member| match &member.id {
         TSEnumMemberName::Identifier(id) => id.name == name,
         TSEnumMemberName::String(literal) | TSEnumMemberName::ComputedString(literal) => {
-            literal.value.display().to_string() == name
+            js_text(literal.value) == name
         }
         TSEnumMemberName::ComputedTemplateString(_) => false,
     })

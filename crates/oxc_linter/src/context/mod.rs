@@ -19,7 +19,7 @@ use crate::{
     config::{GlobalValue, plugins::plugin_display_name},
     disable_directives::DisableDirectives,
     eslint_parity::{
-        SourceCode,
+        SourceCode, show_halves,
         utils::{
             code_path::CodePaths,
             estree_tree::EstreeTree,
@@ -444,6 +444,9 @@ impl<'a> LintContext<'a> {
 
     /// Adds a diagnostic that no comment disables.
     fn add_enabled_diagnostic(&self, mut message: Message) {
+        if self.current_rule_is_eslint_parity {
+            show_halves(&mut message);
+        }
         message.error = message
             .error
             .with_error_code(plugin_display_name(self.current_plugin_name), self.current_rule_name)

@@ -14,6 +14,8 @@ use oxc_type_aware::{
     core::P,
 };
 
+use super::js_text::from_typescript;
+
 pub fn union_constituents(ty: &P<Type>) -> &[P<Type>] {
     if ty.is_union() { ty.types() } else { std::slice::from_ref(ty) }
 }
@@ -378,7 +380,7 @@ pub fn literal_text(ty: P<Type>) -> Option<String> {
         return None;
     }
     match ty.as_literal_type().value()? {
-        LiteralValue::String(text) => Some(text.to_string()),
+        LiteralValue::String(text) => Some(from_typescript(text).into_owned()),
         LiteralValue::Number(number) => Some(number.0.to_js_string()),
         _ => None,
     }

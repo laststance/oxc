@@ -10,7 +10,7 @@ use oxc_syntax::number::ToJsString;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        js_text::units,
+        js_text::{from_units, units},
         reference_tracker::{TraceMap, global_references},
         regexp_groups::unnamed_groups,
         regexpp::{LATEST_ECMA_VERSION, Mode, parse_pattern},
@@ -103,7 +103,7 @@ fn check_pattern(
         return;
     }
     for group in unnamed_groups(&units) {
-        let text = String::from_utf16_lossy(&units[group.clone()]);
+        let text = from_units(units[group.clone()].iter().copied());
         let diagnostic = OxcDiagnostic::warn(format!(
             "Capture group '{text}' should be converted to a named or non-capturing group."
         ))

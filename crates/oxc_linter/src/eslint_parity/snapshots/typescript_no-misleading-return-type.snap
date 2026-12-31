@@ -102,6 +102,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:40-2:44 No returned expression requires this type.
 2:40-2:44 No returned expression requires this type.
 3:42-3:46 No returned expression requires this type.
+7:31-7:40 No returned expression requires this type.
 2:53-2:62 No returned expression requires this type.
 2:51-2:55 No returned expression requires this type.
 3:42-3:46 No returned expression requires this type.

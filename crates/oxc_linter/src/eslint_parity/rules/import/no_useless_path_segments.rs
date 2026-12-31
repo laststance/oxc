@@ -10,10 +10,11 @@ use oxc_span::Span;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        import::{Original, json_string},
+        import::Original,
         import_file::ImportContext,
         import_requests::{Request, RequestFilter},
         import_type::ImportType,
+        js_text::json_text,
         node_path::{self, dirname},
     },
     rule::{DefaultRuleConfig, Rule},
@@ -224,7 +225,7 @@ fn report(specifier: &str, better: &str, source: Span, ctx: &LintContext<'_>) {
             "Useless path segments for \"{specifier}\", should be \"{better}\""
         ))
         .with_label(source),
-        |fixer| fixer.replace(source, json_string(better)),
+        |fixer| fixer.replace(source, json_text(better)),
     );
 }
 

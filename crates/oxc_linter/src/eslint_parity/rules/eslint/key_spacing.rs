@@ -14,7 +14,11 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::{SourceCode, source_code::is_whitespace, utils::estree_nodes::estree_span},
+    eslint_parity::{
+        SourceCode,
+        source_code::is_whitespace,
+        utils::{estree_nodes::estree_span, js_text::js_text},
+    },
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -396,7 +400,7 @@ impl Checker<'_, '_> {
             property
                 .key
                 .static_name()
-                .map_or_else(|| "null".into(), |name| name.display().to_string())
+                .map_or_else(|| "null".into(), |name| js_text(name.as_js_str()).into_owned())
         } else {
             self.source_code.text_of(property.key_span()).to_string()
         };

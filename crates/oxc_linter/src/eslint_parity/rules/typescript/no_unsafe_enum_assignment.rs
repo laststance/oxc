@@ -22,6 +22,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         estree_nodes::default_value,
+        js_text::to_typescript,
         member_names::static_member_value,
         ts_api_utils::{
             is_type_flag_set, is_type_reference, number_index_type, union_constituents,
@@ -456,7 +457,7 @@ impl<'a> Check<'_, 'a> {
             .flat_map(|clause| clause.as_heritage_clause().types.get().nodes())
             .filter_map(|base| {
                 let ty = checker.get_type_at_location(*base);
-                let member = checker.get_property_of_type(ty, &name)?;
+                let member = checker.get_property_of_type(ty, &to_typescript(&name))?;
                 Some(checker.get_type_of_symbol(member))
             })
             .collect()

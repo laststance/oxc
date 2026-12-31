@@ -21,7 +21,9 @@ use oxc_type_aware::{
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::{ts_api_utils::is_symbol_flag_set, typescript::format_word_list},
+    eslint_parity::utils::{
+        js_text::js_text, ts_api_utils::is_symbol_flag_set, typescript::format_word_list,
+    },
     fixer::{RuleFix, RuleFixer},
     rule::{DefaultRuleConfig, Rule},
 };
@@ -154,7 +156,7 @@ impl ConsistentTypeExports {
             .types
             .iter()
             .map(|specifier| match &specifier.local {
-                ModuleExportName::StringLiteral(it) => it.value.display().to_string(),
+                ModuleExportName::StringLiteral(it) => js_text(it.value).into_owned(),
                 name => name_text(name, ctx),
             })
             .collect();
@@ -279,7 +281,7 @@ fn separate_types<'a>(
     let (Some(open), Some(close)) = (open, close) else { return fixer.noop() };
     let types = specifiers_text(specifiers.types.iter().chain(&specifiers.inline_types), ctx);
     let values = specifiers_text(&specifiers.values, ctx);
-    let from = source.map_or_else(String::new, |it| format!(" from '{}'", it.value.display()));
+    let from = source.map_or_else(String::new, |it| format!(" from '{}'", js_text(it.value)));
     let fixer = fixer.for_multifix();
     let mut fix = fixer.new_fix_with_capacity(2);
     fix.push(fixer.insert_text_before_range(span, format!("export type {{ {types} }}{from};\n")));

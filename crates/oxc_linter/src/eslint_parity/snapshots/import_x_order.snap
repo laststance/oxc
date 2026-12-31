@@ -349,6 +349,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:18-3:31 `fs` import should occur before import of `async`
 2:9-2:29 There should be at least one empty line between import groups
 4:9-4:56 There should be at least one empty line between import groups
+1:1-1:24 There should be no empty line between import groups
 2:21-2:34 `./` import should occur after import of `bar`
 4:9-4:28 `fs` import should occur before import of `z`
 2:1-2:24 `find-up` import should occur before import of `./bar`

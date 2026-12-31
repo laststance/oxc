@@ -12,7 +12,10 @@ use oxc_ast::{
 };
 use oxc_syntax::number::ToJsString;
 
-use crate::eslint_parity::utils::natural_compare::natural_compare;
+use crate::eslint_parity::utils::{
+    js_text::{js_text, units},
+    natural_compare::natural_compare,
+};
 
 /// Direction of the sort.
 #[derive(Debug, Default, Clone, Copy, Deserialize, JsonSchema)]
@@ -36,17 +39,11 @@ pub struct KeyOrder {
 impl KeyOrder {
     /// Whether `first` may stand before `second`.
     pub fn allows(self, first: &StaticPropertyName<'_>, second: &StaticPropertyName<'_>) -> bool {
-        let units = |name: &StaticPropertyName<'_>| {
-            let name = name.as_js_str();
-            match name.as_str() {
-                Some(text) if !self.case_sensitive => {
-                    text.cow_to_lowercase().encode_utf16().collect::<Vec<_>>()
-                }
-                // A lone surrogate has no lowercase form
-                _ => name.encode_utf16().collect(),
-            }
+        let units_of = |name: &StaticPropertyName<'_>| {
+            let name = js_text(name.as_js_str());
+            if self.case_sensitive { units(&name) } else { units(&name.cow_to_lowercase()) }
         };
-        let (mut first, mut second) = (units(first), units(second));
+        let (mut first, mut second) = (units_of(first), units_of(second));
         if matches!(self.order, Order::Desc) {
             std::mem::swap(&mut first, &mut second);
         }

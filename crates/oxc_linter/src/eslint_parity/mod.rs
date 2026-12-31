@@ -8,9 +8,12 @@
 //! - Upstream has no rule of that name, and the config turns it on by its full name.
 //! - The config sets `options.eslintParity`, which prefers these rules over the upstream ones.
 
+use std::borrow::Cow;
+
 use serde_json::Value;
 
 use crate::{
+    fixer::{Message, PossibleFixes},
     rule::RuleFlags,
     rules::{ESLINT_PARITY_RULES, RULES, RuleEnum},
 };
@@ -41,6 +44,7 @@ pub use accepted_errors::is_accepted_by_typescript_eslint;
 pub use disable_comments::DisableComments;
 pub use file_cache::FileCache;
 pub use source_code::SourceCode;
+use utils::js_text::{with_numbers_of_halves, without_halves};
 
 /// Finds the rule that a config entry means.
 ///
@@ -111,6 +115,36 @@ pub fn marks_variables(rule: &RuleEnum) -> bool {
 pub fn parity_version(rule: &RuleEnum) -> Option<&'static RuleEnum> {
     let parity = find_rule(rule.plugin_name(), rule.name(), true)?;
     (parity != rule).then_some(parity)
+}
+
+/// Writes half an emoji as its number, such as `\ud83d`, in all texts of a report, and as U+FFFD in its
+/// fixes, as Node.js does when ESLint writes the file.
+///
+/// UTF-8 cannot hold half an emoji. A rule that quotes a string of the program has one of the characters
+/// of `utils/js_text.rs` there. `LintContext` calls this for each parity rule.
+pub fn show_halves(message: &mut Message) {
+    let show = |text: &mut Cow<'static, str>| {
+        if let Cow::Owned(shown) = with_numbers_of_halves(text) {
+            *text = Cow::Owned(shown);
+        }
+    };
+    show(&mut message.error.message);
+    if let Some(help) = &mut message.error.help {
+        show(help);
+    }
+    let fixes = match &mut message.fixes {
+        PossibleFixes::None => return,
+        PossibleFixes::Single(fix) => std::slice::from_mut(fix),
+        PossibleFixes::Multiple(fixes) => fixes.as_mut_slice(),
+    };
+    for fix in fixes {
+        if let Cow::Owned(written) = without_halves(&fix.content) {
+            fix.content = Cow::Owned(written);
+        }
+        if let Some(message) = &mut fix.message {
+            show(message);
+        }
+    }
 }
 
 /// Reads numbers like JavaScript, where `1.0` and `1e0` are `1`.

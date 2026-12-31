@@ -21,6 +21,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:42-1:47 Prop `hello` is declared but never used
 1:42-1:47 Prop `hello` is declared but never used
 1:42-1:47 Prop `hello` is declared but never used
+4:36-4:37 Prop `c` is declared but never used
+5:44-5:45 Prop `d` is declared but never used
+6:39-6:40 Prop `e` is declared but never used
 1:42-1:47 Prop `hello` is declared but never used
 1:29-1:32 Prop `foo` is declared but never used
 1:22-1:23 Prop `b` is declared but never used

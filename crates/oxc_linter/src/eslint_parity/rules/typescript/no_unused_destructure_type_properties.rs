@@ -15,6 +15,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
+        js_text::from_typescript,
         member_names::static_member_value,
         ts_api_utils::{
             is_numeric_property_name, is_type_flag_set, literal_text, union_constituents,
@@ -416,7 +417,7 @@ fn member_key(checker: &mut Checker, member: P<Node>) -> Option<Key> {
     let key = if let Some(name) = computed_name(name) {
         Key::of_type(checker.get_type_at_location(name))
     } else {
-        Key::of_text(name.text(), false)
+        Key::of_text(from_typescript(name.text()), false)
     };
     key.name.is_some().then_some(key)
 }
@@ -758,7 +759,7 @@ impl<'a> PatternChecker<'_, 'a> {
     fn key_text(&self, key: P<Node>) -> Option<String> {
         match key.kind() {
             TsKind::StringLiteral | TsKind::NoSubstitutionTemplateLiteral => {
-                Some(key.text().to_string())
+                Some(from_typescript(key.text()).into_owned())
             }
             TsKind::NumericLiteral
             | TsKind::BigIntLiteral
