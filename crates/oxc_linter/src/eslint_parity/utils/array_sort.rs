@@ -2,7 +2,8 @@
 //!
 //! Several ESLint fixes sort with `(a, b) => a > b ? 1 : -1`, which calls two equal items both
 //! ways round. The order that equal items end up in then depends on the steps of V8's sort, and a
-//! fix has to give the same text.
+//! fix has to give the same text. `import/order` compares in a way that is no real order, for which
+//! `sort_by` could panic.
 
 /// Sorts like V8 sorts an array.
 ///

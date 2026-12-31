@@ -574,3 +574,35 @@ pub fn specifiers_of<'n, 'a>(
 ) -> &'n [ImportDeclarationSpecifier<'a>] {
     import.specifiers.as_ref().map_or(&[], |specifiers| specifiers.as_slice())
 }
+
+/// Whether the node is a statement that does something, wherever it stands.
+///
+/// Rules that list the statements they look at add the rest: blocks, `break`, `return`, imports, and
+/// declarations of variables and functions. An `export` counts, and a directive is an
+/// `ExpressionStatement` in ESTree.
+pub fn is_active_statement(kind: AstKind) -> bool {
+    match kind {
+        AstKind::ContinueStatement(_)
+        | AstKind::DebuggerStatement(_)
+        | AstKind::DoWhileStatement(_)
+        | AstKind::ExpressionStatement(_)
+        | AstKind::Directive(_)
+        | AstKind::ForInStatement(_)
+        | AstKind::ForOfStatement(_)
+        | AstKind::ForStatement(_)
+        | AstKind::IfStatement(_)
+        | AstKind::LabeledStatement(_)
+        | AstKind::SwitchStatement(_)
+        | AstKind::ThrowStatement(_)
+        | AstKind::TryStatement(_)
+        | AstKind::WhileStatement(_)
+        | AstKind::WithStatement(_)
+        | AstKind::ExportNamedDeclaration(_)
+        | AstKind::ExportFromDeclaration(_)
+        | AstKind::ExportDeclaration(_)
+        | AstKind::ExportDefaultDeclaration(_)
+        | AstKind::ExportAllDeclaration(_) => true,
+        AstKind::Class(class) => class.is_declaration(),
+        _ => false,
+    }
+}

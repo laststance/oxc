@@ -4,7 +4,7 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::{estree_nodes::member_expression, member_name::member_node_name},
+    eslint_parity::utils::{ast_utils::member_node_name, estree_nodes::member_expression},
     rule::Rule,
 };
 

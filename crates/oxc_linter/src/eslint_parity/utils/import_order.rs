@@ -22,8 +22,9 @@ use crate::{
 };
 
 use super::{
+    array_sort::sort_like_v8,
     ecma_regex::EcmaRegex,
-    import::{Original, sort_like_v8, trim},
+    import::{Original, trim},
     import_comments::{end_of_line_with_comments, end_with_comments, start_of_line_with_comments},
     js_text::compare_text,
 };
@@ -181,7 +182,9 @@ pub fn rank_selected_by_name(
     let mut ranks: FxHashMap<(String, ModuleKind), f64> = FxHashMap::default();
     let mut next = 0.0;
     for (rank, group) in &mut groups {
-        sort_like_v8(group, |a, b| compare(&entries[*a], &entries[*b], alphabetize, original));
+        sort_like_v8(group, |a, b| {
+            compare(&entries[*a], &entries[*b], alphabetize, original) == Ordering::Less
+        });
         let rank = if original == Original::Import { rank.trunc() } else { *rank };
         for index in group {
             let entry = &entries[*index];
