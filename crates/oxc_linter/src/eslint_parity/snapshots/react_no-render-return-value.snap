@@ -25,6 +25,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:24-1:39 Do not depend on the return value from ReactDOM.render
 1:24-1:39 Do not depend on the return value from ReactDOM.render
 3:17-3:32 Do not depend on the return value from ReactDOM.render
+1:33-1:49 Do not depend on the return value from ReactDOM.render
+1:72-1:88 Do not depend on the return value from ReactDOM.render
 3:18-3:33 Do not depend on the return value from ReactDOM.render
 1:12-1:27 Do not depend on the return value from ReactDOM.render
 3:18-3:33 Do not depend on the return value from ReactDOM.render

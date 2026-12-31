@@ -61,7 +61,30 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:8-1:9 Props should be sorted alphabetically
 1:12-1:13 Props should be sorted alphabetically
 1:40-1:41 Props should be sorted alphabetically
+1:8-1:9 Props should be sorted alphabetically
 1:10-1:12 Props should be sorted alphabetically
+1:15-1:16 Props should be sorted alphabetically
+1:17-1:18 Props should be sorted alphabetically
+1:19-1:21 Props should be sorted alphabetically
+1:22-1:23 Props should be sorted alphabetically
+1:24-1:25 Props should be sorted alphabetically
+1:26-1:28 Props should be sorted alphabetically
+1:31-1:33 Props should be sorted alphabetically
+1:34-1:35 Props should be sorted alphabetically
+1:36-1:38 Props should be sorted alphabetically
+1:39-1:40 Props should be sorted alphabetically
+1:41-1:43 Props should be sorted alphabetically
+1:10-1:12 Props should be sorted alphabetically
+1:9-1:11 Props should be sorted alphabetically
+1:12-1:14 Props should be sorted alphabetically
+1:15-1:17 Props should be sorted alphabetically
+1:20-1:22 Props should be sorted alphabetically
+1:23-1:25 Props should be sorted alphabetically
+1:26-1:28 Props should be sorted alphabetically
+1:29-1:31 Props should be sorted alphabetically
+1:32-1:34 Props should be sorted alphabetically
+1:35-1:37 Props should be sorted alphabetically
+1:38-1:40 Props should be sorted alphabetically
 1:12-1:13 Props should be sorted alphabetically
 1:40-1:41 Props should be sorted alphabetically
 6:11-6:12 Props should be sorted alphabetically
@@ -112,6 +135,12 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:54-1:62 Props should be sorted alphabetically
 1:71-1:77 Props should be sorted alphabetically
 1:9-1:11 Props should be sorted alphabetically
+1:9-1:11 Props should be sorted alphabetically
+1:12-1:14 Props should be sorted alphabetically
+1:15-1:17 Props should be sorted alphabetically
+1:18-1:20 Props should be sorted alphabetically
+1:21-1:23 Props should be sorted alphabetically
+1:24-1:26 Props should be sorted alphabetically
 1:14-1:19 Callbacks must be listed after all other props
 1:6-1:7 Shorthand props must be listed after all other props
 1:36-1:40 Props should be sorted alphabetically
@@ -235,10 +264,12 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 7:11-7:19 Props should be sorted alphabetically
 4:11-4:12 Multiline props must be listed before all other props
 1:6-1:7 Shorthand props must be listed after all other props
+1:8-1:10 Props should be sorted alphabetically
 1:24-1:25 Props should be sorted alphabetically
 4:11-4:12 Multiline props must be listed before all other props
 1:14-1:22 Props should be sorted alphabetically
 4:2-4:3 Props should be sorted alphabetically
+1:10-1:12 Props should be sorted alphabetically
 1:50-1:53 Reserved props must be listed before all other props
 1:58-1:59 Props should be sorted alphabetically
 1:26-1:27 Props should be sorted alphabetically
@@ -296,6 +327,13 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 6:11-6:12 Shorthand props must be listed after all other props
 8:11-8:18 Callbacks must be listed after all other props
 1:8-1:9 Props should be sorted alphabetically
+1:8-1:9 Props should be sorted alphabetically
+1:10-1:12 Props should be sorted alphabetically
+1:15-1:16 Props should be sorted alphabetically
+1:17-1:18 Props should be sorted alphabetically
+1:19-1:21 Props should be sorted alphabetically
+1:22-1:23 Props should be sorted alphabetically
+1:26-1:28 Props should be sorted alphabetically
 8:11-8:12 Props should be sorted alphabetically
 10:11-10:12 Props should be sorted alphabetically
 11:11-11:12 Props should be sorted alphabetically
@@ -332,6 +370,11 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:48-2:57 Props should be sorted alphabetically
 2:62-2:88 Props should be sorted alphabetically
 2:94-2:100 Props should be sorted alphabetically
+1:8-1:9 Props should be sorted alphabetically
+1:10-1:12 Props should be sorted alphabetically
+1:19-1:20 Props should be sorted alphabetically
+1:21-1:22 Props should be sorted alphabetically
+1:23-1:24 Props should be sorted alphabetically
 1:6-1:7 Shorthand props must be listed after all other props
 1:16-1:17 Shorthand props must be listed after all other props
 1:12-1:13 Props should be sorted alphabetically

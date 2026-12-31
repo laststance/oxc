@@ -29,6 +29,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:211-1:221 Style prop value must be an object
 1:6-1:26 Style prop value must be an object
 1:8-1:28 Style prop value must be an object
+1:36-1:45 Style prop value must be an object
 4:30-4:36 Style prop value must be an object
 1:52-1:53 Style prop value must be an object
 1:248-1:252 Style prop value must be an object
