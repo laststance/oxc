@@ -22,6 +22,9 @@ pub struct GlobOptions {
     pub nonegate: bool,
     /// A pattern without a slash matches the last part of a path.
     pub match_base: bool,
+    /// Segments with a wildcard match letters of both cases, `nocase` with `nocaseMagicOnly`.
+    /// Version 11 only.
+    pub nocase: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -80,6 +83,23 @@ impl Minimatch {
         Self::new(pattern, options, false)
     }
 
+    /// `path.matchesGlob` of Node.js, which `sort-keys-custom-order` calls for `ignore`. It is
+    /// `minimatch` with `nocomment` and `nonegate`, and `nocase` where names ignore case.
+    pub fn node(pattern: &str) -> Self {
+        // Node.js reads `\` as a separator, and drops each `.` between the first and the last segment
+        let mut segments: Vec<&str> = pattern.split(['/', '\\']).collect();
+        let last = segments.pop();
+        let kept = segments.iter().enumerate().filter(|&(at, segment)| at == 0 || *segment != ".");
+        let segments: Vec<&str> = kept.map(|(_, segment)| *segment).chain(last).collect();
+        let options = GlobOptions {
+            nocomment: true,
+            nonegate: true,
+            nocase: cfg!(any(target_os = "macos", target_os = "windows")),
+            ..GlobOptions::default()
+        };
+        Self::version_11(&segments.join("/"), options)
+    }
+
     fn new(mut pattern: &str, options: GlobOptions, is_version_3: bool) -> Self {
         let mut result = Self {
             rows: vec![],
@@ -120,7 +140,7 @@ impl Minimatch {
                     if is_version_3 {
                         parse_version_3(segment, options.dot)
                     } else {
-                        Some(parse_version_11(segment))
+                        Some(parse_version_11(segment, options.nocase))
                     }
                 })
                 .collect();
@@ -642,14 +662,14 @@ fn escape_pipes(text: &str) -> String {
 }
 
 /// Reads a segment as version 11 does, which matches it without a regular expression.
-fn parse_version_11(glob: &str) -> Part {
+fn parse_version_11(glob: &str, nocase: bool) -> Part {
     if glob == "**" {
         return Part::GlobStar;
     }
     if let Some(text) = plain_text(glob) {
         return Part::Text(text);
     }
-    let tokens = tokenize(glob);
+    let tokens = tokenize(glob, nocase);
     Part::Items(build(&tokens, true).swap_remove(0))
 }
 
@@ -688,12 +708,24 @@ enum Token {
     Close,
 }
 
-fn tokenize(glob: &str) -> Vec<Token> {
+/// A character that stands for itself, or with `nocase` for both of its cases.
+fn literal_item(char: char, nocase: bool) -> Item {
+    let has_cases = char.to_lowercase().ne(char.to_uppercase());
+    if nocase
+        && has_cases
+        && let Ok(both) = EcmaRegex::new(&format!("^[{}]", escape_class(char)), "iu")
+    {
+        return Item::Class(both);
+    }
+    Item::Char(char)
+}
+
+fn tokenize(glob: &str, nocase: bool) -> Vec<Token> {
     let mut tokens = vec![];
     let mut rest = glob;
     while let Some(char) = rest.chars().next() {
         if char == '['
-            && let Some((class, length)) = parse_class(rest)
+            && let Some((class, length)) = parse_class(rest, nocase)
         {
             tokens.push(Token::Item(Item::Class(class)));
             rest = &rest[length..];
@@ -704,7 +736,7 @@ fn tokenize(glob: &str) -> Vec<Token> {
             '\\' => {
                 let escaped = rest.chars().next();
                 rest = &rest[escaped.map_or(0, char::len_utf8)..];
-                Token::Item(Item::Char(escaped.unwrap_or(char)))
+                Token::Item(literal_item(escaped.unwrap_or(char), nocase))
             }
             '!' | '?' | '+' | '*' | '@' if rest.starts_with('(') => {
                 rest = &rest[1..];
@@ -714,7 +746,7 @@ fn tokenize(glob: &str) -> Vec<Token> {
             ')' => Token::Close,
             '*' => Token::Item(Item::Star),
             '?' => Token::Item(Item::Any),
-            char => Token::Item(Item::Char(char)),
+            char => Token::Item(literal_item(char, nocase)),
         });
     }
     tokens
@@ -769,7 +801,7 @@ fn list_length(tokens: &[Token]) -> Option<usize> {
 ///
 /// @returns A pattern for one character and the length of the class, or `None` for a `[` that stands
 /// for itself.
-fn parse_class(text: &str) -> Option<(EcmaRegex, usize)> {
+fn parse_class(text: &str, nocase: bool) -> Option<(EcmaRegex, usize)> {
     let mut index = 1;
     let is_negated = text[index..].starts_with(['!', '^']);
     index += usize::from(is_negated);
@@ -827,7 +859,7 @@ fn parse_class(text: &str) -> Option<(EcmaRegex, usize)> {
             .map(|(characters, negation)| format!("[{negation}{characters}]"));
         format!("^(?:{})", classes.collect::<Vec<_>>().join("|"))
     };
-    Some((EcmaRegex::new(&source, "u").ok()?, index))
+    Some((EcmaRegex::new(&source, if nocase { "iu" } else { "u" }).ok()?, index))
 }
 
 fn escape_class(char: char) -> String {
@@ -1425,7 +1457,8 @@ mod test {
         for line in std::fs::read_to_string(file).unwrap().lines() {
             let case: Case = serde_json::from_str(line).unwrap();
             let CaseOptions { dot, nocomment, nonegate, match_base } = case.options;
-            let options = GlobOptions { dot, nocomment, nonegate, match_base };
+            let options =
+                GlobOptions { dot, nocomment, nonegate, match_base, ..GlobOptions::default() };
             let version_3 = Minimatch::version_3(&case.pattern, options);
             let version_11 = Minimatch::version_11(&case.pattern, options);
             let regex = version_3.make_re();
