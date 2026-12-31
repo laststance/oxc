@@ -55,6 +55,7 @@ pub fn infer_mutation_aliasing_effects<'a>(
 ) -> Result<(), OxcDiagnostic> {
     let mut value_id_gen = ValueIdGen::new();
     let mut initial_state = InferenceState::empty(!is_function_expression || func.is_memo_callback);
+    initial_state.follow_published_compiler = env.config.follow_published_compiler;
 
     // Initialize context variables
     for ctx_place in &func.context {
@@ -111,14 +112,17 @@ pub fn infer_mutation_aliasing_effects<'a>(
             infer_param(param, &mut initial_state, &param_kind, &mut value_id_gen);
         }
     }
-    infer_context_parameter_bindings(
-        func,
-        env,
-        &mut initial_state,
-        &param_kind,
-        &mutable_param_kind,
-        &mut value_id_gen,
-    );
+    // The published compiler stops at such a variable
+    if !env.config.follow_published_compiler {
+        infer_context_parameter_bindings(
+            func,
+            env,
+            &mut initial_state,
+            &param_kind,
+            &mutable_param_kind,
+            &mut value_id_gen,
+        );
+    }
 
     let num_blocks = func.body.blocks.len();
     if num_blocks == 0 {
@@ -157,6 +161,7 @@ pub fn infer_mutation_aliasing_effects<'a>(
         function_values: FxHashMap::default(),
         function_signature_cache: FxHashMap::default(),
         aliasing_config_temp_cache: FxHashMap::default(),
+        first_mutations: FxHashMap::default(),
     };
 
     let Some(entry_idx) = func.body.blocks.get_index_of(&func.body.entry) else {
@@ -164,7 +169,7 @@ pub fn infer_mutation_aliasing_effects<'a>(
     };
 
     let format_uninitialized_error = |state: &InferenceState, env: &Environment<'_>| {
-        let (uninitialized_id, usage_span) = state.uninitialized_access.get()?;
+        let (uninitialized_id, usage_span, effect) = state.uninitialized_access.get()?;
         let ident_info = env.identifiers.get(uninitialized_id);
         let name = ident_info
             .and_then(|ident| ident.name.as_ref())
@@ -174,16 +179,8 @@ pub fn infer_mutation_aliasing_effects<'a>(
         // Match TS printPlace format: "<unknown> name$id:type"
         let type_str = ident_info.map_or_default(|ident| {
             let ty = &env.types[ident.type_];
-            format_type_for_print(ty)
+            format_type_for_print(ty, env.config.follow_published_compiler)
         });
-        // The published compiler also prints how the function around it uses a captured variable
-        let is_capture = env.config.follow_published_compiler
-            && env.functions.iter().flat_map(|function| &function.context).any(|place| {
-                place.identifier == uninitialized_id
-                    && place.span == usage_span
-                    && place.effect == Effect::Capture
-            });
-        let effect = if is_capture { "capture" } else { "<unknown>" };
         let description = format!("{effect} {}${}{}", name, uninitialized_id.index(), type_str);
         Some(diagnostics::uninitialized_value(description, error_span))
     };
@@ -497,9 +494,10 @@ struct InferenceState {
     variables: CowRadixTree<ValueIdSet>,
     /// Tracks uninitialized identifier access errors (matches TS invariant).
     /// Uses Cell so it can be set from `&self` methods like `kind()`.
-    /// Stores (IdentifierId, usage_span) where usage_span is the source location
+    /// Stores (IdentifierId, usage_span, effect) where usage_span is the source location
     /// of the Place that triggered the uninitialized access.
-    uninitialized_access: Cell<Option<(IdentifierId, Option<Span>)>>,
+    uninitialized_access: Cell<Option<(IdentifierId, Option<Span>, Effect)>>,
+    follow_published_compiler: bool,
 }
 
 impl InferenceState {
@@ -509,7 +507,23 @@ impl InferenceState {
             values: CowRadixTree::new(),
             variables: CowRadixTree::new(),
             uninitialized_access: Cell::new(None),
+            follow_published_compiler: false,
         }
+    }
+
+    /// Whether a place has a value. The published compiler stops at the first place without one.
+    fn has_value(&self, place: &Place) -> bool {
+        let has_value = self.is_defined(place.identifier);
+        if !has_value && self.follow_published_compiler && self.uninitialized_access.get().is_none()
+        {
+            self.uninitialized_access.set(Some((place.identifier, place.span, place.effect)));
+        }
+        has_value
+    }
+
+    /// Whether the published compiler does not look at the next instruction.
+    fn is_stopped(&self) -> bool {
+        self.follow_published_compiler && self.uninitialized_access.get().is_some()
     }
 
     /// Check the kind of a place, recording the usage location for error reporting.
@@ -518,7 +532,7 @@ impl InferenceState {
             Some(v) => v,
             None => {
                 if self.uninitialized_access.get().is_none() {
-                    self.uninitialized_access.set(Some((place_id, usage_span)));
+                    self.uninitialized_access.set(Some((place_id, usage_span, Effect::Unknown)));
                 }
                 return AbstractValue {
                     kind: ValueKind::Mutable,
@@ -770,6 +784,8 @@ struct Context<'a> {
     /// Keyed by (lvalue_identifier_id, temp_name) to ensure stable allocation
     /// across fixpoint iterations. Unused on acyclic CFGs.
     aliasing_config_temp_cache: FxHashMap<(IdentifierId, String), Place>,
+    /// The first of all equal mutations. Filled with `follow_published_compiler`.
+    first_mutations: FxHashMap<EffectKey, AliasingEffect<'a>>,
 }
 
 impl<'a> Context<'a> {
@@ -1279,6 +1295,9 @@ fn infer_block<'a>(
     // Process instructions
     if !context.has_back_edge {
         for &instr_id in &block.instructions {
+            if state.is_stopped() {
+                return Ok(());
+            }
             let instr_index = instr_id.index();
             let sig = compute_signature_for_instruction(context, env, &instructions[instr_index]);
             let effects = apply_signature(context, state, &sig, &instructions[instr_index], env)?;
@@ -1286,6 +1305,9 @@ fn infer_block<'a>(
         }
     } else {
         for &instr_id in &block.instructions {
+            if state.is_stopped() {
+                return Ok(());
+            }
             let instr_index = instr_id.index();
             let instr_key = instr_index as u32;
             let sig = if let Some(cached) = context.instruction_signature_cache.get(&instr_key) {
@@ -1328,7 +1350,7 @@ fn infer_block<'a>(
         }
         TerminalAction::MaybeThrow { handler_id } => {
             if let Some(handler_param) = context.catch_handlers.get(&handler_id).cloned()
-                && state.is_defined(handler_param.identifier)
+                && state.has_value(&handler_param)
             {
                 let mut terminal_effects: Vec<AliasingEffect<'a>> = Vec::new();
                 for &instr_id in &block.instructions {
@@ -1411,7 +1433,7 @@ fn apply_signature<'a>(
                     if !context_ids.contains(&mutate_value.identifier) {
                         continue;
                     }
-                    if !state.is_defined(mutate_value.identifier) {
+                    if !state.has_value(mutate_value) {
                         continue;
                     }
                     let value_abstract = state.kind(mutate_value.identifier);
@@ -1500,12 +1522,11 @@ fn freeze_function_captures_transitive(
     reason: ValueReason,
 ) {
     if let Some(&func_id) = context.function_values.get(&value_id) {
-        let ctx_ids: SmallVec<IdentifierId, 4> =
-            env.functions[func_id].context.iter().map(|p| p.identifier).collect();
-        for ctx_id in ctx_ids {
+        for place in &env.functions[func_id].context {
+            let ctx_id = place.identifier;
             // Replicate InferenceState::freeze() logic inline —
             // we need to recurse with context/env which freeze() doesn't have.
-            if !state.is_defined(ctx_id) {
+            if !state.has_value(place) {
                 continue;
             }
             let kind = state.kind(ctx_id).kind;
@@ -1550,9 +1571,27 @@ fn apply_effect_ref<'a>(
     effects: &mut Vec<AliasingEffect<'a>>,
     env: &mut Environment<'a>,
 ) -> Result<(), OxcDiagnostic> {
+    let first;
+    let effect = match effect {
+        // The published compiler keeps one object for equal effects, with the place of the first
+        AliasingEffect::Mutate { .. }
+        | AliasingEffect::MutateConditionally { .. }
+        | AliasingEffect::MutateTransitive { .. }
+        | AliasingEffect::MutateTransitiveConditionally { .. }
+            if env.config.follow_published_compiler =>
+        {
+            first = context
+                .first_mutations
+                .entry(effect_key(effect))
+                .or_insert_with(|| effect.clone_in(context.alloc))
+                .clone_in(context.alloc);
+            &first
+        }
+        effect => effect,
+    };
     match effect {
         AliasingEffect::Freeze { value, reason } => {
-            let did_freeze = state.freeze(value.identifier, *reason);
+            let did_freeze = state.has_value(value) && state.freeze(value.identifier, *reason);
             if did_freeze {
                 effects.push(effect.clone_in(context.alloc));
                 // Transitively freeze FunctionExpression captures if enabled
@@ -1587,6 +1626,7 @@ fn apply_effect_ref<'a>(
             effects.push(effect.clone_in(context.alloc));
         }
         AliasingEffect::ImmutableCapture { from, .. } => {
+            state.has_value(from);
             let kind = state.kind(from.identifier).kind;
             match kind {
                 ValueKind::Global | ValueKind::Primitive => {
@@ -1603,6 +1643,7 @@ fn apply_effect_ref<'a>(
                 "[InferMutationAliasingEffects] Cannot re-initialize variable within an instruction"
             );
             initialized.insert(into.identifier);
+            state.has_value(from);
             let from_value = state.kind(from.identifier);
             let value_id = context.get_or_create_value_id(effect);
             state.initialize(
@@ -1650,7 +1691,7 @@ fn apply_effect_ref<'a>(
 
             // Check if function is mutable
             let has_captures = captures.iter().any(|capture| {
-                if !state.is_defined(capture.identifier) {
+                if !state.has_value(capture) {
                     return false;
                 }
                 let k = state.kind(capture.identifier).kind;
@@ -1686,7 +1727,7 @@ fn apply_effect_ref<'a>(
                 if operand.effect != Effect::Capture {
                     continue;
                 }
-                if !state.is_defined(operand.identifier) {
+                if !state.has_value(operand) {
                     continue;
                 }
                 let kind = state.kind(operand.identifier).kind;
@@ -3354,12 +3395,15 @@ fn get_hook_kind_for_type<'a>(
 }
 
 /// Format a Type for printPlace-style output, matching TS's `printType()`.
-fn format_type_for_print<'t>(ty: &'t Type) -> Cow<'t, str> {
+///
+/// `prints_primitive` also prints `Primitive`, like the published compiler.
+pub(crate) fn format_type_for_print<'t>(ty: &'t Type, prints_primitive: bool) -> Cow<'t, str> {
     match ty {
+        Type::Primitive if prints_primitive => Cow::Borrowed(":TPrimitive"),
         Type::Primitive => Cow::Borrowed(""),
         Type::Function { shape_id, return_type, .. } => {
             if let Some(sid) = shape_id {
-                let ret = format_type_for_print(return_type);
+                let ret = format_type_for_print(return_type, prints_primitive);
                 if ret.is_empty() {
                     Cow::Owned(format!(":TFunction<{}>()", sid))
                 } else {
