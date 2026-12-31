@@ -4,6 +4,9 @@
  *
  * Both keep facts about files between two runs. The setting `cache.lifetime` says for how long.
  * `library-ports.mjs` calls this.
+ *
+ * The answer of the originals can depend on a file that was linted `earlier`. We give the one that a file
+ * gets when it is linted first, so this leaves that file out.
  */
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -14,9 +17,10 @@ import importXPlugin from "eslint-plugin-import-x";
 
 const PLUGINS = { import: importPlugin, "import-x": importXPlugin };
 
-export function want({ plugin, rule, options, settings, path, code, runs }) {
+export function want(input) {
   const folder = mkdtempSync(join(realpathSync(tmpdir()), "import-file-"));
   try {
+    const { plugin, rule, options, settings, path, code, runs } = JSON.parse(JSON.stringify(input).replaceAll("$FOLDER", folder));
     const linter = new Linter({ cwd: folder, configType: "flat" });
     const config = [{ plugins: { [plugin]: PLUGINS[plugin] }, rules: { [`${plugin}/${rule}`]: ["error", ...options] }, settings }];
     return runs.map((files, run) => {
@@ -63,6 +67,19 @@ const isSameOnLinux = ({ code }, [first], lifetime) => !code.includes("B.js") ||
 const INPUTS = Object.keys(PLUGINS).flatMap((plugin) => CHANGES.flatMap((change) => ORDERS.flatMap((order) =>
   LIFETIMES.filter((lifetime) => isSameOnLinux(change, order, lifetime)).map((lifetime) => inputOf(plugin, change, order, lifetime)))));
 
-export const seeds = () => INPUTS;
+/**
+ * Only `a` finds the package `dep`, so nothing that all files share may say that `shared` uses it. Only
+ * `eslint-plugin-import-x` looks for a package from the linted file.
+ */
+const PROJECT = {
+  "a/index.js": "export {};", "a/packages/dep/package.json": '{ "main": "../../../lib/dep.js" }',
+  "lib/dep.js": "export const value = 1;", "shared/index.js": "import { value } from 'dep';",
+};
+const PROJECT_INPUT = {
+  plugin: "import-x", rule: "no-unused-modules", options: [{ unusedExports: true, src: ["$FOLDER"] }], settings: { "import-x/resolver": { node: { moduleDirectory: ["packages"] } } },
+  path: "lib/dep.js", code: PROJECT["lib/dep.js"], earlier: "a/index.js", runs: [PROJECT],
+};
+
+export const seeds = () => [PROJECT_INPUT, ...INPUTS];
 
 export const generate = ({ pick }) => pick(INPUTS);

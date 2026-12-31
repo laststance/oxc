@@ -18,3 +18,9 @@
 {"input":{"expression":"new Foo()"},"want":"no name\n"}
 {"input":{"expression":"Café"},"want":"Café\n"}
 {"input":{"expression":"(                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        Foo)"},"want":"no name\n"}
+{"input":{"expression":"x(a1,() => {})(a1,\n'a')"},"want":"a1\n"}
+{"input":{"expression":"((_b = _b((($a = 'it\\'s')), '(' ,\nCafé\n)))\n"},"want":"_b\n"}
+{"input":{"expression":"/* ( */( x= (/r/ // c\n) )\n"},"want":"no name\n"}
+{"input":{"expression":"($a = 'a',Café)"},"want":"no name\n"}
+{"input":{"expression":"Foo\ninside()"},"want":"Foo\n"}
+{"input":{"expression":"memo(Foo, a] (b)"},"want":"no name\n"}

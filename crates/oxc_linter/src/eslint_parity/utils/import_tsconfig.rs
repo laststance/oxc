@@ -12,7 +12,7 @@ use super::{import::Original, node_path};
 pub struct TsconfigOptions {
     /// `esModuleInterop`
     pub has_interop: bool,
-    /// `allowSyntheticDefaultImports`
+    /// `allowSyntheticDefaultImports`. `has_interop` implies it, which this does not say.
     pub allows_synthetic_default: bool,
 }
 
@@ -52,7 +52,7 @@ pub fn read(folder: &str, original: Original) -> TsconfigOptions {
     TsconfigOptions {
         has_interop,
         allows_synthetic_default: get("allowSyntheticDefaultImports")
-            .unwrap_or(has_interop || is_node || is_bundler || module == "system"),
+            .unwrap_or(is_node || is_bundler || module == "system"),
     }
 }
 

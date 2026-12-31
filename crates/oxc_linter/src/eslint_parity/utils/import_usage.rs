@@ -188,9 +188,9 @@ impl Listing<'_, '_, '_> {
             return name.starts_with('.') || name == "node_modules";
         }
         let relative = node_path::relative(&self.imports.settings.cwd, path);
-        let names: Vec<&str> = relative.split('/').collect();
-        let folders = if is_folder { names.as_slice() } else { &names[..names.len() - 1] };
-        folders.contains(&"node_modules") || (!self.dot && names.into_iter().any(is_hidden))
+        let folder = if is_folder { relative.as_str() } else { node_path::dirname(&relative) };
+        folder.split('/').any(|name| name == "node_modules")
+            || (!self.dot && relative.split('/').any(is_hidden))
     }
 }
 

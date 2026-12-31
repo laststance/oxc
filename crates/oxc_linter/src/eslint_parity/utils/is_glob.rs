@@ -41,7 +41,7 @@ fn has_glob_syntax(text: &[u8]) -> bool {
         let closes = |open: u8, close: u8| {
             byte == open
                 && next != Some(close)
-                && find(close, index).is_some_and(|end| end > index && !has_backslash(index, end))
+                && find(close, index).is_some_and(|end| !has_backslash(index, end))
         };
         if byte == b'*'
             || (next == Some(b'?') && matches!(byte, b']' | b'.' | b'+' | b')'))
