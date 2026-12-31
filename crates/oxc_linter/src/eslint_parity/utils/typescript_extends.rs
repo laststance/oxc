@@ -3,28 +3,36 @@
 //! An extension rule runs the core rule and adds what TypeScript needs. Both the `eslint` and the
 //! `typescript` version of such a rule call the function here.
 
-use rustc_hash::FxHashSet;
-
+use crate::{
+    context::LintContext,
+    eslint_parity::utils::{
+        ast_utils::{
+            function_head_span, get_function_name_with_kind, get_static_property_name,
+            is_default_this_binding, upper_case_function_name,
+        },
+        automatic_semicolons::needs_preceding_semicolon,
+        estree_nodes::{self, is_expression, is_function, is_module, is_static_block_directive},
+        scope_manager::{has_strict_mode, language_option},
+    },
+    fixer::{FixKind, RuleFixer},
+};
 use oxc_ast::{
     AstKind,
     ast::{
-        AccessorPropertyType, BindingPattern, FormalParameters, FunctionType, MethodDefinitionKind,
-        ObjectMethodKind, PropertyDefinitionType, TSAccessibility, TSType, VariableDeclarator,
+        AccessorPropertyType, Argument, BindingPattern, Class, ClassBody, ClassElement, Expression,
+        ExpressionStatement, FunctionType, MethodDefinition, MethodDefinitionKind,
+        MethodDefinitionType, ObjectMethodKind, PropertyDefinitionType, Statement, TSAccessibility,
+        TSType, VariableDeclarator,
     },
 };
 use oxc_diagnostics::OxcDiagnostic;
-use oxc_parser::{Kind, Token};
+use oxc_parser::Kind;
 use oxc_semantic::{AstNode, NodeId};
 use oxc_span::{GetSpan, Span};
-use oxc_syntax::number::ToJsString;
-
-use crate::context::LintContext;
-
-use super::{
-    ast_utils::{get_function_name_with_kind, is_default_this_binding},
-    estree_nodes::{self, is_expression, is_function, is_module},
-    scope_manager::{has_strict_mode, language_option},
-};
+use oxc_syntax::operator::UnaryOperator;
+use rustc_hash::{FxHashMap, FxHashSet};
+use schemars::JsonSchema;
+use serde::Deserialize;
 
 /// Whether the code of a function or of the file runs in strict mode.
 fn is_strict<'a>(kind: AstKind<'a>, ctx: &LintContext<'a>) -> bool {
@@ -96,16 +104,8 @@ pub fn is_valid_this<'a>(
 /// method if it is an arrow function.
 fn is_field_value<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) -> bool {
     let value = match estree_nodes::parent(node.id(), ctx).kind() {
-        AstKind::PropertyDefinition(property)
-            if property.r#type == PropertyDefinitionType::PropertyDefinition =>
-        {
-            property.value.as_ref()
-        }
-        AstKind::AccessorProperty(property)
-            if property.r#type == AccessorPropertyType::AccessorProperty =>
-        {
-            property.value.as_ref()
-        }
+        AstKind::PropertyDefinition(property) => property.value.as_ref(),
+        AstKind::AccessorProperty(property) => property.value.as_ref(),
         _ => None,
     };
     value.is_some_and(|value| is_expression(value, node.id()))
@@ -114,12 +114,12 @@ fn is_field_value<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) -> bool {
 /// The function that a `this` or `super` belongs to, as `class-methods-use-this` counts it.
 ///
 /// A class field and a static block take one too, and then no function gets it.
-fn this_owner<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>, fields: bool) -> Option<NodeId> {
+fn this_owner<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) -> Option<NodeId> {
     let mut child = node.span();
     for around in ctx.nodes().ancestors(node.id()) {
         match around.kind() {
             AstKind::Function(function) if function.body.is_some() => return Some(around.id()),
-            AstKind::ArrowFunctionExpression(_) if fields && is_field_value(around, ctx) => {
+            AstKind::ArrowFunctionExpression(_) if is_field_value(around, ctx) => {
                 return Some(around.id());
             }
             AstKind::StaticBlock(_) => return None,
@@ -147,12 +147,10 @@ fn this_owner<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>, fields: bool) -> Op
 
 /// Functions of class members that use neither `this` nor `super`, each with its member.
 ///
-/// Both versions of `class-methods-use-this` call it from `run_once`, then apply their options.
-///
-/// @param `fields` - The `enforceForClassFields` option, which counts arrow functions of fields.
+/// Both versions of `class-methods-use-this` call it from `run_once`, then apply their options. Arrow
+/// functions count if they are the value of a field.
 pub fn member_functions_without_this<'a, 'c>(
     ctx: &'c LintContext<'a>,
-    fields: bool,
 ) -> Vec<(&'c AstNode<'a>, &'c AstNode<'a>)> {
     let mut functions = Vec::new();
     let mut used = FxHashSet::default();
@@ -167,7 +165,7 @@ pub fn member_functions_without_this<'a, 'c>(
                         | AstKind::JSXMemberExpression(_)
                 ) =>
             {
-                used.extend(this_owner(node, ctx, fields));
+                used.extend(this_owner(node, ctx));
             }
             AstKind::Function(function) if function.r#type == FunctionType::FunctionExpression => {
                 let parent = estree_nodes::parent(node.id(), ctx);
@@ -180,7 +178,7 @@ pub fn member_functions_without_this<'a, 'c>(
                     functions.push((node, parent));
                 }
             }
-            AstKind::ArrowFunctionExpression(_) if fields && is_field_value(node, ctx) => {
+            AstKind::ArrowFunctionExpression(_) if is_field_value(node, ctx) => {
                 functions.push((node, estree_nodes::parent(node.id(), ctx)));
             }
             _ => {}
@@ -190,115 +188,42 @@ pub fn member_functions_without_this<'a, 'c>(
     functions
 }
 
-/// Parameters with a default value that a required parameter follows, from last to first.
+/// The core `default-param-last`: reports each parameter that a caller may leave out in front of one
+/// that has to be passed.
 ///
-/// Both versions of `default-param-last` call it for each function.
-///
-/// @param `typescript` - The extension rule, which counts `a?` like a default and looks into
-///   parameter properties. The core rule takes a parameter property for a required parameter.
-pub fn misplaced_default_params<'c>(
-    params: &'c FormalParameters,
-    typescript: bool,
-) -> impl Iterator<Item = Span> + 'c {
-    let mut has_required = false;
-    // A rest parameter comes last and decides nothing
-    params.items.iter().rev().filter_map(move |param| {
-        let is_property = param.accessibility.is_some() || param.readonly || param.r#override;
-        let is_optional = typescript && param.optional;
-        let is_default = param.initializer.is_some() && (typescript || !is_property);
-        if !is_default && !is_optional {
-            has_required = true;
-            return None;
-        }
-        has_required.then_some(param.span)
-    })
-}
-
-/// Where a report about a function points, as ESLint's own `astUtils.getFunctionHeadLoc` decides.
-///
-/// Core rules call it. typescript-eslint has a copy that differs for some nodes, see
-/// `function_head_loc` in `typescript_a`. The rule has to declare `tokens`.
-///
-/// @param `node` - A function, an arrow function or a function type.
-pub fn eslint_function_head_loc<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) -> Span {
-    let source_code = ctx.source_code();
-    let is_paren = |token: &Token| token.kind() == Kind::LParen;
-    let start_of = |span: Span| source_code.find_token_after(span.start, is_paren);
-    // The `(` of the parameters, or the only parameter of an arrow function without one
-    let opening_paren = || -> u32 {
-        if let AstKind::ArrowFunctionExpression(arrow) = node.kind()
-            && arrow.params.parameters_count() == 1
-        {
-            let param = arrow
-                .params
-                .items
-                .first()
-                .map(|param| param.span)
-                .or_else(|| arrow.params.rest.as_ref().map(|rest| rest.span));
-            if let Some(first) = param.and_then(|param| source_code.first_token(param)) {
-                return match source_code.token_before(first.start()) {
-                    Some(before) if is_paren(before) => before.start(),
-                    _ => first.start(),
-                };
-            }
-        }
-        let (id_end, type_parameters_end) = match node.kind() {
-            AstKind::Function(function) => (
-                function.id.as_ref().map(|id| id.span.end),
-                function.type_parameters.as_ref().map(|it| it.span.end),
-            ),
-            AstKind::ArrowFunctionExpression(arrow) => {
-                (None, arrow.type_parameters.as_ref().map(|it| it.span.end))
-            }
-            AstKind::TSFunctionType(function) => {
-                (None, function.type_parameters.as_ref().map(|it| it.span.end))
-            }
-            _ => (None, None),
-        };
-        let found = match type_parameters_end.or(id_end) {
-            Some(after) => source_code.find_token_after(after, is_paren),
-            None => start_of(node.span()),
-        };
-        found.map_or(node.span().start, Token::start)
+/// Both versions of the rule call it for every node.
+pub fn check_default_param_last(node: &AstNode, ctx: &LintContext) {
+    let parameters = match node.kind() {
+        AstKind::Function(function) if is_function(node.kind()) => &function.params,
+        AstKind::ArrowFunctionExpression(arrow) => &arrow.params,
+        _ => return,
     };
-
-    let parent = estree_nodes::parent(node.id(), ctx);
-    if matches!(
-        parent.kind(),
-        AstKind::ObjectProperty(_)
-            | AstKind::ObjectMethodProperty(_)
-            | AstKind::BindingProperty(_)
-            | AstKind::AssignmentTargetPropertyProperty(_)
-            | AstKind::MethodDefinition(_)
-            | AstKind::PropertyDefinition(_)
-            | AstKind::AccessorProperty(_)
-            | AstKind::TSPropertySignature(_)
-            | AstKind::TSMethodSignature(_)
-    ) {
-        return Span::new(parent.span().start, opening_paren());
-    }
-    let arrow_before = match node.kind() {
-        AstKind::ArrowFunctionExpression(arrow) => Some(arrow.body.span().start),
-        AstKind::TSFunctionType(function) => {
-            Some(function.return_type.type_annotation.span().start)
+    // A rest parameter is last, so nothing required can come after it
+    let mut has_seen_required = false;
+    for parameter in parameters.items.iter().rev() {
+        if parameter.initializer.is_none() && !parameter.optional {
+            has_seen_required = true;
+        } else if has_seen_required {
+            // Only a parameter property starts at its decorators in ESTree
+            let is_property =
+                parameter.accessibility.is_some() || parameter.readonly || parameter.r#override;
+            let start = if is_property { parameter.span } else { parameter.pattern.span() }.start;
+            ctx.diagnostic(
+                OxcDiagnostic::warn("Default parameters should be last.")
+                    .with_label(Span::new(start, parameter.span.end)),
+            );
         }
-        _ => None,
-    };
-    match arrow_before {
-        Some(offset) => {
-            source_code.token_before_of(offset, Kind::Arrow).map_or(node.span(), Token::span)
-        }
-        None => Span::new(node.span().start, opening_paren()),
     }
 }
 
 /// The `countThis` option of `max-params`, which the extension rule reaches by dropping `this: void`.
-#[expect(dead_code, reason = "only the core rule max-params has countThis \"never\"")]
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Default, Clone, Copy, Deserialize, JsonSchema)]
+#[serde(rename_all = "kebab-case")]
 pub enum CountThis {
-    Always,
     Never,
+    #[default]
     ExceptVoid,
+    Always,
 }
 
 /// The core `max-params` check of one function or function type.
@@ -307,7 +232,7 @@ pub enum CountThis {
 /// rule has to declare `tokens`.
 pub fn check_max_params<'a>(
     node: &AstNode<'a>,
-    max: Option<f64>,
+    max: Option<u64>,
     count_this: CountThis,
     ctx: &LintContext<'a>,
 ) {
@@ -328,69 +253,116 @@ pub fn check_max_params<'a>(
             matches!(annotation.type_annotation.without_parenthesized(), TSType::TSVoidKeyword(_))
         }),
     });
-    let count = params.parameters_count() + usize::from(is_this_counted);
+    let count = params.parameters_count() as u64 + u64::from(is_this_counted);
     // A limit that JavaScript reads as `undefined` allows any number
-    let Some(max) = max else { return };
-    #[expect(clippy::cast_precision_loss, reason = "a function has few parameters")]
-    if count as f64 <= max {
-        return;
-    }
-    let name = get_function_name_with_kind(node, ctx);
-    let mut chars = name.chars();
-    let name =
-        chars.next().map_or_else(String::new, |first| first.to_uppercase().chain(chars).collect());
+    let Some(max) = max.filter(|max| count > *max) else { return };
+    let name = upper_case_function_name(node, ctx);
     ctx.diagnostic(
         OxcDiagnostic::warn(format!(
-            "{name} has too many parameters ({count}). Maximum allowed is {}.",
-            max.to_js_string()
+            "{name} has too many parameters ({count}). Maximum allowed is {max}."
         ))
-        .with_label(eslint_function_head_loc(node, ctx)),
+        .with_label(function_head_span(node, ctx)),
     );
 }
 
-/// The kind of a function as the `allow` option of `no-empty-function` names it.
-fn function_kind<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) -> &'static str {
-    let AstKind::Function(function) = node.kind() else { return "arrowFunctions" };
-    let kinds = match estree_nodes::parent(node.id(), ctx).kind() {
-        AstKind::ObjectMethodProperty(method) => match method.kind {
-            ObjectMethodKind::Get => return "getters",
-            ObjectMethodKind::Set => return "setters",
-            ObjectMethodKind::Method => ["methods", "generatorMethods", "asyncMethods"],
-        },
-        AstKind::MethodDefinition(method) => match method.kind {
-            MethodDefinitionKind::Get => return "getters",
-            MethodDefinitionKind::Set => return "setters",
-            MethodDefinitionKind::Constructor => return "constructors",
-            MethodDefinitionKind::Method => ["methods", "generatorMethods", "asyncMethods"],
-        },
-        _ => ["functions", "generatorFunctions", "asyncFunctions"],
+/// What the `allow` option of `no-empty-function` can name.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub enum Allow {
+    Functions,
+    ArrowFunctions,
+    GeneratorFunctions,
+    Methods,
+    GeneratorMethods,
+    Getters,
+    Setters,
+    Constructors,
+    AsyncFunctions,
+    AsyncMethods,
+    PrivateConstructors,
+    ProtectedConstructors,
+    DecoratedFunctions,
+    OverrideMethods,
+}
+
+/// Whether the `allow` option of `no-empty-function` covers a function.
+fn is_allowed_empty<'a>(
+    node: &AstNode<'a>,
+    allows: impl Fn(Allow) -> bool,
+    ctx: &LintContext<'a>,
+) -> bool {
+    let AstKind::Function(function) = node.kind() else {
+        return allows(Allow::ArrowFunctions);
     };
-    if function.generator {
-        kinds[1]
-    } else if function.r#async {
-        kinds[2]
-    } else {
-        kinds[0]
-    }
+    let around = estree_nodes::parent(node.id(), ctx).kind();
+    // A kind of method that comes with its parent's decorators and `override`
+    let method = |decorated: bool, overrides: bool| {
+        (decorated && allows(Allow::DecoratedFunctions))
+            || (overrides && allows(Allow::OverrideMethods))
+    };
+    let is_method = match around {
+        AstKind::ObjectMethodProperty(property) => match property.kind {
+            ObjectMethodKind::Get => return allows(Allow::Getters),
+            ObjectMethodKind::Set => return allows(Allow::Setters),
+            ObjectMethodKind::Method => true,
+        },
+        AstKind::MethodDefinition(definition) => {
+            let decorated = !definition.decorators.is_empty();
+            match definition.kind {
+                MethodDefinitionKind::Get => {
+                    return allows(Allow::Getters) || method(decorated, definition.r#override);
+                }
+                MethodDefinitionKind::Set => {
+                    return allows(Allow::Setters) || method(decorated, definition.r#override);
+                }
+                MethodDefinitionKind::Constructor => {
+                    let accessibility = definition.accessibility;
+                    return allows(Allow::Constructors)
+                        || (accessibility == Some(TSAccessibility::Private)
+                            && allows(Allow::PrivateConstructors))
+                        || (accessibility == Some(TSAccessibility::Protected)
+                            && allows(Allow::ProtectedConstructors))
+                        // Parameter properties assign fields, so the body can be empty
+                        || function.params.items.iter().any(|parameter| {
+                            parameter.accessibility.is_some()
+                                || parameter.readonly
+                                || parameter.r#override
+                        });
+                }
+                MethodDefinitionKind::Method => true,
+            }
+        }
+        _ => false,
+    };
+    let kind = match (is_method, function.generator, function.r#async) {
+        (false, false, false) => Allow::Functions,
+        (false, true, _) => Allow::GeneratorFunctions,
+        (false, false, true) => Allow::AsyncFunctions,
+        (true, false, false) => Allow::Methods,
+        (true, true, _) => Allow::GeneratorMethods,
+        (true, false, true) => Allow::AsyncMethods,
+    };
+    allows(kind)
+        || matches!(
+            around,
+            AstKind::MethodDefinition(definition)
+                if method(!definition.decorators.is_empty(), definition.r#override)
+        )
 }
 
 /// The core `no-empty-function` check of one function.
 ///
-/// Both versions of the rule call it for arrow functions, function declarations and function
-/// expressions. The rule has to declare `tokens` and `suggestion`.
+/// Both versions of the rule call it for every node. The rule has to declare `tokens` and `suggestion`.
 ///
-/// @param `allow` - The `allow` option as configured.
-pub fn check_empty_function<'a>(node: &AstNode<'a>, allow: &[String], ctx: &LintContext<'a>) {
+/// @param `allows` - Whether the `allow` option has a kind of function.
+pub fn check_empty_function<'a>(
+    node: &AstNode<'a>,
+    allows: impl Fn(Allow) -> bool,
+    ctx: &LintContext<'a>,
+) {
     let body = match node.kind() {
         AstKind::ArrowFunctionExpression(arrow) => arrow.body.as_function_body(),
-        AstKind::Function(function)
-            if matches!(
-                function.r#type,
-                FunctionType::FunctionDeclaration | FunctionType::FunctionExpression
-            ) =>
-        {
-            function.body.as_deref()
-        }
+        AstKind::Function(function) => function.body.as_deref(),
         _ => None,
     };
     let Some(body) = body else { return };
@@ -400,36 +372,7 @@ pub fn check_empty_function<'a>(node: &AstNode<'a>, allow: &[String], ctx: &Lint
     {
         return;
     }
-    let is_allowed = |name: &str| allow.iter().any(|allowed| allowed == name);
-    let kind = function_kind(node, ctx);
-    if is_allowed(kind) {
-        return;
-    }
-    let parent = estree_nodes::parent(node.id(), ctx).kind();
-    if kind == "constructors"
-        && let AstKind::MethodDefinition(method) = parent
-    {
-        let has_parameter_properties = method
-            .value
-            .params
-            .items
-            .iter()
-            .any(|param| param.accessibility.is_some() || param.readonly || param.r#override);
-        if method.accessibility == Some(TSAccessibility::Private)
-            && is_allowed("privateConstructors")
-            || method.accessibility == Some(TSAccessibility::Protected)
-                && is_allowed("protectedConstructors")
-            || has_parameter_properties
-        {
-            return;
-        }
-    }
-    // The original matches `/(?:g|s)etters|methods$/i`
-    if (kind.ends_with("etters") || kind.ends_with("ethods"))
-        && let AstKind::MethodDefinition(method) = parent
-        && (!method.decorators.is_empty() && is_allowed("decoratedFunctions")
-            || method.r#override && is_allowed("overrideMethods"))
-    {
+    if is_allowed_empty(node, allows, ctx) {
         return;
     }
     let name = get_function_name_with_kind(node, ctx);
@@ -441,24 +384,20 @@ pub fn check_empty_function<'a>(node: &AstNode<'a>, allow: &[String], ctx: &Lint
     });
 }
 
-/// The text between the parentheses of `Array(…)`, which `no-array-constructor` moves into `[…]`.
+/// What stands between the parentheses of `Array(…)`, which `no-array-constructor` moves into `[…]`.
 ///
 /// Both versions of the rule call it for their fixes. The rule has to declare `tokens`.
 ///
 /// @param `call` - The call or the `new` expression.
 /// @param `callee` - The end of its callee.
-pub fn array_constructor_arguments<'a>(call: Span, callee: u32, ctx: &LintContext<'a>) -> &'a str {
+///
+/// @returns `None` for `new Array` without parentheses.
+pub fn array_constructor_arguments(call: Span, callee: u32, ctx: &LintContext) -> Option<Span> {
     let source_code = ctx.source_code();
-    let Some(last) = source_code.last_token(call) else { return "" };
-    if last.kind() != Kind::RParen {
-        return "";
-    }
-    match source_code.find_token_after(callee, |token| token.kind() == Kind::LParen) {
-        Some(open) if open.start() < last.start() => {
-            ctx.source_range(Span::new(open.end(), last.start()))
-        }
-        _ => "",
-    }
+    let last = source_code.last_token(call).filter(|token| token.kind() == Kind::RParen)?;
+    let open = source_code.token_after_of(callee, Kind::LParen)?;
+    // Without parentheses for arguments, the next `(` belongs to other code
+    call.contains_inclusive(open.span()).then(|| Span::new(open.end(), last.start()))
 }
 
 /// Whether a declaration has to have, or must not have, initial values: the core
@@ -511,4 +450,266 @@ pub fn check_init_declarations<'a>(
             );
         }
     }
+}
+
+/// `no-dupe-class-members`: reports a name that the class body already has.
+///
+/// @param `skip` - Members that the rule never looks at.
+pub fn check_duplicate_members(
+    body: &ClassBody,
+    ctx: &LintContext,
+    skip: impl Fn(&ClassElement) -> bool,
+) {
+    // Per name and `static`: whether a field or method, a getter, and a setter have it
+    let mut names: FxHashMap<(String, bool), [bool; 3]> = FxHashMap::default();
+    for element in &body.body {
+        let (key, is_static, kind) = match element {
+            ClassElement::MethodDefinition(method)
+                if method.r#type == MethodDefinitionType::MethodDefinition
+                    && method.value.body.is_some() =>
+            {
+                let kind = match method.kind {
+                    MethodDefinitionKind::Constructor => continue,
+                    MethodDefinitionKind::Method => 0,
+                    MethodDefinitionKind::Get => 1,
+                    MethodDefinitionKind::Set => 2,
+                };
+                (&method.key, method.r#static, kind)
+            }
+            ClassElement::PropertyDefinition(property)
+                if property.r#type == PropertyDefinitionType::PropertyDefinition =>
+            {
+                (&property.key, property.r#static, 0)
+            }
+            _ => continue,
+        };
+        if skip(element) {
+            continue;
+        }
+        let Some(name) = get_static_property_name(key) else { continue };
+        let state = names.entry((name.clone(), is_static)).or_default();
+        // A getter and a setter of one name belong together
+        let is_duplicate = match kind {
+            1 => state[0] || state[1],
+            2 => state[0] || state[2],
+            _ => state.contains(&true),
+        };
+        state[kind] = true;
+        if is_duplicate {
+            ctx.diagnostic(
+                OxcDiagnostic::warn(format!("Duplicate name '{name}'.")).with_label(key.span()),
+            );
+        }
+    }
+}
+
+/// `no-useless-constructor`: reports a constructor that does what the class does without it.
+///
+/// @param `class` - The class that holds the method.
+pub fn check_useless_constructor<'a>(
+    method: &MethodDefinition<'a>,
+    class: &Class<'a>,
+    ctx: &LintContext<'a>,
+) {
+    let has_super_class = class.heritage.is_some();
+    if method.kind != MethodDefinitionKind::Constructor
+        || method.r#type != MethodDefinitionType::MethodDefinition
+        || match method.accessibility {
+            Some(TSAccessibility::Protected | TSAccessibility::Private) => true,
+            Some(TSAccessibility::Public) => has_super_class,
+            None => false,
+        }
+    {
+        return;
+    }
+    let params = &method.value.params;
+    if params.items.iter().any(|param| !param.decorators.is_empty() || param.has_modifier())
+        || params.rest.as_ref().is_some_and(|rest| !rest.decorators.is_empty())
+    {
+        return;
+    }
+    let Some(body) = &method.value.body else { return };
+    let is_useless = if has_super_class {
+        body.directives.is_empty() && is_redundant_super_call(method, &body.statements)
+    } else {
+        body.directives.is_empty() && body.statements.is_empty()
+    };
+    if !is_useless {
+        return;
+    }
+    let source_code = ctx.source_code();
+    let span = method.span;
+    let paren = source_code.tokens_in(span).iter().find(|token| token.kind() == Kind::LParen);
+    let Some(end) = paren.and_then(|paren| source_code.token_before(paren.start())) else { return };
+    let needs_semicolon = source_code.token_after(span.end).is_some_and(|next| {
+        matches!(next.kind(), Kind::LBrack | Kind::Star)
+            || matches!(source_code.value(next), "in" | "instanceof")
+    }) && needs_preceding_semicolon(span, ctx);
+    let fixer = RuleFixer::new(FixKind::Suggestion, ctx);
+    ctx.diagnostic_with_suggestions(
+        OxcDiagnostic::warn("Useless constructor.").with_label(Span::new(span.start, end.end())),
+        [fixer
+            .replace(span, if needs_semicolon { ";" } else { "" })
+            .with_message("Remove the constructor.")],
+    );
+}
+
+/// ESTree parameters of the constructor, `this` first.
+fn is_redundant_super_call(method: &MethodDefinition, body: &[Statement]) -> bool {
+    let [Statement::ExpressionStatement(statement)] = body else { return false };
+    let Expression::CallExpression(call) = statement.expression.without_parentheses() else {
+        return false;
+    };
+    if !matches!(call.callee.without_parentheses(), Expression::Super(_)) {
+        return false;
+    }
+    let params = &method.value.params;
+    // Each parameter is a plain name, or `...` in front of anything
+    let mut names: Vec<(Option<&str>, bool)> =
+        method.value.this_param.iter().map(|_| (Some("this"), false)).collect();
+    for param in &params.items {
+        match &param.pattern {
+            BindingPattern::BindingIdentifier(id) if param.initializer.is_none() => {
+                names.push((Some(id.name.as_str()), false));
+            }
+            _ => return false,
+        }
+    }
+    if let Some(rest) = &params.rest {
+        let name = match &rest.rest.argument {
+            BindingPattern::BindingIdentifier(id) => Some(id.name.as_str()),
+            _ => None,
+        };
+        names.push((name, true));
+    }
+    let identifier = |expression: &Expression| match expression.without_parentheses() {
+        Expression::Identifier(id) => Some(id.name.to_string()),
+        _ => None,
+    };
+    // `super(...arguments)` passes everything on
+    if let [Argument::SpreadElement(spread)] = call.arguments.as_slice()
+        && identifier(&spread.argument).as_deref() == Some("arguments")
+    {
+        return true;
+    }
+    names.len() == call.arguments.len()
+        && names.iter().zip(&call.arguments).all(|((name, is_rest), argument)| {
+            let argument = match argument {
+                Argument::SpreadElement(spread) if *is_rest => Some(&spread.argument),
+                Argument::SpreadElement(_) => None,
+                _ if *is_rest => None,
+                argument => argument.as_expression(),
+            };
+            name.is_some() && argument.and_then(identifier).as_deref() == *name
+        })
+}
+
+/// Options of the core `no-unused-expressions`.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct UnusedExpressionOptions {
+    pub allow_short_circuit: bool,
+    pub allow_ternary: bool,
+    pub allow_tagged_templates: bool,
+    pub enforce_for_jsx: bool,
+    pub ignore_directives: bool,
+}
+
+impl UnusedExpressionOptions {
+    /// Whether the value of the expression has no use as a statement. The core rule's `Checker`.
+    pub fn is_disallowed(self, expression: &Expression) -> bool {
+        match expression.without_parentheses() {
+            Expression::ArrayExpression(_)
+            | Expression::ArrowFunctionExpression(_)
+            | Expression::BinaryExpression(_)
+            | Expression::PrivateInExpression(_)
+            | Expression::ClassExpression(_)
+            | Expression::FunctionExpression(_)
+            | Expression::Identifier(_)
+            | Expression::BooleanLiteral(_)
+            | Expression::NullLiteral(_)
+            | Expression::NumericLiteral(_)
+            | Expression::BigIntLiteral(_)
+            | Expression::RegExpLiteral(_)
+            | Expression::StringLiteral(_)
+            | Expression::ComputedMemberExpression(_)
+            | Expression::StaticMemberExpression(_)
+            | Expression::PrivateFieldExpression(_)
+            | Expression::ImportMeta(_)
+            | Expression::NewTarget(_)
+            | Expression::ObjectExpression(_)
+            | Expression::SequenceExpression(_)
+            | Expression::TemplateLiteral(_)
+            | Expression::ThisExpression(_) => true,
+            Expression::ChainExpression(chain) => {
+                chain.expression.as_member_expression().is_some()
+                    || matches!(&chain.expression, oxc_ast::ast::ChainElement::TSNonNullExpression(it)
+                        if self.is_disallowed(&it.expression))
+            }
+            Expression::ConditionalExpression(conditional) => {
+                !self.allow_ternary
+                    || self.is_disallowed(&conditional.consequent)
+                    || self.is_disallowed(&conditional.alternate)
+            }
+            Expression::LogicalExpression(logical) => {
+                !self.allow_short_circuit || self.is_disallowed(&logical.right)
+            }
+            Expression::JSXElement(_) | Expression::JSXFragment(_) => self.enforce_for_jsx,
+            Expression::TaggedTemplateExpression(_) => !self.allow_tagged_templates,
+            Expression::UnaryExpression(unary) => {
+                !matches!(unary.operator, UnaryOperator::Void | UnaryOperator::Delete)
+            }
+            Expression::TSAsExpression(it) => self.is_disallowed(&it.expression),
+            Expression::TSTypeAssertion(it) => self.is_disallowed(&it.expression),
+            Expression::TSNonNullExpression(it) => self.is_disallowed(&it.expression),
+            Expression::TSInstantiationExpression(it) => self.is_disallowed(&it.expression),
+            _ => false,
+        }
+    }
+
+    /// Reports the statement if `expression` is of no use there.
+    ///
+    /// @param `expression` - What stands for the statement's expression, which the TypeScript rule
+    /// unwraps first.
+    pub fn check(
+        self,
+        node: &AstNode,
+        statement: &ExpressionStatement,
+        expression: &Expression,
+        ctx: &LintContext,
+    ) {
+        if !self.is_disallowed(expression)
+            || (self.ignore_directives && is_in_directive_prologue(node, ctx))
+            || is_static_block_directive(node.id(), ctx)
+        {
+            return;
+        }
+        report_unused_expression(statement.span, ctx);
+    }
+}
+
+/// The report of both versions of `no-unused-expressions`.
+pub fn report_unused_expression(statement: Span, ctx: &LintContext) {
+    ctx.diagnostic(
+        OxcDiagnostic::warn(
+            "Expected an assignment or function call and instead saw an expression.",
+        )
+        .with_label(statement),
+    );
+}
+
+/// Whether only string statements stand in front of this one in a file or a function body, and it
+/// is one itself.
+fn is_in_directive_prologue(node: &AstNode, ctx: &LintContext) -> bool {
+    let statements = match estree_nodes::parent(node.id(), ctx).kind() {
+        AstKind::Program(program) => &program.body,
+        AstKind::FunctionBody(body) => &body.statements,
+        _ => return false,
+    };
+    statements
+        .iter()
+        .take_while(|statement| {
+            matches!(statement, Statement::ExpressionStatement(it)
+                if matches!(it.expression.without_parentheses(), Expression::StringLiteral(_)))
+        })
+        .any(|statement| statement.span() == node.span())
 }

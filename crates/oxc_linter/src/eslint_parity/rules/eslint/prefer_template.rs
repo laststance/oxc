@@ -14,7 +14,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_a::{is_start_of_expression_statement, needs_preceding_semicolon},
+        automatic_semicolons::{is_start_of_expression_statement, needs_preceding_semicolon},
         estree_nodes::parent,
     },
     rule::Rule,
@@ -105,14 +105,14 @@ fn from_string(raw: &str) -> String {
     let content = &raw[1..raw.len() - 1];
     let mut escaped = String::with_capacity(content.len() + 2);
     escaped.push('`');
-    let mut backslashes = 0;
+    let mut is_escaped = false;
     let mut chars = content.chars().peekable();
     while let Some(char) = chars.next() {
         // `${` and a backtick would mean something in a template, unless they are escaped
-        if (char == '`' || (char == '$' && chars.peek() == Some(&'{'))) && backslashes % 2 == 0 {
+        if (char == '`' || (char == '$' && chars.peek() == Some(&'{'))) && !is_escaped {
             escaped.push('\\');
         }
-        backslashes = if char == '\\' { backslashes + 1 } else { 0 };
+        is_escaped = char == '\\' && !is_escaped;
         escaped.push(char);
     }
     let mut escaped = escaped.cow_replace(&format!("\\{quote}"), quote).into_owned();

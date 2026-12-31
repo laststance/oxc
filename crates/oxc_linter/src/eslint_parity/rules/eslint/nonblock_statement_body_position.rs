@@ -9,7 +9,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::source_code::is_whitespace,
+    eslint_parity::utils::eslint_tokens::join_lines,
     rule::{Rule, TupleRuleConfig},
 };
 
@@ -138,15 +138,13 @@ fn check(body: &Statement<'_>, position: Position, ctx: &LintContext<'_>) {
             |fixer| fixer.insert_text_before_range(span, "\n"),
         );
     } else if !same_line && position == Position::Beside {
-        let diagnostic =
-            OxcDiagnostic::warn("Expected no linebreak before this statement.").with_label(span);
-        let gap = Span::new(before.end(), span.start);
-        // A comment between them must stay
-        if source_code.text_of(gap).chars().all(is_whitespace) {
-            ctx.diagnostic_with_fix(diagnostic, |fixer| fixer.replace(gap, " "));
-        } else {
-            ctx.diagnostic(diagnostic);
-        }
+        join_lines(
+            "Expected no linebreak before this statement.",
+            span,
+            Span::new(before.end(), span.start),
+            &source_code,
+            ctx,
+        );
     }
 }
 

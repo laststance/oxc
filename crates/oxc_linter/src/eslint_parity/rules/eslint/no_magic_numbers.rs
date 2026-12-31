@@ -7,9 +7,7 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::typescript_extends_b::{
-        MagicNumber, MagicNumberOptions, check_magic_number,
-    },
+    eslint_parity::utils::magic_numbers::{MagicNumber, MagicNumberOptions, check_magic_number},
     rule::{DefaultRuleConfig, Rule},
 };
 

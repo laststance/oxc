@@ -14,14 +14,15 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         comments::exported_names,
-        ecma_regex::EcmaRegex,
         estree_nodes::{is_function, parent},
+        redeclarations::name_in_comment,
+        rule_options::NamePattern,
         scope_manager::{
             Definition, DefinitionKind, ScopeKind, ScopeManager, Variable, VariableIndex,
             global_directive,
         },
-        typescript_extends_b::{has_rest_sibling, is_used_variable, name_in_comment, regex_text},
         unused_variable_removal::removal_of_variable,
+        used_variables::{has_rest_sibling, is_used_variable},
     },
     rule::Rule,
 };
@@ -32,25 +33,10 @@ pub struct NoUnusedVars(Box<Config>);
 #[derive(Debug, Clone, Default)]
 struct Config {
     options: Settings,
-    vars_ignore: Option<Pattern>,
-    args_ignore: Option<Pattern>,
-    caught_errors_ignore: Option<Pattern>,
-    destructured_array_ignore: Option<Pattern>,
-}
-
-/// A pattern of an option, with the text it has in a message.
-#[derive(Debug, Clone)]
-struct Pattern {
-    regex: EcmaRegex,
-    text: String,
-}
-
-impl Pattern {
-    /// An empty pattern counts as missing, as the original tests for a truthy value.
-    fn new(pattern: Option<&String>) -> Result<Option<Self>, String> {
-        let Some(pattern) = pattern.filter(|pattern| !pattern.is_empty()) else { return Ok(None) };
-        Ok(Some(Self { regex: EcmaRegex::new(pattern, "u")?, text: regex_text(pattern) }))
-    }
+    vars_ignore: Option<NamePattern>,
+    args_ignore: Option<NamePattern>,
+    caught_errors_ignore: Option<NamePattern>,
+    destructured_array_ignore: Option<NamePattern>,
 }
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Deserialize, JsonSchema)]
@@ -217,6 +203,9 @@ impl<'a> Check<'_, 'a> {
     /// Whether ESTree has the name directly in the parameter list of a function with a body.
     fn is_plain_parameter(&self, name: NodeId) -> bool {
         let nodes = self.ctx.nodes();
+        if matches!(nodes.kind(name), AstKind::TSThisParameter(_)) {
+            return is_function(nodes.parent_kind(name));
+        }
         let around = nodes.parent_node(name);
         matches!(
             around.kind(),
@@ -230,7 +219,7 @@ impl<'a> Check<'_, 'a> {
         let config = self.config;
         let nodes = self.ctx.nodes();
         let variable = &self.manager.variables[index];
-        let matches = |pattern: &Option<Pattern>| {
+        let matches = |pattern: &Option<NamePattern>| {
             pattern.as_ref().is_some_and(|pattern| pattern.regex.is_match(variable.name))
         };
         let is_in_array = || {
@@ -333,11 +322,7 @@ impl<'a> Check<'_, 'a> {
     }
 
     fn check(&self, index: VariableIndex) {
-        let options = &self.config.options;
         let variable = &self.manager.variables[index];
-        if !options.report_used_ignore_pattern && self.is_marked(variable) {
-            return;
-        }
         // Globals that only a comment declares come later
         let (Some(definition), Some(identifier)) =
             (variable.defs.first(), variable.identifiers.first())
@@ -452,7 +437,7 @@ impl Rule for NoUnusedVars {
             None => Settings::default(),
         };
         let pattern = |pattern: &Option<String>| {
-            Pattern::new(pattern.as_ref()).map_err(serde::de::Error::custom)
+            NamePattern::new(pattern.as_ref()).map_err(serde::de::Error::custom)
         };
         Ok(Self(Box::new(Config {
             vars_ignore: pattern(&options.vars_ignore_pattern)?,
@@ -476,15 +461,13 @@ impl Rule for NoUnusedVars {
                 continue;
             }
             let own_name = match ctx.nodes().kind(scope.block) {
-                AstKind::Class(class) if scope.kind == ScopeKind::Class => {
-                    class.id.as_ref().map(|id| id.node_id.get())
-                }
+                AstKind::Class(class) => class.id.as_ref().map(|id| id.node_id.get()),
                 _ => None,
             };
             for variable in &scope.variables {
                 let name = manager.variables[*variable].identifiers.first().map(|id| id.node);
                 // The class has a variable outside of it too
-                if own_name.is_none() || own_name != name {
+                if own_name != name {
                     check.check(*variable);
                 }
             }

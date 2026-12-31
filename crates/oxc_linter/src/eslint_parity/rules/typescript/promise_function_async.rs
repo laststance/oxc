@@ -17,7 +17,7 @@ use crate::{
         estree_nodes,
         ts_api_utils::call_signatures,
         type_utils::{contains_all_types_by_name, is_type_flag_set},
-        typescript::{FunctionNode, get_function_head_loc},
+        typescript::{FunctionNode, function_head_loc},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -136,7 +136,7 @@ impl Rule for PromiseFunctionAsync {
             _ => None,
         };
         let Some(is_hybrid) = self.returns_promise(function, ctx) else { return };
-        let head = get_function_head_loc(function, ctx);
+        let head = function_head_loc(ctx.nodes().get_node(function.kind().node_id()), ctx);
         let message = if is_hybrid == Some(true) {
             "Functions that return promises must be async. Consider adding an explicit return type annotation if the function is intended to return a union of promise and non-promise types."
         } else {

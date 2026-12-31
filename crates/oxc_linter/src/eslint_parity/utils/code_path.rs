@@ -1630,13 +1630,8 @@ impl<'a, 'r, R: CodePathRule<'a>> Analyzer<'a, 'r, R> {
                     | AstKind::JSXClosingElement(_)
                     | AstKind::JSXMemberExpression(_)
             ),
-            // `declare function a()` is another node type in ESTree, which counts its name
-            AstKind::BindingIdentifier(_) if matches!(parent, AstKind::Function(_)) => {
-                !matches!(parent, AstKind::Function(function) if matches!(
-                    function.r#type,
-                    FunctionType::FunctionDeclaration | FunctionType::FunctionExpression
-                ))
-            }
+            // The name of a function counts too. `declare function a()` is another node type in
+            // ESTree. Any other function name is in the path of that function, where no `try` is open
             AstKind::BindingIdentifier(_) => !matches!(
                 parent,
                 AstKind::ArrayPattern(_)

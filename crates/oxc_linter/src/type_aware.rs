@@ -19,10 +19,12 @@ use crate::{
     ConfigStore, DirectivesStore, DisableDirectives, Fixer, LintOptions, Linter, Message,
     RuntimeFileSystem,
     context::{ContextSubHost, ContextSubHostOptions},
+    eslint_parity,
     module_record::ModuleRecord,
-    rule::RuleFlags,
     suppression::DiffManager,
 };
+
+const BYTE_ORDER_MARK: char = '\u{feff}';
 
 /// Runs the rules that read TypeScript types.
 ///
@@ -78,8 +80,15 @@ impl TypeAwareRun {
         }
         let mut messages: Vec<_> = messages.into_iter().collect();
         messages.sort_unstable_by(|(a, _), (b, _)| a.cmp(b));
-        for (path, found) in messages {
-            let source_text = std::fs::read_to_string(&path).unwrap_or_default();
+        for (path, mut found) in messages {
+            // TypeScript also reads UTF-16. The regular pass reports that Oxc cannot read the file
+            let Ok(source_text) = std::fs::read_to_string(&path) else { continue };
+            // The text of TypeScript starts after the byte order mark, a fix changes the whole file
+            if source_text.starts_with(BYTE_ORDER_MARK) {
+                for message in &mut found {
+                    message.move_offset(BYTE_ORDER_MARK.len_utf8() as u32);
+                }
+            }
             let found = without_disabled(found, directives.get(&path).as_ref());
             let source_type = SourceType::from_path(&path)
                 .ok()
@@ -124,7 +133,7 @@ impl TypeAwareLinter {
     /// Returns `None` if no rule of the config reads types.
     pub fn new(options: LintOptions, config: &ConfigStore, cwd: &Path) -> Option<Self> {
         config
-            .has_rule_with(RuleFlags::NEEDS_TYPES)
+            .has_rule(eslint_parity::needs_types)
             .then(|| Self { linter: Linter::new(options, config.clone(), None).with_cwd(cwd) })
     }
 

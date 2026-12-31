@@ -43,6 +43,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:39-1:40 The value assigned to 'a' is not used in subsequent statements.
 1:39-1:40 The value assigned to 'a' is not used in subsequent statements.
 5:4-5:5 The value assigned to 'a' is not used in subsequent statements.
+1:21-1:22 The value assigned to 'a' is not used in subsequent statements.
 6:21-6:22 The value assigned to 'v' is not used in subsequent statements.
 9:17-9:18 The value assigned to 'v' is not used in subsequent statements.
 6:15-6:16 The value assigned to 'x' is not used in subsequent statements.

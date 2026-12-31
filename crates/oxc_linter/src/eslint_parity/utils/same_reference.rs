@@ -2,7 +2,7 @@
 
 use oxc_ast::ast::{AssignmentTarget, Expression, MemberExpression};
 
-use crate::eslint_parity::utils::eslint_a::static_member_name;
+use crate::eslint_parity::utils::ast_utils::static_member_name;
 
 /// Either side of a comparison, as far as `astUtils.isSameReference` tells them apart.
 #[derive(Clone, Copy)]

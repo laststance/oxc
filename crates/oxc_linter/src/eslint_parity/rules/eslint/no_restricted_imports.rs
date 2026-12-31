@@ -9,7 +9,7 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         source_code::is_whitespace,
-        utils::typescript_extends_b::{ModuleUse, RestrictedImports, RestrictedImportsOptions},
+        utils::restricted_imports::{ModuleUse, RestrictedImports, RestrictedImportsOptions},
     },
     rule::Rule,
 };
@@ -55,9 +55,6 @@ impl Rule for NoRestrictedImports {
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
-        if self.0.is_empty() {
-            return;
-        }
         let mut used = match node.kind() {
             AstKind::ImportDeclaration(import) => ModuleUse::of_import(import),
             AstKind::ExportFromDeclaration(export) => ModuleUse::of_export(export),

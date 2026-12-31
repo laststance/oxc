@@ -2,8 +2,6 @@ use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use std::borrow::Cow;
 
-use cow_utils::CowUtils;
-
 use crate::{
     context::LintContext,
     eslint_parity::utils::react::{
@@ -293,9 +291,11 @@ impl<'c, 'a> Checker<'c, 'a> {
     }
 }
 
-/// Whether two names are the same if case does not matter.
-fn is_same_without_case(one: &str, other: &str) -> bool {
-    one.cow_to_lowercase() == other.cow_to_lowercase()
+/// Whether a name is one that React knows if case does not matter.
+///
+/// `toLowerCase` makes an ASCII letter of `K` (U+212A) only, and React knows no name with a `k`.
+fn is_same_without_case(known: &str, name: &str) -> bool {
+    known.eq_ignore_ascii_case(name)
 }
 
 #[test]

@@ -6,10 +6,18 @@
 //! describes the answer of the library. This folder is no part of the mutation test.
 
 mod code_path;
+mod collation;
+mod ecma_regex;
 mod esquery;
+mod import_doc;
+mod js_text;
+mod minimatch;
+mod natural_compare;
+mod node_ignore;
 mod reference_tracker;
 mod regexpp;
 mod scope_manager;
+mod static_value;
 
 use std::{fmt::Write as _, fs, path::Path, rc::Rc, sync::Arc};
 
@@ -43,17 +51,25 @@ struct PortCase {
 pub fn describe(port: &str, input: &Value) -> String {
     match port {
         "code_path" => code_path::describe(input),
+        "ecma_regex" => ecma_regex::describe(input),
         "esquery" => esquery::describe(input),
+        "import_doc" => import_doc::describe(input),
+        "js_text" => js_text::describe(input),
+        "minimatch" => minimatch::describe(input),
+        "natural_compare" => natural_compare::describe(input),
+        "node_ignore" => node_ignore::describe(input),
+        "collation" => collation::describe(input),
         "reference_tracker" => reference_tracker::describe(input),
         "regexpp" => regexpp::describe(input),
         "scope_manager" => scope_manager::describe(input),
+        "static_value" => static_value::describe(input),
         _ => panic!("no port `{port}`"),
     }
 }
 
 /// Runs a describer with the context that a rule gets for the program.
 ///
-/// @param `kind` - `script`, `module`, `commonjs` or `ts`.
+/// @param `kind` - `script`, `module`, `commonjs`, `ts`, `jsx` or `tsx`.
 /// @param `config` - `null`, or a config file with `settings`, `globals` or `env`.
 ///
 /// @returns `None` if Oxc cannot parse the program.
@@ -67,6 +83,8 @@ fn with_context<T>(
         "ts" => ("file.ts", SourceType::ts().with_module(true)),
         "script" => ("file.js", SourceType::script()),
         "commonjs" => ("file.cjs", SourceType::cjs()),
+        "jsx" => ("file.jsx", SourceType::jsx()),
+        "tsx" => ("file.tsx", SourceType::tsx()),
         _ => ("file.mjs", SourceType::mjs()),
     };
     let allocator = Allocator::default();

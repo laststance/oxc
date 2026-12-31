@@ -53,8 +53,9 @@ pub struct ImportSettings {
     /// Files that rules of `eslint-plugin-import` have read, and those of `eslint-plugin-import-x`.
     pub export_maps: ModuleCache<ExportMap>,
     pub module_infos: ModuleCache<ModuleInfo>,
-    /// Files that import each other, for `no-cycle`.
-    pub groups: HashMap<String, Arc<Groups>, FxBuildHasher>,
+    /// Files that import each other, for `no-cycle`, by path and by whether the linted file is
+    /// TypeScript. Its parser reads the other files too, and may find other imports in them.
+    pub groups: HashMap<(String, bool), Arc<Groups>, FxBuildHasher>,
     /// Which exports other files use, for `no-unused-modules`.
     pub usages: UsageCache,
     original: Original,

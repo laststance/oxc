@@ -28,6 +28,7 @@ use super::{
     import::Original,
     import_doc::{DocTag, tags_of, tomdoc_tag},
     import_file::ImportContext,
+    import_resolve::Resolved,
     import_settings::ImportSettings,
     node_path,
 };
@@ -72,6 +73,12 @@ impl ParseError {
         {
             let expected = expected.split('`').next().unwrap_or_default();
             (format!("'{expected}' expected."), offset)
+        } else if is_typescript
+            && message.starts_with("Unexpected token")
+            && let Some(before) = text[..offset].trim_end().strip_suffix("export")
+        {
+            // It does not take `export` for the start of a statement without a declaration behind it
+            ("Declaration or statement expected.".to_string(), before.len())
         } else if message.starts_with("Unexpected token") || message.starts_with("Expected `") {
             (format!("Unexpected token {}", token_at(&text[offset..])), offset)
         } else {
@@ -132,24 +139,27 @@ const SIGNS: [&str; 33] = [
 #[derive(Debug, Default)]
 pub struct Target {
     pub specifier: String,
-    path: OnceLock<Option<Arc<str>>>,
+    /// The answer for the file that names it. All linted files share it.
+    resolved: OnceLock<Resolved>,
 }
 
 impl Target {
     pub fn new(specifier: &str) -> Self {
-        Self { specifier: specifier.to_string(), path: OnceLock::new() }
+        Self { specifier: specifier.to_string(), resolved: OnceLock::new() }
     }
 
     /// Path of the module, or `None` for one that is missing or a part of Node.js.
     ///
     /// @param `from` - The file that names it.
-    pub fn path(&self, from: &str, imports: &ImportContext) -> Option<&Arc<str>> {
-        self.path
-            .get_or_init(|| {
-                let resolved = imports.settings.resolve(&self.specifier, from, imports.path());
-                resolved.ok()?.path().map(Arc::from)
-            })
-            .as_ref()
+    pub fn path(&self, from: &str, imports: &ImportContext) -> Option<Arc<str>> {
+        let resolved = self.resolved.get_or_init(|| {
+            imports.settings.resolve(&self.specifier, from).unwrap_or(Resolved::NotFound)
+        });
+        match resolved {
+            Resolved::Path(path) => Some(Arc::clone(path)),
+            Resolved::Core => None,
+            Resolved::NotFound => imports.find_from_linted_file(&self.specifier),
+        }
     }
 }
 
@@ -482,7 +492,7 @@ pub fn group_by_path<'e>(
     let mut groups: IndexMap<Arc<str>, Vec<&Edge>, FxBuildHasher> = IndexMap::default();
     for edge in edges {
         let Some(path) = edge.target.path(from, imports) else { continue };
-        let group = groups.entry(Arc::clone(path)).or_default();
+        let group = groups.entry(path).or_default();
         // One original only keeps the last `import()` of a file
         if edge.is_dynamic && imports.original == Original::Import {
             group.clear();

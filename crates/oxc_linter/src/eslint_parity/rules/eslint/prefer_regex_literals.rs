@@ -16,7 +16,7 @@ use oxc_span::Span;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        eslint_a::{is_global_reference, skip_chain_to_member, static_member_name},
+        ast_utils::{is_global_name, skip_chain_to_member, static_member_name},
         eslint_tokens::can_tokens_be_adjacent,
         js_text::{js_text, units},
         reference_tracker::{TraceMap, global_references},
@@ -157,7 +157,7 @@ fn raw_text<'a>(
     };
     if object.name != "String"
         || static_member_name(member).is_none_or(|name| name != "raw")
-        || !is_global_reference(ctx.scope_manager(), "String", object.node_id())
+        || !is_global_name("String", object.node_id(), ctx)
         || !tagged.quasi.expressions.is_empty()
     {
         return None;

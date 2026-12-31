@@ -75,7 +75,7 @@ export default async function RulePage(props: Params) {
       "Type-aware",
       rule.typeAware ? (
         <Link key="types" href="/install/#type-aware" prefetch={false}>
-          Yes, needs a second package
+          {rule.source.eslintParity ? "Yes, with typeAware" : "Yes, needs a second package"}
         </Link>
       ) : (
         "No"
@@ -195,7 +195,13 @@ export default async function RulePage(props: Params) {
             )}
             <h2 id="turn-it-on">Turn it on</h2>
             <CodeBlock code={configExample(rule)} language="json" title=".oxlintrc.json" canCopy />
-            {rule.typeAware && (
+            {rule.typeAware && rule.source.eslintParity && (
+              <p>
+                This rule reads types from your <code>tsconfig.json</code>. The type checker for it
+                is inside the package.
+              </p>
+            )}
+            {rule.typeAware && !rule.source.eslintParity && (
               <p>
                 This rule needs type information, so install <code>oxlint-tsgolint</code> too. The{" "}
                 <Link href="/install/#type-aware" prefetch={false}>

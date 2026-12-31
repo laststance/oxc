@@ -15,7 +15,7 @@ use oxc_span::{GetSpan, Span};
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::{eslint_a::needs_preceding_semicolon, estree_nodes::parent},
+    eslint_parity::utils::{automatic_semicolons::needs_preceding_semicolon, estree_nodes::parent},
     rule::Rule,
 };
 
@@ -75,14 +75,8 @@ fn private_members<'a>(body: &ClassBody<'a>) -> Vec<Member<'a>> {
     let mut members: Vec<Member> = vec![];
     for element in &body.body {
         let (key, span, is_accessor) = match element {
-            ClassElement::PropertyDefinition(property)
-                if property.r#type == PropertyDefinitionType::PropertyDefinition =>
-            {
-                (&property.key, property.span, false)
-            }
-            ClassElement::MethodDefinition(method)
-                if method.r#type == MethodDefinitionType::MethodDefinition =>
-            {
+            ClassElement::PropertyDefinition(property) => (&property.key, property.span, false),
+            ClassElement::MethodDefinition(method) => {
                 (&method.key, method.span, method.kind.is_accessor())
             }
             _ => continue,
@@ -227,8 +221,9 @@ impl Rule for NoUnusedPrivateClassMembers {
                         classes.insert(node.id(), members);
                     }
                 }
-                AstKind::PrivateIdentifier(id) if !classes.is_empty() => {
+                AstKind::PrivateIdentifier(id) => {
                     let around = nodes.parent_node(node.id());
+                    // ESTree gives abstract members other node types, so their names count as a use
                     let declares = match around.kind() {
                         AstKind::PropertyDefinition(property) => {
                             property.r#type == PropertyDefinitionType::PropertyDefinition

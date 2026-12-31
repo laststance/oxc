@@ -1,13 +1,13 @@
 /**
- * Writes `utils/react_collation/order.txt`: the order in which `localeCompare` sorts all characters.
+ * Writes `utils/collation/order.txt`: the order in which `localeCompare` sorts all characters.
  *
  * Usage: node record-collation.mjs. Run it again when a new version of Node.js sorts in another way. The
- * header of `utils/react_collation/mod.rs` says how to read the file.
+ * header of `utils/collation/mod.rs` says how to read the file.
  */
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const TARGET = join(import.meta.dirname, "../../crates/oxc_linter/src/eslint_parity/utils/react_collation/order.txt");
+const TARGET = join(import.meta.dirname, "../../crates/oxc_linter/src/eslint_parity/utils/collation/order.txt");
 const [ACCENT, CASE, SECTION] = ["\uf8fe", "\uf8ff", "\n\uf8fc\n"];
 /** Chinese outside of the basic plane. `not-supported.jsonl` says why the file lacks it. */
 const LAST = 0x1ffff;

@@ -1,0 +1,43 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:3-3:8 Prop `hello` is declared but never used
+1:48-1:53 Prop `hello` is declared but never used
+1:42-1:47 Prop `hello` is declared but never used
+3:3-3:8 Prop `hello` is declared but never used
+1:42-1:47 Prop `hello` is declared but never used
+3:3-3:8 Prop `hello` is declared but never used
+3:3-3:6 Prop `abc` is declared but never used
+8:3-8:8 Prop `hello` is declared but never used
+1:42-1:47 Prop `hello` is declared but never used
+3:3-3:6 Prop `abc` is declared but never used
+8:3-8:8 Prop `hello` is declared but never used
+5:3-5:10 Prop `onClick` is declared but never used
+5:3-5:10 Prop `onClick` is declared but never used
+1:42-1:47 Prop `hello` is declared but never used
+1:42-1:47 Prop `hello` is declared but never used
+1:42-1:47 Prop `hello` is declared but never used
+1:42-1:47 Prop `hello` is declared but never used
+1:42-1:47 Prop `hello` is declared but never used
+1:29-1:32 Prop `foo` is declared but never used
+3:3-3:6 Prop `abc` is declared but never used
+8:3-8:8 Prop `hello` is declared but never used
+3:3-3:8 Prop `hello` is declared but never used
+3:3-3:8 Prop `hello` is declared but never used
+3:3-3:8 Prop `hello` is declared but never used
+5:3-5:10 Prop `onClick` is declared but never used
+3:3-3:8 Prop `hello` is declared but never used
+3:3-3:6 Prop `foo` is declared but never used
+5:3-5:10 Prop `onClick` is declared but never used
+3:3-3:8 Prop `hello` is declared but never used
+1:44-1:49 Prop `hello` is declared but never used
+1:44-1:49 Prop `hello` is declared but never used
+1:42-1:47 Prop `hello` is declared but never used
+1:47-1:50 Prop `abc` is declared but never used
+1:42-1:47 Prop `hello` is declared but never used
+1:27-1:30 Prop `abc` is declared but never used
+1:40-1:45 Prop `hello` is declared but never used
+1:42-1:47 Prop `hello` is declared but never used
+1:44-1:49 Prop `hello` is declared but never used
+6:3-6:10 Prop `onClick` is declared but never used
+1:50-1:55 Prop `hello` is declared but never used

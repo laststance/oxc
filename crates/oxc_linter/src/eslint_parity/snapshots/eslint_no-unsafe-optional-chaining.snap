@@ -22,6 +22,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:37-1:45 Unsafe usage of optional chaining. If it short-circuits with 'undefined' the evaluation will throw TypeError.
 1:8-1:16 Unsafe arithmetic operation on optional chaining. It can result in NaN.
 1:9-1:17 Unsafe arithmetic operation on optional chaining. It can result in NaN.
+1:40-1:44 Unsafe usage of optional chaining. If it short-circuits with 'undefined' the evaluation will throw TypeError.
 1:1-1:9 Unsafe arithmetic operation on optional chaining. It can result in NaN.
 1:7-1:15 Unsafe usage of optional chaining. If it short-circuits with 'undefined' the evaluation will throw TypeError.
 1:39-1:47 Unsafe usage of optional chaining. If it short-circuits with 'undefined' the evaluation will throw TypeError.
@@ -36,6 +37,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:8-1:16 Unsafe usage of optional chaining. If it short-circuits with 'undefined' the evaluation will throw TypeError.
 1:13-1:21 Unsafe usage of optional chaining. If it short-circuits with 'undefined' the evaluation will throw TypeError.
 2:22-2:30 Unsafe usage of optional chaining. If it short-circuits with 'undefined' the evaluation will throw TypeError.
+1:8-1:12 Unsafe usage of optional chaining. If it short-circuits with 'undefined' the evaluation will throw TypeError.
 1:2-1:10 Unsafe usage of optional chaining. If it short-circuits with 'undefined' the evaluation will throw TypeError.
 1:17-1:25 Unsafe usage of optional chaining. If it short-circuits with 'undefined' the evaluation will throw TypeError.
 1:36-1:44 Unsafe usage of optional chaining. If it short-circuits with 'undefined' the evaluation will throw TypeError.
@@ -49,6 +51,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:15-1:23 Unsafe usage of optional chaining. If it short-circuits with 'undefined' the evaluation will throw TypeError.
 1:18-1:27 Unsafe usage of optional chaining. If it short-circuits with 'undefined' the evaluation will throw TypeError.
 1:2-1:14 Unsafe usage of optional chaining. If it short-circuits with 'undefined' the evaluation will throw TypeError.
+1:45-1:49 Unsafe usage of optional chaining. If it short-circuits with 'undefined' the evaluation will throw TypeError.
 1:16-1:24 Unsafe arithmetic operation on optional chaining. It can result in NaN.
 1:7-1:15 Unsafe usage of optional chaining. If it short-circuits with 'undefined' the evaluation will throw TypeError.
 1:42-1:50 Unsafe usage of optional chaining. If it short-circuits with 'undefined' the evaluation will throw TypeError.
@@ -100,5 +103,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:29-2:37 Unsafe usage of optional chaining. If it short-circuits with 'undefined' the evaluation will throw TypeError.
 1:9-1:17 Unsafe usage of optional chaining. If it short-circuits with 'undefined' the evaluation will throw TypeError.
 1:16-1:25 Unsafe usage of optional chaining. If it short-circuits with 'undefined' the evaluation will throw TypeError.
+1:16-1:20 Unsafe usage of optional chaining. If it short-circuits with 'undefined' the evaluation will throw TypeError.
 1:62-1:70 Unsafe usage of optional chaining. If it short-circuits with 'undefined' the evaluation will throw TypeError.
 1:21-1:29 Unsafe arithmetic operation on optional chaining. It can result in NaN.

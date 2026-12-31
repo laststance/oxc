@@ -13,8 +13,10 @@ use crate::{
     eslint_parity::{
         source_code::is_whitespace,
         utils::{
-            eslint_a::{NumberOr, function_head_span, upper_case_function_name},
+            ast_utils::{function_head_span, upper_case_function_name},
+            comments::comment_lines,
             estree_nodes::{is_expression, is_function, parent},
+            rule_options::NumberOr,
         },
     },
     rule::{DefaultRuleConfig, Rule},
@@ -74,30 +76,6 @@ declare_oxc_lint!(
     short_description = "Enforce a maximum number of lines of code in a function.",
 );
 
-/// Zero-based lines that hold a comment and no code.
-fn comment_only_lines(ctx: &LintContext) -> FxHashSet<usize> {
-    let source_code = ctx.source_code();
-    let mut lines = FxHashSet::default();
-    for comment in source_code.comment_spans() {
-        let mut start = source_code.line_of(comment.start);
-        let mut end = source_code.line_of(comment.end) + 1;
-        if source_code
-            .token_before(comment.start)
-            .is_some_and(|token| source_code.is_same_line(token.end(), comment.start))
-        {
-            start += 1;
-        }
-        if source_code
-            .token_after(comment.end)
-            .is_some_and(|token| source_code.is_same_line(comment.end, token.start()))
-        {
-            end -= 1;
-        }
-        lines.extend(start..end);
-    }
-    lines
-}
-
 /// The node whose lines count: the property for a method, getter or setter, else the function.
 fn measured_node<'c, 'a>(function: &'c AstNode<'a>, ctx: &'c LintContext<'a>) -> &'c AstNode<'a> {
     let around = parent(function.id(), ctx);
@@ -141,7 +119,7 @@ impl Rule for MaxLinesPerFunction {
         };
         let source_code = ctx.source_code();
         // For each line, how many lines up to it count, so one function takes two lookups
-        let comments = if skip_comments { comment_only_lines(ctx) } else { FxHashSet::default() };
+        let comments = if skip_comments { comment_lines(ctx) } else { FxHashSet::default() };
         let mut counted = 0;
         let counts: Vec<u64> = std::iter::once(0)
             .chain(source_code.lines().enumerate().map(|(line, (_, text))| {

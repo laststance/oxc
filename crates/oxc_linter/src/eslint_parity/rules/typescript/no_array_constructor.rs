@@ -63,6 +63,7 @@ impl Rule for NoArrayConstructor {
             OxcDiagnostic::warn("The array literal notation [] is preferable.").with_label(span),
             |fixer| {
                 let arguments = array_constructor_arguments(span, callee.span().end, ctx);
+                let arguments = arguments.map_or("", |arguments| ctx.source_range(arguments));
                 fixer.replace(span, format!("[{arguments}]"))
             },
         );

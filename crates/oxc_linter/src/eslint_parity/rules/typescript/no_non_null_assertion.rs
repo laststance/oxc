@@ -8,7 +8,7 @@ use oxc_syntax::operator::UnaryOperator;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::typescript_b::{estree_parent, is_assignee},
+    eslint_parity::utils::{estree_nodes, typescript::is_assignee},
     rule::Rule,
 };
 
@@ -55,7 +55,7 @@ impl Rule for NoNonNullAssertion {
             return;
         };
         let mark = mark.span();
-        let parent = estree_parent(node.id(), ctx);
+        let parent = estree_nodes::parent(node.id(), ctx);
         // Whether the assertion is what a member is read from, or what is called
         let is_this =
             |expression: &Expression| expression.without_parentheses().span() == assertion.span;
@@ -129,7 +129,7 @@ fn for_member(
 
 /// Whether `delete` removes this member, also through an optional chain.
 fn is_delete_operand(member: &AstNode, ctx: &LintContext) -> bool {
-    let parent = estree_parent(member.id(), ctx);
+    let parent = estree_nodes::parent(member.id(), ctx);
     match parent.kind() {
         AstKind::ChainExpression(_) => is_delete_operand(parent, ctx),
         AstKind::UnaryExpression(unary) => unary.operator == UnaryOperator::Delete,

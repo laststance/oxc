@@ -10,7 +10,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         code_path::{CodePathRule, CurrentPath, SegmentId, Segments, analyze_code_paths},
-        estree_nodes::is_function,
+        estree_nodes::{is_active_statement, is_function},
     },
     rule::Rule,
 };
@@ -201,36 +201,21 @@ impl Checker<'_, '_> {
 
 /// Whether the statement does something, so a `return` before it has a use.
 fn is_statement(node: AstKind) -> bool {
-    match node {
-        AstKind::ContinueStatement(_)
-        | AstKind::DebuggerStatement(_)
-        | AstKind::DoWhileStatement(_)
-        | AstKind::EmptyStatement(_)
-        | AstKind::ExpressionStatement(_)
-        | AstKind::Directive(_)
-        | AstKind::ForInStatement(_)
-        | AstKind::ForOfStatement(_)
-        | AstKind::ForStatement(_)
-        | AstKind::IfStatement(_)
-        | AstKind::ImportDeclaration(_)
-        | AstKind::LabeledStatement(_)
-        | AstKind::SwitchStatement(_)
-        | AstKind::ThrowStatement(_)
-        | AstKind::TryStatement(_)
-        | AstKind::VariableDeclaration(_)
-        | AstKind::WhileStatement(_)
-        | AstKind::WithStatement(_)
-        | AstKind::ExportNamedDeclaration(_)
-        | AstKind::ExportFromDeclaration(_)
-        | AstKind::ExportDeclaration(_)
-        | AstKind::ExportDefaultDeclaration(_)
-        | AstKind::ExportAllDeclaration(_) => true,
-        AstKind::Class(class) => class.is_declaration(),
-        _ => false,
-    }
+    is_active_statement(node)
+        || matches!(
+            node,
+            AstKind::EmptyStatement(_)
+                | AstKind::ImportDeclaration(_)
+                | AstKind::VariableDeclaration(_)
+        )
 }
 
 impl<'a> CodePathRule<'a> for Checker<'_, 'a> {
+    // `on_segment_start` reads the segments before a segment
+    fn reads_links(&self) -> bool {
+        true
+    }
+
     fn on_code_path_start(&mut self, _node: AstKind<'a>) {
         self.functions.push(FunctionInfo::default());
     }

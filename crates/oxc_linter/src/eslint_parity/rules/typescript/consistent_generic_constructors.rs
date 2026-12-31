@@ -16,8 +16,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::scope_manager::language_option,
-    eslint_parity::utils::typescript_a::is_optional_accessor,
+    eslint_parity::utils::{estree_nodes::is_optional_accessor, scope_manager::language_option},
     fixer::RuleFixer,
     rule::{DefaultRuleConfig, Rule},
 };

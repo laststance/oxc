@@ -38,14 +38,6 @@ pub use disable_comments::DisableComments;
 pub use file_cache::FileCache;
 pub use source_code::SourceCode;
 
-/// Whether a rule reads types from the checker inside the linter.
-///
-/// `RuleEnum::is_tsgolint_rule` only knows the upstream rules, which ask another program for types.
-/// `website_linter` calls this to mark the rule on the site.
-pub fn reads_types(rule: &RuleEnum) -> bool {
-    rule.flags().contains(RuleFlags::NEEDS_TYPES)
-}
-
 /// Finds the rule that a config entry means.
 ///
 /// The config loader calls this for every entry in `rules`.
@@ -77,6 +69,19 @@ pub fn find_import_x_rule(rule_name: &str, eslint_parity: bool) -> Option<&'stat
     let upstream =
         || RULES.iter().find(|rule| rule.name() == rule_name && rule.plugin_name() == "import");
     if eslint_parity { own().or_else(upstream) } else { upstream().or_else(own) }
+}
+
+/// Whether the rule runs in the pass with types instead of the regular one.
+///
+/// `naming-convention` only reads types if its options ask for them. Without such options it also
+/// has to work in files that no `tsconfig.json` includes. Both passes and the CLI call this, and
+/// `website_linter` marks the rule on the site.
+pub fn needs_types(rule: &RuleEnum) -> bool {
+    rule.flags().contains(RuleFlags::NEEDS_TYPES)
+        && !matches!(
+            rule,
+            RuleEnum::EslintParityTypescriptNamingConvention(rule) if !rule.needs_types()
+        )
 }
 
 /// Whether the rule calls `LintContext::mark_variable_as_used`.

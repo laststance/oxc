@@ -10,7 +10,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::{SourceCode, source_code::is_whitespace},
+    eslint_parity::{SourceCode, utils::eslint_tokens::join_lines},
     rule::{Rule, TupleRuleConfig},
 };
 
@@ -231,22 +231,6 @@ impl BraceStyle {
                 |fixer| fixer.insert_text_after_range(curly.span(), "\n"),
             );
         }
-    }
-}
-
-/// Reports an unwanted line break. The fix gives up if a comment sits in it.
-fn join_lines(
-    message: &'static str,
-    label: Span,
-    gap: Span,
-    source_code: &SourceCode<'_>,
-    ctx: &LintContext<'_>,
-) {
-    let diagnostic = OxcDiagnostic::warn(message).with_label(label);
-    if source_code.text_of(gap).chars().all(is_whitespace) {
-        ctx.diagnostic_with_fix(diagnostic, |fixer| fixer.replace(gap, " "));
-    } else {
-        ctx.diagnostic(diagnostic);
     }
 }
 

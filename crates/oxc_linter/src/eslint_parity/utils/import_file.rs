@@ -55,6 +55,8 @@ pub struct ImportContext<'c, 'a> {
     file: &'c ImportFile<'a>,
     shared: &'c PerOriginal,
     has_reported_resolver: Cell<bool>,
+    /// Whether `find_from_linted_file` may look.
+    asks_linted_file: bool,
 }
 
 impl<'c, 'a> ImportContext<'c, 'a> {
@@ -65,6 +67,7 @@ impl<'c, 'a> ImportContext<'c, 'a> {
             Original::ImportX => &file.import_x,
         };
         let shared = cell.get_or_init(|| {
+            FOUND.take();
             let settings = ImportSettings::of(ctx, original);
             let path = node_path::resolve(&settings.cwd, &ctx.file_path().to_string_lossy());
             PerOriginal {
@@ -84,7 +87,24 @@ impl<'c, 'a> ImportContext<'c, 'a> {
             file,
             shared,
             has_reported_resolver: Cell::new(false),
+            asks_linted_file: true,
         }
+    }
+
+    /// The same for facts about the whole project, which must not depend on the linted file.
+    pub fn for_project(&self) -> Self {
+        Self { has_reported_resolver: Cell::new(false), asks_linted_file: false, ..*self }
+    }
+
+    /// Looks for a package from the linted file, after the file that names it did not find it.
+    ///
+    /// The answer is different for each linted file. Oxlint lints several files at once, so nothing
+    /// that they share may keep it.
+    pub fn find_from_linted_file(&self, specifier: &str) -> Option<Arc<str>> {
+        if !self.asks_linted_file || !self.settings.resolvers.asks_linted_file(specifier) {
+            return None;
+        }
+        self.settings.resolve(specifier, self.path()).ok()?.path().map(Arc::from)
     }
 
     /// Absolute path of the linted file, which ESLint calls `physicalFilename`.
@@ -112,7 +132,7 @@ impl<'c, 'a> ImportContext<'c, 'a> {
         if let Some(known) = self.shared.resolved.borrow().get(specifier) {
             return self.report_resolver_error(known.clone());
         }
-        let resolved = self.settings.resolve(specifier, self.path(), self.path());
+        let resolved = self.settings.resolve(specifier, self.path());
         self.shared.resolved.borrow_mut().insert(specifier.to_string(), resolved.clone());
         self.report_resolver_error(resolved)
     }
@@ -188,6 +208,22 @@ pub type Package = Result<Value, String>;
 
 type Packages = HashMap<String, (Option<SystemTime>, Arc<Package>), FxBuildHasher>;
 
+/// What the rules of this thread have found on disk since they started on the linted file.
+///
+/// Several rules ask for the `package.json` of the file and of each import, and every question was a
+/// few system calls. `ImportContext::new` empties it, so no answer outlives the lint of one file.
+#[derive(Default)]
+struct Found {
+    /// The closest `package.json` above each folder.
+    manifests: FxHashMap<String, Option<String>>,
+    /// Each `package.json` by its path.
+    packages: FxHashMap<String, Option<Arc<Package>>>,
+}
+
+thread_local! {
+    static FOUND: RefCell<Found> = RefCell::default();
+}
+
 /// Files by path. An entry holds as long as the file does not change.
 static PACKAGES: LazyLock<Packages> = LazyLock::new(Packages::default);
 
@@ -195,6 +231,16 @@ static PACKAGES: LazyLock<Packages> = LazyLock::new(Packages::default);
 ///
 /// @returns `None` if there is no such file, and an error if it holds no JSON.
 pub fn read_json(path: &str) -> Option<Arc<Package>> {
+    if let Some(known) = FOUND.with_borrow(|found| found.packages.get(path).cloned()) {
+        return known;
+    }
+    let package = read_changed_json(path);
+    FOUND.with_borrow_mut(|found| found.packages.insert(path.to_string(), package.clone()));
+    package
+}
+
+/// `read_json` for a file that this thread has not asked about yet.
+fn read_changed_json(path: &str) -> Option<Arc<Package>> {
     let modified = fs::metadata(path).ok()?.modified().ok();
     let packages = PACKAGES.pin();
     if let Some((known, package)) = packages.get(path)
@@ -214,12 +260,7 @@ impl ImportSettings {
     ///
     /// # Errors
     /// Returns the text of the error for a resolver that does not exist.
-    pub fn resolve(
-        &self,
-        specifier: &str,
-        file: &str,
-        linted_file: &str,
-    ) -> Result<Resolved, String> {
+    pub fn resolve(&self, specifier: &str, file: &str) -> Result<Resolved, String> {
         if self.core_modules.iter().any(|name| name == specifier) {
             return Ok(Resolved::Core);
         }
@@ -234,7 +275,7 @@ impl ImportSettings {
             let manifest = self.find_package_json(file);
             manifest.map_or_else(|| self.cwd.clone(), |it| node_path::dirname(&it).to_string())
         };
-        let found = self.resolvers.resolve(specifier, file, linted_file, &base_folder)?;
+        let found = self.resolvers.resolve(specifier, file, &base_folder)?;
         resolved.insert(key, (Instant::now(), found.clone()));
         Ok(found)
     }
@@ -247,17 +288,29 @@ impl ImportSettings {
 
     /// Finds the closest `package.json` above a file or folder.
     pub fn find_package_json(&self, start: &str) -> Option<String> {
+        // Each folder on the way up gets the same answer
+        let mut passed = vec![];
         let mut folder = start;
-        loop {
+        let manifest = loop {
+            if let Some(known) = FOUND.with_borrow(|found| found.manifests.get(folder).cloned()) {
+                break known;
+            }
+            passed.push(folder);
             let path = node_path::join(folder, "package.json");
             if self.exists(&path) {
-                return Some(path);
+                break Some(path);
             }
             if folder == "/" {
-                return None;
+                break None;
             }
             folder = node_path::dirname(folder);
-        }
+        };
+        FOUND.with_borrow_mut(|found| {
+            for folder in passed {
+                found.manifests.insert(folder.to_string(), manifest.clone());
+            }
+        });
+        manifest
     }
 
     /// Reads the closest `package.json` above a file, and gives its path as well.
@@ -287,6 +340,34 @@ impl ImportSettings {
     }
 }
 
+type Listings = HashMap<String, (SystemTime, Arc<[String]>), FxBuildHasher>;
+
+/// The entries of folders. A listing holds as long as the folder does not change.
+static LISTINGS: LazyLock<Listings> = LazyLock::new(Listings::default);
+
+/// `fs.readdirSync`, or nothing for what is no folder. `check_casing` asks for the folder of every
+/// file that an import leads to.
+fn folder_names(folder: &str) -> Arc<[String]> {
+    // A file that appears or goes changes the time of its folder
+    let modified = fs::metadata(folder).and_then(|metadata| metadata.modified()).ok();
+    let listings = LISTINGS.pin();
+    if let Some((known, names)) = listings.get(folder)
+        && Some(*known) == modified
+    {
+        return Arc::clone(names);
+    }
+    let names: Arc<[String]> = fs::read_dir(folder)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|entry| entry.file_name().to_string_lossy().into_owned())
+        .collect();
+    if let Some(modified) = modified {
+        listings.insert(folder.to_string(), (modified, Arc::clone(&names)));
+    }
+    names
+}
+
 impl ImportSettings {
     /// Whether each part of the path is written as on disk, which the originals call
     /// `fileExistsWithCaseSync`.
@@ -308,12 +389,7 @@ impl ImportSettings {
             return *result;
         }
         let (folder, name) = (node_path::dirname(path), node_path::basename(path));
-        let names: Vec<String> = fs::read_dir(folder)
-            .into_iter()
-            .flatten()
-            .flatten()
-            .map(|entry| entry.file_name().to_string_lossy().into_owned())
-            .collect();
+        let names = folder_names(folder);
         let result = if names.iter().any(|other| other == name) {
             self.check_casing(folder, is_strict, original, false)
         } else if original == Original::Import

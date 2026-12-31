@@ -14,7 +14,7 @@ use crate::{
         source_code::{is_line_break, is_whitespace},
         utils::{
             ast_utils::get_static_property_name,
-            eslint_a::{is_start_of_expression_statement, needs_preceding_semicolon},
+            automatic_semicolons::{is_start_of_expression_statement, needs_preceding_semicolon},
             eslint_tokens::is_parenthesised,
             estree_nodes::parent,
             reference_tracker::{TraceMap, global_references},
@@ -167,7 +167,7 @@ fn spread_fix(
     let callee_end = call.callee.without_parentheses().span().end;
     let opening = source_code.token_after_of(callee_end, Kind::LParen)?;
     let closing = source_code.last_token(call.span)?;
-    let mut fix = fixer.new_fix_with_capacity(3 + call.arguments.len() * 4);
+    let mut fix = fixer.new_fix_with_capacity(call.arguments.len());
     // The callee and its type arguments go
     fix.push(fixer.delete_range(Span::new(call.span.start, opening.start())));
     if needs_parentheses(node, call, ctx) {

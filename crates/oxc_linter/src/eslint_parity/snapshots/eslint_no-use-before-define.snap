@@ -53,6 +53,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:17-3:20 'Foo' was used before it was defined.
 1:1-1:2 'a' was used before it was defined.
 2:11-2:12 'a' was used before it was defined.
+1:31-1:32 'B' was used before it was defined.
 1:15-1:16 'a' was used before it was defined.
 3:8-3:9 'A' was used before it was defined.
 1:19-1:20 'C' was used before it was defined.

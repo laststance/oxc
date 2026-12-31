@@ -9,8 +9,9 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_b::{is_global_reference, member_property},
+        ast_utils::is_global_reference,
         estree_nodes::{is_expression, parent},
+        global_object::global_members,
         scope_manager::ScopeManager,
         static_value::{Value, static_value},
     },
@@ -90,13 +91,7 @@ fn check_global_object(ctx: &LintContext) {
         if !variable.defs.is_empty() {
             continue;
         }
-        for reference in &variable.references {
-            let mut node = parent(scopes.references[*reference].identifier.node, ctx);
-            // `window.window.setTimeout`
-            while member_property(node, ctx).is_some_and(|(property, _)| property == name) {
-                node = parent(node.id(), ctx);
-            }
-            let Some((property, _)) = member_property(node, ctx) else { continue };
+        for (node, property, _) in global_members(variable, ctx) {
             if !is_eval_like(&property) {
                 continue;
             }

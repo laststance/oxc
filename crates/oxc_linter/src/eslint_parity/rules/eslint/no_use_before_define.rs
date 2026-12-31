@@ -10,12 +10,11 @@ use oxc_span::GetSpan;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        estree_nodes::is_expression,
+        estree_nodes::{self, is_expression},
         scope_manager::{
             Definition, DefinitionKind, Reference, Scope, ScopeKind, ScopeManager, Variable,
         },
-        typescript_b::estree_parent,
-        typescript_extends_b::is_in_first_value,
+        shadowed_variables::is_in_first_value,
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -106,7 +105,7 @@ declare_oxc_lint!(
 
 /// Whether the name stands in a type, also as a part of `name.other`.
 fn is_type_reference(node: NodeId, ctx: &LintContext) -> bool {
-    let mut around = estree_parent(node, ctx);
+    let mut around = estree_nodes::parent(node, ctx);
     loop {
         match around.kind() {
             AstKind::TSTypeReference(_)
@@ -116,7 +115,7 @@ fn is_type_reference(node: NodeId, ctx: &LintContext) -> bool {
             AstKind::TSQualifiedName(_)
             | AstKind::StaticMemberExpression(_)
             | AstKind::ComputedMemberExpression(_)
-            | AstKind::PrivateFieldExpression(_) => around = estree_parent(around.id(), ctx),
+            | AstKind::PrivateFieldExpression(_) => around = estree_nodes::parent(around.id(), ctx),
             _ => return false,
         }
     }
@@ -142,7 +141,7 @@ fn runs_at_once(scope: &Scope, ctx: &LintContext) -> bool {
             };
             is_plain
                 && matches!(
-                    estree_parent(scope.block, ctx).kind(),
+                    estree_nodes::parent(scope.block, ctx).kind(),
                     AstKind::CallExpression(call) if is_expression(&call.callee, scope.block)
                 )
         }

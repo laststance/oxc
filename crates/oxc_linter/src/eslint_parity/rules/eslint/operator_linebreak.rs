@@ -2,7 +2,7 @@ use rustc_hash::FxHashMap;
 use schemars::JsonSchema;
 use serde::Deserialize;
 
-use oxc_ast::{AstKind, ast::PropertyDefinitionType};
+use oxc_ast::AstKind;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_span::{GetSpan, Span};
@@ -103,9 +103,7 @@ impl Rule for OperatorLinebreak {
                     self.check(init.span(), "=", ctx);
                 }
             }
-            AstKind::PropertyDefinition(property)
-                if property.r#type == PropertyDefinitionType::PropertyDefinition =>
-            {
+            AstKind::PropertyDefinition(property) => {
                 if let Some(value) = &property.value {
                     self.check(value.span(), "=", ctx);
                 }
