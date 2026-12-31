@@ -25,7 +25,7 @@ for await (const line of requests()) {
   const { package: name, case: testCase, asksForVersion } = JSON.parse(line);
   let answer;
   try {
-    answer = asksForVersion ? { dependsOnVersion: dependsOnTypeScriptVersion(testCase) } : await lintWithOriginal(name, testCase);
+    answer = asksForVersion ? { dependsOnVersion: await dependsOnTypeScriptVersion(testCase) } : await lintWithOriginal(name, testCase);
   } catch (error) {
     answer = { crash: String(error.message).split("\n")[0] };
   }

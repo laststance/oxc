@@ -137,9 +137,10 @@ function readsThroughSatisfies(node) {
  * the versions notice it at other places. The others are JavaScript that declares by assignment, an
  * assignment to a name in parentheses, and `satisfies` in front of a property.
  */
-export function dependsOnTypeScriptVersion({ code, filename, language }) {
+export async function dependsOnTypeScriptVersion({ code, filename, language, ...testCase }) {
+  if (testCase.project) return askInProject({ code, filename, language, ...testCase }, dependsOnTypeScriptVersion);
   const tsconfigRootDir = typedRootOf({ language });
-  const filePath = join(tsconfigRootDir, filename ?? (language.jsx ? "react.tsx" : "file.ts"));
+  const filePath = resolve(tsconfigRootDir, filename ?? (language.jsx ? "react.tsx" : "file.ts"));
   const parserOptions = { ...language.parserOptions, tsconfigRootDir, ecmaFeatures: { jsx: language.jsx } };
   restoreTypedFile(filePath, parserOptions);
   const { services } = typescriptParser.parseForESLint(code, { ...parserOptions, filePath });
@@ -171,14 +172,15 @@ function withMockedFile(content, lint) {
 }
 
 /**
- * Writes the project that a case carries to a new temp folder, and lints the case in it with type
- * information.
+ * Writes the project that a case carries to a new temp folder, and asks something about the case in it.
  *
- * `lintWithOriginal` calls it for a case with `project`. A rule that reads other files, or asks
- * the TypeScript checker, cannot run without them. `recorder.cjs` names the folder
+ * `lintWithOriginal` and `dependsOnTypeScriptVersion` call it for a case with `project`. A rule that reads
+ * other files, or asks the TypeScript checker, cannot run without them. `recorder.cjs` names the folder
  * `/recorded-project` in every path of the case.
+ *
+ * @param ask - Gets the case with the paths of the temp folder.
  */
-async function lintInProject(name, { project, ...testCase }) {
+async function askInProject({ project, ...testCase }, ask) {
   const root = fs.mkdtempSync(join(fs.realpathSync(tmpdir()), "eslint-parity-project-"));
   const moved = (text) => text?.replaceAll("/recorded-project", root);
   try {
@@ -195,7 +197,7 @@ async function lintInProject(name, { project, ...testCase }) {
     if (linted && fs.existsSync(linted)) fs.writeFileSync(linted, testCase.code);
     // A test that hands over a built `ts.Program` leaves no project name behind
     const typed = parserOptions.project || parserOptions.projectService ? {} : { project: "./tsconfig.json" };
-    const result = await lintWithOriginal(name, {
+    const result = await ask({
       ...testCase,
       cwd: moved(testCase.cwd) ?? tsconfigRootDir,
       filename: linted,
@@ -384,7 +386,7 @@ function otherRules(names, rules, pluginName, isTyped) {
  * @returns Every report in source order, or `fatal` when the original cannot parse the code.
  */
 export async function lintWithOriginal(name, testCase) {
-  if (testCase.project) return lintInProject(name, testCase);
+  if (testCase.project) return askInProject(testCase, (moved) => lintWithOriginal(name, moved));
   const folder = filesFolderOf(name);
   if (folder && !testCase.inFiles) return lintWithFiles(name, folder, testCase);
   // `prettier/prettier` formats by the name of the file. Its tests read these with parsers or processors
