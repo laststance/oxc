@@ -15,7 +15,10 @@ These come from the parser or the CLI, so no rule can remove them. Differences o
 | A `this` parameter of an arrow function, `(this: T) => 1`, which does not compile | Takes it as a parameter | Drops it, as the tree of Oxc has none. `no-unused-vars` and `no-undef` do not report it or its type. |
 | Code that typescript-eslint rejects and Oxc reads without any error, such as `this?.#x`, `import source x from "m"`, `class C { in constructor() {} }`, ``enum E { [`a`] }`` or `yield` as the name of an index signature of an interface inside a generator | Reports a parsing error | Runs the rules |
 | `export @d default class C {}`, `@d export as namespace N;`, and U+0085 or U+200B between two tokens of a TypeScript file | Reads both | Reports a parsing error. Oxc builds another tree for them. |
+| A typed project whose `tsconfig.json` sets `baseUrl` | Finds `import "a"` in that folder | Does not look there, because TypeScript 7 has no `baseUrl`. `paths` start at the folder of the `tsconfig.json`. |
+| A rule that stops ESLint with an error of its own, such as `no-single-use-hook-file` in a project with a missing file | Prints the error and lints nothing more | Reports the same text at the start of each file, and the other rules go on |
 | `/* eslint semi: "error" */` in a file | Turns the rule on for the file | Reads rules and options from the config file only. `/* eslint-disable */` comments and `/* global */` work. |
+| A file with an upper-case extension, such as `A.TEST.TS` | Lints it if `files` in the config matches it | Lints no such file, like Oxlint without `eslintParity` |
 | `// oxlint-disable-line` | Plain text | Works like `// eslint-disable-line`, and takes rule names without the plugin |
 | Half of an emoji in a string, such as `"\ud800"`, in a message or a key | Prints it as it is | Prints its number, and can give no fix where ESLint does, or the other way around |
 | `languageOptions.sourceType: "script"` for a `.js` file | Reads a script | Reads a module first, and a script only if that fails |

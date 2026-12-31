@@ -1,4 +1,8 @@
+use std::sync::LazyLock;
+
 use cow_utils::CowUtils;
+use lazy_regex::Regex;
+
 use oxc_ast::{
     AstKind,
     ast::{
@@ -14,7 +18,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        browser_security::{Member, static_string},
+        browser_security::{Member, js_regex, static_string},
         js_text::jsx_attribute_text,
     },
     rule::Rule,
@@ -53,40 +57,21 @@ declare_oxc_lint!(
     short_description = "Disallow a malformed `integrity` value.",
 );
 
-/// Whether one token of an `integrity` value is a digest the browser can use.
+/// One token of an `integrity` value with a digest that the browser can use.
 ///
-/// Reads `^(sha256|sha384|sha512)-([A-Za-z0-9+/_-]+)(={0,2})(\?\S*)?$`.
-fn is_valid_token(token: &str) -> bool {
-    // Options after `?` hold no white space, and `split` removed all of it but the rare kinds
-    let (digest, options) = match token.split_once('?') {
-        Some((digest, options)) => (digest, options),
-        None => (token, ""),
-    };
-    if options.contains(crate::eslint_parity::source_code::is_whitespace) {
-        return false;
-    }
-    let Some((algorithm, rest)) = digest.split_once('-') else { return false };
-    let bytes = match algorithm {
-        "sha256" => 32,
-        "sha384" => 48,
-        "sha512" => 64,
-        _ => return false,
-    };
-    let body = rest.trim_end_matches('=');
-    let padding = rest.len() - body.len();
-    let is_body = !body.is_empty()
-        && body.bytes().all(|byte| byte.is_ascii_alphanumeric() || b"+/_-".contains(&byte));
-    is_body
-        && padding <= 2
-        && (padding == 0 || rest.len().is_multiple_of(4))
-        && body.len() * 3 / 4 == bytes
-}
+/// The original decodes nothing. It accepts each count of characters that stands for the right
+/// number of bytes, and padding only if it fills up the last group of four.
+static VALID_TOKEN: LazyLock<Regex> = LazyLock::new(|| {
+    js_regex(
+        r"^(?:sha256-[A-Za-z0-9+/_-]{43}=?|sha384-[A-Za-z0-9+/_-]{64,65}|sha512-[A-Za-z0-9+/_-]{86}(?:==)?)(?:\?[^\s]*)?$",
+    )
+});
 
 /// Reports `text` at `span` unless every token in it is a usable digest.
 fn check(text: &str, span: Span, ctx: &LintContext<'_>) {
     let mut tokens =
         text.split([' ', '\t', '\n', '\u{C}', '\r']).filter(|token| !token.is_empty()).peekable();
-    if tokens.peek().is_some() && tokens.all(is_valid_token) {
+    if tokens.peek().is_some() && tokens.all(|token| VALID_TOKEN.is_match(token)) {
         return;
     }
     ctx.diagnostic(

@@ -20,7 +20,7 @@ use crate::{
                 is_in_scheme_prefix_table, is_loopback_host, is_non_transmitting_url,
                 is_protocol_inspection,
             },
-            ecma_regex::EcmaRegex,
+            ecma_regex::{EcmaRegex, escape_pattern},
             js_text::literal_value,
         },
     },
@@ -214,25 +214,20 @@ impl NoUnencryptedTransmission {
 
 /// `value.replace(new RegExp(escaped, "gi"), replacement)`, with JavaScript's `$` patterns.
 fn replace_all(value: &str, protocol: &str, replacement: &str) -> String {
+    let Ok(pattern) = EcmaRegex::new(&escape_pattern(protocol), "i") else {
+        return value.to_string();
+    };
     let mut result = String::new();
-    let mut copied = 0;
     let mut at = 0;
-    while at + protocol.len() <= value.len() {
-        let found = value
-            .get(at..at + protocol.len())
-            .is_some_and(|found| found.eq_ignore_ascii_case(protocol));
-        if !found || protocol.is_empty() {
-            at += 1;
-            continue;
-        }
-        let end = at + protocol.len();
-        result.push_str(&value[copied..at]);
+    while let Some(found) = pattern.find(&value[at..]) {
+        let (start, end) = (at + found.start, at + found.end);
+        result.push_str(&value[at..start]);
         let mut chars = replacement.chars().peekable();
         while let Some(char) = chars.next() {
             let inserted = match (char, chars.peek()) {
                 ('$', Some('$')) => "$",
-                ('$', Some('&')) => &value[at..end],
-                ('$', Some('`')) => &value[..at],
+                ('$', Some('&')) => &value[start..end],
+                ('$', Some('`')) => &value[..start],
                 ('$', Some('\'')) => &value[end..],
                 _ => {
                     result.push(char);
@@ -242,10 +237,15 @@ fn replace_all(value: &str, protocol: &str, replacement: &str) -> String {
             chars.next();
             result.push_str(inserted);
         }
-        copied = end;
         at = end;
+        // An empty protocol matches in front of every character, and at the end
+        if found.is_empty() {
+            let Some(next) = value[at..].chars().next() else { return result };
+            result.push(next);
+            at += next.len_utf8();
+        }
     }
-    result.push_str(&value[copied..]);
+    result.push_str(&value[at..]);
     result
 }
 

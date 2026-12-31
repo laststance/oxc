@@ -77,6 +77,27 @@ fn count_reports(case: &Case) -> usize {
     }
 }
 
+/// JavaScript has one kind of number. JSON text keeps `1.0`, so no recorded case can hold it.
+#[test]
+fn whole_number_with_a_fraction_of_zero_works_as_an_option() {
+    // Arrange
+    let code = "if (a) { if (b) { if (c) {} } }";
+    let with_options = |options: &str| Case {
+        options: serde_json::from_str(options).unwrap(),
+        ..case("eslint", "max-depth", "file.js", code)
+    };
+
+    // Act
+    let as_number = count_reports(&with_options("[2.0]"));
+    let in_object = count_reports(&with_options(r#"[{ "max": 1e0 }]"#));
+    let with_fraction = lint(&with_options("[1.5]"));
+
+    // Assert
+    assert_eq!(as_number, 1);
+    assert_eq!(in_object, 2);
+    assert!(matches!(with_fraction, Outcome::Config { .. }), "ESLint refuses 1.5 too");
+}
+
 /// Without the option, `await (x)` at the top of a file without imports is a call of `await`.
 #[test]
 fn eslint_parity_reads_a_file_without_imports_as_a_module() {
