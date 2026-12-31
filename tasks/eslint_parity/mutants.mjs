@@ -54,7 +54,7 @@ function prepareCheckout() {
 }
 
 function listMutants() {
-  const files = [`${PARITY}/rules/**`, `${PARITY}/utils/**`, `${PARITY}/source_code.rs`].flatMap((glob) => ["-f", glob]);
+  const files = [`${PARITY}/rules/**`, `${PARITY}/utils/**`, `${PARITY}/source_code.rs`, `${PARITY}/disable_comments.rs`].flatMap((glob) => ["-f", glob]);
   const list = JSON.parse(run(cargo, ["mutants", "-p", "oxc_linter", ...files, "--list", "--json", ...(flags["in-diff"] ? ["--in-diff", resolve(flags["in-diff"])] : [])], { cwd: checkout }) || "[]");
   const [shard, shards] = (flags.shard ?? "0/1").split("/").map(Number);
   return list.filter(({ file }) => !flags.file || flags.file.some((part) => file.includes(part))).filter((_, index) => index % shards === shard);
@@ -143,8 +143,12 @@ function findCaseFiles() {
     return file && join(folder, file);
   };
   const size = (file) => readFileSync(file).length;
+  // The linter itself reads these comments, so no rule names the file
+  const casesWithDisableComments = () => readdirSync(join(checkout, PARITY, "cases"), { recursive: true }).filter((path) => path.endsWith(".jsonl") && !path.startsWith("utils"))
+    .map((path) => join(checkout, PARITY, "cases", path)).filter((path) => /(?:es|ox)lint-(?:dis|en)able/.test(readFileSync(path, "utf8"))).sort((a, b) => size(a) - size(b));
   return (file) => {
     const inside = file.slice(PARITY.length + 1);
+    if (inside === "disable_comments.rs") return casesWithDisableComments();
     if (inside.startsWith("rules/")) return [casesOf(inside)].filter(Boolean);
     const own = join(checkout, PARITY, "cases", `${inside.replace(/\.rs$/, "")}.jsonl`);
     const found = inside.startsWith("utils/") && existsSync(own) ? [own] : [];
