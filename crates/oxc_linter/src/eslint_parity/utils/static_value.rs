@@ -1,7 +1,7 @@
 //! A port of `getStaticValue` from `@eslint-community/eslint-utils`, which reads the value of an
 //! expression through constants, operators and built-in calls, without running the code.
 //!
-//! `node tasks/eslint_parity/static-value.mjs` compares it with the original on generated
+//! `node tasks/eslint_parity/library-ports.mjs static_value` compares it with the original on generated
 //! expressions. What it does not know has no value here:
 //! - `normalize` of text that is not certain to be in that form already
 //! - functions that the original does not call itself, as a callback or as `toString`
@@ -2062,7 +2062,7 @@ fn unescape(string: &str) -> String {
 
 #[cfg(any(test, feature = "eslint_parity_cases"))]
 impl Value {
-    /// The text that `describe` in `static-value.mjs` makes of the same value.
+    /// The text that `describe` in `library-ports/static_value.mjs` makes of the same value.
     pub fn describe(&self) -> String {
         // JSON writes half an emoji as an escape
         let quote = |text: &str| {
@@ -2123,17 +2123,8 @@ impl Value {
 }
 
 #[test]
-fn values_are_the_ones_of_the_original() {
-    #[derive(serde::Deserialize)]
-    struct Case {
-        code: String,
-        value: String,
-    }
-    for line in include_str!("../static_value/cases.jsonl").lines() {
-        let case: Case = serde_json::from_str(line).unwrap();
-        let value = crate::eslint_parity::case::describe_static_value(&case.code);
-        assert_eq!(value, case.value, "{}", case.code);
-    }
+fn test() {
+    crate::eslint_parity::port_cases::test("static_value");
 }
 
 // #endregion

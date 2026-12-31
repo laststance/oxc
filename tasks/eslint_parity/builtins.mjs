@@ -3,7 +3,7 @@
  * can reach, with their names and properties.
  *
  * `node builtins.mjs` writes `static_value/builtins.txt`, which `utils/static_value.rs` reads.
- * `static-value.mjs` imports `pathOf` to name a built-in the same way in both results.
+ * `library-ports/static_value.mjs` imports `pathOf` to name a built-in the same way in both results.
  */
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
