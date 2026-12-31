@@ -144,10 +144,6 @@ impl LintRule for NamingConvention {
             .map_err(serde_json::Error::custom)
     }
 
-    fn to_configuration(&self) -> Option<Result<serde_json::Value, serde_json::Error>> {
-        Some(serde_json::to_value(&self.0.config))
-    }
-
     fn run_once(&self, ctx: &LintContext) {
         let unused = if self.0.needs_unused { unused_variables(ctx) } else { FxHashSet::default() };
         let check = Check { rules: &self.0.rules, unused, ctx };

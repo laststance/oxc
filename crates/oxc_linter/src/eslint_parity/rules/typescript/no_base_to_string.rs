@@ -97,10 +97,6 @@ impl Rule for NoBaseToString {
         serde_json::from_value::<DefaultRuleConfig<Self>>(value).map(DefaultRuleConfig::into_inner)
     }
 
-    fn to_configuration(&self) -> Option<Result<serde_json::Value, serde_json::Error>> {
-        Some(serde_json::to_value(&self.0))
-    }
-
     fn run_once(&self, ctx: &LintContext) {
         let mut check = Check {
             ctx,

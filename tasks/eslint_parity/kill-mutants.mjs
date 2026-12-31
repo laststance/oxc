@@ -65,7 +65,11 @@ function baselineOf(rule) {
     const seedFile = writeSeeds(name, ruleName);
     const start = Date.now();
     const list = join(ROOT, "out/mutants", `reached-by-${rule.replace("/", "-")}.txt`);
-    baselines.set(rule, report(seedFile, 0, 1e9, { ESLINT_PARITY_REACHED: list }).then((lines) => ({ seedFile, lines, time: Date.now() - start, reached: new Set(existsSync(list) ? readFileSync(list, "utf8").split("\n").filter(Boolean).map(Number) : []) })));
+    baselines.set(rule, report(seedFile, 0, 1e9, { ESLINT_PARITY_REACHED: list }).then((lines) => {
+      // Without an answer for any program, every mutant would look like one that nobody can catch
+      if (lines.length === 0) throw new Error(`${BINARY} ${seedFile} stops without a mutant. Set ESLINT_PARITY_SHOW_PANICS=1 to see why`);
+      return { seedFile, lines, time: Date.now() - start, reached: new Set(existsSync(list) ? readFileSync(list, "utf8").split("\n").filter(Boolean).map(Number) : []) };
+    }));
   }
   return baselines.get(rule);
 }

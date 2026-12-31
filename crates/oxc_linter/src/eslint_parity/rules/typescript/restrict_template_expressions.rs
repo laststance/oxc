@@ -106,10 +106,6 @@ impl Rule for RestrictTemplateExpressions {
         serde_json::from_value::<DefaultRuleConfig<Self>>(value).map(DefaultRuleConfig::into_inner)
     }
 
-    fn to_configuration(&self) -> Option<Result<serde_json::Value, serde_json::Error>> {
-        Some(serde_json::to_value(&*self.0))
-    }
-
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let AstKind::TemplateLiteral(template) = node.kind() else { return };
         if matches!(ctx.nodes().parent_kind(node.id()), AstKind::TaggedTemplateExpression(_)) {

@@ -5,7 +5,7 @@
 use std::path::Path;
 
 use cow_utils::CowUtils;
-use schemars::{JsonSchema, SchemaGenerator, schema::Schema};
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use oxc_ast::ast::Expression;
@@ -346,7 +346,7 @@ pub fn is_unsafe_assignment(
 #[serde(untagged)]
 pub enum TypeOrValueSpecifier {
     /// Matches by name, wherever the type is declared.
-    Name(Pattern),
+    Name(#[schemars(with = "String")] Pattern),
     /// Matches by name and by the place of the declaration.
     From(Specifier),
 }
@@ -375,6 +375,7 @@ pub enum Specifier {
     Package {
         name: Patterns,
         /// Name of the package.
+        #[schemars(with = "String")]
         package: Pattern,
         /// Whether types that extend this one match too.
         #[serde(default, rename = "includeDerived")]
@@ -385,8 +386,8 @@ pub enum Specifier {
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(untagged)]
 pub enum Patterns {
-    One(Pattern),
-    Many(Vec<Pattern>),
+    One(#[schemars(with = "String")] Pattern),
+    Many(#[schemars(with = "Vec<String>")] Vec<Pattern>),
 }
 
 /// A name, or a regular expression written as `/pattern/flags`.
@@ -402,16 +403,6 @@ impl TypeOrValueSpecifier {
     pub fn from_lib(names: &[&str]) -> Self {
         let names = names.iter().map(|name| Pattern { text: (*name).to_string(), regex: None });
         Self::From(Specifier::Lib { name: Patterns::Many(names.collect()), include_derived: false })
-    }
-}
-
-impl JsonSchema for Pattern {
-    fn schema_name() -> String {
-        "TypeOrValuePattern".to_string()
-    }
-
-    fn json_schema(generator: &mut SchemaGenerator) -> Schema {
-        generator.subschema_for::<String>()
     }
 }
 
