@@ -18,7 +18,6 @@ use crate::{
         source_code::is_line_break,
         utils::{
             collation::locale_compare,
-            eslint_react::expression_kind,
             estree_nodes::is_function,
             react_compiler_lint::{CompilerReport, Suggestion, is_typescript_file},
         },
@@ -461,20 +460,12 @@ impl<'c, 'a> Printer<'c, 'a> {
         };
         let starts_here = |kind: AstKind<'a>| kind.span().start == span.start;
         let is_function_here = |kind: AstKind<'a>| starts_here(kind) && is_function(kind);
-        let is_call_of = |kind: AstKind<'a>| match kind {
-            AstKind::CallExpression(call) => expression_kind(&call.callee).span() == span,
-            AstKind::NewExpression(call) => expression_kind(&call.callee).span() == span,
-            _ => false,
-        };
         let grown = match category {
             ErrorCategory::ErrorBoundaries => find(&|kind| match kind {
                 AstKind::JSXElement(element) => element.opening_element.name.span() == span,
                 AstKind::JSXFragment(fragment) => fragment.opening_fragment.span == span,
                 _ => false,
             }),
-            ErrorCategory::StaticComponents => {
-                find(&is_function_here).or_else(|| find(&is_call_of))
-            }
             ErrorCategory::Gating => {
                 find(&|kind| matches!(kind, AstKind::Directive(_)) && starts_here(kind))
             }

@@ -6,12 +6,14 @@ use oxc_ast::{
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_span::GetSpan;
 
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::{ast_utils::get_static_property_name, estree_nodes::is_computed_key},
+    eslint_parity::utils::{
+        ast_utils::get_static_property_name,
+        estree_nodes::{is_computed_key, key_span},
+    },
     rule::Rule,
 };
 
@@ -83,9 +85,7 @@ impl Rule for NoDupeKeys {
             state.get |= gets;
             state.set |= sets;
             if is_duplicate {
-                let span = key
-                    .as_expression()
-                    .map_or_else(|| key.span(), |key| key.without_parentheses().span());
+                let span = key_span(key);
                 let name = get_static_property_name(key).unwrap_or_default();
                 ctx.diagnostic(
                     OxcDiagnostic::warn(format!("Duplicate key '{name}'.")).with_label(span),

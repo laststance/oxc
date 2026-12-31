@@ -6,7 +6,7 @@ use oxc_semantic::{AstNode, NodeId};
 
 use super::{
     ast_utils::{get_function_name_with_kind, get_static_property_name},
-    identifier_names::key_span,
+    estree_nodes::key_span,
 };
 use crate::context::LintContext;
 

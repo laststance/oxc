@@ -365,6 +365,13 @@ pub fn decorators_before_export<'a, 'c>(ctx: &'c LintContext<'a>) -> Vec<(Span, 
     found
 }
 
+/// Span of a key in ESTree, which has no parentheses around a computed one: `a` in `{ [(a)]: b }`.
+///
+/// `key.span()` covers the parentheses. Every rule that reports a key or reads its text calls this.
+pub fn key_span(key: &PropertyKey) -> Span {
+    key.as_expression().map_or_else(|| key.span(), |key| key.without_parentheses().span())
+}
+
 /// Whether the key is in brackets, which ESTree marks with `computed`.
 pub fn is_computed_key(key: &PropertyKey) -> bool {
     !matches!(

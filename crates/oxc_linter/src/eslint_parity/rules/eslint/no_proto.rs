@@ -1,14 +1,14 @@
-use oxc_ast::{AstKind, ast::PropertyKey};
+use oxc_ast::AstKind;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_span::{GetSpan, Span};
+use oxc_span::Span;
 
 use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
         ast_utils::{get_static_property_name, member_node_name},
-        estree_nodes::member_expression,
+        estree_nodes::{key_span, member_expression},
     },
     rule::Rule,
 };
@@ -42,11 +42,6 @@ declare_oxc_lint!(
     version = "1.100.0",
     short_description = "Disallow the use of the `__proto__` property.",
 );
-
-/// Where the key of a property stands, without the parentheses of a computed key.
-fn key_span(key: &PropertyKey) -> Span {
-    key.as_expression().map_or_else(|| key.span(), |key| key.without_parentheses().span())
-}
 
 /// The key of a pattern property that is named `__proto__`.
 fn proto_key(node: &AstNode) -> Option<Span> {

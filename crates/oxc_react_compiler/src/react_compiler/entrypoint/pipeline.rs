@@ -292,7 +292,11 @@ fn run_compile_fn<'a: 'ir, 'ir, const EMIT: bool>(
     {
         if env.enable_validations() {
             if env.config.validate_static_components {
-                let errors = validate_static_components(&hir, &env.functions);
+                let errors = validate_static_components(
+                    &hir,
+                    &env.functions,
+                    env.config.follow_published_compiler,
+                );
                 log_errors_as_events(&errors, context);
             }
             if env.config.validate_exhaustive_effect_dependencies != ExhaustiveEffectDepsMode::Off {
@@ -317,7 +321,8 @@ fn run_compile_fn<'a: 'ir, 'ir, const EMIT: bool>(
         && env.config.validate_static_components
         && env.output_mode == OutputMode::Lint
     {
-        let errors = validate_static_components(&hir, &env.functions);
+        let errors =
+            validate_static_components(&hir, &env.functions, env.config.follow_published_compiler);
         log_errors_as_events(&errors, context);
     }
 

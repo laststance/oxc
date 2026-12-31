@@ -7,7 +7,8 @@ use oxc_semantic::AstNode;
 use oxc_span::{GetSpan, Span};
 
 use super::estree_nodes::{
-    estree_span, identifier_name, is_computed_key, is_expression, is_heritage_member, parent,
+    estree_span, identifier_name, is_computed_key, is_expression, is_heritage_member, key_span,
+    parent,
 };
 use crate::context::LintContext;
 
@@ -148,11 +149,6 @@ pub struct NamePlace<'c, 'a> {
     pub parent: NameParent<'c, 'a>,
     /// Whether it can be a reference to a global.
     pub is_reference: bool,
-}
-
-/// Span of a key in ESTree, which has no parentheses around a computed one.
-pub fn key_span(key: &PropertyKey) -> Span {
-    key.as_expression().map_or_else(|| key.span(), |key| key.without_parentheses().span())
 }
 
 /// The name of a key that is an identifier, which the originals read as `key.name`.

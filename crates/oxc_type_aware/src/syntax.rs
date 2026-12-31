@@ -1,5 +1,5 @@
 use tsrs_ast::SourceFileParseOptions;
-use tsrs_core::{ScriptKind, arena::Region, get_script_kind_from_file_name, tspath::Path};
+use tsrs_core::{ScriptKind, arena::Region, get_script_kind_from_file_name};
 
 /// A mistake in a file, in the words of TypeScript.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -20,11 +20,8 @@ pub fn first_syntax_error(path: &str, text: &str) -> Option<SyntaxError> {
     // The tree and the text go away with the region, at the end of the function
     let region = Region::new_scratch(1 << 16);
     let _scope = region.enter();
-    let options = SourceFileParseOptions {
-        file_name: path.to_string(),
-        path: Path::new(path),
-        ..SourceFileParseOptions::default()
-    };
+    let options =
+        SourceFileParseOptions { file_name: path.to_string(), ..SourceFileParseOptions::default() };
     let kind = match get_script_kind_from_file_name(path) {
         // typescript-eslint takes such a file for TypeScript
         ScriptKind::Unknown => ScriptKind::TSX,

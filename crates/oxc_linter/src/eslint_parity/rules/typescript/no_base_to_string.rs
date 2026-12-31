@@ -25,9 +25,9 @@ use crate::{
     eslint_parity::utils::{
         estree_nodes,
         ts_api_utils::{
-            call_signatures, construct_signatures, is_object_type, is_rest_parameter,
-            is_symbol_flag_set, is_type_flag_set, is_type_parameter, number_index_type,
-            union_constituents,
+            call_signatures, construct_signatures, get_properties, is_object_type,
+            is_rest_parameter, is_symbol_flag_set, is_type_flag_set, is_type_parameter,
+            number_index_type, union_constituents,
         },
         type_utils::{TypeText, get_type_name, is_symbol_from_default_library},
         typescript::{
@@ -463,7 +463,7 @@ impl<'a> Check<'_, 'a> {
 
     /// Whether the text comes from the methods of `Object`, or `None` if there are no methods.
     fn has_only_object_methods(&self, ty: P<Type>) -> Option<bool> {
-        let properties = self.types.checker().get_properties_of_type(ty);
+        let properties = get_properties(&mut self.types.checker(), self.types.program, ty);
         if properties.iter().any(|property| {
             property.value_declaration().is_some_and(|it| self.is_symbol_to_primitive(it))
         }) {
