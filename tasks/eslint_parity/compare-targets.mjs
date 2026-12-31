@@ -117,7 +117,8 @@ async function runOriginalShare({ name, rules, typed, options, files, folder, sh
       });
     }
     const bom = text.startsWith("\uFEFF") ? 1 : 0;
-    const edit = ({ range: [start, end], text: content }, message) => ({ message, start: Math.max(start, 0) + bom, end: end + bom, text: content });
+    // `unicode-bom` starts at -1 to remove the mark, so the mark counts before the clamp
+    const edit = ({ range: [start, end], text: content }, message) => ({ message, start: Math.max(start + bom, 0), end: end + bom, text: content });
     if (program && !globals.has(program)) globals.set(program, globalsByAssignment(program, ts));
     parentPort.postMessage({
       index,
