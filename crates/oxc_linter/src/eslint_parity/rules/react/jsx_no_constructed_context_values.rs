@@ -262,7 +262,7 @@ impl Rule for JsxNoConstructedContextValues {
         let react = ctx.react();
         // Lines count from 1
         let line = |offset: u32| count_line_breaks(&ctx.source_text()[..offset as usize]) + 1;
-        for element in react.nodes().filter(|node| node.is(Kind::JSXElement)) {
+        for element in react.nodes_of([Kind::JSXElement]) {
             // An element starts where its opening tag does
             let Some(construction) = found.remove(&element.span().start) else { continue };
             let Some(opening) = element.get("openingElement") else { continue };

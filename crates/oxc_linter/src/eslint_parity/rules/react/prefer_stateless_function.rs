@@ -63,8 +63,18 @@ impl Rule for PreferStatelessFunction {
 
     fn run_once(&self, ctx: &LintContext) {
         let react = ctx.react();
+        if !react.has_class_component() {
+            return;
+        }
         let mut components = RuleComponents::<NeedsClass>::new(react);
-        for node in react.nodes() {
+        for node in react.nodes_of([
+            Kind::ClassDeclaration,
+            Kind::ClassExpression,
+            Kind::VariableDeclarator,
+            Kind::MemberExpression,
+            Kind::JSXAttribute,
+            Kind::ReturnStatement,
+        ]) {
             let is_this =
                 |field: &str| node.get(field).is_some_and(|node| node.is(Kind::ThisExpression));
             let user = match node.kind() {

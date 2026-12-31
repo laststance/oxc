@@ -160,7 +160,7 @@ impl Rule for ForbidComponentProps {
     }
 
     fn run_once(&self, ctx: &LintContext) {
-        for attribute in ctx.react().nodes().filter(|node| node.is(Kind::JSXAttribute)) {
+        for attribute in ctx.react().nodes_of([Kind::JSXAttribute]) {
             let Some(tag) = attribute.parent().and_then(|opening| opening.get("name")) else {
                 continue;
             };

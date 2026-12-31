@@ -73,7 +73,7 @@ impl Rule for ButtonHasType {
 
     fn run_once(&self, ctx: &LintContext) {
         let react = ctx.react();
-        for node in react.nodes() {
+        for node in react.nodes_of([Kind::JSXElement, Kind::CallExpression]) {
             match node.kind() {
                 Kind::JSXElement => self.check_element(node, ctx),
                 Kind::CallExpression if react.is_create_element(node) => {

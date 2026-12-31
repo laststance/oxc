@@ -86,7 +86,13 @@ impl Rule for NoUnstableNestedComponents {
 
     fn run_once(&self, ctx: &LintContext) {
         let react = ctx.react();
-        for node in react.nodes() {
+        for node in react.nodes_of([
+            Kind::FunctionDeclaration,
+            Kind::FunctionExpression,
+            Kind::ArrowFunctionExpression,
+            Kind::ClassDeclaration,
+            Kind::CallExpression,
+        ]) {
             let is_candidate = node.kind().is_function_like()
                 || matches!(node.kind(), Kind::ClassDeclaration | Kind::CallExpression);
             if !is_candidate {

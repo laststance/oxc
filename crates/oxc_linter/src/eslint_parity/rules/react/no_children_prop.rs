@@ -55,7 +55,7 @@ impl Rule for NoChildrenProp {
 
     fn run_once(&self, ctx: &LintContext) {
         let react = ctx.react();
-        for node in react.nodes() {
+        for node in react.nodes_of([Kind::JSXAttribute, Kind::JSXElement, Kind::CallExpression]) {
             let message = match node.kind() {
                 Kind::JSXAttribute => self.check_attribute(node),
                 Kind::JSXElement => self.check_element(node),

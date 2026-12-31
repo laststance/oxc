@@ -145,7 +145,7 @@ impl Rule for VoidDomElementsNoChildren {
             return;
         }
         let react = ctx.react();
-        for node in react.nodes().filter(|node| node.is(Kind::CallExpression)) {
+        for node in react.nodes_of([Kind::CallExpression]) {
             let Some((span, element, reports)) =
                 calls.iter().find(|(span, ..)| *span == node.span())
             else {

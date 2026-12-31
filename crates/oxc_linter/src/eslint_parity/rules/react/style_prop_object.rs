@@ -191,12 +191,8 @@ impl Rule for StylePropObject {
         }
         let react = ctx.react();
         let confirmed: FxHashSet<Span> = react
-            .nodes()
-            .filter(|node| {
-                node.is(Kind::CallExpression)
-                    && calls.contains(&node.span())
-                    && react.is_create_element(*node)
-            })
+            .nodes_of([Kind::CallExpression])
+            .filter(|node| calls.contains(&node.span()) && react.is_create_element(*node))
             .map(Node::span)
             .collect();
         for node in ctx.nodes() {

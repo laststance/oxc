@@ -63,6 +63,9 @@ struct Class<'c, 'a> {
 impl Rule for NoUnusedState {
     fn run_once(&self, ctx: &LintContext) {
         let react = ctx.react();
+        if !react.has_class_component() {
+            return;
+        }
         // Turns to `None` when the state leaves the component, because then anything can read it
         let mut current: Option<Class> = None;
         for step in react.steps() {
