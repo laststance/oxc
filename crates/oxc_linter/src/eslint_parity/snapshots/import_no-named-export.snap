@@ -1,0 +1,45 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:1-1:10 Named exports are not allowed.
+1:1-1:30 Named exports are not allowed.
+1:24-1:58 Named exports are not allowed.
+1:59-1:88 Named exports are not allowed.
+1:40-1:58 Named exports are not allowed.
+1:59-1:77 Named exports are not allowed.
+1:1-1:39 Named exports are not allowed.
+1:1-1:34 Named exports are not allowed.
+1:1-1:18 Named exports are not allowed.
+2:9-2:34 Named exports are not allowed.
+3:9-3:34 Named exports are not allowed.
+1:1-1:26 Named exports are not allowed.
+1:1-1:39 Named exports are not allowed.
+1:1-1:19 Named exports are not allowed.
+1:1-1:23 Named exports are not allowed.
+1:1-1:43 Named exports are not allowed.
+2:9-2:34 Named exports are not allowed.
+3:9-3:33 Named exports are not allowed.
+1:1-1:32 Named exports are not allowed.
+1:33-1:54 Named exports are not allowed.
+1:1-1:19 Named exports are not allowed.
+1:1-1:27 Named exports are not allowed.
+1:15-1:34 Named exports are not allowed.
+1:35-1:52 Named exports are not allowed.
+1:1-1:29 Named exports are not allowed.
+1:1-1:31 Named exports are not allowed.
+1:1-1:57 Named exports are not allowed.
+1:1-1:33 Named exports are not allowed.
+1:1-1:29 Named exports are not allowed.
+3:9-3:24 Named exports are not allowed.
+2:9-2:34 Named exports are not allowed.
+1:40-1:66 Named exports are not allowed.
+1:1-1:19 Named exports are not allowed.
+1:20-1:41 Named exports are not allowed.
+1:43-1:59 Named exports are not allowed.
+1:61-1:87 Named exports are not allowed.
+1:88-1:114 Named exports are not allowed.
+1:1-1:30 Named exports are not allowed.
+3:9-3:33 Named exports are not allowed.
+4:9-4:25 Named exports are not allowed.
+1:1-1:23 Named exports are not allowed.
+1:15-1:34 Named exports are not allowed.

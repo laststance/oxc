@@ -1,0 +1,27 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:8-1:9 Prefer named exports.
+1:17-1:18 Do not alias `foo` as `default`. Just export `foo` itself instead.
+1:8-1:9 Prefer named exports.
+1:8-1:9 Prefer named exports.
+1:8-1:15 Prefer named exports.
+1:8-1:9 Prefer named exports.
+1:8-1:15 Prefer named exports.
+1:8-1:12 Do not alias `A` as `default`. Just export `A` itself instead.
+6:16-6:23 Prefer named exports.
+1:8-1:9 Do not alias `default` as `default`. Just export `default` itself instead.
+2:8-2:15 Prefer named exports.
+3:16-3:23 Prefer named exports.
+1:11-1:18 Prefer named exports.
+1:17-1:18 Do not alias `foo` as `default`. Just export `foo` itself instead.
+1:24-1:31 Prefer named exports.
+1:8-1:9 Do not alias `a` as `default`. Just export `a` itself instead.
+1:8-1:9 Do not alias `b` as `default`. Just export `b` itself instead.
+1:8-1:9 Do not alias `a b` as `default`. Just export `a b` itself instead.
+1:8-1:15 Prefer named exports.
+1:8-1:9 Do not alias `a` as `default`. Just export `a` itself instead.
+1:8-1:15 Prefer named exports.
+1:8-1:15 Prefer named exports.
+1:8-1:15 Prefer named exports.
+1:8-1:15 Prefer named exports.

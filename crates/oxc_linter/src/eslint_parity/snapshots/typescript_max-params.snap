@@ -1,0 +1,12 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:13-1:22 Function has too many parameters (4). Maximum allowed is 3.
+3:3-3:9 Method 'method' has too many parameters (4). Maximum allowed is 3.
+2:35-2:37 Function has too many parameters (2). Maximum allowed is 1.
+1:26-1:28 Arrow function has too many parameters (4). Maximum allowed is 3.
+1:1-1:13 Function 'foo' has too many parameters (4). Maximum allowed is 3.
+2:1-2:26 Function 'makeDate' has too many parameters (3). Maximum allowed is 1.
+3:3-3:9 Method 'method' has too many parameters (2). Maximum allowed is 1.
+1:15-1:17 Arrow function has too many parameters (1). Maximum allowed is 0.
+3:3-3:9 Method 'method' has too many parameters (4). Maximum allowed is 3.

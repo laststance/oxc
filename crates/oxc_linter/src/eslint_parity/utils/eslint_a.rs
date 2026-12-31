@@ -728,6 +728,31 @@ fn function_place<'c>(kind: AstKind<'_>) -> NameParent<'c, '_> {
     }
 }
 
+/// [`precedence_of`] for a binary expression that does not exist yet.
+pub fn binary_precedence(operator: BinaryOperator) -> i8 {
+    match operator {
+        BinaryOperator::BitwiseOR => 6,
+        BinaryOperator::BitwiseXOR => 7,
+        BinaryOperator::BitwiseAnd => 8,
+        BinaryOperator::Equality
+        | BinaryOperator::Inequality
+        | BinaryOperator::StrictEquality
+        | BinaryOperator::StrictInequality => 9,
+        BinaryOperator::LessThan
+        | BinaryOperator::LessEqualThan
+        | BinaryOperator::GreaterThan
+        | BinaryOperator::GreaterEqualThan
+        | BinaryOperator::In
+        | BinaryOperator::Instanceof => 10,
+        BinaryOperator::ShiftLeft
+        | BinaryOperator::ShiftRight
+        | BinaryOperator::ShiftRightZeroFill => 11,
+        BinaryOperator::Addition | BinaryOperator::Subtraction => 12,
+        BinaryOperator::Multiplication | BinaryOperator::Division | BinaryOperator::Remainder => 13,
+        BinaryOperator::Exponential => 15,
+    }
+}
+
 /// How tightly an ESTree node binds, `astUtils.getPrecedence`. `-1` for TypeScript nodes.
 ///
 /// Fixes compare it to decide whether they need parentheses.
@@ -742,29 +767,7 @@ pub fn precedence_of(kind: AstKind) -> i8 {
             LogicalOperator::And => 5,
             LogicalOperator::Or | LogicalOperator::Coalesce => 4,
         },
-        AstKind::BinaryExpression(binary) => match binary.operator {
-            BinaryOperator::BitwiseOR => 6,
-            BinaryOperator::BitwiseXOR => 7,
-            BinaryOperator::BitwiseAnd => 8,
-            BinaryOperator::Equality
-            | BinaryOperator::Inequality
-            | BinaryOperator::StrictEquality
-            | BinaryOperator::StrictInequality => 9,
-            BinaryOperator::LessThan
-            | BinaryOperator::LessEqualThan
-            | BinaryOperator::GreaterThan
-            | BinaryOperator::GreaterEqualThan
-            | BinaryOperator::In
-            | BinaryOperator::Instanceof => 10,
-            BinaryOperator::ShiftLeft
-            | BinaryOperator::ShiftRight
-            | BinaryOperator::ShiftRightZeroFill => 11,
-            BinaryOperator::Addition | BinaryOperator::Subtraction => 12,
-            BinaryOperator::Multiplication
-            | BinaryOperator::Division
-            | BinaryOperator::Remainder => 13,
-            BinaryOperator::Exponential => 15,
-        },
+        AstKind::BinaryExpression(binary) => binary_precedence(binary.operator),
         // `#a in b` is a `BinaryExpression` in ESTree
         AstKind::PrivateInExpression(_) => 10,
         AstKind::UnaryExpression(_) | AstKind::AwaitExpression(_) => 16,

@@ -1,0 +1,43 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:8-1:14 Do not import modules using an absolute path
+1:30-1:34 Do not import modules using an absolute path
+1:44-1:48 Do not import modules using an absolute path
+1:77-1:81 Do not import modules using an absolute path
+1:111-1:116 Do not import modules using an absolute path
+1:92-1:95 Do not import modules using an absolute path
+1:15-1:21 Do not import modules using an absolute path
+1:17-1:29 Do not import modules using an absolute path
+1:15-1:38 Do not import modules using an absolute path
+1:15-1:40 Do not import modules using an absolute path
+1:15-1:27 Do not import modules using an absolute path
+1:92-1:95 Do not import modules using an absolute path
+1:8-1:14 Do not import modules using an absolute path
+1:30-1:34 Do not import modules using an absolute path
+1:77-1:81 Do not import modules using an absolute path
+1:111-1:116 Do not import modules using an absolute path
+1:15-1:26 Do not import modules using an absolute path
+1:59-1:63 Do not import modules using an absolute path
+1:93-1:97 Do not import modules using an absolute path
+1:10-1:22 Do not import modules using an absolute path
+1:92-1:95 Do not import modules using an absolute path
+1:92-1:95 Do not import modules using an absolute path
+1:17-1:23 Do not import modules using an absolute path
+1:44-1:48 Do not import modules using an absolute path
+1:17-1:29 Do not import modules using an absolute path
+1:9-1:21 Do not import modules using an absolute path
+1:15-1:32 Do not import modules using an absolute path
+1:8-1:14 Do not import modules using an absolute path
+1:30-1:34 Do not import modules using an absolute path
+1:44-1:48 Do not import modules using an absolute path
+1:59-1:63 Do not import modules using an absolute path
+1:77-1:81 Do not import modules using an absolute path
+1:93-1:97 Do not import modules using an absolute path
+1:111-1:116 Do not import modules using an absolute path
+1:15-1:28 Do not import modules using an absolute path
+1:15-1:27 Do not import modules using an absolute path
+1:17-1:28 Do not import modules using an absolute path
+1:30-1:34 Do not import modules using an absolute path
+1:77-1:81 Do not import modules using an absolute path
+1:111-1:116 Do not import modules using an absolute path

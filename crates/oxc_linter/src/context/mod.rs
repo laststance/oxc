@@ -21,6 +21,7 @@ use crate::{
     eslint_parity::{
         SourceCode,
         utils::{
+            import_file::ImportFile,
             react::React,
             react_you_might_not_need_an_effect::EffectIndex,
             scope_manager::{ScopeKind, ScopeManager, Variable},
@@ -189,6 +190,11 @@ impl<'a> LintContext<'a> {
         variable.identifiers.first().is_some_and(|identifier| {
             self.parent.eslint_parity_cache().is_marked_as_used(identifier.span.start, end)
         })
+    }
+
+    /// Get what the ESLint parity rules of the import plugins know about the file.
+    pub fn import_file(&self) -> &ImportFile<'a> {
+        self.parent.eslint_parity_cache().import()
     }
 
     /// Get the file as ESTree JSON, for `esquery::EsTree`. All rules share one copy per file.
@@ -375,7 +381,7 @@ impl<'a> LintContext<'a> {
 
     /// Add a diagnostic message to the list of diagnostics. Outputs a diagnostic with the current rule
     /// name, severity, and a link to the rule's documentation URL.
-    fn add_diagnostic(&self, mut message: Message) {
+    fn add_diagnostic(&self, message: Message) {
         let directives = self.parent.disable_directives();
         let is_disabled = if self.current_rule_is_eslint_parity {
             directives.contains_like_eslint(
@@ -386,9 +392,21 @@ impl<'a> LintContext<'a> {
         } else {
             directives.contains(self.current_rule_name, message.span)
         };
-        if is_disabled {
-            return;
+        if !is_disabled {
+            self.add_enabled_diagnostic(message);
         }
+    }
+
+    /// Reports a problem of the whole file, which an ESLint rule places on line 0.
+    ///
+    /// No disable comment reaches that line, not even one at the start of the file. Oxlint has no
+    /// such line, so the label of the diagnostic is at the start of the first one.
+    pub fn diagnostic_on_line_zero(&self, diagnostic: OxcDiagnostic) {
+        self.add_enabled_diagnostic(Message::new(diagnostic, PossibleFixes::None));
+    }
+
+    /// Adds a diagnostic that no comment disables.
+    fn add_enabled_diagnostic(&self, mut message: Message) {
         message.error = message
             .error
             .with_error_code(plugin_display_name(self.current_plugin_name), self.current_rule_name)

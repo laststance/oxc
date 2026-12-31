@@ -355,6 +355,10 @@ export async function lintWithOriginal(name, testCase) {
     return retry.reports ? { ...retry, typescript: true } : { fatal: fatal.message };
   }
   if (fatal) return { fatal: fatal.message };
+  // The import plugins report what a resolver throws. A mistake in their own code is no answer about
+  // the program, and its stack trace names places on this computer.
+  const broken = messages.find(({ message }) => /^Resolve error: \w*Error: .*\n +at /u.test(message));
+  if (broken) return { crash: broken.message.split("\n")[0] };
   // Without this check, a file ESLint never linted would count as clean
   const unlinted = messages.find((message) => message.ruleId === null && /No matching configuration|ignored/.test(message.message));
   if (unlinted) return { crash: unlinted.message.replace(/\/\S+/g, "<path>") };

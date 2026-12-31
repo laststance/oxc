@@ -1,0 +1,32 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:8-1:13 Prefer importing Name1 as 'import * as Name1 from "prefix-name"';
+1:1-1:19 Prefer importing a as 'import * as a from "a"';
+1:8-1:9 Prefer importing a as 'import * as a from "a"';
+1:1-1:19 Prefer importing a as 'import * as a from "a"';
+1:74-1:75 Prefer importing d as 'import * as d from "a"';
+1:114-1:135 Prefer importing g as 'import * as g from "@h/i"';
+1:1-1:19 Prefer importing a as 'import * as a from "a"';
+1:74-1:75 Prefer importing d as 'import * as d from "a"';
+2:1-2:33 Prefer importing Name1 as 'import * as Name1 from "@scope/name"';
+3:1-3:33 Prefer importing Name2 as 'import * as Name2 from "prefix-name"';
+4:1-4:55 Prefer importing Name3 as 'import * as Name3 from "prefix-name"';
+5:8-5:13 Prefer importing Name4 as 'import * as Name4 from "prefix-name"';
+6:1-6:30 Prefer importing Name5 as 'import * as Name5 from "specific"';
+1:8-1:13 Prefer importing Name1 as 'import * as Name1 from "prefix-name"';
+1:1-1:19 Prefer importing a as 'import * as a from "a"';
+1:8-1:9 Prefer importing a as 'import * as a from "a"';
+1:8-1:13 Prefer importing Name1 as 'import * as Name1 from "prefix-name"';
+2:1-2:38 Prefer importing Name1 as 'import * as Name1 from "@scope/name"';
+3:1-3:38 Prefer importing Name2 as 'import * as Name2 from "prefix-name"';
+4:1-4:60 Prefer importing Name3 as 'import * as Name3 from "prefix-name"';
+5:8-5:13 Prefer importing Name4 as 'import * as Name4 from "prefix-name"';
+6:1-6:35 Prefer importing Name5 as 'import * as Name5 from "specific"';
+2:1-2:38 Prefer importing Name1 as 'import * as Name1 from "@scope/name"';
+3:1-3:38 Prefer importing Name2 as 'import * as Name2 from "prefix-name"';
+4:1-4:60 Prefer importing Name3 as 'import * as Name3 from "prefix-name"';
+5:8-5:13 Prefer importing Name4 as 'import * as Name4 from "prefix-name"';
+6:1-6:35 Prefer importing Name5 as 'import * as Name5 from "specific"';
+1:136-1:156 Prefer importing j as 'import * as j from "./j"';
+1:8-1:13 Prefer importing Name1 as 'import * as Name1 from "prefix-name"';

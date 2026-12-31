@@ -1,0 +1,366 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:9-3:28 `./side.js` import should occur before import of `node:fs`
+3:9-3:29 `foo` import should occur before import of `Bar`
+3:19-3:32 `fs` import should occur before import of `async`
+3:34-3:47 `fs` import should occur before import of `async`
+2:18-2:31 There should be no empty line between import groups
+1:1-2:1 Incorrect configuration of the rule: Unknown type `"UNKNOWN"`
+1:1-1:31 Incorrect configuration of the rule: `builtin` is duplicated
+3:9-3:28 `..` import should occur before import of `../a`
+1:1-2:1 Incorrect configuration of the rule: `builtin` is duplicated
+1:1-4:7 Incorrect configuration of the rule: `parent` is duplicated
+2:18-2:31 There should be no empty line between import groups
+2:24-2:43 `./local1` import should occur after import of `global5`
+3:24-3:43 `./local2` import should occur after import of `global5`
+4:24-4:43 `./local3` import should occur after import of `global5`
+5:24-5:43 `./local4` import should occur after import of `global5`
+1:1-1:1 Incorrect configuration of the rule: `builtin` is duplicated
+3:9-3:43 `async` import should occur before import of `sync`
+3:21-3:37 `async` import should occur before import of `../parent`
+1:1-1:19 `z` import should occur after import of `fs`
+1:28-1:48 `./t` import should occur after import of `a`
+3:9-3:31 `A` export should occur before export of `B`
+1:22-1:42 `fs` import should occur before import of `./b`
+1:1-2:1 Incorrect configuration of the rule: Unknown type `"UNKNOWN"`
+1:1-1:31 Incorrect configuration of the rule: Unknown type `"UNKNOWN"`
+2:13-2:31 There should be no empty line between import groups
+2:9-2:41 There should be at least one empty line between import groups
+4:9-4:38 There should be at least one empty line between import groups
+5:9-5:47 There should be at least one empty line between import groups
+2:9-2:35 `async` import should occur after import of `path`
+4:15-4:35 `bar` import should occur before import of `Bar`
+9:15-9:44 `foo` type import should occur before type import of `Bar`
+2:34-2:35 `A` import should occur before import of `A as B`
+3:21-3:27 `A as D` export should occur after export of `A as C`
+4:29-4:30 `a` import should occur before import of `a as b`
+2:18-2:31 `fs` import should occur after import of `../foo/bar`
+2:9-2:33 There should be at least one empty line between import groups
+5:9-5:52 `~/components/Input` import should occur before import of `./helper`
+3:18-3:33 There should be at least one empty line between import groups
+3:21-3:37 `async` import should occur before import of `path`
+3:9-3:27 `z` import should occur before import of `./c`
+4:9-4:29 `./b` import should occur before import of `./c`
+5:9-5:27 `y` import should occur before import of `./c`
+6:9-6:29 `./a` import should occur before import of `./c`
+7:9-7:27 `x` import should occur before import of `./c`
+1:42-1:60 `c` import should occur before import of `./b`
+1:61-1:82 `../d` import should occur before import of `./b`
+1:146-1:165 `#h` import should occur before import of `f`
+1:166-1:186 `@/i` import should occur before import of `f`
+1:187-1:214 `j` type import should occur before import of `./b`
+1:227-1:250 `node:l` import should occur before import of `./b`
+1:251-1:269 `M` import should occur before import of `./b`
+1:270-1:289 `c/n` import should occur before import of `./b`
+1:1-1:23 `./s0` import should occur after import of `p11`
+2:1-2:23 `./s1` import should occur after import of `p11`
+3:1-3:23 `./s2` import should occur after import of `p11`
+4:1-4:23 `./s3` import should occur after import of `p11`
+5:1-5:23 `./s4` import should occur after import of `p11`
+6:1-6:23 `./s5` import should occur after import of `p11`
+7:1-7:23 `./s6` import should occur after import of `p11`
+8:1-8:23 `./s7` import should occur after import of `p11`
+9:1-9:23 `./s8` import should occur after import of `p11`
+10:1-10:23 `./s9` import should occur after import of `p11`
+11:1-11:25 `./s10` import should occur after import of `p11`
+6:15-6:35 `bar` import should occur before import of `Bar`
+8:9-8:54 `-/components/Export` import should occur before import of `$/components/Import`
+4:9-4:36 `defaults` export should occur before export of `format`
+6:9-6:34 `options` export should occur before export of `parse`
+6:9-6:29 `fs` import should occur before import of `async`
+2:27-2:33 `Z` type export should occur before export of `A`
+3:9-3:33 `foo-bar` import should occur after import of `foo/barfoo`
+4:9-4:29 `fs` import should occur before import of `async`
+6:11-6:15 `A` import should occur before import of `F`
+10:11-10:12 `X` import should occur before import of `Y`
+13:11-13:12 `Z` export should occur after export of `B`
+18:11-18:15 `b` export should occur before export of `o`
+1:1-1:21 `./z` import should occur after import of `b`
+2:9-2:33 There should be at least one empty line between import groups
+4:20-4:35 There should be at least one empty line between import groups
+5:23-5:39 There should be at least one empty line between import groups
+4:9-4:29 `fs` import should occur before import of `async`
+6:9-6:29 `fs` import should occur before import of `async`
+3:18-3:31 `fs` import should occur before import of `async`
+3:18-3:31 `fs` import should occur before import of `async`
+3:9-3:29 `Bar` import should occur before import of `foo`
+2:9-2:33 There should be at least one empty line between import groups
+1:1-1:20 There should be at least one empty line between import groups
+1:21-1:41 There should be at least one empty line between import groups
+1:21-1:41 `./b` import should occur after import of `c/n`
+1:42-1:60 There should be at least one empty line between import groups
+1:61-1:82 There should be at least one empty line between import groups
+1:61-1:82 `../d` import should occur after import of `c/n`
+1:83-1:101 There should be at least one empty line between import groups
+1:83-1:101 `.` import should occur after import of `c/n`
+1:112-1:124 There should be at least one empty line between import groups
+1:112-1:124 `f` import should occur after import of `c/n`
+1:146-1:165 `#h` import should occur after import of `c/n`
+1:166-1:186 There should be at least one empty line between import groups
+1:166-1:186 `@/i` import should occur after import of `c/n`
+1:187-1:214 There should be at least one empty line between import groups
+1:187-1:214 `j` type import should occur after import of `c/n`
+1:1-1:18 Incorrect configuration of the rule: Unknown type `"UNKNOWN"`
+1:1-1:19 There should be no empty line within import group
+3:1-3:19 There should be at least one empty line between import groups
+5:1-5:21 `fs` import should occur before import of `b`
+2:9-2:33 There should be at least one empty line between import groups
+2:23-2:41 `./local` import should occur after import of `global2`
+2:21-2:22 `C` import should occur before import of `D`
+4:21-4:22 `A` export should occur before export of `B`
+2:21-2:40 `./config` import should occur after import of `express`
+2:18-2:31 There should be no empty line between import groups
+4:9-4:29 `fs` import should occur before import of `async`
+5:1-5:21 `fs` import should occur before import of `b`
+2:26-2:39 `fs` import should occur before import of `async`
+4:9-4:29 `fs` import should occur before import of `async`
+2:13-2:31 There should be no empty line between import groups
+3:34-3:47 `fs` import should occur before import of `async`
+4:18-4:31 `fs` import should occur before import of `async`
+4:18-4:31 `fs` import should occur before import of `async`
+2:21-2:40 `./config` import should occur after import of `express`
+1:36-1:56 `fs` import should occur before import of `./b`
+1:21-1:41 `./b` import should occur after import of `c/n`
+1:61-1:82 `../d` import should occur after import of `c/n`
+1:83-1:101 `.` import should occur after import of `c/n`
+1:112-1:124 `f` import should occur after import of `c/n`
+1:146-1:165 `#h` import should occur after import of `c/n`
+1:166-1:186 `@/i` import should occur after import of `c/n`
+4:9-4:37 `./foo` import should occur after import of `helmet`
+1:21-1:41 `./b` import should occur after import of `c/n`
+1:61-1:82 `../d` import should occur after import of `c/n`
+1:83-1:101 `.` import should occur after import of `c/n`
+1:112-1:124 `f` import should occur after import of `c/n`
+1:146-1:165 `#h` import should occur after import of `c/n`
+1:166-1:186 `@/i` import should occur after import of `c/n`
+1:1-4:7 Incorrect configuration of the rule: Unknown type `["builtin"]`
+2:13-2:31 There should be at least one empty line between import groups
+2:9-2:33 There should be no empty line between import groups
+4:9-4:27 `b` import should occur before import of `./s`
+7:9-7:27 `c` import should occur before import of `./s`
+2:9-2:28 There should be at least one empty line between import groups
+2:18-2:31 `fs` import should occur after import of `../foo/bar`
+5:9-5:29 `fs` import should occur before import of `async`
+4:9-4:58 `path/path/path/helpers` import should occur before import of `path/path/path/src/Cfg`
+5:9-5:45 `path/path/tip` import should occur before import of `path/src/l10n`
+8:9-8:74 `../../../../path/path/path/component` import should occur before import of `../../../../path/path/path/controller`
+2:13-2:40 There should be no empty line between import groups
+1:21-1:41 `./b` import should occur after import of `c/n`
+1:61-1:82 `../d` import should occur after import of `c/n`
+1:83-1:101 `.` import should occur after import of `c/n`
+1:112-1:124 `f` import should occur after import of `c/n`
+1:146-1:165 `#h` import should occur after import of `c/n`
+1:166-1:186 `@/i` import should occur after import of `c/n`
+4:9-4:40 `./helper` import should occur after import of `async`
+2:9-2:27 There should be at least one empty line between import groups
+4:9-4:29 `fs` import should occur before import of `async`
+3:1-3:19 `a` import should occur before import of `b`
+5:1-5:21 `fs` import should occur before import of `b`
+2:15-2:43 `./local` import should occur after import of `global3`
+2:13-2:40 There should be at least one empty line between import groups
+1:21-1:41 `./b` import should occur after import of `c/n`
+1:61-1:82 `../d` import should occur after import of `c/n`
+1:83-1:101 `.` import should occur after import of `c/n`
+1:112-1:124 `f` import should occur after import of `c/n`
+1:146-1:165 `#h` import should occur after import of `c/n`
+1:166-1:186 `@/i` import should occur after import of `c/n`
+1:1-1:22 `../a` import should occur after import of `b`
+2:20-2:40 `./c` import should occur after import of `../e`
+2:22-2:41 `fs` import should occur before import of `./b`
+1:1-1:20 `./z` import should occur after import of `b`
+2:23-2:41 `./local` import should occur after import of `global2`
+8:9-8:54 `~/components/Output` import should occur before import of `#/components/Input`
+1:1-1:1 Incorrect configuration of the rule: Unknown type `"UNKNOWN"`
+5:9-5:28 `fs` import should occur before import of `z`
+6:9-6:32 `path` import should occur before import of `z`
+3:18-3:31 `fs` import should occur before import of `./foo`
+1:1-1:5 Incorrect configuration of the rule: Unknown type `"UNKNOWN"`
+5:1-5:21 `fs` import should occur before import of `b`
+2:9-2:33 There should be no empty line between import groups
+5:9-5:29 `fs` import should occur before import of `async`
+4:9-4:29 `fs` import should occur before import of `async`
+2:13-2:40 There should be at least one empty line between import groups
+1:3-1:21 `c` import should occur after import of `b`
+3:9-3:37 `./foo` import should occur after import of `helmet`
+4:9-4:29 `fs` import should occur before import of `async`
+2:23-2:41 `./local` import should occur after import of `global3`
+4:9-4:29 `fs` import should occur before import of `async`
+2:9-2:26 `A.C` export should occur after export of `A.B`
+2:24-2:30 `B` type import should occur after import of `default`
+2:42-2:43 `A` import should occur before import of `B`
+3:25-3:26 `A` export should occur before export of `B`
+4:9-4:29 `fs` import should occur before import of `async`
+3:1-3:19 There should be at least one empty line between import groups
+5:1-5:21 `fs` import should occur before import of `b`
+1:1-1:19 There should be no empty lines between this single-line import and the single-line import that follows it
+3:1-3:19 There should be at least one empty line between import groups
+5:1-5:21 `fs` import should occur before import of `b`
+5:20-5:35 `path` import should occur before import of `./foo`
+3:15-3:44 `global1` import should occur before import of `./local1`
+5:15-5:32 `global2` import should occur before import of `./local1`
+1:1-2:1 Incorrect configuration of the rule: `builtin` is duplicated
+1:1-4:7 Incorrect configuration of the rule: Unknown type `2`
+3:18-3:31 `fs` import should occur before import of `async`
+2:9-2:41 `external` import should occur after import of `./a-side`
+3:15-3:35 `Bar` import should occur before import of `bar`
+9:15-9:44 `Bar` type import should occur before type import of `foo`
+3:15-3:35 `Bar` import should occur before import of `bar`
+9:15-9:44 `Bar` type import should occur before type import of `foo`
+3:9-3:29 `Bar` import should occur before import of `bar`
+2:18-2:31 There should be at least one empty line between import groups
+6:15-6:35 `bar` import should occur before import of `Bar`
+4:9-4:29 `fs` import should occur before import of `async`
+1:1-4:1 Incorrect configuration of the rule: `builtin` is duplicated
+4:15-4:35 `bar` import should occur before import of `Bar`
+9:15-9:44 `foo` type import should occur before type import of `Bar`
+4:9-4:29 `fs` import should occur before import of `async`
+4:9-4:29 `fs` import should occur before import of `async`
+3:18-3:31 `fs` import should occur before import of `./foo`
+2:18-2:31 There should be no empty line between import groups
+5:18-5:31 `fs` import should occur before import of `./foo`
+4:9-4:29 `bar` import should occur before import of `Bar`
+4:11-4:24 `fs` import should occur before import of `async`
+3:9-3:29 `fs` import should occur before import of `async`
+1:42-1:60 `c` import should occur before import of `./b`
+1:61-1:82 `../d` import should occur before import of `./b`
+1:146-1:165 `#h` import should occur before import of `f`
+1:166-1:186 `@/i` import should occur before import of `f`
+1:187-1:214 `j` type import should occur before import of `./b`
+1:227-1:250 `node:l` import should occur before import of `./b`
+1:251-1:269 `M` import should occur before import of `./b`
+1:270-1:289 `c/n` import should occur before import of `./b`
+4:9-4:29 `fs` import should occur before import of `async`
+3:19-3:33 `./a` import should occur before import of `./b`
+1:1-4:1 Incorrect configuration of the rule: Unknown type `"UNKNOWN"`
+3:9-3:32 `../bar` import should occur before import of `./foo`
+3:9-3:33 There should be no empty line between import groups
+3:23-3:43 `./sibling` import should occur before import of `./`
+3:27-3:28 `A` export should occur before export of `B`
+4:28-4:32 `c` export should occur after export of `b`
+4:9-4:29 `fs` import should occur before import of `async`
+1:1-1:20 There should be at least one empty line between import groups
+1:21-1:41 There should be at least one empty line between import groups
+1:21-1:41 `./b` import should occur after import of `c/n`
+1:42-1:60 There should be at least one empty line between import groups
+1:61-1:82 There should be at least one empty line between import groups
+1:61-1:82 `../d` import should occur after import of `c/n`
+1:83-1:101 There should be at least one empty line between import groups
+1:83-1:101 `.` import should occur after import of `c/n`
+1:112-1:124 There should be at least one empty line between import groups
+1:112-1:124 `f` import should occur after import of `c/n`
+1:146-1:165 `#h` import should occur after import of `c/n`
+1:166-1:186 There should be at least one empty line between import groups
+1:166-1:186 `@/i` import should occur after import of `c/n`
+2:18-2:31 There should be no empty line within import group
+7:23-7:39 There should be no empty line within import group
+3:9-3:41 `./blah` import should occur before import of `console.log`
+7:9-7:45 `./foo` import should occur before import of `fs`
+1:1-1:5 Incorrect configuration of the rule: `builtin` is duplicated
+5:1-5:21 `fs` import should occur before import of `b`
+5:9-5:52 `~/components/Input` import should occur before import of `lodash`
+1:61-1:82 `../d` import should occur after import of `c/n`
+1:83-1:101 `.` import should occur after import of `c/n`
+1:112-1:124 `f` import should occur after import of `c/n`
+1:146-1:165 `#h` import should occur after import of `c/n`
+1:166-1:186 `@/i` import should occur after import of `c/n`
+2:9-2:30 There should be no empty line within import group
+1:1-4:7 Incorrect configuration of the rule: Unknown type `"UNKNOWN"`
+5:9-5:29 `fs` import should occur before import of `async`
+3:17-3:33 `async` import should occur before import of `./sibling`
+4:14-4:27 `fs` import should occur before import of `./sibling`
+4:9-4:29 `fs` import should occur before import of `async`
+3:22-3:42 `../parent` import should occur before import of `./sibling`
+1:1-1:18 Incorrect configuration of the rule: `builtin` is duplicated
+4:9-4:29 `fs` import should occur before import of `async`
+4:9-4:29 `fs` import should occur before import of `-/components/Button`
+3:21-3:34 `./` import should occur before import of `fs`
+4:9-4:28 `fs` import should occur before import of `z`
+3:9-3:29 `fs` import should occur before import of `async`
+4:20-4:35 There should be no empty line between import groups
+6:23-6:39 There should be no empty line between import groups
+1:3-1:21 `c` import should occur after import of `b`
+2:18-2:22 `A` import should occur before import of `B`
+3:26-3:27 `D` import should occur before import of `O`
+4:24-4:25 `J` import should occur before import of `K`
+5:18-5:19 `Z` export should occur after export of `Y`
+4:11-4:50 `node:child_process` import should occur before import of `express`
+3:18-3:31 `fs` import should occur before import of `async`
+1:21-1:39 `b` import should occur before import of `z`
+1:41-1:58 `a` import should occur before import of `z`
+3:18-3:31 `fs` import should occur before import of `./foo`
+2:9-2:27 There should be no empty line within import group
+5:1-5:21 `fs` import should occur before import of `b`
+5:9-5:29 `fs` import should occur before import of `async`
+4:9-4:33 `path` import should occur before import of `./styles.css`
+1:1-1:19 There should be no empty line within import group
+3:1-3:19 There should be at least one empty line between import groups
+5:1-5:21 There should be no empty line within import group
+2:24-2:43 `./local1` import should occur after import of `global4`
+6:24-6:43 `./local2` import should occur after import of `global4`
+5:1-5:21 `fs` import should occur before import of `b`
+2:9-2:33 There should be at least one empty line between import groups
+3:9-3:48 There should be at least one empty line between import groups
+4:9-4:31 There should be at least one empty line between import groups
+5:9-5:31 There should be at least one empty line between import groups
+6:9-6:31 There should be at least one empty line between import groups
+7:9-7:31 There should be at least one empty line between import groups
+8:9-8:31 There should be at least one empty line between import groups
+9:9-9:31 There should be at least one empty line between import groups
+10:9-10:31 There should be at least one empty line between import groups
+11:9-11:31 There should be at least one empty line between import groups
+12:9-12:31 There should be at least one empty line between import groups
+3:11-3:39 `./int` import should occur before import of `./cello`
+5:11-5:43 `./hello` import should occur before import of `./cello`
+3:15-3:53 `fs` type import should occur before type import of `path`
+7:17-7:55 `fs` type import should occur before type import of `path`
+1:1-1:19 There should be no empty line between import groups
+5:1-5:21 There should be no empty line between import groups
+5:1-5:21 `fs` import should occur before import of `b`
+4:33-4:46 `fs` import should occur before import of `async`
+3:18-3:31 `fs` import should occur before import of `async`
+2:9-2:29 There should be at least one empty line between import groups
+4:9-4:56 There should be at least one empty line between import groups
+2:21-2:34 `./` import should occur after import of `bar`
+4:9-4:28 `fs` import should occur before import of `z`
+2:15-2:35 `bar` import should occur after type import of `Bar`
+2:13-2:40 There should be no empty line between import groups
+2:42-2:43 `A` import should occur before import of `B`
+3:25-3:26 `A` export should occur before export of `B`
+2:15-2:35 `bar` import should occur after type import of `Bar`
+4:9-4:28 `fs` import should occur before import of `z`
+2:32-2:33 `A` export should occur before type export of `B`
+1:1-1:20 There should be at least one empty line between import groups
+1:21-1:41 There should be at least one empty line between import groups
+1:21-1:41 `./b` import should occur after import of `c/n`
+1:42-1:60 There should be at least one empty line between import groups
+1:61-1:82 There should be at least one empty line between import groups
+1:61-1:82 `../d` import should occur after import of `c/n`
+1:83-1:101 There should be at least one empty line between import groups
+1:83-1:101 `.` import should occur after import of `c/n`
+1:112-1:124 There should be at least one empty line between import groups
+1:112-1:124 `f` import should occur after import of `c/n`
+1:146-1:165 `#h` import should occur after import of `c/n`
+1:166-1:186 There should be at least one empty line between import groups
+1:166-1:186 `@/i` import should occur after import of `c/n`
+2:13-2:31 There should be at least one empty line between import groups
+4:18-4:31 `fs` import should occur before import of `async`
+12:19-12:31 `c` import should occur before import of `./s`
+3:3-3:22 `fs` import should occur before import of `./a`
+4:3-4:26 `path` import should occur before import of `./a`
+4:9-4:29 `fs` import should occur before import of `async`
+3:18-3:31 `fs` import should occur before import of `async`
+1:21-1:41 There should be at least one empty line between import groups
+1:42-1:60 There should be at least one empty line between import groups
+1:42-1:60 `c` import should occur before import of `fs`
+1:83-1:101 There should be at least one empty line between import groups
+1:112-1:124 There should be at least one empty line between import groups
+1:146-1:165 `#h` import should occur before import of `f`
+1:166-1:186 `@/i` import should occur before import of `f`
+1:187-1:214 `j` type import should occur before import of `fs`
+1:227-1:250 `node:l` import should occur before import of `fs`
+1:251-1:269 `M` import should occur before import of `fs`
+1:270-1:289 `c/n` import should occur before import of `fs`
+3:15-3:53 `fs` type import should occur before type import of `path`
+7:17-7:55 `fs` type import should occur before type import of `path`
+4:9-4:29 `fs` import should occur before import of `async`
