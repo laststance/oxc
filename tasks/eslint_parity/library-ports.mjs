@@ -114,7 +114,10 @@ export async function write(port) {
 export async function kill(port, mutants, { count, seed, jobs }) {
   // Only the mutants that the committed cases miss need new ones
   const known = usableCases(port);
+  const knownStart = Date.now();
   const unchanged = await ask(MUTANT_BINARY, port, known.map(({ input }) => input), 0, 600_000);
+  // A mutant that hangs waits for all of this
+  const knownTimeout = 10_000 + (Date.now() - knownStart) * 5;
   // A case that fails without a mutant would seem to catch every mutant
   const broken = known.findIndex(({ want }, index) => unchanged[index] !== want);
   if (broken >= 0) {
@@ -125,7 +128,7 @@ export async function kill(port, mutants, { count, seed, jobs }) {
   const waiting = [...mutants];
   await Promise.all(Array.from({ length: jobs }, async () => {
     for (let mutant = waiting.shift(); mutant; mutant = waiting.shift()) {
-      const answers = await ask(MUTANT_BINARY, port, known.map(({ input }) => input), mutant.id, 60_000);
+      const answers = await ask(MUTANT_BINARY, port, known.map(({ input }) => input), mutant.id, knownTimeout);
       if (answers.length === known.length && known.every(({ want }, index) => answers[index] === want)) open.push(mutant);
     }
   }));
