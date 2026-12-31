@@ -20,7 +20,7 @@ use crate::{
         js_text::from_typescript,
         static_value::{self, Value, static_node_value},
         ts_api_utils::{
-            call_signatures, construct_signatures, get_call_signatures_of_type,
+            call_signatures, construct_signatures, get_call_signatures_of_type, get_properties,
             get_property_of_type, intersection_constituents, is_boolean_literal_type,
             is_symbol_flag_set, is_true_literal_type, is_type_flag_set, is_type_parameter,
             literal_text, union_constituents,
@@ -589,9 +589,7 @@ impl<'a> Conditions<'_, 'a> {
             AstKind::PrivateFieldExpression(it) => format!("#{}", it.field.name),
             _ => return false,
         };
-        types
-            .checker()
-            .get_properties_of_type(object)
+        get_properties(&mut types.checker(), types.program, object)
             .iter()
             .find(|property| ast::symbol_name(**property) == name)
             .is_some_and(|property| is_symbol_flag_set(*property, ast::SymbolFlags::Optional))

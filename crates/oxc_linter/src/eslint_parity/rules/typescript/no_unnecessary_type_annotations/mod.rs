@@ -18,8 +18,8 @@ use crate::{
     eslint_parity::utils::{
         scope_manager::{ScopeKind, VariableIndex},
         ts_api_utils::{
-            call_signatures, construct_signatures, is_rest_parameter, is_symbol_flag_set,
-            is_type_flag_set, union_constituents,
+            call_signatures, construct_signatures, get_properties, is_rest_parameter,
+            is_symbol_flag_set, is_type_flag_set, union_constituents,
         },
         typescript::{
             FunctionNode, estree_parent_node, is_same_expression, skip_chain_expression,
@@ -580,10 +580,11 @@ fn is_required_for_control_flow(
     if is_used {
         return true;
     }
-    let mut checker = ctx.types().checker();
+    let types = ctx.types();
+    let mut checker = types.checker();
     let checker = &mut *checker;
     let mut parts = vec![ty];
-    for property in checker.get_properties_of_type(ty) {
+    for property in get_properties(checker, types.program, ty).iter() {
         parts.push(checker.get_type_of_symbol_exported(*property));
     }
     parts.into_iter().any(|part| {
