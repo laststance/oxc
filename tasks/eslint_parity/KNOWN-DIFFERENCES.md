@@ -19,6 +19,7 @@ These come from the parser or the CLI, so no rule can remove them. Differences o
 | `export @d default class C {}`, `@d export as namespace N;`, and U+0085 or U+200B between two tokens of a TypeScript file | Reads both | Reports a parsing error. Oxc builds another tree for them. |
 | A typed project whose `tsconfig.json` sets `baseUrl` | Finds `import "a"` in that folder | Does not look there, because TypeScript 7 has no `baseUrl`. `paths` start at the folder of the `tsconfig.json`. |
 | A rule that stops ESLint with an error of its own, such as `no-single-use-hook-file` in a project with a missing file | Prints the error and lints nothing more | Reports the same text at the start of each file, and the other rules go on |
+| `export @d default class C {}`, `@d abstract default class C {}`, `@d export as namespace N;`, and U+0085 or U+200B between two tokens of a TypeScript file | Reads both | Reports a parsing error. Oxc builds another tree for them. |
 | `/* eslint semi: "error" */` in a file | Turns the rule on for the file | Reads rules and options from the config file only. `/* eslint-disable */` comments and `/* global */` work. |
 | A file with an upper-case extension, such as `A.TEST.TS` | Lints it if `files` in the config matches it | Lints no such file, like Oxlint without `eslintParity` |
 | `// oxlint-disable-line` | Plain text | Works like `// eslint-disable-line`, and takes rule names without the plugin |
