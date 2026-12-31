@@ -140,7 +140,7 @@ function findCaseFiles() {
   const moduleOf = (file) => basename(file.replace(/(\/mod)?\.rs$/, ""));
   const wordsOf = (text) => new Set(text.match(/\w+/g));
   const textOf = (file) => readFileSync(join(checkout, PARITY, file), "utf8");
-  const rules = read("rules").filter((file) => basename(file) !== "mod.rs").map((file) => ({ file, words: wordsOf(textOf(file)) }));
+  const rules = read("rules").filter((file) => basename(file) !== "mod.rs").map((file) => ({ file, words: wordsOf(textOf(file)), modules: new Set(textOf(file).match(/\w+(?=::)/g)) }));
   const helpers = [...read("utils").filter((file) => file !== "utils/mod.rs"), "source_code.rs"].map((file) => {
     const text = textOf(file);
     // Each function with the words up to the next one
@@ -181,9 +181,10 @@ function findCaseFiles() {
   return ({ file, function: around }) => {
     const inside = file.slice(PARITY.length + 1);
     // Nothing calls a method of a trait by its name, but something makes the `Finder` in
-    // `<impl Visit<'a> for Finder>::visit_function`. A constant has no function around it.
+    // `<impl Visit<'a> for Finder>::visit_function`, also if a function holds that `impl`. A constant has
+    // no function around it.
     const path = around?.function_name;
-    const names = path ? [path.split("::").at(-1).replace(/<.*/, ""), ...(path.match(/^<impl .* for (\w+)/)?.slice(1) ?? [])]
+    const names = path ? [path.split("::").at(-1).replace(/<.*/, ""), ...(path.match(/<impl .* for (\w+)/)?.slice(1) ?? [])]
       : helpers.find((helper) => helper.file === inside)?.functions.map(({ name }) => name) ?? [];
     const key = inside.startsWith("utils/") || inside === "source_code.rs" ? `${inside} ${names}` : inside;
     if (known.has(key)) return known.get(key);
@@ -193,7 +194,8 @@ function findCaseFiles() {
       // Oxc builds another tree for some programs that the original reads, so Oxlint refuses them.
       // Only a case of a rule that sees the tree notices a change there
       : inside === "accepted_errors.rs" ? ["utils/accepted_errors", "import/no-named-export"].map((name) => join(checkout, PARITY, "cases", `${name}.jsonl`))
-      : inside.startsWith("rules/") ? [casesOf(inside)].filter(Boolean)
+      // `naming-convention` calls a function of `no-unused-vars`
+      : inside.startsWith("rules/") ? [inside, ...rules.filter(({ file: other, modules }) => other !== inside && modules.has(moduleOf(inside))).map(({ file: other }) => other)].map(casesOf).filter(Boolean)
         : [...(existsSync(own) ? [own] : []), ...rulesThatReach(inside, names)];
     known.set(key, files);
     return files;
