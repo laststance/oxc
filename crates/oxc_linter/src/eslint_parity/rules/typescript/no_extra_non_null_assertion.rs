@@ -45,7 +45,6 @@ impl Rule for NoExtraNonNullAssertion {
             AstKind::CallExpression(call) => call.optional && is_node(&call.callee),
             AstKind::StaticMemberExpression(member) => member.optional,
             AstKind::ComputedMemberExpression(member) => member.optional && is_node(&member.object),
-            AstKind::PrivateFieldExpression(member) => member.optional,
             _ => false,
         };
         if !is_extra {
