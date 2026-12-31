@@ -79,10 +79,12 @@ const add = (name, isPrivate, fill) => {
 
 const repos = JSON.parse(run("gh", ["repo", "list", "laststance", "--limit", "200", "--json", "name,isPrivate"]));
 for (const repo of repos.sort((a, b) => a.name.localeCompare(b.name))) {
+  // This fork is no project that anyone lints with it, and its test files hold broken code on purpose
+  if (repo.name === "oxc") continue;
   add(repo.name, repo.isPrivate, (dir) => run("gh", ["repo", "clone", `laststance/${repo.name}`, dir, "--", "--depth=1", "--quiet"]));
 }
 locals.forEach((source, index) => add(`local-${index + 1}`, true, (dir) => copyTrackedFiles(source, dir)));
 
 writeFileSync(LIST, `${JSON.stringify(targets, null, 2)}\n`);
-console.log(`${targets.length} targets (${repos.length} repositories, ${locals.length} local), ${failed} failed`);
+console.log(`${targets.length} targets (${targets.length - locals.length} repositories, ${locals.length} local), ${failed} failed`);
 process.exit(failed === 0 ? 0 : 1);
