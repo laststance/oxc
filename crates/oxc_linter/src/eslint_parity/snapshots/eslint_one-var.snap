@@ -5,6 +5,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:14-1:26 Combine this with the previous 'using' statement.
 1:1-1:29 Split 'var' declarations into multiple statements.
 1:31-1:43 Combine this with the previous 'const' statement.
+1:1-1:11 Split 'var' declarations into multiple statements.
 1:8-1:27 Split initialized 'const' declarations into multiple statements.
 1:27-1:33 Combine this with the previous 'var' statement.
 1:15-1:29 Combine this with the previous 'var' statement.
@@ -152,6 +153,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:18-1:46 Split 'var' declarations into multiple statements.
 1:45-1:61 Combine this with the previous 'var' statement.
 1:71-1:85 Combine this with the previous 'var' statement.
+4:4-5:5 Combine this with the previous 'var' statement with uninitialized variables.
+4:4-5:5 Combine this with the previous 'var' statement with initialized variables.
+5:16-6:2 Combine this with the previous 'let' statement with uninitialized variables.
 2:1-2:25 Combine this with the previous 'const' statement.
 1:14-1:23 Split uninitialized 'let' declarations into multiple statements.
 1:11-1:17 Combine this with the previous 'let' statement.
@@ -182,6 +186,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:44-1:54 Combine this with the previous 'var' statement with initialized variables.
 1:15-1:21 Combine this with the previous 'var' statement.
 1:12-1:21 Split uninitialized 'var' declarations into multiple statements.
+4:4-5:5 Combine this with the previous 'var' statement with initialized variables.
+4:4-5:5 Combine this with the previous 'var' statement with uninitialized variables.
+5:16-6:2 Combine this with the previous 'let' statement with uninitialized variables.
 1:26-1:55 Split 'var' declarations into multiple statements.
 1:29-1:39 Combine this with the previous 'let' statement.
 1:1-1:31 Split requires to be separated into a single block.

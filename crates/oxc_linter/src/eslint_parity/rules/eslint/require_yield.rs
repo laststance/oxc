@@ -2,7 +2,7 @@ use oxc_ast::{
     AstKind,
     ast::{Function, YieldExpression},
 };
-use oxc_ast_visit::{Visit, walk};
+use oxc_ast_visit::Visit;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_syntax::scope::ScopeFlags;
@@ -27,12 +27,8 @@ impl<'a> Visit<'a> for YieldFinder {
         self.found = true;
     }
 
-    fn visit_function(&mut self, function: &Function<'a>, flags: ScopeFlags) {
-        // A nested generator keeps its own `yield`
-        if !function.generator {
-            walk::walk_function(self, function, flags);
-        }
-    }
+    // A nested function has no `yield` of this generator
+    fn visit_function(&mut self, _function: &Function<'a>, _flags: ScopeFlags) {}
 }
 
 declare_oxc_lint!(

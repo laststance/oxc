@@ -11,6 +11,7 @@ use oxc_type_aware::{
     TypeServices,
     ast::{self, Kind as TsKind, ModifierFlags, Node, Symbol},
     checker::{Checker, ContextFlags, Signature, Type, TypeFlags},
+    compiler::Program,
     core::P,
 };
 
@@ -951,6 +952,7 @@ fn is_primitive_type(ty: P<Type>) -> bool {
 
 /// What `is_type_equivalent` has to know about the types around the current ones.
 struct Comparison {
+    program: &'static Program,
     /// The project sets `exactOptionalPropertyTypes`.
     is_exact_optional: bool,
     /// Pairs that are being compared, because a type can contain itself.
@@ -960,7 +962,7 @@ struct Comparison {
 impl Comparison {
     fn new(types: &TypeServices) -> Self {
         let is_exact_optional = types.program.options().exact_optional_property_types.is_true();
-        Self { is_exact_optional, stack: vec![] }
+        Self { program: types.program, is_exact_optional, stack: vec![] }
     }
 }
 
@@ -1051,7 +1053,7 @@ fn is_type_equivalent(
         return uncast.types() == cast.types();
     }
     if !have_same_type_arguments(checker, uncast, cast)
-        || !has_same_properties(checker, uncast, cast)
+        || !has_same_properties(checker, comparison.program, uncast, cast)
     {
         return false;
     }
@@ -1157,14 +1159,19 @@ fn generics_mismatch(checker: &mut Checker, uncast: P<Type>, contextual: P<Type>
     })
 }
 
-fn has_same_properties(checker: &mut Checker, uncast: P<Type>, cast: P<Type>) -> bool {
+fn has_same_properties(
+    checker: &mut Checker,
+    program: &Program,
+    uncast: P<Type>,
+    cast: P<Type>,
+) -> bool {
     let uncast_properties = checker.get_properties_of_type(uncast);
     let cast_properties = checker.get_properties_of_type(cast);
     uncast_properties.len() == cast_properties.len()
         && uncast_properties.iter().all(|property| {
             cast_properties.iter().find(|it| it.name() == property.name()).is_some_and(|other| {
-                is_property_readonly_in_type(checker, uncast, *property)
-                    == is_property_readonly_in_type(checker, cast, *other)
+                is_property_readonly_in_type(checker, program, uncast, *property)
+                    == is_property_readonly_in_type(checker, program, cast, *other)
             })
         })
 }

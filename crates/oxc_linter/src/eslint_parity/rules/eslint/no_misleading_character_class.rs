@@ -241,15 +241,8 @@ fn code_units(source: &[u16], is_template: bool) -> Vec<CodeUnit> {
         |index: usize, base: u32| char::from_u32(at(index)).and_then(|char| char.to_digit(base));
     let mut units = Vec::new();
     let mut position = 1;
-    while position < source.len() {
-        let is_end = if is_template {
-            is(position, '`') || (is(position, '$') && is(position + 1, '{'))
-        } else {
-            at(position) == at(0)
-        };
-        if is_end {
-            break;
-        }
+    // A template without `${` ends like a string, with the character it starts with
+    while at(position) != at(0) {
         let start = position;
         // How many units of the value the source from `start` on gives
         let mut count = 1;
@@ -259,14 +252,14 @@ fn code_units(source: &[u16], is_template: bool) -> Vec<CodeUnit> {
             match escaped {
                 'x' => position += 2,
                 'u' => {
-                    let mut end = position + 1;
-                    let mut value: u32 = 0;
-                    while let Some(digit) = digit(end, 16) {
-                        value = value.saturating_mul(16).saturating_add(digit);
-                        end += 1;
-                    }
-                    if is(position, '{') && end > position + 1 && is(end, '}') {
-                        position = end + 1;
+                    if is(position, '{') {
+                        let mut value: u32 = 0;
+                        position += 1;
+                        while let Some(digit) = digit(position, 16) {
+                            value = value.saturating_mul(16).saturating_add(digit);
+                            position += 1;
+                        }
+                        position += 1;
                         count = if value > 0xFFFF { 2 } else { 1 };
                     } else {
                         position += 4;
@@ -320,8 +313,6 @@ enum Holder {
     String,
     /// A template without `${}`.
     Template,
-    /// A literal that is no string, such as a number.
-    Literal,
     /// Any other expression, whose characters have no place in the source.
     Other,
 }
@@ -341,10 +332,6 @@ impl Source {
             Expression::TemplateLiteral(template) if template.expressions.is_empty() => {
                 Holder::Template
             }
-            Expression::NumericLiteral(_)
-            | Expression::BooleanLiteral(_)
-            | Expression::NullLiteral(_)
-            | Expression::BigIntLiteral(_) => Holder::Literal,
             _ => Holder::Other,
         };
         Self { holder, span: expression.span() }
@@ -373,7 +360,7 @@ impl Source {
                 (units.get(first.start)?.start, units.get(last.end - 1)?.end)
             }
             // The original counts from behind the first character of the literal
-            Holder::RegExp | Holder::Literal => (first.start + 1, last.end + 1),
+            Holder::RegExp => (first.start + 1, last.end + 1),
         };
         let text = ctx.source_range(self.span);
         #[expect(clippy::cast_possible_truncation, reason = "a file is not larger than 4 GB")]
@@ -516,15 +503,11 @@ impl NoMisleadingCharacterClass {
                     }
                     None => (to_string(&value?)?, None),
                 };
-                let flags = flags_node.as_expression().and_then(|flags| {
-                    match flags.without_parentheses() {
-                        Expression::RegExpLiteral(literal) => Some(literal.regex.to_string()),
-                        _ => static_value(flags, ctx).and_then(|value| to_string(&value)),
-                    }
-                });
+                let flags = flags_node
+                    .as_expression()
+                    .and_then(|flags| static_value(flags, ctx).and_then(|value| to_string(&value)));
                 (pattern, flags, taken)
             }
-            None if regexp.is_some() => return None,
             None => (to_string(&value?)?, Some(String::new()), None),
         };
         let Some(flags) = flags else { return taken };
