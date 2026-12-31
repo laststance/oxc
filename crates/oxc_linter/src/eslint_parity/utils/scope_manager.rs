@@ -1161,7 +1161,12 @@ impl<'a> Builder<'a> {
             self.visit_type_annotation(parameter.type_annotation.as_deref());
         }
         if let Some(rest) = &params.rest {
-            let pattern = Pattern::of_binding(&rest.rest.argument);
+            // typescript-estree drops the default of `...a = 1`, which does not compile
+            let argument = match &rest.rest.argument {
+                BindingPattern::AssignmentPattern(pattern) => &pattern.left,
+                argument => argument,
+            };
+            let pattern = Pattern::of_binding(argument);
             for identifier in &pattern.identifiers {
                 self.define(identifier.identifier, DefinitionKind::Parameter, function);
                 self.write_defaults(identifier, true);

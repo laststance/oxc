@@ -556,6 +556,8 @@ fn is_computed_key(key: &PropertyKey) -> bool {
 fn key_identifier_name<'a>(key: &PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(id) => Some(id.name.as_str()),
+        // `{ #a: 1 }` does not compile, but typescript-eslint reads it
+        PropertyKey::PrivateIdentifier(id) => Some(id.name.as_str()),
         key => key.as_expression().and_then(identifier_name),
     }
 }

@@ -98,6 +98,15 @@ impl Rule for NoMagicNumbers {
         if !matches!(node.kind(), AstKind::NumericLiteral(_) | AstKind::BigIntLiteral(_)) {
             return;
         }
+        // typescript-estree drops the default of a rest parameter, `f(...a = 1)`, which does not
+        // compile. It keeps that of `[...a = 1]`
+        let mut around = ctx.nodes().ancestor_kinds(node.id());
+        if matches!(around.next(), Some(AstKind::AssignmentPattern(_)))
+            && matches!(around.next(), Some(AstKind::BindingRestElement(_)))
+            && matches!(around.next(), Some(AstKind::FormalParameterRest(_)))
+        {
+            return;
+        }
         match self.typescript_choice(node, ctx) {
             Some(true) => {}
             Some(false) => report_typescript(node, ctx),
