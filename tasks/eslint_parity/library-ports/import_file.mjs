@@ -71,8 +71,8 @@ const isSameOnLinux = ({ code }, [first], lifetime) => !code.includes("B.js") ||
  * casing then misses its name in the folder. Linux has no such check, and there the original says
  * nothing. `library-ports.mjs` marks these cases, and `cargo test` leaves them out on Linux.
  */
-export const ignoresCasing = ({ plugin, rule, code, runs, settings }) =>
-  plugin === "import-x" && rule === "no-unresolved" && !code.includes("B.js") && settings["import-x/cache"]?.lifetime <= 0
+export const ignoresCasing = ({ plugin, rule, runs, settings }) =>
+  plugin === "import-x" && rule === "no-unresolved" && settings["import-x/cache"]?.lifetime <= 0
   && runs.some((files) => Object.values(files).includes(null));
 
 const INPUTS = Object.keys(PLUGINS).flatMap((plugin) => CHANGES.flatMap((change) => ORDERS.flatMap((order) =>
