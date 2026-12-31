@@ -487,6 +487,7 @@ pub(crate) mod react {
     pub mod no_redundant_should_component_update;
     pub mod no_render_return_value;
     pub mod no_set_state;
+    pub mod no_string_refs;
     pub mod no_this_in_sfc;
     pub mod no_typos;
     pub mod no_unstable_nested_components;
