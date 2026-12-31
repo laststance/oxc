@@ -21,6 +21,7 @@ mod minimatch;
 mod natural_compare;
 mod node_ignore;
 mod npm_client;
+mod picomatch;
 mod reference_tracker;
 mod regexpp;
 mod scope_manager;
@@ -77,6 +78,7 @@ pub fn describe(port: &str, input: &Value) -> String {
         "node_ignore" => node_ignore::describe(input),
         "collation" => collation::describe(input),
         "npm_client" => npm_client::describe(input),
+        "picomatch" => picomatch::describe(input),
         "reference_tracker" => reference_tracker::describe(input),
         "regexpp" => regexpp::describe(input),
         "scope_manager" => scope_manager::describe(input),
