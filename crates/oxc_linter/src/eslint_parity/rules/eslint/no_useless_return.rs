@@ -211,11 +211,6 @@ fn is_statement(node: AstKind) -> bool {
 }
 
 impl<'a> CodePathRule<'a> for Checker<'_, 'a> {
-    // `on_segment_start` reads the segments before a segment
-    fn reads_links(&self) -> bool {
-        true
-    }
-
     fn on_code_path_start(&mut self, _node: AstKind<'a>) {
         self.functions.push(FunctionInfo::default());
     }
@@ -226,6 +221,8 @@ impl<'a> CodePathRule<'a> for Checker<'_, 'a> {
         }
     }
 
+    // A loop leads back from segments that start later. They hold no returns yet, so this does not need
+    // `reads_links`.
     fn on_segment_start(&mut self, segment: SegmentId, segments: &Segments) {
         let mut useless_returns = vec![];
         self.collect_useless_returns(
