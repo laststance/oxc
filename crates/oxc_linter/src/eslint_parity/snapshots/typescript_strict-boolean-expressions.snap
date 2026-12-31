@@ -137,6 +137,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 6:28-6:33 Unexpected nullable enum value in conditional. Please handle the nullish/zero/NaN cases explicitly.
 3:18-3:35 Unexpected nullable number value in array predicate return type. Please handle the nullish/zero/NaN cases explicitly.
 3:8-3:9 Unexpected nullable string value in conditional. Please handle the nullish/empty cases explicitly.
+1:1-1:1 This rule requires the `strictNullChecks` compiler option to be turned on to function correctly.
 2:17-2:29 Unexpected nullish value in conditional. The condition is always false.
 1:17-1:26 Unexpected string value in conditional. An explicit empty string check is required.
 3:15-3:34 Unexpected number value in array predicate return type. An explicit zero/NaN check is required.
@@ -172,6 +173,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:73-1:81 Unexpected number value in conditional. An explicit zero/NaN check is required.
 1:90-1:98 Unexpected number value in conditional. An explicit zero/NaN check is required.
 1:108-1:116 Unexpected number value in conditional. An explicit zero/NaN check is required.
+1:1-1:1 This rule requires the `strictNullChecks` compiler option to be turned on to function correctly.
 2:35-2:43 Unexpected number value in conditional. An explicit zero/NaN check is required.
 1:30-1:31 Unexpected string value in conditional. An explicit empty string check is required.
 3:21-3:39 Unexpected nullable boolean value in array predicate return type. Please handle the nullish case explicitly.
@@ -181,6 +183,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:45-1:46 Unexpected nullable object value in conditional. An explicit null check is required.
 1:25-1:26 Unexpected nullable object value in conditional. An explicit null check is required.
 6:28-6:33 Unexpected nullable enum value in conditional. Please handle the nullish/zero/NaN cases explicitly.
+1:1-1:1 This rule requires the `strictNullChecks` compiler option to be turned on to function correctly.
 2:17-4:2 Unexpected nullable boolean value in array predicate return type. Please handle the nullish case explicitly.
 7:6-7:13 Unexpected nullable enum value in conditional. Please handle the nullish/zero/NaN cases explicitly.
 3:17-3:20 Unexpected number value in array predicate return type. An explicit zero/NaN check is required.
