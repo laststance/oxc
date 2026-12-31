@@ -55,7 +55,7 @@ impl Rule for ForbidForeignPropTypes {
     }
 
     fn run_once(&self, ctx: &LintContext) {
-        for node in ctx.react().nodes() {
+        for node in ctx.react().nodes_of([Kind::MemberExpression, Kind::ObjectPattern]) {
             let found = match node.kind() {
                 Kind::MemberExpression => node.get("property").filter(|property| {
                     let is_prop_types = match property.kind() {

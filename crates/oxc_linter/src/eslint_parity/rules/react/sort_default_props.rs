@@ -60,7 +60,7 @@ impl Rule for SortDefaultProps {
 
     fn run_once(&self, ctx: &LintContext) {
         let react = ctx.react();
-        for node in react.nodes() {
+        for node in react.nodes_of([Kind::PropertyDefinition, Kind::MemberExpression]) {
             let value = match node.kind() {
                 Kind::PropertyDefinition => node.get("value"),
                 Kind::MemberExpression => node.parent().and_then(|parent| parent.get("right")),

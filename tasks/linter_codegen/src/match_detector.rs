@@ -107,6 +107,21 @@ impl<'a> MatchDetector<'a> {
                 overall_result
             }
             Pat::Guard(guard) => {
+                if let Pat::Or(or) = guard.pat.as_ref() {
+                    let types: Option<Vec<_>> = or
+                        .cases
+                        .iter()
+                        .map(|case| match case {
+                            Pat::TupleStruct(ts) => astkind_variant_from_path(&ts.path),
+                            _ => None,
+                        })
+                        .collect();
+                    let Some(types) = types else { return CollectionResult::Incomplete };
+                    for r#type in types {
+                        self.node_types.insert(r#type);
+                    }
+                    return CollectionResult::Complete;
+                }
                 if let Pat::TupleStruct(ts) = guard.pat.as_ref() {
                     if let Some(variant) = astkind_variant_from_path(&ts.path) {
                         self.node_types.insert(variant);

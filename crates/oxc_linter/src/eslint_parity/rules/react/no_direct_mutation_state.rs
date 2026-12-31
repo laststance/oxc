@@ -67,9 +67,18 @@ struct Found {
 impl Rule for NoDirectMutationState {
     fn run_once(&self, ctx: &LintContext) {
         let react = ctx.react();
+        // It only reports what starts with `this`
+        if !react.has(Kind::ThisExpression) {
+            return;
+        }
         let mut components = RuleComponents::<Found>::new(react);
         let is_constructor = |node: Node| node.string("kind") == Some("constructor");
-        for step in react.steps() {
+        for step in react.steps_of([
+            Kind::MethodDefinition,
+            Kind::CallExpression,
+            Kind::AssignmentExpression,
+            Kind::UpdateExpression,
+        ]) {
             let (node, now, is_enter) = match step {
                 Step::Enter(node) => (node, node.enter(), true),
                 Step::Exit(node) => (node, node.exit(), false),

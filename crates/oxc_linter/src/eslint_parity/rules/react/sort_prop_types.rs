@@ -88,7 +88,15 @@ impl Rule for SortPropTypes {
         let config = &*self.0;
         // Types with a name that the walk has seen. Later ones of the same name do not count
         let mut types: FxHashMap<&str, Node> = FxHashMap::default();
-        for node in react.nodes() {
+        for node in react.nodes_of([
+            Kind::CallExpression,
+            Kind::PropertyDefinition,
+            Kind::MemberExpression,
+            Kind::ObjectExpression,
+            Kind::TSTypeAliasDeclaration,
+            Kind::FunctionDeclaration,
+            Kind::ArrowFunctionExpression,
+        ]) {
             match node.kind() {
                 Kind::CallExpression if config.sort_shape_prop && is_shape(node) => {
                     let shape = node.nodes("arguments").next();

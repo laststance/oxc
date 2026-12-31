@@ -79,6 +79,9 @@ impl Rule for DynamicImportChunkname {
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
+        if !matches!(node.kind(), AstKind::ImportExpression(_) | AstKind::CallExpression(_)) {
+            return;
+        }
         self.0.run(node, ctx, Original::Import);
     }
 }

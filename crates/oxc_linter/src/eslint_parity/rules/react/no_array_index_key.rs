@@ -42,7 +42,7 @@ impl Rule for NoArrayIndexKey {
     fn run_once(&self, ctx: &LintContext) {
         let react = ctx.react();
         let mut check = Check { index_names: vec![], ctx };
-        for step in react.steps() {
+        for step in react.steps_of([Kind::JSXAttribute, Kind::CallExpression]) {
             match step {
                 Step::Enter(node) if node.is(Kind::JSXAttribute) => check.check_attribute(node),
                 Step::Enter(node) if node.is(Kind::CallExpression) => {

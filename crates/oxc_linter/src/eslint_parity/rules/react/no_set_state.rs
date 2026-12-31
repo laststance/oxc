@@ -63,8 +63,12 @@ struct Found {
 impl Rule for NoSetState {
     fn run_once(&self, ctx: &LintContext) {
         let react = ctx.react();
+        // It only reports what starts with `this`
+        if !react.has(Kind::ThisExpression) {
+            return;
+        }
         let mut components = RuleComponents::<Found>::new(react);
-        for node in react.nodes().filter(|node| node.is(Kind::CallExpression)) {
+        for node in react.nodes_of([Kind::CallExpression]) {
             let Some(callee) = node.get("callee").filter(|it| it.is(Kind::MemberExpression)) else {
                 continue;
             };

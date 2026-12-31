@@ -80,10 +80,10 @@ impl Rule for PreferExactProps {
             }),
             _ => false,
         };
-        for node in react.nodes().filter(|node| {
-            matches!(node.kind(), Kind::PropertyDefinition | Kind::MemberExpression)
-                && node.is_prop_types_declaration()
-        }) {
+        for node in react
+            .nodes_of([Kind::PropertyDefinition, Kind::MemberExpression])
+            .filter(|node| node.is_prop_types_declaration())
+        {
             let is_field = node.is(Kind::PropertyDefinition);
             let value = if is_field {
                 node.get("value")

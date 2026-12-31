@@ -1,6 +1,6 @@
 use std::cmp::Reverse;
 
-use rustc_hash::FxHashMap;
+use rustc_hash::{FxHashMap, FxHashSet};
 use schemars::JsonSchema;
 use serde::Deserialize;
 
@@ -158,9 +158,19 @@ impl Rule for Complexity {
             }
         }
 
+        // Every code path has one path, so with a limit only those that got more can be over it
+        let candidates: Vec<&AstNode> = if max == 0 {
+            ctx.nodes().iter().collect()
+        } else {
+            let over = paths.iter().filter(|(_, added)| **added + 1 > max);
+            // A function that is a field value can be in there twice
+            let nodes: FxHashSet<NodeId> = over.map(|((node, _), _)| *node).collect();
+            nodes.into_iter().map(|node| ctx.nodes().get_node(node)).collect()
+        };
+
         // Where each code path ends, its node, and what to report there
         let mut reports = vec![];
-        for node in ctx.nodes() {
+        for node in candidates {
             let kind = node.kind();
             if matches!(kind, AstKind::ParenthesizedExpression(_)) {
                 continue;

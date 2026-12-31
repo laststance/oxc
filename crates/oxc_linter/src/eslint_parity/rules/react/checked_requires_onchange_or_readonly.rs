@@ -57,7 +57,7 @@ impl Rule for CheckedRequiresOnchangeOrReadonly {
 
     fn run_once(&self, ctx: &LintContext) {
         let react = ctx.react();
-        for node in react.nodes() {
+        for node in react.nodes_of([Kind::JSXOpeningElement, Kind::CallExpression]) {
             match node.kind() {
                 Kind::JSXOpeningElement => {
                     if node.get("name").and_then(Node::name) == Some("input") {
