@@ -401,25 +401,25 @@ fn assign(entries: &mut Vec<(Key, Value)>, key: Key, value: Value) -> Evaluation
         key
     };
     // A property that the prototype allows no change of, such as `length` of a function, throws
-    if let Some((_, prototype)) = entries.iter().find(|(key, _)| *key == Key::Prototype)
+    if let Some((Key::Prototype, prototype)) = entries.first()
         && !matches!(prototype, Value::Null | Value::Object(_) | Value::Array(_))
         && !matches!(property_of(prototype, &key), Ok(Value::Undefined | Value::Builtin(_)))
     {
         return Err(Throws);
     }
-    if let Some(entry) = entries.iter_mut().find(|(existing, _)| *existing == key) {
-        entry.1 = value;
-        return Ok(());
-    }
     let index_of = |key: &Key| if let Key::String(name) = key { array_index(name) } else { None };
-    // Indexes come first, in order
-    let at = index_of(&key).map(|index| {
-        entries
-            .iter()
-            .position(|(other, _)| index_of(other).is_none_or(|other| other > index))
-            .unwrap_or(entries.len())
-    });
-    entries.insert(at.unwrap_or(entries.len()), (key, value));
+    let at = match index_of(&key) {
+        // Indexes come behind the prototype and in front of the names, in order
+        Some(index) => entries.partition_point(|(other, _)| {
+            *other == Key::Prototype || index_of(other).is_some_and(|other| other < index)
+        }),
+        None if key == Key::Prototype => 0,
+        None => entries.iter().position(|(other, _)| *other == key).unwrap_or(entries.len()),
+    };
+    match entries.get_mut(at) {
+        Some((existing, old)) if *existing == key => *old = value,
+        _ => entries.insert(at, (key, value)),
+    }
     Ok(())
 }
 
