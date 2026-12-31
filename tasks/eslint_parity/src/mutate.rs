@@ -173,12 +173,26 @@ impl<'m> Finder<'m> {
         let whole = signature.span().byte_range().start..block.span().byte_range().end;
         self.note_around(whole, found.iter().map(|(id, _)| *id).collect());
         let mut pieces = vec![];
-        for (id, mutant) in &found {
-            pieces.push(Piece::Text(format!("if {} {{ return ", is_on(*id))));
-            pieces.push(Piece::Mutant(*id, vec![Piece::Text(mutant.replacement.clone())]));
-            pieces.push(text("; } "));
+        if found.iter().all(|(_, it)| it.replacement.starts_with("::std::iter::")) {
+            // `impl Iterator` stands for one type, so all of them go into one chain. Only one of its
+            // parts has something in it.
+            let any = found.iter().map(|(id, _)| is_on(*id)).collect::<Vec<_>>().join(" || ");
+            pieces.push(Piece::Text(format!("(if {any} {{ None }} else {{ Some({{ ")));
+            pieces.push(Piece::Source(range.clone()));
+            pieces.push(text(" }) }).into_iter().flatten()"));
+            for (id, mutant) in &found {
+                pieces.push(Piece::Text(format!(".chain((if {} {{ Some(", is_on(*id))));
+                pieces.push(Piece::Mutant(*id, vec![Piece::Text(mutant.replacement.clone())]));
+                pieces.push(text(") } else { None }).into_iter().flatten())"));
+            }
+        } else {
+            for (id, mutant) in &found {
+                pieces.push(Piece::Text(format!("if {} {{ return ", is_on(*id))));
+                pieces.push(Piece::Mutant(*id, vec![Piece::Text(mutant.replacement.clone())]));
+                pieces.push(text("; } "));
+            }
+            pieces.push(Piece::Source(range.clone()));
         }
-        pieces.push(Piece::Source(range.clone()));
         self.edits.push(Edit {
             range,
             pieces,

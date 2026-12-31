@@ -10,7 +10,7 @@
  * A port of a library has cases of its own, which `library-ports.mjs` searches first.
  */
 import { spawn } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
@@ -39,8 +39,8 @@ for (const [name, { plugin }] of Object.entries(originals)) {
 }
 
 /** Runs the generator and gives one line per program. A mutant that hangs or aborts ends it early. */
-const report = (seedFile, mutant, timeout) => new Promise((done) => {
-  const child = spawn(BINARY, [seedFile, flags.programs, flags.seed, "--reports"], { env: { ...process.env, ESLINT_PARITY_MUTANT: String(mutant) }, stdio: ["ignore", "pipe", "ignore"] });
+const report = (seedFile, mutant, timeout, env = {}) => new Promise((done) => {
+  const child = spawn(BINARY, [seedFile, flags.programs, flags.seed, "--reports"], { env: { ...process.env, ESLINT_PARITY_MUTANT: String(mutant), ...env }, stdio: ["ignore", "pipe", "ignore"] });
   let text = "";
   child.stdout.on("data", (data) => (text += data));
   const timer = setTimeout(() => child.kill("SIGKILL"), timeout);
@@ -58,12 +58,14 @@ const programAt = (seedFile, index) => new Promise((done) => {
 });
 
 const baselines = new Map();
+/** Runs the programs of a rule without a mutant, and notes the mutants whose code they run. */
 function baselineOf(rule) {
   if (!baselines.has(rule)) {
     const { name, rule: ruleName } = casesOfRule.get(rule);
     const seedFile = writeSeeds(name, ruleName);
     const start = Date.now();
-    baselines.set(rule, report(seedFile, 0, 1e9).then((lines) => ({ seedFile, lines, time: Date.now() - start })));
+    const list = join(ROOT, "out/mutants", `reached-by-${rule.replace("/", "-")}.txt`);
+    baselines.set(rule, report(seedFile, 0, 1e9, { ESLINT_PARITY_REACHED: list }).then((lines) => ({ seedFile, lines, time: Date.now() - start, reached: new Set(existsSync(list) ? readFileSync(list, "utf8").split("\n").filter(Boolean).map(Number) : []) })));
   }
   return baselines.get(rule);
 }
@@ -82,9 +84,13 @@ const queue = [...missed];
 let finished = 0;
 await Promise.all(Array.from({ length: jobs }, async () => {
   for (let mutant = queue.shift(); mutant; mutant = queue.shift()) {
-    const rules = mutant.rules.filter((rule) => casesOfRule.has(rule)).sort((a, b) => casesOfRule.get(b).count - casesOfRule.get(a).count).slice(0, MOST_RULES);
+    const rules = mutant.rules.filter((rule) => casesOfRule.has(rule)).sort((a, b) => casesOfRule.get(b).count - casesOfRule.get(a).count);
+    let tried = 0;
     for (const rule of rules) {
-      const { seedFile, lines, time } = await baselineOf(rule);
+      const { seedFile, lines, time, reached } = await baselineOf(rule);
+      // Programs that never run its code cannot catch it
+      if (!reached.has(mutant.id)) continue;
+      if (++tried > MOST_RULES) break;
       const found = await report(seedFile, mutant.id, 10_000 + time * 5);
       const different = lines.flatMap((line, index) => (line === found[index] ? [] : [index])).filter((index) => index <= found.length);
       if (different.length === 0) continue;
