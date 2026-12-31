@@ -1,4 +1,4 @@
-use std::cmp::Reverse;
+use std::{cmp::Reverse, fmt::Write};
 
 use rustc_hash::{FxHashMap, FxHashSet};
 
@@ -7,19 +7,19 @@ use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_semantic::NodeId;
 use oxc_span::{GetSpan, Span};
-use oxc_syntax::number::ToJsString;
 use oxc_type_aware::{
     TypeServices,
     ast::{CheckFlags, Kind as TsKind, ModifierFlags, Node, Symbol, SymbolFlags},
     checker::{Checker, LiteralValue, ObjectFlags, Type, TypeFlags},
     compiler::Program,
-    core::P,
+    core::{P, jsnum::parse_pseudo_big_int},
 };
 
 use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
+        js_text::{from_typescript, half_of},
         ts_api_utils::{
             call_signatures, construct_signatures, get_property_of_type, intersection_constituents,
             is_false_literal_type, is_intrinsic_error_type, is_object_flag_set, is_object_type,
@@ -222,7 +222,6 @@ impl Check<'_, '_> {
     fn type_parts(&self, node: P<Node>) -> Vec<TypePart> {
         let part = |flags, name: String| vec![TypePart { flags, name }];
         match node.kind() {
-            TsKind::AnyKeyword => return part(TypeFlags::Any, "any".to_string()),
             // The original forgot to describe this one
             TsKind::BigIntKeyword => return part(TypeFlags::BigInt, "literal type".to_string()),
             TsKind::BooleanKeyword => return part(TypeFlags::Boolean, "boolean".to_string()),
@@ -233,26 +232,27 @@ impl Check<'_, '_> {
             TsKind::UnionType => {
                 return parts_of(node).into_iter().flat_map(|it| self.type_parts(it)).collect();
             }
+            // The text comes from the code, because every type in a `with` statement is `any`
             TsKind::LiteralType => {
                 let literal = node.as_literal_type_node().literal;
-                let is_boolean =
-                    matches!(literal.kind(), TsKind::TrueKeyword | TsKind::FalseKeyword);
-                if is_boolean
-                    || matches!(
-                        literal.kind(),
-                        TsKind::StringLiteral | TsKind::NumericLiteral | TsKind::BigIntLiteral
-                    )
-                {
-                    let ty = self.type_at(node);
-                    let checker = self.types.checker();
-                    // `0n < 0` is false, so zero is `0n`
-                    let flags = match literal.kind() {
-                        TsKind::StringLiteral => TypeFlags::StringLiteral,
-                        TsKind::NumericLiteral => TypeFlags::NumberLiteral,
-                        TsKind::BigIntLiteral => TypeFlags::BigIntLiteral,
-                        _ => TypeFlags::BooleanLiteral,
-                    };
-                    return part(flags, describe(&checker, ty));
+                match literal.kind() {
+                    TsKind::StringLiteral => {
+                        return part(TypeFlags::StringLiteral, json_string(literal.text()));
+                    }
+                    TsKind::NumericLiteral => {
+                        return part(TypeFlags::NumberLiteral, literal.text().to_string());
+                    }
+                    TsKind::BigIntLiteral => {
+                        let digits = parse_pseudo_big_int(literal.text());
+                        return part(TypeFlags::BigIntLiteral, format!("{digits}n"));
+                    }
+                    TsKind::TrueKeyword => {
+                        return part(TypeFlags::BooleanLiteral, "true".to_string());
+                    }
+                    TsKind::FalseKeyword => {
+                        return part(TypeFlags::BooleanLiteral, "false".to_string());
+                    }
+                    _ => {}
                 }
             }
             _ => {}
@@ -282,7 +282,7 @@ impl Check<'_, '_> {
                     self.report_overridden(node, &part.name);
                 } else if let Some(primitive) = primitive_of(part.flags) {
                     add(&mut literals, primitive, part.name.clone());
-                } else if PRIMITIVES.iter().any(|(_, primitive, _)| *primitive == part.flags) {
+                } else {
                     add(&mut primitives, part.flags, node);
                 }
             }
@@ -530,13 +530,25 @@ impl Check<'_, '_> {
     }
 }
 
+/// `JSON.stringify` of a text that TypeScript holds. It writes half an emoji as `\ud83d`.
+fn json_string(text: &str) -> String {
+    let json = serde_json::Value::from(from_typescript(text).as_ref()).to_string();
+    let mut escaped = String::with_capacity(json.len());
+    for char in json.chars() {
+        match half_of(char) {
+            Some(half) => write!(escaped, "\\u{half:x}").unwrap(),
+            None => escaped.push(char),
+        }
+    }
+    escaped
+}
+
 /// The text of a type in the messages.
 fn describe(checker: &Checker, ty: P<Type>) -> String {
     let literal = TypeFlags::StringLiteral | TypeFlags::NumberLiteral | TypeFlags::BigIntLiteral;
     if is_type_flag_set(ty, literal) {
         match ty.as_literal_type().value() {
-            Some(LiteralValue::String(text)) => return serde_json::Value::from(text).to_string(),
-            Some(LiteralValue::Number(number)) => return number.0.to_js_string(),
+            Some(LiteralValue::String(text)) => return json_string(text),
             Some(LiteralValue::BigInt(number)) => {
                 let digits = if number.base10_value.is_empty() { "0" } else { number.base10_value };
                 return format!("{}{digits}n", if number.negative { "-" } else { "" });
@@ -836,10 +848,8 @@ fn is_compatible(checker: &mut Checker, narrow: P<Type>, wide: P<Type>) -> bool 
         return false;
     }
     let is_enum = |ty| is_type_flag_set(ty, TypeFlags::EnumLike);
-    let is_member_of_primitive =
-        is_enum(narrow) && is_type_flag_set(wide, TypeFlags::Number | TypeFlags::String);
-    (is_enum(narrow) == is_enum(wide) || is_member_of_primitive)
-        && checker.is_type_assignable_to_exported(narrow, wide)
+    // The members of an enum also fit `number` or `string`
+    (is_enum(narrow) || !is_enum(wide)) && checker.is_type_assignable_to_exported(narrow, wide)
 }
 
 /// Whether the comparison does not know enough about such a type.
