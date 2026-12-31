@@ -12,6 +12,10 @@ on:
         description: Upstream tag to merge, for example oxlint_v1.101.0. The newest one if empty.
         type: string
         default: ""
+      dry_run:
+        description: Merge and check, but neither take the merge nor publish it.
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -112,6 +116,9 @@ jobs:
   checks:
     name: Checks
     needs: merge
+    # The called workflow asks for this, and GitHub refuses to start if the caller has less
+    permissions:
+      contents: read
     uses: ./.github/workflows/laststance_checks.yml
     with:
       ref: ${{ needs.merge.outputs.commit }}
@@ -119,6 +126,7 @@ jobs:
   release:
     name: Take the merge and publish
     needs: [merge, checks]
+    if: ${{ !inputs.dry_run }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

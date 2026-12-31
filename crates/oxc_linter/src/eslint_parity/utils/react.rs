@@ -9,6 +9,7 @@
 //! `utils/react_prop_types.rs`.
 
 use std::{
+    borrow::Cow,
     cell::{Cell, Ref, RefCell},
     cmp::Ordering,
     rc::Rc,
@@ -18,7 +19,10 @@ use cow_utils::CowUtils;
 use rustc_hash::FxHashMap;
 use serde_json::Value as Json;
 
-use oxc_ast::{AstKind, Comment, ast::FunctionType};
+use oxc_ast::{
+    AstKind, Comment,
+    ast::{Expression, FunctionType},
+};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_index::IndexVec;
 use oxc_semantic::NodeId;
@@ -28,6 +32,7 @@ use oxc_syntax::number::ToJsString;
 
 use super::{
     estree_tree::{EstreeId, EstreeTree, Value},
+    js_text::decode_jsx,
     react_prop_types::{self, DefaultProps, PropTypes, UsedProp},
     scope_manager::{
         Definition, DefinitionKind, ScopeIndex, ScopeKind, ScopeManager, VariableIndex,
@@ -63,8 +68,8 @@ kinds! {
     ExportDefaultDeclaration ExportNamedDeclaration ExportSpecifier ExpressionStatement
     ForInStatement ForOfStatement ForStatement FunctionDeclaration FunctionExpression Identifier
     IfStatement ImportDeclaration ImportDefaultSpecifier ImportNamespaceSpecifier ImportSpecifier
-    JSXAttribute JSXElement JSXExpressionContainer JSXFragment JSXIdentifier JSXSpreadAttribute
-    JSXText Literal LogicalExpression MemberExpression MethodDefinition NewExpression
+    JSXAttribute JSXElement JSXExpressionContainer JSXFragment JSXIdentifier JSXOpeningElement
+    JSXSpreadAttribute JSXText Literal LogicalExpression MemberExpression MethodDefinition NewExpression
     ObjectExpression ObjectPattern PrivateIdentifier Program Property PropertyDefinition
     RestElement ReturnStatement SequenceExpression SpreadElement StaticBlock Super SwitchCase
     SwitchStatement TemplateLiteral ThisExpression UpdateExpression VariableDeclaration
@@ -283,12 +288,78 @@ pub fn is_object_method(name: &str) -> bool {
     )
 }
 
+/// Whether a callee could name `createElement`, so that `is_create_element` is worth asking.
+///
+/// Rules that look for such calls use it before `ctx.react()`, which reads the whole file.
+pub fn may_be_create_element(callee: &Expression<'_>) -> bool {
+    let name = match callee.without_parentheses() {
+        Expression::Identifier(identifier) => identifier.name.as_str(),
+        Expression::StaticMemberExpression(member) => member.property.name.as_str(),
+        Expression::ComputedMemberExpression(member) => {
+            match member.expression.without_parentheses() {
+                Expression::Identifier(property) => property.name.as_str(),
+                _ => return false,
+            }
+        }
+        Expression::PrivateFieldExpression(member) => member.field.name.as_str(),
+        _ => return false,
+    };
+    name == "createElement"
+}
+
 /// Orders two strings like `<` in JavaScript, which compares UTF-16 units.
 pub fn compare_utf16(one: &str, other: &str) -> Ordering {
     if one.is_ascii() && other.is_ascii() {
         return one.cmp(other);
     }
     one.encode_utf16().cmp(other.encode_utf16())
+}
+
+/// Fills `{{ name }}` in a message like ESLint. Unknown names stay as they are.
+///
+/// Rules call it for a message from the options, which may name what the rule reports.
+pub fn fill_placeholders<'t>(message: &str, value_of: impl Fn(&str) -> Option<&'t str>) -> String {
+    let mut filled = String::new();
+    let mut rest = message;
+    while let Some(start) = rest.find("{{") {
+        // A name has no braces, so the last two in front of it open the placeholder
+        let braces = rest[start..].chars().take_while(|char| *char == '{').count();
+        let name_start = start + braces;
+        filled.push_str(&rest[..name_start - 2]);
+        let name = &rest[name_start..];
+        let length = name.find(['{', '}']).unwrap_or(name.len());
+        let value = name[length..].starts_with("}}").then(|| {
+            let name = name[..length].trim_matches(is_whitespace);
+            value_of(name).map(Cow::Borrowed).or_else(|| object_method_text(name))
+        });
+        if let Some(value) = value.flatten() {
+            filled.push_str(&value);
+            rest = &name[length + 2..];
+        } else {
+            filled.push_str("{{");
+            rest = name;
+        }
+    }
+    filled + rest
+}
+
+/// What `String({}[name])` gives for a name that every object has. ESLint asks `name in data`.
+fn object_method_text(name: &str) -> Option<Cow<'static, str>> {
+    is_object_method(name).then(|| match name {
+        "__proto__" => Cow::Borrowed("[object Object]"),
+        "constructor" => Cow::Borrowed("function Object() { [native code] }"),
+        name => Cow::Owned(format!("function {name}() {{ [native code] }}")),
+    })
+}
+
+/// Whether `name[0] !== name[0].toUpperCase()`, which the plugin takes for a DOM element.
+///
+/// Rules that treat components and DOM elements apart call it with the name of a tag.
+pub fn starts_with_lower_case(name: &str) -> bool {
+    // JavaScript looks at one UTF-16 unit, and half an emoji has no case
+    name.chars()
+        .next()
+        .is_some_and(|first| first.len_utf16() == 1 && !first.to_uppercase().eq([first]))
 }
 
 /// `isFirstLetterCapitalized` of the plugin. Signs without case, such as `$`, count as capitals.
@@ -802,6 +873,12 @@ impl<'c, 'a> Node<'c, 'a> {
             Ok(Json::Null) => JsValue::Null,
             Ok(Json::Bool(value)) => JsValue::Bool(value),
             Ok(Json::Number(value)) => JsValue::Number(value.as_f64().unwrap_or(f64::NAN)),
+            // Oxc keeps entities such as `&amp;`, which only a JSX attribute has
+            Ok(Json::String(value))
+                if self.parent().is_some_and(|parent| parent.is(Kind::JSXAttribute)) =>
+            {
+                JsValue::String(decode_jsx(&value, false, self.file.is_typescript).into())
+            }
             Ok(Json::String(value)) => JsValue::String(value.into()),
             // Half a surrogate pair is no valid JSON for this parser
             _ => JsValue::String(json.trim_matches('"').into()),
@@ -823,6 +900,22 @@ impl<'c, 'a> Node<'c, 'a> {
         self.get("object")?.name()
     }
 
+    /// Name of a JSX tag as `a` or `a.b`, for rules that compare it with names in the options.
+    ///
+    /// Only the last two parts count, so `a.b.c` is `undefined.c`.
+    ///
+    /// @returns `None` for `a:b`, where the originals have a node in place of a string.
+    pub fn tag_name(self) -> Option<CompactStr> {
+        match self.get("object") {
+            Some(object) => {
+                let object = object.name().unwrap_or("undefined");
+                let property = self.property_name().unwrap_or("undefined");
+                Some(format!("{object}.{property}").into())
+            }
+            None => self.name().map(Into::into),
+        }
+    }
+
     /// Name that a key or the property of a member expression has without running the code.
     ///
     /// Two rules have this as `getName`. It gives the name of the variable for `[a]` too.
@@ -833,6 +926,10 @@ impl<'c, 'a> Node<'c, 'a> {
             Kind::TemplateLiteral if self.count("expressions") == 0 => {
                 let text = self.text();
                 let text = text.strip_prefix('`').and_then(|text| text.strip_suffix('`'))?;
+                // The TypeScript parser keeps line breaks as they are in `raw`
+                if self.file.is_typescript {
+                    return Some(text.into());
+                }
                 Some((&*text.cow_replace("\r\n", "\n")).into())
             }
             _ => None,

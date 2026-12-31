@@ -1,0 +1,1 @@
+{"code": "const { b: c } = a; c(); new window.a.b();", "type": "script", "map": [["a", {"properties": [["b", {"call": true, "construct": true}]]}]]}

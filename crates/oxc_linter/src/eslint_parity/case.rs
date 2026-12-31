@@ -939,6 +939,10 @@ struct RecordedCase {
 /// # Panics
 /// Panics if the file is missing or not valid.
 pub fn check_recorded_cases(file: &Path, alias: Option<&str>) -> Result<String, String> {
+    // A file of `cases/utils/` holds cases of a port, which the tests run like the ones of rules
+    if file.parent().is_some_and(|folder| folder.ends_with("cases/utils")) {
+        return super::port_cases::check_port_cases(file).map(|()| String::new());
+    }
     let content = std::fs::read_to_string(file)
         .unwrap_or_else(|error| panic!("no recorded cases at {}: {error}", file.display()));
     let mut differences = String::new();
