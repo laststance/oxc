@@ -18,9 +18,11 @@ use oxc_ast::{
 };
 use oxc_ast_visit::Visit;
 use oxc_diagnostics::OxcDiagnostic;
+use oxc_span::GetSpan;
 use oxc_syntax::scope::ScopeFlags;
 
 use crate::{
+    diagnostics,
     react_compiler_lowering::{
         FunctionNode,
         identifier_loc_index::{IdentifierLocEntry, IdentifierLocIndex},
@@ -65,6 +67,8 @@ struct LoweringIndexVisitor<'s> {
     /// Nesting depth of TS type subtrees.
     type_depth: u32,
     first_ts_this_param_scope: Option<ScopeId>,
+    /// The first assignment to a cast, which the published compiler refuses.
+    refused_target: Option<OxcDiagnostic>,
 }
 
 impl<'s> LoweringIndexVisitor<'s> {
@@ -114,6 +118,37 @@ impl<'s> LoweringIndexVisitor<'s> {
         }
     }
 
+    /// Takes a name in a type for the variable of that name, as the published compiler does.
+    fn note_name_in_type(&mut self, name: &str, span: Span) {
+        if self.scope.follow_published_compiler
+            && let Some(symbol_id) = self.scope.find_variable(self.current_scope(), name)
+        {
+            self.index.names_in_types.push((symbol_id, span));
+            self.record_capture_for_symbol(symbol_id, span);
+        }
+    }
+
+    /// Keeps the error of the published compiler for `(a as T) = b` and the like.
+    fn refuse_cast(&mut self, target: &SimpleAssignmentTarget<'_>) {
+        let kind = match target {
+            SimpleAssignmentTarget::TSAsExpression(_) => "TSAsExpression",
+            SimpleAssignmentTarget::TSSatisfiesExpression(_) => "TSSatisfiesExpression",
+            SimpleAssignmentTarget::TSNonNullExpression(_) => "TSNonNullExpression",
+            SimpleAssignmentTarget::TSTypeAssertion(_) => "TSTypeAssertion",
+            _ => return,
+        };
+        if self.scope.follow_published_compiler && self.refused_target.is_none() {
+            let message = format!(
+                "[FindContextIdentifiers] Cannot handle Object destructuring assignment target {kind}"
+            );
+            self.refused_target = Some(diagnostics::unsupported_in_published_compiler(
+                diagnostics::ErrorCategory::Todo,
+                message,
+                Some(target.span()),
+            ));
+        }
+    }
+
     fn note_ts_this_param(&mut self, func: &Function<'_>) {
         if func.this_param.is_some() && self.first_ts_this_param_scope.is_none() {
             self.first_ts_this_param_scope = func.scope_id.get();
@@ -127,6 +162,9 @@ impl<'s> LoweringIndexVisitor<'s> {
     }
 
     fn visit_function_inner<'a>(&mut self, it: &Function<'a>, already_on_capture_stack: bool) {
+        if self.scope.follow_published_compiler && it.body.is_none() {
+            return self.visit_function_without_body(it);
+        }
         self.index.has_nested_functions = true;
         self.note_ts_this_param(it);
         // Record `it.id` as a declaration without firing `check_captured_symbol`
@@ -162,6 +200,19 @@ impl<'s> LoweringIndexVisitor<'s> {
         self.exit_scope(scope_pushed);
     }
 
+    /// Visits `function a(b: T): void;`, whose names the published compiler reads like those in types.
+    fn visit_function_without_body(&mut self, it: &Function<'_>) {
+        self.type_depth += 1;
+        if let Some(id) = &it.id {
+            self.note_name_in_type(&id.name, id.span);
+        }
+        self.visit_formal_parameters(&it.params);
+        if let Some(return_type) = &it.return_type {
+            self.visit_ts_type_annotation(return_type);
+        }
+        self.type_depth -= 1;
+    }
+
     fn record_capture_for_symbol(&mut self, symbol_id: SymbolId, ref_span: Span) {
         let Some(&innermost) = self.capture_fn_stack.last() else {
             return;
@@ -174,7 +225,11 @@ impl<'s> LoweringIndexVisitor<'s> {
         // Any strict ancestor of an outer function in `capture_fn_stack` is also a
         // strict ancestor of `innermost`, so one check covers both `function_stack`
         // and the type-reference / ObjectMethod-key supplement.
-        if binding_scope != innermost
+        // The published compiler does not count a JSX tag here
+        let is_counted =
+            !(self.scope.follow_published_compiler && self.current_opening_element_span.is_some());
+        if is_counted
+            && binding_scope != innermost
             && is_captured_by_function(self.scope, binding_scope, innermost)
         {
             self.binding_info.entry(symbol_id).or_default().referenced_by_inner_fn = true;
@@ -246,6 +301,9 @@ impl<'s> LoweringIndexVisitor<'s> {
         target: &AssignmentTarget<'_>,
         current_scope: ScopeId,
     ) {
+        if let Some(target) = target.as_simple_assignment_target() {
+            self.refuse_cast(target);
+        }
         match target {
             AssignmentTarget::AssignmentTargetIdentifier(ident) => {
                 self.handle_reassignment_ref(ident, current_scope);
@@ -328,6 +386,7 @@ impl<'s> LoweringIndexVisitor<'s> {
         target: &SimpleAssignmentTarget<'_>,
         current_scope: ScopeId,
     ) {
+        self.refuse_cast(target);
         match target {
             SimpleAssignmentTarget::AssignmentTargetIdentifier(ident) => {
                 self.handle_reassignment_ref(ident, current_scope);
@@ -433,17 +492,44 @@ impl<'a> Visit<'a> for LoweringIndexVisitor<'_> {
             span: it.span,
             opening_element_span: self.current_opening_element_span,
         });
+        if self.type_depth > 0 {
+            self.note_name_in_type(&it.name, it.span);
+        }
 
         if !self.capture_fn_stack.is_empty()
-            && !(self.scope.follow_published_compiler && self.scope.is_pattern_target(it))
+            && !(self.scope.follow_published_compiler && self.scope.is_pattern_target(reference_id))
             && let Some(symbol_id) = self.scope.resolve_reference(it)
         {
             self.record_capture_for_symbol(symbol_id, it.span);
         }
     }
 
+    fn visit_identifier_name(&mut self, it: &IdentifierName<'a>) {
+        if self.type_depth > 0 {
+            self.note_name_in_type(&it.name, it.span);
+        }
+    }
+
+    fn visit_ts_index_signature_name(&mut self, it: &TSIndexSignatureName<'a>) {
+        self.note_name_in_type(&it.name, it.span);
+        self.visit_ts_type_annotation(&it.type_annotation);
+    }
+
+    fn visit_ts_property_signature(&mut self, it: &TSPropertySignature<'a>) {
+        if it.key.is_computed() {
+            self.visit_property_key(&it.key);
+        }
+        if let Some(type_annotation) = &it.type_annotation {
+            self.visit_ts_type_annotation(type_annotation);
+        }
+    }
+
     fn visit_binding_identifier(&mut self, it: &BindingIdentifier<'a>) {
         if self.type_depth > 0 {
+            // The name of a type parameter is no identifier in Babel's tree
+            if it.symbol_id.get().is_none_or(|id| !self.scope.is_type_only_binding(id)) {
+                self.note_name_in_type(&it.name, it.span);
+            }
             return;
         }
         self.record_declaration(it);
@@ -490,6 +576,32 @@ impl<'a> Visit<'a> for LoweringIndexVisitor<'_> {
         self.type_depth += 1;
         self.visit_ts_class_implements_list(&it.implements);
         self.type_depth -= 1;
+        // The published compiler also finds names in a class
+        if self.scope.follow_published_compiler {
+            let first_ts_this_param_scope = self.first_ts_this_param_scope;
+            if let Some(heritage) = &it.heritage {
+                self.visit_expression(&heritage.expression);
+            }
+            self.visit_class_body(&it.body);
+            self.first_ts_this_param_scope = first_ts_this_param_scope;
+        }
+    }
+
+    /// Visits a method as a part of the function around its class, like the published compiler.
+    fn visit_method_definition(&mut self, it: &MethodDefinition<'a>) {
+        self.visit_property_key(&it.key);
+        if it.value.body.is_none() {
+            return self.visit_function_without_body(&it.value);
+        }
+        let pushed = self.enter_scope(it.value.scope_id.get());
+        self.visit_formal_parameters(&it.value.params);
+        if let Some(return_type) = &it.value.return_type {
+            self.visit_ts_type_annotation(return_type);
+        }
+        if let Some(body) = &it.value.body {
+            self.visit_function_body(body);
+        }
+        self.exit_scope(pushed);
     }
 
     fn visit_static_member_expression(&mut self, it: &StaticMemberExpression<'a>) {
@@ -519,6 +631,13 @@ impl<'a> Visit<'a> for LoweringIndexVisitor<'_> {
         self.current_opening_element_span = Some(it.opening_element.span);
         if let Some(id) = it.opening_element.name.get_identifier() {
             self.visit_identifier_reference(id);
+        }
+        // The published compiler takes `<a>` for the local variable `a`, if there is one
+        if self.scope.follow_published_compiler
+            && let JSXElementName::Identifier(tag) = &it.opening_element.name
+            && let Some(symbol_id) = self.scope.find_binding(self.current_scope(), &tag.name)
+        {
+            self.record_capture_for_symbol(symbol_id, tag.span);
         }
         self.current_opening_element_span = None;
         if let Some(type_args) = &it.opening_element.type_arguments {
@@ -577,11 +696,30 @@ impl<'a> Visit<'a> for LoweringIndexVisitor<'_> {
         self.type_depth -= 1;
     }
 
-    fn visit_ts_type_alias_declaration(&mut self, _it: &TSTypeAliasDeclaration<'a>) {}
+    fn visit_ts_type_alias_declaration(&mut self, it: &TSTypeAliasDeclaration<'a>) {
+        if self.scope.follow_published_compiler {
+            self.type_depth += 1;
+            self.note_name_in_type(&it.id.name, it.id.span);
+            oxc_ast_visit::walk::walk_ts_type_alias_declaration(self, it);
+            self.type_depth -= 1;
+        }
+    }
 
-    fn visit_ts_interface_declaration(&mut self, _it: &TSInterfaceDeclaration<'a>) {}
+    fn visit_ts_interface_declaration(&mut self, it: &TSInterfaceDeclaration<'a>) {
+        if self.scope.follow_published_compiler {
+            self.type_depth += 1;
+            self.note_name_in_type(&it.id.name, it.id.span);
+            oxc_ast_visit::walk::walk_ts_interface_declaration(self, it);
+            self.type_depth -= 1;
+        }
+    }
 
-    fn visit_ts_enum_declaration(&mut self, _it: &TSEnumDeclaration<'a>) {}
+    fn visit_ts_enum_declaration(&mut self, it: &TSEnumDeclaration<'a>) {
+        // The published compiler also finds names in the values of an enum
+        if self.scope.follow_published_compiler {
+            self.visit_ts_enum_body(&it.body);
+        }
+    }
 
     fn visit_ts_external_module_declaration(&mut self, _it: &TSExternalModuleDeclaration<'a>) {}
 
@@ -672,6 +810,7 @@ pub fn build_lowering_indices(
         current_opening_element_span: None,
         type_depth: 0,
         first_ts_this_param_scope: None,
+        refused_target: None,
     };
 
     match func {
@@ -704,6 +843,10 @@ pub fn build_lowering_indices(
             }
             visitor.visit_arrow_function_body(&arrow.body);
         }
+    }
+
+    if let Some(error) = visitor.refused_target {
+        return Err(error);
     }
 
     visitor.index.function_ranges.sort_unstable_by_key(|&(start, _)| start);

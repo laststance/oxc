@@ -378,8 +378,16 @@ fn lower_block_statement_inner<'a>(
 
                 // For hoisted bindings (function declarations) outside their own
                 // declaration statement, the declaration site itself counts as a
+                    if follow_published_compiler && scope.is_pattern_target(ref_id) {
+                        continue;
+                    }
                 // reference (Babel's binding references include the declaration).
                 if is_hoisted_kind
+                for &(_, span) in ident_spans.names_in_types.iter().filter(|&&(symbol, span)| {
+                    symbol == *binding_id && span.start >= stmt_start && span.start < stmt_end
+                }) {
+                    record_span(span);
+                }
                     && !is_function_decl
                     && let Some(decl_span) = ident_spans.declaration_span(*binding_id)
                     && decl_span.start >= stmt_start
