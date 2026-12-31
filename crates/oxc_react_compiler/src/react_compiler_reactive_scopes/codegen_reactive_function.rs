@@ -71,6 +71,14 @@ pub fn codegen_function<'a: 'ir, 'ir>(
     fbt_operands: FxHashSet<IdentifierId>,
     opts: &PluginOptions,
 ) -> Result<crate::react_compiler::entrypoint::compile_result::CodegenFunction<'a>, OxcDiagnostic> {
+    if env.has_jsx_spread_child {
+        // Without a place, so that the function loses its other errors too
+        return Err(diagnostics::unsupported_in_published_compiler(
+            diagnostics::ErrorCategory::Invariant,
+            "Expected an expression, got JSXSpreadChild",
+            None,
+        ));
+    }
     codegen_function_impl(ast, func, env, scope, unique_identifiers, &fbt_operands, opts)
 }
 

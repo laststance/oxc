@@ -10,7 +10,7 @@
 
 use std::{cell::RefCell, mem::replace, sync::Arc};
 
-use rustc_hash::FxHashMap;
+use rustc_hash::{FxHashMap, FxHashSet};
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::BinaryOperator;
@@ -22,11 +22,12 @@ use oxc_str::{Ident, format_ident};
 use crate::{
     diagnostics,
     react_compiler_hir::{
-        ArrayElement, ArrayPatternElement, FunctionId, HirFunction, Identifier, IdentifierId,
-        IdentifierName, Instruction, InstructionId, InstructionKind, InstructionValue,
-        JsxAttribute, JsxTag, LoweredFunction, ManualMemoDependencyRoot, NonLocalBinding,
-        ObjectPropertyKey, ObjectPropertyOrSpread, ParamPattern, Pattern, PlaceOrSpread,
-        PropertyLiteral, PropertyNameKind, ReactFunctionType, Terminal, Type, TypeId,
+        ArrayElement, ArrayPatternElement, DeclarationId, FunctionId, HirFunction, Identifier,
+        IdentifierId, IdentifierName, Instruction, InstructionId, InstructionKind,
+        InstructionValue, JsxAttribute, JsxTag, LoweredFunction, ManualMemoDependencyRoot,
+        NonLocalBinding, ObjectPropertyKey, ObjectPropertyOrSpread, ParamPattern, Pattern,
+        PlaceOrSpread, PropertyLiteral, PropertyNameKind, ReactFunctionType, Terminal, Type,
+        TypeId,
         environment::{Environment, is_hook_name},
         object_shape::{
             BUILT_IN_ARRAY_ID, BUILT_IN_FUNCTION_ID, BUILT_IN_JSX_ID, BUILT_IN_MIXED_READONLY_ID,
@@ -59,6 +60,7 @@ pub fn infer_types<'a>(
         enable_treat_set_identifiers_as_state_setters,
         env.config.follow_published_compiler,
     );
+    unifier.unsupported_nodes.clone_from(&env.unsupported_nodes);
     generate(func, env, &mut unifier)?;
 
     unifier.finalize_binary_coerced_call_returns();
@@ -485,6 +487,10 @@ fn generate_instruction_types<'a>(
     let left = get_type(instr.lvalue.identifier, identifiers);
 
     match &instr.value {
+        InstructionValue::Primitive { .. }
+            if unifier
+                .unsupported_nodes
+                .contains(&identifiers[instr.lvalue.identifier].declaration_id) => {}
         InstructionValue::TemplateLiteral { .. }
         | InstructionValue::JSXText { .. }
         | InstructionValue::Primitive { .. } => {
@@ -1245,6 +1251,8 @@ struct Unifier<'a> {
     enable_treat_set_identifiers_as_state_setters: bool,
     custom_hook_type: Option<Type<'a>>,
     follow_published_compiler: bool,
+    /// `Environment::unsupported_nodes`, which have no type in the published compiler.
+    unsupported_nodes: FxHashSet<DeclarationId>,
 }
 
 impl<'a> Unifier<'a> {
@@ -1271,6 +1279,7 @@ impl<'a> Unifier<'a> {
             enable_treat_set_identifiers_as_state_setters,
             custom_hook_type,
             follow_published_compiler,
+            unsupported_nodes: FxHashSet::default(),
         }
     }
 

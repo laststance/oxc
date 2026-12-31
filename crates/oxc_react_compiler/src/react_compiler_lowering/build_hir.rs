@@ -77,6 +77,11 @@ fn lower_value_to_temporary<'a>(
     }
     let span = value.span().cloned();
     let place = build_temporary_place(builder, span);
+    if builder.environment().config.follow_published_compiler {
+        let is_undefined =
+            matches!(value, InstructionValue::Primitive { value: PrimitiveValue::Undefined, .. });
+        builder.environment_mut().note_unsupported_node(place.identifier, is_undefined);
+    }
     builder.push(Instruction {
         id: EvaluationOrder::UNSET,
         lvalue: place,
@@ -5438,6 +5443,12 @@ fn collect_fbt_sub_tags_from_element(
                         enum_spans,
                         plural_spans,
                         pronoun_spans,
+            if builder.environment().config.follow_published_compiler {
+                builder.environment_mut().has_jsx_spread_child = true;
+                let value = PrimitiveValue::Undefined;
+                let value = InstructionValue::Primitive { value, span: Some(spread.span) };
+                return lower_value_to_temporary(builder, value).map(Some);
+            }
                     );
                 }
                 _ => {}

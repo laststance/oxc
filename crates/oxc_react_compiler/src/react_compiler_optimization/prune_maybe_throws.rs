@@ -16,8 +16,8 @@ use oxc_index::IndexVec;
 use crate::{
     diagnostics,
     react_compiler_hir::{
-        ArrayElement, BlockId, BlockKind, HirFunction, InstructionValue, ObjectPropertyKey,
-        ObjectPropertyOrSpread, Terminal, assert_consistent_identifiers,
+        ArrayElement, BlockId, BlockKind, HirFunction, Instruction, InstructionValue,
+        ObjectPropertyKey, ObjectPropertyOrSpread, Terminal, assert_consistent_identifiers,
         assert_terminal_successors_exist, environment::Environment, visitors::terminal_fallthrough,
     },
     react_compiler_lowering::{
@@ -33,7 +33,7 @@ pub fn prune_maybe_throws<'a>(
     func: &mut HirFunction<'a>,
     env: &mut Environment<'a>,
 ) -> Result<(), OxcDiagnostic> {
-    let terminal_mapping = prune_maybe_throws_impl(func, env.config.follow_published_compiler);
+    let terminal_mapping = prune_maybe_throws_impl(func, env);
     if let Some(terminal_mapping) = terminal_mapping {
         // If terminals have changed then blocks may have become newly unreachable.
         // Re-run minification of the graph (incl reordering instruction ids).
@@ -137,7 +137,7 @@ fn prune_unreachable_phi_operands(func: &mut HirFunction) -> bool {
 
 fn prune_maybe_throws_impl(
     func: &mut HirFunction,
-    follow_published_compiler: bool,
+    env: &Environment<'_>,
 ) -> Option<IndexVec<BlockId, Option<BlockId>>> {
     // Both keys (continuations) and values (source blocks) are ids of blocks present
     // in the function body, so the maximum present id bounds the id space.
@@ -154,14 +154,15 @@ fn prune_maybe_throws_impl(
         };
 
         let can_throw = block.instructions.iter().any(|instr_id| {
-            let value = &instructions[instr_id.index()].value;
-            if follow_published_compiler {
-                return !matches!(
-                    value,
-                    InstructionValue::Primitive { .. }
-                        | InstructionValue::ArrayExpression { .. }
-                        | InstructionValue::ObjectExpression { .. }
-                );
+            let Instruction { lvalue, value, .. } = &instructions[instr_id.index()];
+            if env.config.follow_published_compiler {
+                return env.is_unsupported_node(lvalue.identifier)
+                    || !matches!(
+                        value,
+                        InstructionValue::Primitive { .. }
+                            | InstructionValue::ArrayExpression { .. }
+                            | InstructionValue::ObjectExpression { .. }
+                    );
             }
             value_may_throw_when_pruning(value)
         });
