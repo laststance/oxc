@@ -1,6 +1,6 @@
 use rustc_hash::FxHashSet;
 
-use oxc_ast::{AstKind, ast::ModuleExportName};
+use oxc_ast::AstKind;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_span::{GetSpan, Span};
@@ -69,30 +69,17 @@ fn should_check<'a>(node: &AstNode<'a>, name: &str, ctx: &LintContext<'a>) -> bo
         }
         (_, AstKind::CallExpression(_) | AstKind::NewExpression(_)) => return false,
         // The key in `var { a: b } = c`, where the object comes from elsewhere
-        (AstKind::IdentifierName(_), AstKind::BindingProperty(property))
-            if property.key.span() == node.span() =>
-        {
-            return false;
-        }
-        (AstKind::IdentifierName(_), AstKind::AssignmentTargetPropertyProperty(property))
-            if property.name.span() == node.span() =>
-        {
-            return false;
-        }
+        (
+            AstKind::IdentifierName(_),
+            AstKind::BindingProperty(_) | AstKind::AssignmentTargetPropertyProperty(_),
+        ) => return false,
         // `a` in `import { a as b }`
         (AstKind::IdentifierName(id), AstKind::ImportSpecifier(specifier)) => {
             return specifier.local.span == id.span;
         }
-        // `a` in `export { a as b } from "mod"`
-        (_, AstKind::ExportSpecifier(specifier))
-            if matches!(parent(around.id(), ctx).kind(), AstKind::ExportFromDeclaration(_)) =>
-        {
-            if let ModuleExportName::IdentifierName(local) = &specifier.local
-                && local.span == node.span()
-                && specifier.exported.span() != local.span
-            {
-                return false;
-            }
+        // `a` in `export { a as b } from "mod"`. The exported name is never renamed itself.
+        (AstKind::IdentifierName(id), AstKind::ExportSpecifier(specifier)) => {
+            return specifier.exported.span() == id.span;
         }
         _ => {}
     }
