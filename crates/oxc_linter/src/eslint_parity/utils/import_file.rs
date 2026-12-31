@@ -381,6 +381,10 @@ impl ImportSettings {
         if path == "/" || path.is_empty() || (!is_strict && path.eq_ignore_ascii_case(&self.cwd)) {
             return true;
         }
+        // The original does not check the first folder of a relative path
+        if self.shown_path(path) != path && !self.shown_path(path).contains('/') {
+            return true;
+        }
         let key = (path.to_string(), is_strict);
         let known = self.casing.pin();
         if let Some((since, result)) = known.get(&key)

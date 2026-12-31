@@ -104,6 +104,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:9 Unexpected whitespace before property bar.
 1:1-1:16 Unexpected whitespace before property baz.
 1:1-1:9 Unexpected whitespace before property bar.
+1:1-1:11 Unexpected whitespace before property toFixed.
 1:1-1:19 Unexpected whitespace before property 'baz'.
 1:1-1:8 Unexpected whitespace before property 0.
 1:1-1:10 Unexpected whitespace before property bar.

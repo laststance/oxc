@@ -6,7 +6,7 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::jsx_a11y::{Prop, attribute_name, literal_prop_value},
+    eslint_parity::utils::jsx_a11y::{NoOptions, Prop, attribute_name, literal_prop_value},
     rule::Rule,
 };
 
@@ -36,6 +36,7 @@ declare_oxc_lint!(
     TabindexNoPositive,
     jsx_a11y,
     correctness,
+    config = NoOptions,
     version = "1.100.0",
     short_description = "Disallow positive `tabIndex` values.",
 );

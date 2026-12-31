@@ -17,7 +17,6 @@ use crate::{
         ast_utils::{function_head_span, get_function_name_with_kind},
         eslint_tokens::is_parenthesised,
         estree_nodes::{default_value, is_expression, parent},
-        scope_manager::DefinitionKind,
     },
     rule::{Rule, TupleRuleConfig},
 };
@@ -151,23 +150,17 @@ impl Rule for FuncNames {
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let AstKind::Function(function) = node.kind() else { return };
-        let is_default_export = function.is_declaration()
-            && matches!(ctx.nodes().parent_kind(node.id()), AstKind::ExportDefaultDeclaration(_));
-        if function.body.is_none() || !(function.is_expression() || is_default_export) {
+        if function.body.is_none() {
             return;
         }
         // A function that calls itself by its name needs it
-        if let Some(id) = &function.id {
+        if function.id.is_some() {
             let scopes = ctx.scope_manager();
-            let is_used = scopes.declared_variables(node.id()).first().is_some_and(|variable| {
-                let variable = &scopes.variables[*variable];
-                variable.name == id.name
-                    && variable
-                        .defs
-                        .first()
-                        .is_some_and(|definition| definition.kind == DefinitionKind::FunctionName)
-                    && !variable.references.is_empty()
-            });
+            // The name comes in front of the parameters
+            let is_used = scopes
+                .declared_variables(node.id())
+                .first()
+                .is_some_and(|variable| !scopes.variables[*variable].references.is_empty());
             if is_used {
                 return;
             }
@@ -177,6 +170,7 @@ impl Rule for FuncNames {
         let mode =
             generators.filter(|_| function.generator).unwrap_or_else(|| mode.unwrap_or_default());
         let has_name = function.id.is_some();
+        // A declaration without a name is a default export, and one with a name gets no report
         let message = match mode {
             Mode::Never if has_name && !function.is_declaration() => "Unexpected named",
             Mode::AsNeeded if !has_name && !has_inferred_name(node, ctx) => "Unexpected unnamed",

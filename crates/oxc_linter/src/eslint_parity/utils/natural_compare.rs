@@ -24,7 +24,7 @@ pub fn natural_compare(a: &[u16], b: &[u16]) -> Ordering {
     let is_digit = |code: u16| (66..76).contains(&code);
     // The number that starts at `from`, and where it ends
     let number = |text: &[u16], from: usize| {
-        let mut end = from + 1;
+        let mut end = from;
         while is_digit(rank(text, end)) {
             end += 1;
         }

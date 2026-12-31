@@ -7,6 +7,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:16-2:19 Expected line break before `.m6`.
 2:21-2:24 Expected line break before `.m7`.
 3:6-3:9 Expected line break before `.m5`.
+1:14-1:16 Expected line break before `.d`.
 4:13-4:19 Expected line break before `.value`.
 1:14-1:22 Expected line break before `?.[foo2]`.
 1:24-1:32 Expected line break before `?.[foo3]`.

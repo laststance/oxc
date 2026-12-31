@@ -7,7 +7,9 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        jsx_a11y::{Prop, Value, aria_property, attribute_name, literal_prop_value, prop_value},
+        jsx_a11y::{
+            NoOptions, Prop, Value, aria_property, attribute_name, literal_prop_value, prop_value,
+        },
         jsx_a11y_data::AriaValue,
     },
     rule::Rule,
@@ -39,6 +41,7 @@ declare_oxc_lint!(
     AriaProptypes,
     jsx_a11y,
     correctness,
+    config = NoOptions,
     version = "1.100.0",
     short_description = "Enforce valid values of ARIA attributes.",
 );
@@ -57,9 +60,9 @@ impl Rule for AriaProptypes {
         if value == Value::Null {
             return;
         }
-        if is_valid(&value, property.kind, property.values)
-            || (property.allow_undefined && value == Value::Undefined)
-        {
+        // The original also means to let `undefined` through for some properties, but it reads
+        // `allowUndefined` where `aria-query` writes `allowundefined`
+        if is_valid(&value, property.kind, property.values) {
             return;
         }
         let permitted = || {

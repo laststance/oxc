@@ -146,12 +146,10 @@ impl Check<'_, '_, '_> {
     }
 }
 
-/// Whether a call with props creates or clones an element. The original takes every function that
+/// Whether a call creates or clones an element. The original takes every function that
 /// the file imports from `react` by name for one of these.
 fn is_create_or_clone(call: Node, react: React) -> bool {
-    let Some(callee) = call.get("callee").filter(|_| call.count("arguments") > 1) else {
-        return false;
-    };
+    let Some(callee) = call.get("callee") else { return false };
     match callee.kind() {
         Kind::MemberExpression => {
             callee.object_name() == Some(react.pragma())

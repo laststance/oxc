@@ -3,6 +3,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 1:40-1:60 React component a:b must not be in a namespace, as React does not support them
 1:1-1:22 React component ns:test_component must not be in a namespace, as React does not support them
+1:1-1:28 React component a:b must not be in a namespace, as React does not support them
+1:59-1:86 React component c:d must not be in a namespace, as React does not support them
 1:1-1:40 React component Ns:testcomponent must not be in a namespace, as React does not support them
 1:1-1:40 React component ns:testComponent must not be in a namespace, as React does not support them
 1:1-1:40 React component ns:testcomponent must not be in a namespace, as React does not support them

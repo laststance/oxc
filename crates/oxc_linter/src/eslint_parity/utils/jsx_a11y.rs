@@ -4,6 +4,8 @@
 use std::borrow::Cow;
 
 use cow_utils::CowUtils;
+use schemars::JsonSchema;
+use serde::Deserialize;
 
 use oxc_ast::{
     AstKind,
@@ -19,7 +21,7 @@ use oxc_semantic::Semantic;
 use oxc_span::{GetSpan, Span};
 use oxc_syntax::{
     number::ToJsString,
-    operator::{BinaryOperator, LogicalOperator, UnaryOperator, UpdateOperator},
+    operator::{BinaryOperator, LogicalOperator, UnaryOperator},
 };
 
 use super::{
@@ -28,6 +30,11 @@ use super::{
     react::compare_utf16,
 };
 use crate::{AstNode, context::LintContext};
+
+/// Options of a rule whose original takes an object and reads nothing from it.
+#[derive(Debug, Default, Clone, Deserialize, JsonSchema)]
+#[expect(clippy::empty_structs_with_brackets, reason = "serde reads `{}` only into this form")]
+pub struct NoOptions {}
 
 /// A JavaScript value, as far as `jsx-ast-utils` works one out.
 #[derive(Debug, Clone, PartialEq)]
@@ -40,7 +47,9 @@ pub enum Value {
     Array(Vec<Value>),
     Object,
     Function,
-    /// A global that the library knows by name, such as `Array`.
+    /// A regular expression, as its source with flags.
+    RegExp(String),
+    /// A global that the library knows by name, such as `Array` or `Math`.
     Builtin(&'static str),
 }
 
@@ -56,7 +65,10 @@ impl Value {
     }
 
     fn is_object(&self) -> bool {
-        matches!(self, Self::Array(_) | Self::Object | Self::Function | Self::Builtin(_))
+        matches!(
+            self,
+            Self::Array(_) | Self::Object | Self::Function | Self::RegExp(_) | Self::Builtin(_)
+        )
     }
 
     /// The primitive that `+` and `==` turn an object into.
@@ -74,7 +86,7 @@ impl Value {
             Self::Null => "null".to_string(),
             Self::Bool(value) => value.to_string(),
             Self::Number(value) => value.to_js_string(),
-            Self::String(value) => value.clone(),
+            Self::String(value) | Self::RegExp(value) => value.clone(),
             Self::Array(values) => values
                 .iter()
                 .map(|value| match value {
@@ -84,7 +96,9 @@ impl Value {
                 .collect::<Vec<_>>()
                 .join(","),
             Self::Object => "[object Object]".to_string(),
-            Self::Function => "function () {}".to_string(),
+            // The source of the function that `jsx-ast-utils` puts in the place of one
+            Self::Function => "function () {\n    return value;\n  }".to_string(),
+            Self::Builtin("Math") => "[object Math]".to_string(),
             Self::Builtin(name) => format!("function {name}() {{ [native code] }}"),
         }
     }
@@ -318,7 +332,9 @@ fn element_text(element: &JSXElement<'_>) -> String {
         JSXElementName::Identifier(name) => name.name.as_str(),
         JSXElementName::IdentifierReference(name) => name.name.as_str(),
         JSXElementName::ThisExpression(_) => "this",
-        JSXElementName::NamespacedName(_) | JSXElementName::MemberExpression(_) => "undefined",
+        // The original takes `name.name`, which is a node here and nothing there
+        JSXElementName::NamespacedName(_) => "[object Object]",
+        JSXElementName::MemberExpression(_) => "undefined",
     };
     if element.closing_element.is_none() {
         return format!("<{tag} />");
@@ -375,7 +391,7 @@ fn literal(expression: &Expression<'_>) -> Option<Value> {
         Expression::BigIntLiteral(literal) => {
             Value::Number(literal.value.parse().unwrap_or(f64::NAN))
         }
-        Expression::RegExpLiteral(_) => Value::Object,
+        Expression::RegExpLiteral(literal) => Value::RegExp(literal.regex.to_string()),
         _ => return None,
     })
 }
@@ -410,7 +426,7 @@ impl<'a, 'b> Node<'a, 'b> {
             Self::Expression(expression) => match expression {
                 Expression::TSAsExpression(wrapper) => Some(Self::of(&wrapper.expression)),
                 Expression::TSSatisfiesExpression(wrapper) => Some(Self::of(&wrapper.expression)),
-                Expression::TSTypeAssertion(wrapper) => Some(Self::of(&wrapper.expression)),
+                // A file with JSX cannot hold `<T>x`, so there is no type assertion to unwrap
                 Expression::TSInstantiationExpression(wrapper) => {
                     Some(Self::of(&wrapper.expression))
                 }
@@ -564,7 +580,7 @@ fn identifier_value(name: &str) -> Value {
     match name {
         "undefined" => Value::Undefined,
         "Infinity" => Value::Number(f64::INFINITY),
-        "Math" => Value::Object,
+        "Math" => Value::Builtin("Math"),
         "Array" => Value::Builtin("Array"),
         "Date" => Value::Builtin("Date"),
         "Number" => Value::Builtin("Number"),
@@ -581,8 +597,8 @@ fn evaluate_expression(expression: &Expression<'_>) -> Value {
     }
     match expression {
         Expression::Identifier(identifier) => identifier_value(&identifier.name),
-        Expression::JSXElement(_) => Value::String("<element />".to_string()),
-        Expression::JSXFragment(_) => Value::String("<></>".to_string()),
+        Expression::JSXElement(element) => Value::String(element_text(element)),
+        Expression::JSXFragment(fragment) => Value::String(fragment_text(fragment)),
         Expression::TemplateLiteral(template) => Value::String(template_text(template)),
         Expression::TaggedTemplateExpression(tagged) => Value::String(template_text(&tagged.quasi)),
         Expression::ArrowFunctionExpression(_) | Expression::FunctionExpression(_) => {
@@ -608,17 +624,14 @@ fn evaluate_expression(expression: &Expression<'_>) -> Value {
                 UnaryOperator::Typeof | UnaryOperator::Void => Value::Undefined,
             }
         }
-        Expression::UpdateExpression(update) => {
-            let value = update
+        // The original adds or takes 1, which changes neither `NaN` nor `Infinity`, the only
+        // numbers that an identifier reads as
+        Expression::UpdateExpression(update) => Value::Number(
+            update
                 .argument
                 .get_identifier_name()
-                .map_or(f64::NAN, |name| identifier_value(name).number());
-            let step = match update.operator {
-                UpdateOperator::Increment => 1.0,
-                UpdateOperator::Decrement => -1.0,
-            };
-            Value::Number(if update.prefix { value + step } else { value })
-        }
+                .map_or(f64::NAN, |name| identifier_value(name).number()),
+        ),
         Expression::ThisExpression(_) => Value::String("this".to_string()),
         Expression::ConditionalExpression(conditional) => {
             if value_of(&conditional.test).is_truthy() {
@@ -727,7 +740,8 @@ fn is_loosely_equal(a: &Value, b: &Value) -> bool {
         (Value::Null | Value::Undefined, Value::Null | Value::Undefined) => true,
         (Value::Null | Value::Undefined, _) | (_, Value::Null | Value::Undefined) => false,
         (Value::String(a), Value::String(b)) => a == b,
-        // Two objects are never the same one here
+        // Apart from the globals, two objects are never the same one here
+        (Value::Builtin(a), Value::Builtin(b)) => a == b,
         (a, b) if a.is_object() && b.is_object() => false,
         (a, b) if a.is_object() || b.is_object() => {
             is_loosely_equal(&a.primitive(), &b.primitive())
@@ -737,8 +751,9 @@ fn is_loosely_equal(a: &Value, b: &Value) -> bool {
     }
 }
 
+/// `===`. Only the globals are the same object twice.
 fn is_strictly_equal(a: &Value, b: &Value) -> bool {
-    !a.is_object() && a == b
+    (matches!(a, Value::Builtin(_)) || !a.is_object()) && a == b
 }
 
 fn binary_value(operator: BinaryOperator, left: &Value, right: &Value) -> Value {
@@ -1019,21 +1034,17 @@ fn string(text: &str) -> Value {
 }
 
 /// `attributesComparator`: whether the element has every attribute of the schema.
+///
+/// The original also compares values. That changes no answer of the lists below: what a schema with
+/// a value matches, they decide the same way without the value.
 fn matches_schema(
     schema: &data::Schema,
     element_type: &str,
     attributes: Attributes<'_, '_>,
 ) -> bool {
     schema.name == element_type
-        && schema.attributes.iter().all(|&(name, value)| {
-            attributes.written().any(|attribute| {
-                attribute_name(&attribute.name) == name
-                    && value.is_none_or(|value| {
-                        value.is_empty()
-                            || literal_prop_value(&Prop::Attribute(attribute), attributes.semantic)
-                                == string(value)
-                    })
-            })
+        && schema.attributes.iter().all(|&(name, _)| {
+            attributes.written().any(|attribute| attribute_name(&attribute.name) == name)
         })
 }
 
@@ -1258,10 +1269,8 @@ pub fn may_have_accessible_label<'a>(
 }
 
 impl LabelSearch<'_> {
+    /// `depth` is never past the limit, since `child` checks it.
     fn element<'a>(&self, element: &JSXElement<'a>, depth: u64, ctx: &LintContext<'a>) -> bool {
-        if depth > self.max_depth {
-            return false;
-        }
         let opening = &element.opening_element;
         if self.has_labelling_attribute(opening, ctx) {
             return true;

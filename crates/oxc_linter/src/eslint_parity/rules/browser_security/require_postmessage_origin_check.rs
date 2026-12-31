@@ -155,11 +155,7 @@ impl File {
                 AssignmentTarget::AssignmentTargetIdentifier(name) => Some(name.name.to_string()),
                 left => Member::of_target(left).and_then(|member| member_key(&member)),
             },
-            AstKind::PropertyDefinition(property)
-                if property.r#type == PropertyDefinitionType::PropertyDefinition =>
-            {
-                field_key(property)
-            }
+            AstKind::PropertyDefinition(property) => field_key(property),
             _ => None,
         };
         self.remember(key, Some(callee.name.as_str()));
@@ -368,7 +364,10 @@ fn field_key(property: &PropertyDefinition<'_>) -> Option<String> {
 
 /// The name of a type annotation that is a plain reference.
 fn annotated_type_name<'a>(annotation: Option<&'a TSTypeAnnotation<'a>>) -> Option<&'a str> {
-    let TSType::TSTypeReference(reference) = &annotation?.type_annotation else { return None };
+    let TSType::TSTypeReference(reference) = annotation?.type_annotation.without_parenthesized()
+    else {
+        return None;
+    };
     match &reference.type_name {
         TSTypeName::IdentifierReference(name) => Some(name.name.as_str()),
         _ => None,

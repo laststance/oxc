@@ -48,6 +48,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:1-3:74 Prefer using an optional chain expression instead, as it's more concise and easier to read.
 12:1-12:53 Prefer using an optional chain expression instead, as it's more concise and easier to read.
 4:1-4:31 Prefer using an optional chain expression instead, as it's more concise and easier to read.
+1:60-1:84 Prefer using an optional chain expression instead, as it's more concise and easier to read.
 3:1-3:58 Prefer using an optional chain expression instead, as it's more concise and easier to read.
 3:1-3:15 Prefer using an optional chain expression instead, as it's more concise and easier to read.
 3:1-3:38 Prefer using an optional chain expression instead, as it's more concise and easier to read.
@@ -335,6 +336,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:22 Prefer using an optional chain expression instead, as it's more concise and easier to read.
 6:1-9:19 Prefer using an optional chain expression instead, as it's more concise and easier to read.
 6:1-10:37 Prefer using an optional chain expression instead, as it's more concise and easier to read.
+1:60-1:92 Prefer using an optional chain expression instead, as it's more concise and easier to read.
 3:1-3:24 Prefer using an optional chain expression instead, as it's more concise and easier to read.
 7:1-10:35 Prefer using an optional chain expression instead, as it's more concise and easier to read.
 17:1-21:36 Prefer using an optional chain expression instead, as it's more concise and easier to read.
@@ -427,6 +429,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:1-3:46 Prefer using an optional chain expression instead, as it's more concise and easier to read.
 8:1-11:29 Prefer using an optional chain expression instead, as it's more concise and easier to read.
 3:1-5:6 Prefer using an optional chain expression instead, as it's more concise and easier to read.
+1:60-1:88 Prefer using an optional chain expression instead, as it's more concise and easier to read.
 1:1-1:16 Prefer using an optional chain expression instead, as it's more concise and easier to read.
 3:1-3:42 Prefer using an optional chain expression instead, as it's more concise and easier to read.
 3:1-3:13 Prefer using an optional chain expression instead, as it's more concise and easier to read.
@@ -554,6 +557,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 5:1-8:21 Prefer using an optional chain expression instead, as it's more concise and easier to read.
 7:1-10:35 Prefer using an optional chain expression instead, as it's more concise and easier to read.
 8:1-11:36 Prefer using an optional chain expression instead, as it's more concise and easier to read.
+1:60-1:82 Prefer using an optional chain expression instead, as it's more concise and easier to read.
 1:1-1:44 Prefer using an optional chain expression instead, as it's more concise and easier to read.
 17:1-21:22 Prefer using an optional chain expression instead, as it's more concise and easier to read.
 3:1-3:58 Prefer using an optional chain expression instead, as it's more concise and easier to read.

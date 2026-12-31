@@ -32,7 +32,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:34-1:38 void is only valid as a return type or generic type argument.
 1:26-1:30 void is only valid as a return type or generic type argument.
 1:25-1:29 void is not valid as a constituent in a union type
+1:18-1:22 void is only valid as a return type or generic type argument.
 3:27-3:31 void is not valid as a constituent in a union type
+1:92-1:96 void is only valid as a return type or generic type argument or the type of a `this` parameter.
+1:350-1:354 void is only valid as a return type or generic type argument or the type of a `this` parameter.
 1:35-1:39 void is not valid as a constituent in a union type
 1:17-1:21 void is only valid as a return type or generic type argument.
 4:13-4:17 void is only valid as a return type or generic type argument.
@@ -50,6 +53,13 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:26-4:30 void is not valid as a constituent in a union type
 1:48-1:52 void is not valid as a constituent in a union type
 1:14-1:18 void is only valid as return type or type of `this` parameter.
+1:18-1:22 void is only valid as a return type or generic type argument.
+1:27-1:31 void is only valid as a return type or generic type argument.
+1:69-1:73 void is only valid as a return type or generic type argument.
+1:87-1:91 void is only valid as a return type or generic type argument.
+1:102-1:106 void is only valid as a return type or generic type argument.
+1:124-1:128 void is only valid as a return type or generic type argument.
+1:153-1:157 void is not valid as a constituent in a union type
 2:17-2:21 void is only valid as a return type or generic type argument.
 1:37-1:41 void is not valid as a constituent in a union type
 1:34-1:38 void is only valid as a return type or generic type argument.

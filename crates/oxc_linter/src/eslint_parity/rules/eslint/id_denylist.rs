@@ -10,7 +10,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         ast_utils::is_global_name,
-        estree_nodes::{is_assigned_member, parent},
+        estree_nodes::{is_assigned_member, is_heritage_member, parent},
         identifier_names::{identifiers_of, is_import_attribute_key},
     },
     rule::Rule,
@@ -60,6 +60,12 @@ fn should_check<'a>(node: &AstNode<'a>, name: &str, ctx: &LintContext<'a>) -> bo
         (AstKind::IdentifierName(_), AstKind::StaticMemberExpression(_))
         | (AstKind::PrivateIdentifier(_), AstKind::PrivateFieldExpression(_)) => {
             return is_assigned_member(around.id(), ctx);
+        }
+        // `b` in `implements a.b`
+        (AstKind::IdentifierName(_), AstKind::TSQualifiedName(_))
+            if is_heritage_member(around, ctx) =>
+        {
+            return false;
         }
         (_, AstKind::CallExpression(_) | AstKind::NewExpression(_)) => return false,
         // The key in `var { a: b } = c`, where the object comes from elsewhere

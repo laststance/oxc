@@ -1,3 +1,5 @@
+use std::num::NonZeroUsize;
+
 use schemars::JsonSchema;
 use serde::Deserialize;
 
@@ -19,8 +21,8 @@ pub struct JsxMaxPropsPerLine(Box<Limits>);
 
 #[derive(Debug, Clone, Copy)]
 struct Limits {
-    single: f64,
-    multi: f64,
+    single: usize,
+    multi: usize,
 }
 
 impl Default for JsxMaxPropsPerLine {
@@ -48,7 +50,7 @@ enum When {
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(untagged)]
 enum Maximum {
-    All(f64),
+    All(NonZeroUsize),
     PerKind(PerKind),
 }
 
@@ -56,26 +58,21 @@ enum Maximum {
 #[serde(default)]
 struct PerKind {
     /// Limit for a tag on one line.
-    single: Option<f64>,
+    single: Option<NonZeroUsize>,
     /// Limit for a tag over several lines.
-    multi: Option<f64>,
+    multi: Option<NonZeroUsize>,
 }
 
 impl From<Config> for Limits {
     fn from(config: Config) -> Self {
-        // As in JavaScript, zero counts as not set
-        let limit = |value: Option<f64>| value.filter(|value| *value != 0.0);
+        let limit = |value: Option<NonZeroUsize>| value.map_or(usize::MAX, NonZeroUsize::get);
         match config.maximum {
-            Some(Maximum::PerKind(kinds)) => Self {
-                single: limit(kinds.single).unwrap_or(f64::INFINITY),
-                multi: limit(kinds.multi).unwrap_or(f64::INFINITY),
-            },
+            Some(Maximum::PerKind(kinds)) => {
+                Self { single: limit(kinds.single), multi: limit(kinds.multi) }
+            }
             maximum => {
-                let all = match maximum {
-                    Some(Maximum::All(all)) if all != 0.0 => all,
-                    _ => 1.0,
-                };
-                let single = if config.when == Some(When::Multiline) { f64::INFINITY } else { all };
+                let all = if let Some(Maximum::All(all)) = maximum { all.get() } else { 1 };
+                let single = if config.when == Some(When::Multiline) { usize::MAX } else { all };
                 Self { single, multi: all }
             }
         }
@@ -133,29 +130,14 @@ impl Rule for JsxMaxPropsPerLine {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let AstKind::JSXOpeningElement(element) = node.kind() else { return };
         let attributes = &element.attributes;
-        if attributes.is_empty() {
-            return;
-        }
         let limit = if is_same_line(ctx, element.span.start, element.span.end) {
             self.0.single
         } else {
             self.0.multi
         };
-        #[expect(clippy::cast_precision_loss, reason = "a tag has far fewer than 2^52 props")]
-        let is_over = |count: usize| count as f64 > limit;
-        if !is_over(attributes.len()) {
+        if attributes.len() <= limit {
             return;
         }
-        // Only a whole number indexes a prop. The original crashes on a fraction.
-        if limit.fract() != 0.0 {
-            return;
-        }
-        #[expect(
-            clippy::cast_possible_truncation,
-            clippy::cast_sign_loss,
-            reason = "a whole number below the count of props"
-        )]
-        let limit = limit as usize;
 
         // Props share a line if one starts where the one before ends
         let lines =

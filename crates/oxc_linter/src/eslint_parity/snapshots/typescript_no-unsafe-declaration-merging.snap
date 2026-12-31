@@ -7,3 +7,5 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:11-3:14 Unsafe declaration merging between classes and interfaces.
 2:11-2:14 Unsafe declaration merging between classes and interfaces.
 3:7-3:10 Unsafe declaration merging between classes and interfaces.
+1:44-1:45 Unsafe declaration merging between classes and interfaces.
+1:59-1:60 Unsafe declaration merging between classes and interfaces.

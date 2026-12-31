@@ -131,6 +131,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:1-2:24 All imports in the declaration are only used as types. Use `import type`.
 4:13-4:14 Imports "B" are only used as type.
 2:1-2:38 All imports in the declaration are only used as types. Use `import type`.
+2:10-2:11 Imports "A" are only used as type.
 2:1-2:21 All imports in the declaration are only used as types. Use `import type`.
 2:1-2:23 All imports in the declaration are only used as types. Use `import type`.
 2:1-2:23 All imports in the declaration are only used as types. Use `import type`.
@@ -231,6 +232,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:1-2:31 Imports "A" and "C" are only used as type.
 2:1-2:23 All imports in the declaration are only used as types. Use `import type`.
 2:10-2:11 Imports "A" are only used as type.
+2:10-2:11 Imports "A" are only used as type.
 3:10-3:11 Imports "D" are only used as type.
 2:10-2:23 `import()` type annotations are forbidden.
 2:1-2:24 All imports in the declaration are only used as types. Use `import type`.
@@ -283,6 +285,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:1-2:34 Use an `import` instead of an `import type`.
 2:1-2:21 All imports in the declaration are only used as types. Use `import type`.
 2:1-2:23 All imports in the declaration are only used as types. Use `import type`.
+2:13-2:17 Imports "B" and "C" are only used as type.
+8:1-8:23 All imports in the declaration are only used as types. Use `import type`.
 2:1-2:45 Use an `import` instead of an `import type`.
 2:10-2:11 Imports "A" are only used as type.
 2:1-2:41 All imports in the declaration are only used as types. Use `import type`.

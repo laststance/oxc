@@ -160,6 +160,7 @@ function runPort({ plugin, rules, typed }, options, files, folder) {
     rules: Object.fromEntries(rules.map((rule) => [`${configName}/${rule}`, ["error", ...options]])),
   }));
   const run = spawnSync(join(ROOT, "../../target/debug/eslint_parity_files"), [config, folder, ...(typed ? ["--types"] : [])], { input: files.join("\n"), encoding: "utf8", maxBuffer: 1 << 30 });
+  rmSync(config);
   if (run.status !== 0) throw new Error(`eslint_parity_files failed: ${run.stderr}`);
   return run.stdout.trimEnd().split("\n").map((line) => JSON.parse(line));
 }
@@ -213,12 +214,26 @@ function subtract(from, other) {
   });
 }
 
+/** One table for the whole file, because a large file can have ten thousand reports. */
+function unitsByByte(source) {
+  const size = Buffer.byteLength(source);
+  if (size === source.length) return (offset) => offset;
+  const units = new Uint32Array(size + 1).fill(source.length);
+  let byte = 0;
+  let unit = 0;
+  for (const character of source) {
+    const width = Buffer.byteLength(character);
+    units.fill(unit, byte, byte + width);
+    byte += width;
+    unit += character.length;
+  }
+  return (offset) => units[offset];
+}
+
 function compareFile(file, folder, want, got) {
   const source = readTarget(file);
-  const bytes = Buffer.from(source);
-  const isAscii = bytes.length === source.length;
   // The Rust side counts bytes, ESLint counts UTF-16 units
-  const fromBytes = (offset) => (isAscii ? offset : bytes.subarray(0, offset).toString().length);
+  const fromBytes = unitsByByte(source);
   const wanted = want.reports.map((report) => describe(report, source, (offset) => offset));
   // Some originals give no end, so ours is not compared there
   const openEnded = new Set(wanted.filter(({ end }) => !end).map(({ rule, start }) => `${rule} ${start}`));

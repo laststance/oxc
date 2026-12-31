@@ -3,6 +3,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 1:1-1:11 <iframe> elements must have a unique title property.
 1:1-1:22 <iframe> elements must have a unique title property.
+1:1-1:11 <iframe> elements must have a unique title property.
 1:1-1:22 <iframe> elements must have a unique title property.
 1:1-1:20 <iframe> elements must have a unique title property.
 1:1-1:22 <iframe> elements must have a unique title property.
@@ -12,6 +13,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:29 <iframe> elements must have a unique title property.
 1:1-1:25 <iframe> elements must have a unique title property.
 1:1-1:22 <iframe> elements must have a unique title property.
+1:1-1:6 <iframe> elements must have a unique title property.
 1:1-1:17 <iframe> elements must have a unique title property.
 1:1-1:22 <iframe> elements must have a unique title property.
 1:1-1:22 <iframe> elements must have a unique title property.

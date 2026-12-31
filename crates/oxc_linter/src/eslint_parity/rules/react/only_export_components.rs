@@ -127,14 +127,14 @@ fn is_component_name(name: &str) -> bool {
         && name.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
 }
 
-/// `skipTSWrapper`, which removes one type assertion. Parentheses are no nodes in ESTree.
+/// `skipTSWrapper`, which removes one type assertion. Parentheses are no nodes in ESTree, and
+/// the files that this rule reads cannot hold `<T>x`.
 fn skip_wrapper<'a, 'b>(expression: &'b Expression<'a>) -> &'b Expression<'a> {
     let expression = expression.without_parentheses();
     match expression {
         Expression::TSAsExpression(wrapper) => &wrapper.expression,
         Expression::TSSatisfiesExpression(wrapper) => &wrapper.expression,
         Expression::TSNonNullExpression(wrapper) => &wrapper.expression,
-        Expression::TSTypeAssertion(wrapper) => &wrapper.expression,
         Expression::TSInstantiationExpression(wrapper) => &wrapper.expression,
         _ => expression,
     }
@@ -333,7 +333,7 @@ impl<'a> File<'a, '_> {
             Declaration::ClassDeclaration(class) => class.declare,
             // A function without a body does not count as an export
             Declaration::FunctionDeclaration(function) => {
-                function.declare || function.r#type != FunctionType::FunctionDeclaration
+                function.r#type != FunctionType::FunctionDeclaration
             }
             Declaration::TSEnumDeclaration(declaration) => declaration.declare,
             Declaration::TSNamespaceDeclaration(declaration) => declaration.declare,
@@ -357,7 +357,7 @@ impl<'a> File<'a, '_> {
         for declarator in &declaration.declarations {
             let span = id_span(declarator);
             match (&declarator.init, declarator.id.get_binding_identifier()) {
-                (Some(init), Some(id)) if declarator.id.is_binding_identifier() => {
+                (Some(init), Some(id)) => {
                     self.identifier(&id.name, span, Some(init));
                 }
                 _ => self.other_exports.push(span),
@@ -467,9 +467,7 @@ impl<'a> File<'a, '_> {
                         self.class(class);
                         continue;
                     }
-                    Some((DefinitionKind::Variable, AstKind::VariableDeclarator(declarator)))
-                        if declarator.init.is_some() =>
-                    {
+                    Some((DefinitionKind::Variable, AstKind::VariableDeclarator(declarator))) => {
                         export_it(self, declarator.init.as_ref());
                         continue;
                     }
@@ -483,8 +481,7 @@ impl<'a> File<'a, '_> {
     /// A component at the top level that no `export` names directly.
     fn local_variables(&mut self, declaration: &VariableDeclaration<'a>) {
         for declarator in &declaration.declarations {
-            if declarator.id.is_binding_identifier()
-                && let Some(id) = declarator.id.get_binding_identifier()
+            if let Some(id) = declarator.id.get_binding_identifier()
                 && is_component_name(&id.name)
                 && let Some(init) = &declarator.init
                 && self.component(init) != Component::No

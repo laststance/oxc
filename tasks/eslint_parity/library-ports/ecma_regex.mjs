@@ -22,7 +22,7 @@ const BEYOND_REGRESS = [
 ];
 
 export function want({ pattern, flags = "", texts }) {
-  if (!pattern.isWellFormed() || BEYOND_REGRESS.some((limit) => limit.test(pattern))) return undefined;
+  if (BEYOND_REGRESS.some((limit) => limit.test(pattern))) return undefined;
   // Set operations and strings in a class of the `v` flag
   if (flags.includes("v") && /--|&&|\\q/.test(pattern)) return undefined;
   // With `u` and `i`, `ſ` and the Kelvin sign are word characters, also for `\W` in a class

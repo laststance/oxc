@@ -13,6 +13,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 12:11-12:21 defaultProp "bar" defined for isRequired propType.
 10:11-10:21 defaultProp "foo" defined for isRequired propType.
 10:15-10:27 defaultProp "name" defined for isRequired propType.
+1:268-1:272 defaultProp "b" has no corresponding propTypes declaration.
+1:280-1:284 defaultProp "x" has no corresponding propTypes declaration.
 5:32-5:42 defaultProp "foo" defined for isRequired propType.
 9:13-9:29 defaultProp "fooBar" has no corresponding propTypes declaration.
 10:13-10:23 defaultProp "foo" defined for isRequired propType.
@@ -85,6 +87,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 11:15-11:27 defaultProp "baz" has no corresponding propTypes declaration.
 9:11-9:21 defaultProp "foo" defined for isRequired propType.
 12:11-12:21 defaultProp "foo" defined for isRequired propType.
+1:168-1:172 defaultProp "d" has no corresponding propTypes declaration.
 14:11-14:21 defaultProp "baz" has no corresponding propTypes declaration.
 12:15-12:25 defaultProp "baz" has no corresponding propTypes declaration.
 3:11-3:21 defaultProp "foo" defined for isRequired propType.

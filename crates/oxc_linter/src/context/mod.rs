@@ -21,6 +21,7 @@ use crate::{
     eslint_parity::{
         SourceCode,
         utils::{
+            code_path::CodePaths,
             estree_tree::EstreeTree,
             import_file::ImportFile,
             react::React,
@@ -204,9 +205,21 @@ impl<'a> LintContext<'a> {
         self.parent.eslint_parity_cache().estree_json(self)
     }
 
+    /// Get the tokens of the file as ESTree JSON, for `esquery::EsTree`. Only rules declared with
+    /// `tokens` can call it.
+    pub fn estree_tokens_json(&self) -> &str {
+        self.parent.eslint_parity_cache().estree_tokens_json(self)
+    }
+
     /// Get the file as ESTree nodes. All rules share one copy per file.
     pub fn estree_tree(&self) -> Rc<EstreeTree> {
         self.parent.eslint_parity_cache().estree_tree(self)
+    }
+
+    /// Get the code paths of the file, like ESLint's code path analysis. All rules share one copy per
+    /// file.
+    pub fn code_paths(&self) -> &CodePaths<'a> {
+        self.parent.eslint_parity_cache().code_paths(self)
     }
 
     /// Get the effects of the file, for `EffectAnalysis`. All rules share one copy per file.

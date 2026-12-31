@@ -1,4 +1,5 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+1:13-1:14 Expected import object keys to be in correct order. 'b' should be before 'a'.
 1:11-1:12 Expected import object keys to be in correct order. 'a' should be before 'b'.

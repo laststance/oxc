@@ -10,10 +10,11 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        import::{Original, is_glob},
+        import::Original,
         import_file::{ImportContext, is_outside},
         import_requests::RequestFilter,
         import_type::ImportType,
+        is_glob::is_glob,
         minimatch::{GlobOptions, Minimatch},
         node_path::{relative, resolve},
     },
@@ -254,6 +255,7 @@ impl ReadyZone {
         match &self.from {
             From::Mixed => mistakes.push(Some(MIXED_GLOBS)),
             From::Globs { from, except } => {
+                let file = imports.settings.shown_path(file);
                 for _ in from.iter().filter(|from| from.matches(file)) {
                     match except {
                         None => mistakes.push(Some(WRONG_GLOB)),

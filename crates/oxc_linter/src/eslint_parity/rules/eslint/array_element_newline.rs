@@ -75,9 +75,6 @@ impl From<&OptionValue> for Breaks {
             OptionValue::Keyword(Keyword::Always) => Self { min_items: 0, ..off },
             OptionValue::Keyword(Keyword::Never) => off,
             OptionValue::Keyword(Keyword::Consistent) => Self { consistent: true, ..off },
-            OptionValue::Object(object) if object.min_items == Some(0) => {
-                Self { min_items: 0, ..off }
-            }
             OptionValue::Object(object) => Self {
                 multiline: object.multiline.unwrap_or(false),
                 min_items: object.min_items.unwrap_or(u64::MAX),
@@ -229,7 +226,7 @@ fn check(breaks: Breaks, elements: &[Option<Span>], ctx: &LintContext) {
     let line_breaks = pairs.iter().filter(|(last, first)| is_broken(last, first)).count();
     let needs_breaks = elements.len() as u64 >= breaks.min_items
         || has_multiline_element
-        || (breaks.consistent && line_breaks > 0 && line_breaks < elements.len());
+        || (breaks.consistent && line_breaks > 0);
 
     for (last, first) in pairs {
         if needs_breaks && !is_broken(last, first) {

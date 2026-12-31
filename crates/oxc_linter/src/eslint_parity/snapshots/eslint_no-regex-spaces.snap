@@ -24,9 +24,12 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:11-1:33 Spaces are hard to count. Use {2}.
 1:11-1:21 Spaces are hard to count. Use {2}.
 1:11-1:23 Spaces are hard to count. Use {2}.
+1:1-1:13 Spaces are hard to count. Use {2}.
+1:1-1:6 Spaces are hard to count. Use {2}.
 1:11-1:26 Spaces are hard to count. Use {2}.
 1:11-1:30 Spaces are hard to count. Use {2}.
 1:43-1:63 Spaces are hard to count. Use {4}.
+1:1-1:13 Spaces are hard to count. Use {2}.
 1:11-1:20 Spaces are hard to count. Use {2}.
 1:11-1:21 Spaces are hard to count. Use {2}.
 1:11-1:19 Spaces are hard to count. Use {2}.

@@ -97,13 +97,10 @@ fn named_specifiers(
     }
     let start = specifiers.first()?.span().start;
     let mut end = specifiers.last()?.span().end;
-    // Takes the `}` of the named specifiers along
-    if let Some(brace) = ctx.source_text()[end as usize - 1..import.span.end as usize].find('}') {
-        end += u32::try_from(brace).ok()?;
-    }
-    // A `}` behind the path would make the two fixes overlap, where the original crashes
-    if end > import.source.span.start {
-        return None;
+    // Takes the `}` of the named specifiers along. The original also looks for one behind the path,
+    // and then throws because its two fixes overlap
+    if let Some(brace) = ctx.source_range(Span::new(end, import.source.span.start)).find('}') {
+        end += u32::try_from(brace).ok()? + 1;
     }
     let range = Span::new(start, end);
     let text = ctx.source_range(range);
