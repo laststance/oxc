@@ -94,7 +94,7 @@ The tree and names:
 - Oxc keeps entities such as `&amp;` in JSX strings and text. ESLint's two parsers decode them, each in its own way. Read such text with `jsx_attribute_text` and `jsx_child_text` of `utils/js_text.rs`, and other strings with `js_text`.
 - A pattern from an option is a JavaScript regular expression. Use `utils/ecma_regex.rs`, never the `regex` crate, which has no lookaround and other meanings for `\w`.
 - `context.cwd` and `process.cwd()` are `ctx.cwd()`, never `std::env::current_dir()`. An editor starts one process for several projects.
-- With `eslintParity`, rules also run on TypeScript that only `tsc` refuses, such as `class A { foo() {} foo() {} }`. `accepted_errors.rs` lists those errors.
+- With `eslintParity`, rules also run on TypeScript that only `tsc` refuses, such as `class A { foo() {} foo() {} }`. `accepted_errors.rs` lists those errors, and `node tasks/eslint_parity/early-errors.mjs` compares the list with the original.
 
 Speed counts. The goal is 100 times ESLint. Match on the node type first and leave early. Never build something for the whole file per node. These views are built once per file for all rules: `ctx.source_code()`, `ctx.scope_manager()`, `ctx.estree_json()` (ESTree, for `utils/esquery.rs`), and `ctx.react()` (components of `eslint-plugin-react`).
 
