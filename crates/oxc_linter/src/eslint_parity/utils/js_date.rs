@@ -31,11 +31,13 @@ fn days_to_month(year: f64, month: f64) -> f64 {
     #[expect(clippy::cast_possible_truncation, reason = "whole numbers in the limits above")]
     let (year, month) = (year as i32, month as i32);
     let (year, month) = (year + month.div_euclid(12), month.rem_euclid(12));
+    #[expect(clippy::cast_sign_loss, reason = "`rem_euclid` is not negative")]
+    let days_before = DAYS[month as usize];
     let is_leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
     // V8 moves the years to positive ones. The ones that stay negative are off by a day there too
     let years = year + 399_999;
     let days = 365 * years + years / 4 - years / 100 + years / 400 - 146_816_162;
-    f64::from(days + DAYS[month as usize] + i32::from(is_leap && month > 1))
+    f64::from(days + days_before + i32::from(is_leap && month > 1))
 }
 
 /// `new Date(year, month, …)`.
