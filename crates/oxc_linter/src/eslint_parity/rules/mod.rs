@@ -631,7 +631,9 @@ pub(crate) mod nextjs {
 }
 pub(crate) mod react {
     pub mod boolean_prop_naming;
+    pub mod button_has_type;
     pub mod capitalized_calls;
+    pub mod checked_requires_onchange_or_readonly;
     pub mod component_hook_factories;
     pub mod config;
     pub mod default_props_match_prop_types;
@@ -641,12 +643,18 @@ pub(crate) mod react {
     pub mod exhaustive_deps;
     pub mod exhaustive_effect_dependencies;
     pub mod fbt;
+    pub mod forbid_component_props;
+    pub mod forbid_dom_props;
+    pub mod forbid_elements;
     pub mod forbid_foreign_prop_types;
     pub mod forbid_prop_types;
+    pub mod forward_ref_uses_ref;
     pub mod function_component_definition;
     pub mod gating;
     pub mod globals;
+    pub mod hook_use_state;
     pub mod hooks;
+    pub mod iframe_missing_sandbox;
     pub mod immutability;
     pub mod incompatible_library;
     pub mod invariant;
@@ -691,12 +699,17 @@ pub(crate) mod react {
     pub mod memo_dependencies;
     pub mod memoized_effect_dependencies;
     pub mod no_access_state_in_setstate;
+    pub mod no_adjacent_inline_elements;
+    pub mod no_array_index_key;
     pub mod no_arrow_function_lifecycle;
+    pub mod no_children_prop;
+    pub mod no_danger;
     pub mod no_deprecated;
     pub mod no_deriving_state_in_effects;
     pub mod no_did_mount_set_state;
     pub mod no_did_update_set_state;
     pub mod no_direct_mutation_state;
+    pub mod no_find_dom_node;
     pub mod no_multi_comp;
     pub mod no_redundant_should_component_update;
     pub mod no_set_state;

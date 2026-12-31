@@ -9,7 +9,7 @@ use crate::{
     eslint_parity::utils::{
         ecma_regex::EcmaRegex,
         estree_tree::EstreeId,
-        react::{END, Kind, Node, React, RuleComponents, Time},
+        react::{END, Kind, Node, React, RuleComponents, Time, fill_placeholders},
         react_prop_types::is_prop_wrapper_function,
     },
     rule::{DefaultRuleConfig, Rule},
@@ -326,30 +326,6 @@ fn props_type<'c, 'a>(component: Node<'c, 'a>) -> Option<Node<'c, 'a>> {
         .nodes("params")
         .filter(|_| arguments.is(Kind::TSTypeParameterInstantiation))
         .find(|argument| argument.is(Kind::TSTypeReference))
-}
-
-/// Fills `{{ name }}` in a message like ESLint. Unknown names stay as they are.
-fn fill_placeholders<'t>(message: &str, value_of: impl Fn(&str) -> Option<&'t str>) -> String {
-    let mut filled = String::new();
-    let mut rest = message;
-    while let Some(start) = rest.find("{{") {
-        // A name has no braces, so the last two in front of it open the placeholder
-        let braces = rest[start..].chars().take_while(|char| *char == '{').count();
-        let name_start = start + braces;
-        filled.push_str(&rest[..name_start - 2]);
-        let name = &rest[name_start..];
-        let length = name.find(['{', '}']).unwrap_or(name.len());
-        let value =
-            name[length..].starts_with("}}").then(|| value_of(name[..length].trim())).flatten();
-        if let Some(value) = value {
-            filled.push_str(value);
-            rest = &name[length + 2..];
-        } else {
-            filled.push_str("{{");
-            rest = name;
-        }
-    }
-    filled + rest
 }
 
 #[test]
