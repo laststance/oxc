@@ -213,16 +213,7 @@ fn apply(code: &str, places: &Places, change: &Change, others: &[Seed]) -> Optio
         // Parentheses, type assertions
         3 => {
             let span = *pick(&places.expressions, place)?;
-            let text = span.source_text(code);
-            // TypeScript 6 and 7 give `let x = ([])` another type, see KNOWN-DIFFERENCES.md
-            let is_empty_array = text.starts_with('[')
-                && Parser::new(&Allocator::default(), text, SourceType::ts())
-                    .parse_expression()
-                    .is_ok_and(|it| matches!(it, Expression::ArrayExpression(it) if it.elements.is_empty()));
-            if is_empty_array && others[0].runner.typed.is_some() {
-                return None;
-            }
-            replace(code, span, &format!("({text})"))
+            replace(code, span, &format!("({})", span.source_text(code)))
         }
         4 => {
             let span = *pick(&places.expressions, place)?;

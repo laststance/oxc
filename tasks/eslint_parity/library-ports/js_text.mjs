@@ -47,7 +47,9 @@ export function generate(random) {
   const text = () => some(6, () => pick(PIECES)).join("");
   // A string cannot hold a line break as it is
   const string = () => `"${some(5, () => (chance(30) ? pick(ESCAPES) : pick(PIECES).replace(/[\r\n\u2028]/g, ""))).join("")}"`;
-  const attribute = () => `${pick(["a", "b", "c"])}${pick([`="${text()}"`, `='${text()}'`, `={${string()}}`, ""])}`;
+  // Behind a space or a comment, TypeScript reads a string with escapes
+  const gap = () => pick([" ", "\n", "/* c */", " // c\n", " /* = */ "]);
+  const attribute = () => `${pick(["a", "b", "c"])}${pick([`="${text()}"`, `='${text()}'`, `={${string()}}`, `=${string()}`, `=${gap()}${string()}`, ""])}`;
   const element = (depth) => {
     const attributes = some(2, attribute).map((found) => ` ${found}`).join("");
     const children = some(3, () => pick([text, text, () => `{${string()}}`, () => (depth > 0 ? element(depth - 1) : text())])()).join("");

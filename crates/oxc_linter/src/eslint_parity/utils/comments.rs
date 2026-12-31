@@ -4,7 +4,10 @@ use rustc_hash::FxHashSet;
 use oxc_ast::Comment;
 
 use super::{ecma_regex::EcmaRegex, js_text::js_trim};
-use crate::{context::LintContext, eslint_parity::source_code::is_whitespace};
+use crate::{
+    context::LintContext,
+    eslint_parity::source_code::{is_line_break, is_whitespace},
+};
 
 /// ESLint's `COMMENTS_IGNORE_PATTERN`.
 static IGNORE_PATTERN: Lazy<EcmaRegex> = Lazy::new(|| {
@@ -24,6 +27,21 @@ pub fn is_tool_comment(value: &str) -> bool {
     // Few comments start with one of these letters, and the pattern takes longer
     let first = value.trim_start_matches(is_whitespace).bytes().next();
     matches!(first, Some(b'e' | b'g' | b'i' | b'j')) && IGNORE_PATTERN.is_match(value)
+}
+
+/// Text behind the spaces and comments at its start.
+pub fn skip_trivia(text: &str) -> &str {
+    let mut text = text.trim_start_matches(is_whitespace);
+    loop {
+        let rest = if let Some(comment) = text.strip_prefix("/*") {
+            comment.split_once("*/").map_or("", |(_, rest)| rest)
+        } else if let Some(comment) = text.strip_prefix("//") {
+            comment.find(is_line_break).map_or("", |end| &comment[end..])
+        } else {
+            return text;
+        };
+        text = rest.trim_start_matches(is_whitespace);
+    }
 }
 
 /// Zero-based lines that hold a comment and no code.

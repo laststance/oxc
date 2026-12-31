@@ -63,3 +63,5 @@
 {"input":{"version":11,"pattern":"{{{1..2}..}}a","paths":["a"]},"want":"negate false\nbraces [\"{{1..}}a\",\"{{2..}}a\"]\nglobs [\"{{1..}}a\",\"{{2..}}a\"]\nmatch 0\n"}
 {"input":{"version":3,"pattern":"*[\nz-a]","paths":["x[\nz-a]"]},"want":"negate false\nglobs [\"*[\\nz-a]\"]\nmatch 1\nregex 1\n"}
 {"input":{"version":11,"pattern":"{a}{1..2}..}","paths":["a"]},"want":"negate false\nbraces [\"{a}1..}\",\"{a}2..}\"]\nglobs [\"{a}1..}\",\"{a}2..}\"]\nmatch 0\n"}
+{"input":{"version":3,"pattern":"{10..1..01}","paths":["{10..1..01}","1","/1"]},"want":"negate false\nglobs [\"10\",\"09\",\"08\",\"07\",\"06\",\"05\",\"04\",\"03\",\"02\",\"01\"]\nmatch 000\nregex 000\n"}
+{"input":{"version":11,"pattern":"{10..1..01}","paths":["01","1"]},"want":"negate false\nbraces [\"10\",\"9\",\"8\",\"7\",\"6\",\"5\",\"4\",\"3\",\"2\",\"1\"]\nglobs [\"10\",\"9\",\"8\",\"7\",\"6\",\"5\",\"4\",\"3\",\"2\",\"1\"]\nmatch 01\n"}

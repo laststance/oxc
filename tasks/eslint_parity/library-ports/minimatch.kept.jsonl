@@ -46,3 +46,5 @@
 {"version": 11, "pattern": "{{{1..2}..}}a", "paths": ["a"]}
 {"version": 3, "pattern": "*[\nz-a]", "paths": ["x[\nz-a]"]}
 {"version": 11, "pattern": "{a}{1..2}..}", "paths": ["a"]}
+{"version":3,"pattern":"{10..1..01}","paths":["{10..1..01}","1","/1"]}
+{"version":11,"pattern":"{10..1..01}","paths":["01","1"]}

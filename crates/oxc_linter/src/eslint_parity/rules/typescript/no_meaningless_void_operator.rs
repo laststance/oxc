@@ -117,8 +117,8 @@ impl Rule for NoMeaninglessVoidOperator {
             union_constituents(&ty).iter().all(|part| is_type_flag_set(*part, flags))
         };
         let is_nothing = is_all(TypeFlags::Void | TypeFlags::Undefined);
-        let never_returns = self.0.check_never
-            && is_all(TypeFlags::Void | TypeFlags::Undefined | TypeFlags::Never);
+        let never_returns =
+            self.0.check_never && is_all(TypeFlags::Void | TypeFlags::Undefined | TypeFlags::Never);
         if !is_nothing && !never_returns {
             return;
         }

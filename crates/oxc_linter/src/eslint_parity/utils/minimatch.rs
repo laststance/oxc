@@ -1147,13 +1147,14 @@ fn push_split(parts: &mut Vec<String>, text: &str) {
 
 /// Reads `1..5`, `a..e` and `1..9..2`.
 ///
-/// @param `allows_plus` - Whether a number can start with `+`, as in version 11.
-fn sequence(body: &str, allows_plus: bool) -> Option<Vec<String>> {
+/// @param `is_version_11` - Whether a number can start with `+`. In version 3, a zero in front of the step
+/// pads the numbers too, as in `{8..10..01}`.
+fn sequence(body: &str, is_version_11: bool) -> Option<Vec<String>> {
     let parts: Vec<&str> = body.split("..").collect();
     let ([start, end] | [start, end, _]) = parts.as_slice() else { return None };
     let is_number = |text: &str| {
         let digits =
-            text.strip_prefix('-').or_else(|| text.strip_prefix('+').filter(|_| allows_plus));
+            text.strip_prefix('-').or_else(|| text.strip_prefix('+').filter(|_| is_version_11));
         let digits = digits.unwrap_or(text);
         !digits.is_empty() && digits.bytes().all(|byte| byte.is_ascii_digit())
     };
@@ -1174,7 +1175,8 @@ fn sequence(body: &str, allows_plus: bool) -> Option<Vec<String>> {
         digits.len() > 1 && digits.starts_with('0')
     };
     let width = start.len().max(end.len());
-    let pads = is_numeric && (is_padded(start) || is_padded(end));
+    let padding_parts = if is_version_11 { &parts[..2] } else { &parts[..] };
+    let pads = is_numeric && padding_parts.iter().any(|part| is_padded(part));
     let write = |number: i64| {
         if !is_numeric {
             // A backslash between `A` and `z` disappears

@@ -13,7 +13,10 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         SourceCode,
-        utils::{eslint_tokens::is_keyword, scope_manager::ecma_version},
+        utils::{
+            eslint_tokens::{is_keyword, is_keyword_as_name},
+            scope_manager::ecma_version,
+        },
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -167,10 +170,22 @@ impl NewlineAfterVar {
     }
 }
 
-/// Whether the token is the keyword `var`, `let` or `const`.
+/// Whether the token at the start of a statement is the keyword `var`, `let` or `const`.
 fn is_declaration_keyword(token: &Token, checker: &Checker) -> bool {
-    matches!(token.kind(), Kind::Var | Kind::Let | Kind::Const)
-        && is_keyword(token.kind(), checker.ctx.source_type().is_typescript(), checker.ecma_version)
+    match token.kind() {
+        Kind::Var | Kind::Const => true,
+        Kind::Let => {
+            // A script can use `let` as a name, as in `let = 1`
+            let is_name = !checker
+                .source_code
+                .token_after(token.end())
+                .is_some_and(|next| next.kind().is_after_let());
+            let is_type_keyword = if is_name { is_keyword_as_name } else { is_keyword };
+            let is_typescript = checker.ctx.source_type().is_typescript();
+            is_type_keyword(Kind::Let, is_typescript, checker.ecma_version)
+        }
+        _ => false,
+    }
 }
 
 /// Last line of the comments that follow each other without a gap from `start` on.

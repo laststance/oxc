@@ -16,7 +16,12 @@ use oxc_syntax::number::ToJsString;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::{ecma_regex::EcmaRegex, estree_nodes::is_module, js_text::decode_jsx},
+    eslint_parity::utils::{
+        ecma_regex::EcmaRegex,
+        estree_nodes::is_module,
+        estree_tree::end_of_question_mark,
+        js_text::{decode_jsx, decode_jsx_attribute},
+    },
 };
 
 /// Field names that hold child nodes, in the order that ESLint visits them.
@@ -364,10 +369,17 @@ impl<'j> EsTree<'j> {
                     self.set_field(index, "attributes", Value::Array(vec![]));
                 }
             }
-            // The span of `@A() b = c` starts at `b`
             "AssignmentPattern" => {
-                if let Some(Value::Node(left)) = self.field(index, "left") {
-                    self.nodes[index].span.start = self.nodes[*left].span.start;
+                if let Some(&Value::Node(left)) = self.field(index, "left") {
+                    // The span of `@A() b = c` starts at `b`, and the one of `[(a) = b] = c` at the `(`
+                    if matches!(self.field(index, "decorators"), Some(Value::Array(list)) if !list.is_empty())
+                    {
+                        self.nodes[index].span.start = self.nodes[left].span.start;
+                    }
+                    if matches!(self.field(left, "optional"), Some(Value::Boolean(true))) {
+                        let end = self.nodes[left].span.end;
+                        self.nodes[left].span.end = end_of_question_mark(self.source_text, end);
+                    }
                 }
             }
             "TSImportType" => {
@@ -401,7 +413,13 @@ impl<'j> EsTree<'j> {
     /// Oxc keeps entities such as `&nbsp;` in the text and the attributes of JSX.
     fn decode_jsx_text(&mut self, index: NodeIndex, is_child: bool) {
         let Some(Value::String(text)) = self.field(index, "value") else { return };
-        if let Cow::Owned(text) = decode_jsx(text, is_child, self.is_typescript) {
+        let span = self.nodes[index].span;
+        let decoded = if is_child {
+            decode_jsx(text, true, self.is_typescript)
+        } else {
+            decode_jsx_attribute(text, span, self.source_text, self.is_typescript)
+        };
+        if let Cow::Owned(text) = decoded {
             self.set_field(index, "value", Value::String(Cow::Owned(text)));
         }
     }

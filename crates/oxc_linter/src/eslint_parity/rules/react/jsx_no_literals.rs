@@ -9,7 +9,6 @@ use oxc_ast::{
     ast::{
         BindingPattern, Expression, ImportDeclarationSpecifier, JSXAttributeValue, JSXElementName,
         JSXMemberExpression, JSXMemberExpressionObject, MemberExpression, ModuleExportName,
-        PropertyKey,
     },
 };
 use oxc_diagnostics::OxcDiagnostic;
@@ -22,6 +21,7 @@ use crate::{
     eslint_parity::{
         source_code::is_whitespace,
         utils::{
+            import::key_identifier,
             js_text::{jsx_attribute_text, jsx_child_text, literal_value},
             react_jsx::is_blank,
         },
@@ -353,11 +353,7 @@ impl Rule for JsxNoLiterals {
                             continue;
                         }
                         for property in &pattern.properties {
-                            let key = match &property.key {
-                                PropertyKey::StaticIdentifier(key) => key.name.as_str(),
-                                PropertyKey::Identifier(key) => key.name.as_str(),
-                                _ => continue,
-                            };
+                            let Some((key, _)) = key_identifier(&property.key) else { continue };
                             if let BindingPattern::BindingIdentifier(value) = &property.value {
                                 file.renamed.insert(value.name.as_str(), key);
                             }
