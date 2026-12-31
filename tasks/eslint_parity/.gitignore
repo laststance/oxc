@@ -2,3 +2,6 @@ originals
 node_modules/
 node_modules
 out/
+# Files that recorded cases import
+!own-case-files/**/node_modules/
+!own-case-files/**/out/

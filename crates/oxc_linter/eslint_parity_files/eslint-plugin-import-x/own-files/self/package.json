@@ -1,0 +1,29 @@
+{
+  "name": "own-self",
+  "exports": {
+    ".": "./index.js",
+    "./a/*.js": "./a/*.js",
+    "./a/b*": "./a/b*.js",
+    "./a/bc*": "./a/bc*.js",
+    "./a/b*c": "./a/b*c.js",
+    "./ab*ba": "./a/*.js",
+    "./*.css": "./*.css",
+    "./two*of*": "./a/*.js",
+    "./out/*": "../*.js",
+    "./nothing/*": null,
+    "./list/*": [
+      "./a/*.js"
+    ],
+    "./when/*": {
+      "import": "./a/*.js"
+    },
+    "./folder/*": "./a/*/"
+  },
+  "imports": {
+    "#a/*": "./a/*.js",
+    "#b/*.js": "./b/*.js",
+    "#c": "./c.js",
+    "#long*long": "./a/*.js",
+    "#out/*": "../out/*.js"
+  }
+}

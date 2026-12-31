@@ -5,11 +5,14 @@
 //! `{"input", "want"}` per line. A port describes an input here in the same words as the script
 //! describes the answer of the library. This folder is no part of the mutation test.
 
+mod broken_module;
 mod code_path;
 mod collation;
 mod ecma_regex;
 mod esquery;
+mod import_default_name;
 mod import_doc;
+mod is_glob;
 mod js_text;
 mod minimatch;
 mod natural_compare;
@@ -50,10 +53,13 @@ struct PortCase {
 /// Panics for an unknown port or a broken input, and when the port itself panics.
 pub fn describe(port: &str, input: &Value) -> String {
     match port {
+        "broken_module" => broken_module::describe(input),
         "code_path" => code_path::describe(input),
         "ecma_regex" => ecma_regex::describe(input),
         "esquery" => esquery::describe(input),
+        "import_default_name" => import_default_name::describe(input),
         "import_doc" => import_doc::describe(input),
+        "is_glob" => is_glob::describe(input),
         "js_text" => js_text::describe(input),
         "minimatch" => minimatch::describe(input),
         "natural_compare" => natural_compare::describe(input),

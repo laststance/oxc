@@ -6,6 +6,8 @@
 
 use cow_utils::CowUtils;
 
+use oxc_syntax::identifier::{is_identifier_part, is_identifier_start};
+
 use super::import::{Original, is_space, trim};
 
 /// A tag such as `@deprecated use b`.
@@ -147,7 +149,9 @@ impl Doctrine {
             }
             "typedef" => {
                 let has_type = self.skip_type(end);
-                self.name_path(end);
+                if has_type {
+                    self.name_path(end);
+                }
                 has_type
             }
             "this" => {
@@ -218,10 +222,10 @@ impl Doctrine {
 
     /// Skips braces and gives what is in them, without line breaks.
     fn type_text(&mut self, end: usize) -> Option<Vec<char>> {
-        while self.index < end && self.char().is_some_and(is_blank) {
+        while self.char().is_some_and(is_blank) {
             self.index += 1;
         }
-        if self.index >= end || self.char() != Some('{') {
+        if self.char() != Some('{') {
             return None;
         }
         let mut text = vec![];
@@ -266,35 +270,38 @@ impl Doctrine {
 
     /// Reads a name such as `module:a/b.c`.
     fn name_path(&mut self, end: usize) -> Option<String> {
-        while self.index < end && self.char().is_some_and(is_space) {
+        while self.char().is_some_and(is_space) {
             self.index += 1;
         }
-        if self.index >= end || self.char() == Some('[') {
+        if self.index == end || self.char() == Some('[') {
             return None;
         }
         let start = self.index;
-        self.identifier(end);
-        let has_prefix =
-            matches!(self.text(start, self.index).as_str(), "module" | "external" | "event");
-        if has_prefix && self.char() == Some(':') {
+        self.identifier();
+        let word: String = self.source[start..self.index].iter().collect();
+        if self.char() == Some(':') && matches!(word.as_str(), "module" | "external" | "event") {
             self.index += 1;
-            self.identifier(end);
+            self.identifier();
         }
-        if self.source[self.index.min(self.source.len())..].starts_with(&['[', ']']) {
+        if self.source[self.index..].starts_with(&['[', ']']) {
             self.index += 2;
         }
         while matches!(self.char(), Some('.' | '/' | '#' | '-' | '~')) {
             self.index += 1;
-            self.identifier(end);
+            self.identifier();
         }
+        // Without an identifier, `doctrine` takes the text `null` for the name
         Some(self.text(start, self.index))
     }
 
-    fn identifier(&mut self, end: usize) {
-        while self.index < end
-            && self.char().is_some_and(|char| char.is_alphanumeric() || matches!(char, '$' | '_'))
-        {
-            self.index += 1;
+    /// Skips an identifier, if there is one. A tag ends at an `@`, which it cannot hold.
+    fn identifier(&mut self) {
+        // `doctrine` looks at the next character without asking whether the comment has one
+        self.has_thrown |= self.index == self.source.len();
+        if self.char().is_some_and(|char| char.is_ascii_digit() || starts_identifier(char)) {
+            while self.char().is_some_and(|char| is_identifier_part(char) && is_one_unit(char)) {
+                self.index += 1;
+            }
         }
     }
 }
@@ -649,7 +656,12 @@ impl<'t> TypeParser<'t> {
 }
 
 fn starts_identifier(char: char) -> bool {
-    char.is_alphabetic() || matches!(char, '$' | '_' | '\\')
+    is_identifier_start(char) && is_one_unit(char)
+}
+
+/// Whether a character is one unit of UTF-16. `doctrine` looks at single units.
+fn is_one_unit(char: char) -> bool {
+    char.len_utf16() == 1
 }
 
 const KINDS: [&str; 11] = [
@@ -819,20 +831,52 @@ fn read_name(source: &str) -> Option<(String, usize)> {
         .or_else(|| scan_name(source, false))
         .or_else(|| quoted_name(source))?;
     let token = &source[..end];
-    let is_optional = token.starts_with('[') && token.ends_with(']');
-    let name = if is_optional { &token[1..token.len() - 1] } else { token };
-    let Some((before, after)) = name.split_once('=').filter(|(_, after)| !after.starts_with('>'))
-    else {
-        return (!is_optional || !trim(name).is_empty()).then(|| (trim(name).to_string(), end));
+    if let Some(name) = token.strip_prefix('[').and_then(|token| token.strip_suffix(']')) {
+        let (name, default) = name
+            .split_once('=')
+            .map_or((name, None), |(name, default)| (name, Some(trim(default))));
+        let is_wrong = trim(name).is_empty()
+            || default.is_some_and(|default| default.is_empty() || has_bare_equal(default));
+        return (!is_wrong).then(|| (trim(name).to_string(), end));
+    }
+    // `=>` belongs to the name
+    let mut signs = token.match_indices('=').map(|(at, _)| at);
+    let Some(sign) = signs.find(|at| !token[at + 1..].starts_with('>')) else {
+        return Some((token.to_string(), end));
     };
-    let (before, after) = (trim(before), trim(after));
+    let (before, after) = (&token[..sign], &token[sign + 1..]);
     if before.is_empty() || after.is_empty() {
         return None;
     }
-    let is_identifier =
-        before.chars().all(|char| char.is_alphanumeric() || matches!(char, '$' | '_' | '.'));
-    let name = if is_optional || is_identifier { before } else { token };
-    Some((name.to_string(), end))
+    if !starts_with_identifier(token) {
+        return Some((token.to_string(), end));
+    }
+    (!has_bare_equal(after)).then(|| (before.to_string(), end))
+}
+
+/// Whether an identifier, which can hold dots, stands right in front of the first `=`.
+fn starts_with_identifier(name: &str) -> bool {
+    let word = name.split('=').next().unwrap_or_default();
+    word.starts_with(|char| char == '.' || is_identifier_start(char))
+        && word.chars().all(|char| char == '.' || is_identifier_part(char))
+}
+
+/// Whether a text has an `=` outside of quotes that is no part of `=>` or a comparison.
+fn has_bare_equal(text: &str) -> bool {
+    let mut plain = String::new();
+    let mut rest = text;
+    while let Some(at) = rest.find(['"', '\'', '`']) {
+        plain.push_str(&rest[..at]);
+        let quoted = &rest[at..];
+        // A quote that nothing closes is a character like any other
+        let end = quoted[1..].find(&quoted[..1]).map_or(0, |end| end + 1);
+        plain.push_str(if end == 0 { &quoted[..1] } else { "" });
+        rest = &quoted[end + 1..];
+    }
+    plain.push_str(rest);
+    plain.match_indices('=').any(|(at, _)| {
+        !plain[..at].ends_with(['=', '!', '<', '>']) && !plain[at + 1..].starts_with(['=', '>'])
+    })
 }
 
 #[test]
