@@ -3,7 +3,7 @@ use serde::Deserialize;
 
 use oxc_ast::{
     AstKind,
-    ast::{FunctionType, MethodDefinitionKind, ObjectMethodKind, TSAccessibility},
+    ast::{MethodDefinitionKind, ObjectMethodKind, TSAccessibility},
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
@@ -153,12 +153,7 @@ impl Rule for NoEmptyFunction {
                 let Some(body) = arrow.body.as_function_body() else { return };
                 body
             }
-            AstKind::Function(function)
-                if matches!(
-                    function.r#type,
-                    FunctionType::FunctionDeclaration | FunctionType::FunctionExpression
-                ) =>
-            {
+            AstKind::Function(function) => {
                 let Some(body) = &function.body else { return };
                 body
             }

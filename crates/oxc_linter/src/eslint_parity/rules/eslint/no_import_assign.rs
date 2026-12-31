@@ -10,7 +10,7 @@ use crate::{
     eslint_parity::utils::{
         eslint_a::{skip_chain_to_member, static_member_name},
         estree_nodes::{is_argument, member_expression, parent},
-        scope_manager::{ScopeIndex, ScopeKind, ScopeManager},
+        scope_manager::{ScopeKind, ScopeManager},
     },
     rule::Rule,
 };
@@ -88,7 +88,6 @@ fn is_iteration_variable(member: &AstNode, ctx: &LintContext) -> bool {
 /// Whether the name is the first argument of a function such as `Object.assign`.
 fn is_argument_of_mutation_function<'a>(
     id: NodeId,
-    scope: ScopeIndex,
     scopes: &ScopeManager<'a>,
     ctx: &LintContext<'a>,
 ) -> bool {
@@ -115,11 +114,7 @@ fn is_argument_of_mutation_function<'a>(
     if !is_mutation {
         return false;
     }
-    // The name of the object is looked up from the scope of the `import`, which can hold its own
-    let inner = scopes.scope_of(object.node_id(), ctx);
-    let is_inside = std::iter::successors(Some(inner), |inner| scopes.scopes[*inner].upper)
-        .any(|outer| outer == scope);
-    scopes.variable_by_name(if is_inside { inner } else { scope }, &object.name).is_some_and(
+    scopes.variable_by_name(scopes.scope_of(object.node_id(), ctx), &object.name).is_some_and(
         |variable| scopes.scopes[scopes.variables[variable].scope].kind == ScopeKind::Global,
     )
 }
@@ -146,7 +141,6 @@ impl Rule for NoImportAssign {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
         let AstKind::ImportDeclaration(_) = node.kind() else { return };
         let scopes = ctx.scope_manager();
-        let scope = scopes.scope_of(node.id(), ctx);
         for &variable in scopes.declared_variables(node.id()) {
             let variable = &scopes.variables[variable];
             let checks_members = variable.defs.iter().any(|definition| {
@@ -164,7 +158,7 @@ impl Rule for NoImportAssign {
                 let name = variable.name;
                 let message = if reference.is_write {
                     format!("'{name}' is read-only.")
-                } else if checks_members && is_member_write(id, scope, scopes, ctx) {
+                } else if checks_members && is_member_write(id, scopes, ctx) {
                     format!("The members of '{name}' are read-only.")
                 } else {
                     continue;
@@ -176,12 +170,7 @@ impl Rule for NoImportAssign {
 }
 
 /// Whether the code around the name changes a member of it.
-fn is_member_write<'a>(
-    id: NodeId,
-    scope: ScopeIndex,
-    scopes: &ScopeManager<'a>,
-    ctx: &LintContext<'a>,
-) -> bool {
+fn is_member_write<'a>(id: NodeId, scopes: &ScopeManager<'a>, ctx: &LintContext<'a>) -> bool {
     let around = parent(id, ctx);
     let is_object = member_expression(around, ctx)
         .is_some_and(|member| member.object == ctx.nodes().get_node(id).span());
@@ -189,7 +178,7 @@ fn is_member_write<'a>(
         && (is_assignment_left(around, ctx)
             || is_operand_of_mutation(around, ctx)
             || is_iteration_variable(around, ctx)))
-        || is_argument_of_mutation_function(id, scope, scopes, ctx)
+        || is_argument_of_mutation_function(id, scopes, ctx)
 }
 
 #[test]

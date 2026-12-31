@@ -755,7 +755,7 @@ impl<'a, 'c> Checker<'a, 'c> {
                     && !self.is_new_with_parens(callee)
                     && (!is_new || self.is_new_with_parens(node)))
                 // `new (a().b)()` creates an `a().b`
-                || (is_new && is_member(callee.kind()) && contains_call(callee.kind()))
+                || (is_new && contains_call(callee.kind()))
                 // `(a?.b)()` throws if `a` is missing
                 || (!is_optional && matches!(callee.kind(), AstKind::ChainExpression(_)));
             if self.has_double_excess_parens(callee) || !is_needed {
@@ -947,7 +947,7 @@ impl<'a, 'c> Checker<'a, 'c> {
 
     fn is_in_new_callee(&self, node: &AstNode<'a>) -> bool {
         let mut node = node;
-        while is_member(node.kind()) {
+        loop {
             let Some(parent) = self.parent(node) else { return false };
             if let AstKind::NewExpression(new) = parent.kind()
                 && new.callee.without_parentheses().node_id() == node.id()
@@ -961,7 +961,6 @@ impl<'a, 'c> Checker<'a, 'c> {
             }
             node = parent;
         }
-        false
     }
 
     // Reports
@@ -1070,19 +1069,16 @@ impl<'a, 'c> Checker<'a, 'c> {
             (TokenType::Punctuator, right) if text(left) == "/" => {
                 !matches!(right, TokenType::Block | TokenType::Line | TokenType::RegularExpression)
             }
-            (TokenType::Punctuator | TokenType::StringOrTemplate | TokenType::Block, _)
+            (TokenType::Punctuator | TokenType::Block, _)
             | (
                 _,
                 TokenType::Punctuator
-                | TokenType::StringOrTemplate
                 | TokenType::Block
                 | TokenType::Line
                 | TokenType::PrivateIdentifier,
             ) => true,
-            // `a.5` stays a name and a number, `1.5` does not stay two numbers
-            (left, TokenType::Numeric) => {
-                left != TokenType::Numeric && text(right).starts_with('.')
-            }
+            // `a.5` stays a name and a number
+            (_, TokenType::Numeric) => text(right).starts_with('.'),
             _ => false,
         }
     }
@@ -1096,16 +1092,11 @@ impl<'a, 'c> Checker<'a, 'c> {
             };
         };
         match token.kind() {
-            Kind::Str
-            | Kind::NoSubstitutionTemplate
-            | Kind::TemplateHead
-            | Kind::TemplateMiddle
-            | Kind::TemplateTail => TokenType::StringOrTemplate,
             Kind::RegExp => TokenType::RegularExpression,
             Kind::PrivateIdentifier => TokenType::PrivateIdentifier,
-            Kind::JSXText => TokenType::Word,
             kind if kind.is_number() => TokenType::Numeric,
             kind if kind.is_identifier_name() => TokenType::Word,
+            // Strings and templates need no space either
             _ => TokenType::Punctuator,
         }
     }
@@ -1177,7 +1168,6 @@ impl<'a, 'c> Checker<'a, 'c> {
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum TokenType {
     Punctuator,
-    StringOrTemplate,
     Numeric,
     RegularExpression,
     PrivateIdentifier,
@@ -1274,10 +1264,6 @@ fn contains_assignment(expression: &Expression) -> bool {
         Expression::PrivateInExpression(binary) => is_assignment(&binary.right),
         _ => false,
     }
-}
-
-fn is_member(kind: AstKind) -> bool {
-    member_object(kind).is_some()
 }
 
 fn member_object(kind: AstKind<'_>) -> Option<&Expression<'_>> {
