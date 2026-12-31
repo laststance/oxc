@@ -29,6 +29,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:22-1:22 Missing semicolon.
 1:36-2:1 Missing semicolon.
 1:6-1:6 Missing semicolon.
+1:1-1:21 Inline configuration for rule "semi" is invalid:
+	Expected severity of "off", 0, "warn", 1, "error", or 2. You passed "3".
+
 1:6-2:1 Missing semicolon.
 3:26-3:26 Missing semicolon.
 1:9-1:9 Missing semicolon.
@@ -138,6 +141,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:26-4:1 Missing semicolon.
 1:37-2:1 Missing semicolon.
 1:55-1:56 Extra semicolon.
+1:56-1:57 Extra semicolon.
 3:26-3:27 Extra semicolon.
 1:18-1:19 Extra semicolon.
 3:17-3:18 Extra semicolon.

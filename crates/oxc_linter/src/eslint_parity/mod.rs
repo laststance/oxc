@@ -20,6 +20,7 @@ mod accepted_errors;
 pub mod case;
 mod disable_comments;
 mod file_cache;
+mod inline_config;
 #[cfg(any(test, feature = "eslint_parity_cases"))]
 pub mod port_cases;
 pub mod rules;
@@ -38,6 +39,7 @@ pub const LINT_THREAD_STACK_SIZE: usize = 64 << 20;
 pub use accepted_errors::{is_accepted_by_espree, is_accepted_by_typescript_eslint};
 pub use disable_comments::DisableComments;
 pub use file_cache::FileCache;
+pub use inline_config::apply_config_comments;
 pub use source_code::SourceCode;
 #[cfg(not(any(test, feature = "eslint_parity_cases")))]
 pub(crate) use utils::js_text::write_halves_like_node;

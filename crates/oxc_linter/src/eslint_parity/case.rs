@@ -39,6 +39,7 @@ use crate::{
     Config, ConfigStore, ConfigStoreBuilder, DisableDirectives, ExternalPluginStore, Fix, FixKind,
     LintOptions, LintService, LintServiceOptions, Linter, Message, Oxlintrc, PossibleFixes,
     RuntimeFileSystem, TsGoLintState,
+    config::plugins::plugin_display_name,
     type_aware::{PANIC, TypeAwareLinter, TypeAwareOutput, UNPARSED, without_disabled},
 };
 
@@ -501,7 +502,9 @@ fn lint_syntax(
     // An error from the parser has no code, or the number of a TypeScript error instead of a rule
     let is_parse_error = |message: &&Message| {
         let code = &message.error.code;
-        code.number.is_none() || code.scope.as_deref() == Some("TS")
+        // ESLint lints a file with a comment that it ignores
+        let is_about_comment = code.scope.as_deref() == Some("eslint");
+        (code.number.is_none() && !is_about_comment) || code.scope.as_deref() == Some("TS")
     };
     if let Some(error) = messages.iter().find(is_parse_error) {
         return Err(Outcome::Fatal { fatal: error.error.message.to_string() });
@@ -511,9 +514,21 @@ fn lint_syntax(
 
 fn describe_all(case: &Case, mut messages: Vec<Message>) -> Outcome {
     messages.sort_by_key(|message| message.span.start);
-    if case.only_own_reports {
-        messages.retain(|message| message.error.code.number.as_deref() == Some(&*case.rule));
-    }
+    // A comment in the code can turn on more rules
+    messages.retain(|message| {
+        let code = &message.error.code;
+        let is_from = |plugin: &str, rule: &str| {
+            code.scope.as_deref() == Some(plugin_display_name(plugin))
+                && code.number.as_deref() == Some(rule)
+        };
+        is_from(&case.plugin, &case.rule)
+            || !case.only_own_reports
+                && case
+                    .also
+                    .iter()
+                    .map(|name| name.rsplit_once('/').unwrap_or(("eslint", name)))
+                    .any(|it| is_from(it.0, it.1))
+    });
     let positions = Positions::new(&case.code);
     Outcome::Reports {
         reports: messages.iter().map(|message| describe(case, &positions, message)).collect(),

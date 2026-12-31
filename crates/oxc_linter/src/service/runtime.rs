@@ -1491,7 +1491,7 @@ impl Runtime {
         is_linted: bool,
     ) -> Result<(ResolvedModuleRecord, Semantic<'a>, ArenaBox<'a, [Token]>), Vec<OxcDiagnostic>>
     {
-        let collect_tokens = self.linter.needs_tokens();
+        let collect_tokens = self.linter.needs_tokens(source.as_bytes());
         let ret = source.parse_section_with_config(
             section_source.source_type,
             section_source.start as usize,

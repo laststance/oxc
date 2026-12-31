@@ -266,7 +266,7 @@ impl TypeAwareLinter {
                 build_module_record: true,
                 ..self.linter.parity_parse_options(path, source_type)
             },
-            RuntimeParserConfig::new(self.linter.needs_tokens()),
+            RuntimeParserConfig::new(self.linter.needs_tokens(text.as_bytes())),
         );
         let accepts = |errors: &[OxcDiagnostic], program: &Program| {
             self.linter.accepts_errors(path, source_type, errors, program)

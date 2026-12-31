@@ -404,8 +404,24 @@ impl Linter {
     }
 
     /// Whether the parser has to collect tokens, for JS plugins or for a rule that reads them.
-    pub(crate) fn needs_tokens(&self) -> bool {
+    ///
+    /// With `eslintParity`, a comment in the file can turn on such a rule.
+    pub(crate) fn needs_tokens(&self, source_text: &[u8]) -> bool {
         self.needs_tokens
+            || self.eslint_parity() && memchr::memmem::find(source_text, b"eslint").is_some()
+    }
+
+    /// Changes the rules of a file as its `/* eslint semi: "error" */` comments ask for. Only
+    /// `eslintParity` reads them.
+    fn apply_config_comments(
+        &self,
+        state: &mut ResolvedLinterState,
+        sub_hosts: &[ContextSubHost],
+    ) -> Vec<Message> {
+        if !self.eslint_parity() {
+            return vec![];
+        }
+        eslint_parity::apply_config_comments(state, sub_hosts, self.config.external_plugin_store())
     }
 
     /// # Panics
@@ -436,8 +452,10 @@ impl Linter {
         js_allocator_pool: Option<&AllocatorPool>,
         rule_timing_store: Option<&RuleTimingStore>,
     ) -> (Vec<Message>, Option<DisableDirectives>) {
+        let mut state = self.config.resolve(path);
+        let refused_comments = self.apply_config_comments(&mut state, &context_sub_hosts);
         let ResolvedLinterState { rules, config, external_rules, react_compiler_env_options } =
-            self.config.resolve(path);
+            state;
         let mut timing_recorder = TIMINGS.then(|| RuleTimingRecorder::with_capacity(rules.len()));
 
         let mut host = ContextHost::new(path, context_sub_hosts, allocator, self.options, config)
@@ -604,7 +622,8 @@ impl Linter {
             }
         }
 
-        let diagnostics = ctx_host.take_diagnostics();
+        let mut diagnostics = ctx_host.take_diagnostics();
+        diagnostics.extend(refused_comments);
         let disable_directives = if is_partial_loader_file {
             None
         } else {
@@ -639,8 +658,12 @@ impl Linter {
         types: &'a oxc_type_aware::TypeServices,
         with_project: bool,
     ) -> Vec<Message> {
-        let ResolvedLinterState { rules, config, .. } = self.config.resolve(path);
-        let host = ContextHost::new(path, vec![sub_host], allocator, self.options, config)
+        let mut state = self.config.resolve(path);
+        let sub_hosts = vec![sub_host];
+        // The regular pass reports the comments that ESLint refuses
+        self.apply_config_comments(&mut state, &sub_hosts);
+        let ResolvedLinterState { rules, config, .. } = state;
+        let host = ContextHost::new(path, sub_hosts, allocator, self.options, config)
             .with_types(types)
             .with_cwd(self.cwd.clone());
         let host = Rc::new(host);

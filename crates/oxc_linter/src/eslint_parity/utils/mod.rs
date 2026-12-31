@@ -19,6 +19,7 @@ pub mod browser_security_urls;
 pub mod code_path;
 pub mod collation;
 pub mod comments;
+pub mod config_comment;
 pub mod constant_expressions;
 pub mod ecma_regex;
 pub mod eslint_react;

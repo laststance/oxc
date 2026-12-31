@@ -350,32 +350,7 @@ function namesAwaitInModule(code, jsx, sourceType = "module") {
  */
 function pluginNameFor(name, code) {
   const usual = name.replace(/-eslint-plugin$/, "").replace(/(^|\/)eslint-plugin(?:-|$)/, "$1").replace(/\/$/, "");
-  return /eslint-(?:dis|en)able/.test(code) && code.includes(`${usual}/`) ? usual : "p";
-}
-
-/**
- * Whether espree reads `let` as a name where Oxc reads a declaration, as in `let [a] = b`.
- *
- * Before ES2015 that program writes to a member of a variable called `let`, and declares nothing. Oxc
- * has no setting for the version. When espree refuses the program in the old version, TypeScript's
- * parser reads it instead, and that one sees the declaration too.
- *
- * @param code - The program.
- * @param language - The language of the case.
- * @param jsx - Whether the program can hold JSX.
- */
-function readsLetAsName(code, { ecmaVersion, sourceType, globalReturn }, jsx) {
-  if (!(ecmaVersion < 6) || !code.includes("let")) return false;
-  const declaresLet = (node) => Array.isArray(node)
-    ? node.some(declaresLet)
-    : typeof node?.type === "string" && ((node.type === "VariableDeclaration" && node.kind === "let") || Object.values(node).some(declaresLet));
-  const parseAs = (version) => espree.parse(code, { ecmaVersion: version, sourceType, ecmaFeatures: { jsx, globalReturn } });
-  try {
-    parseAs(ecmaVersion);
-    return declaresLet(parseAs("latest"));
-  } catch {
-    return false;
-  }
+  return /eslint(?:-(?:dis|en)able|\s)/.test(code) && code.includes(`${usual}/`) ? usual : "p";
 }
 
 /**
