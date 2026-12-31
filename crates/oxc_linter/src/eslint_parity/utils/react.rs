@@ -18,7 +18,10 @@ use cow_utils::CowUtils;
 use rustc_hash::FxHashMap;
 use serde_json::Value as Json;
 
-use oxc_ast::{AstKind, Comment, ast::FunctionType};
+use oxc_ast::{
+    AstKind, Comment,
+    ast::{Expression, FunctionType},
+};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_index::IndexVec;
 use oxc_semantic::NodeId;
@@ -281,6 +284,25 @@ pub fn is_object_method(name: &str) -> bool {
             | "__proto__"
             | "toLocaleString"
     )
+}
+
+/// Whether a callee could name `createElement`, so that `is_create_element` is worth asking.
+///
+/// Rules that look for such calls use it before `ctx.react()`, which reads the whole file.
+pub fn may_be_create_element(callee: &Expression<'_>) -> bool {
+    let name = match callee.without_parentheses() {
+        Expression::Identifier(identifier) => identifier.name.as_str(),
+        Expression::StaticMemberExpression(member) => member.property.name.as_str(),
+        Expression::ComputedMemberExpression(member) => {
+            match member.expression.without_parentheses() {
+                Expression::Identifier(property) => property.name.as_str(),
+                _ => return false,
+            }
+        }
+        Expression::PrivateFieldExpression(member) => member.field.name.as_str(),
+        _ => return false,
+    };
+    name == "createElement"
 }
 
 /// Orders two strings like `<` in JavaScript, which compares UTF-16 units.
