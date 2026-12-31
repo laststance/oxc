@@ -115,14 +115,12 @@ impl Rule for StrictVoidReturn {
                     check.check_expression(it.expression.to_expression());
                 }
             }
-            AstKind::MethodDefinition(it)
-                if !it.r#type.is_abstract() && it.value.body.is_some() =>
-            {
+            AstKind::MethodDefinition(it) if it.value.body.is_some() => {
                 if check.expects_void_member(node.kind()) {
                     check.report_function(AstKind::Function(&it.value));
                 }
             }
-            AstKind::PropertyDefinition(it) if !it.r#type.is_abstract() => {
+            AstKind::PropertyDefinition(it) => {
                 let Some(value) = &it.value else { return };
                 if check.expects_void_member(node.kind()) {
                     check.report_function(AstKind::from_expression(unparenthesized(value)));
@@ -404,7 +402,7 @@ fn has_await<'a>(function: FunctionNode<'a>, ctx: &LintContext<'a>) -> bool {
     let end = function.span().end;
     ctx.nodes()
         .iter()
-        .skip(function.node_id().index() + 1)
+        .skip(function.node_id().index())
         .take_while(|node| node.kind().span().start < end)
         .any(|node| {
             matches!(node.kind(), AstKind::AwaitExpression(_))

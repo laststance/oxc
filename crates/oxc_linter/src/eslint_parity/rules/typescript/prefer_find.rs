@@ -97,7 +97,7 @@ impl Rule for PreferFind {
             OxcDiagnostic::warn("Prefer .find(...) instead of .filter(...)[0].").with_label(span);
         ctx.diagnostic_with_suggestion(diagnostic, |fixer: RuleFixer<'_, 'a>| {
             let fixer = fixer.for_multifix();
-            let mut fix = fixer.new_fix_with_capacity(filters.len() + 1);
+            let mut fix = fixer.new_fix_with_capacity(filters.len());
             for (name, is_in_brackets) in filters {
                 fix.push(fixer.replace(name, if is_in_brackets { "\"find\"" } else { "find" }));
             }

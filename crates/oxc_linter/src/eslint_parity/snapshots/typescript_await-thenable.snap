@@ -49,7 +49,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:14-2:15 Unexpected iterable of non-Promise (non-"Thenable") values passed to promise aggregator.
 2:17-2:18 Unexpected iterable of non-Promise (non-"Thenable") values passed to promise aggregator.
 2:14-2:26 Unexpected iterable of non-Promise (non-"Thenable") values passed to promise aggregator.
-1:14-1:28 Unexpected `await` of a non-Promise (non-"Thenable") value.
 1:13-1:48 Unexpected `await` of a non-Promise (non-"Thenable") value.
 8:3-8:17 Unexpected `await` of a non-Promise (non-"Thenable") value.
 3:3-3:18 Unexpected `await` of a non-Promise (non-"Thenable") value.
@@ -98,7 +97,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 41:3-41:20 Unexpected `await` of a non-Promise (non-"Thenable") value.
 43:31-43:44 Unexpected `await` of a non-Promise (non-"Thenable") value.
 43:92-43:110 Unexpected `await` of a non-Promise (non-"Thenable") value.
-1:1-1:15 Unexpected `await` of a non-Promise (non-"Thenable") value.
 3:13-3:14 Unexpected iterable of non-Promise (non-"Thenable") values passed to promise aggregator.
 3:1-3:23 Unexpected `await` of a non-Promise (non-"Thenable") value.
 3:10-3:21 Unexpected `await` of a non-Promise (non-"Thenable") value.
