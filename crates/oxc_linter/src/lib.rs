@@ -33,8 +33,9 @@ use oxc_allocator::{
     ArenaVec, CloneIn, TakeIn,
     fixed_size::{ACTIVE_SIZE, RawTransferMetadata},
 };
+use oxc_ast::ast::Program;
 #[cfg(all(target_pointer_width = "64", target_endian = "little"))]
-use oxc_ast::ast::{Comment, CommentContent, CommentKind, Program};
+use oxc_ast::ast::{Comment, CommentContent, CommentKind};
 #[cfg(all(target_pointer_width = "64", target_endian = "little"))]
 use oxc_ast_visit::utf8_to_utf16::Utf8ToUtf16;
 #[cfg(all(target_pointer_width = "64", target_endian = "little"))]

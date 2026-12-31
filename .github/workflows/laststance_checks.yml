@@ -47,6 +47,13 @@ jobs:
         with:
           tool: cargo-nextest
       - run: cargo nextest run --no-fail-fast -p oxc_linter -p oxlint
+      # Upstream leaves code out on these platforms, and only a release would build them
+      - name: The code compiles for 32 bits and for big-endian
+        env:
+          CC: clang
+        run: |
+          rustup target add armv7-unknown-linux-gnueabihf s390x-unknown-linux-gnu
+          cargo check -p oxlint --target armv7-unknown-linux-gnueabihf --target s390x-unknown-linux-gnu
       - name: Generated rule lists match the source
         run: |
           cargo lintgen
