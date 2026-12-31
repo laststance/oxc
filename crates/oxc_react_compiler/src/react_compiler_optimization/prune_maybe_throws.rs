@@ -64,15 +64,20 @@ pub fn prune_maybe_throws<'a>(
                 let mut updates = Vec::new();
                 for (predecessor, _) in &phi.operands {
                     if !preds.contains(predecessor) {
-                        let mapped_terminal =
-                            terminal_mapping.get(*predecessor).copied().flatten().ok_or_else(
-                                || {
-                                    diagnostics::missing_phi_predecessor_mapping(
-                                        predecessor.index(),
-                                        block.id.index(),
-                                    )
-                                },
-                            )?;
+                        let mapped_terminal = terminal_mapping
+                            .get(*predecessor)
+                            .copied()
+                            .flatten()
+                            // The published compiler also looks up the block that it just added
+                            .filter(|mapped| {
+                                !env.config.follow_published_compiler || preds.contains(mapped)
+                            })
+                            .ok_or_else(|| {
+                                diagnostics::missing_phi_predecessor_mapping(
+                                    predecessor.index(),
+                                    block.id.index(),
+                                )
+                            })?;
                         updates.push((*predecessor, mapped_terminal));
                     }
                 }

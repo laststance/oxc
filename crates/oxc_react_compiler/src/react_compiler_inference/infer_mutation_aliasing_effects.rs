@@ -237,7 +237,16 @@ pub fn infer_mutation_aliasing_effects<'a>(
     in_worklist.insert(entry_idx);
     worklist.push(Reverse(entry_idx));
 
-    while let Some(Reverse(idx)) = worklist.pop() {
+    let mut next_idx = 0;
+    while let Some(Reverse(mut idx)) = worklist.pop() {
+        // The published compiler goes through all blocks in their order, and then starts again
+        if env.config.follow_published_compiler {
+            worklist.push(Reverse(idx));
+            let mut order = (next_idx..num_blocks).chain(0..next_idx);
+            idx = order.find(|&idx| in_worklist.contains(idx)).unwrap_or(idx);
+            worklist.retain(|other| other.0 != idx);
+            next_idx = idx + 1;
+        }
         in_worklist.remove(idx);
         let Some(incoming_state) = queued_states[idx].take() else {
             continue;
@@ -2476,6 +2485,19 @@ fn compute_signature_for_instruction<'a>(
                                 into: *place,
                             });
                         }
+                    }
+                    // `1 < rest` gives the rest this type in the published compiler
+                    PatternItem::Spread(place)
+                        if env.config.follow_published_compiler
+                            && is_primitive_type(
+                                &env.types[env.identifiers[place.identifier].type_],
+                            ) =>
+                    {
+                        effects.push(AliasingEffect::Create {
+                            into: *place,
+                            value: ValueKind::Primitive,
+                            reason: ValueReason::Other,
+                        });
                     }
                     PatternItem::Spread(place) => {
                         let value_kind = if context.non_mutating_spreads.contains(&place.identifier)
