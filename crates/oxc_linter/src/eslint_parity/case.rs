@@ -10,7 +10,6 @@ use std::{
     fmt::Write as _,
     io,
     path::{Path, PathBuf},
-    rc::Rc,
     sync::{
         Arc, Mutex,
         atomic::{AtomicUsize, Ordering},
@@ -23,21 +22,15 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use oxc_allocator::Allocator;
-use oxc_ast::AstKind;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_parser::Source;
-use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
 
-use super::{
-    find_rule,
-    utils::{node_path::HAS_CASE_SENSITIVE_FILES, static_value::static_value},
-};
+use super::{find_rule, utils::node_path::HAS_CASE_SENSITIVE_FILES};
 use crate::{
-    AllowWarnDeny, Config, ConfigStore, ConfigStoreBuilder, ContextHost, DisableDirectives,
-    ExternalPluginStore, Fix, FixKind, LintOptions, LintService, LintServiceOptions, Linter,
-    Message, ModuleRecord, Oxlintrc, PossibleFixes, RuntimeFileSystem, TsGoLintState,
-    context::{ContextSubHost, ContextSubHostOptions},
+    Config, ConfigStore, ConfigStoreBuilder, DisableDirectives, ExternalPluginStore, Fix, FixKind,
+    LintOptions, LintService, LintServiceOptions, Linter, Message, Oxlintrc, PossibleFixes,
+    RuntimeFileSystem, TsGoLintState,
     rule::RuleFlags,
     type_aware::{PANIC, TypeAwareLinter, UNPARSED, without_disabled},
 };
@@ -418,13 +411,12 @@ fn build_config(case: &Case) -> Result<(Config, ExternalPluginStore), Outcome> {
     if case.eslint_parity {
         config["options"] = json!({ "eslintParity": true });
     }
-    read_config(config)
+    read_config(&config)
 }
 
-fn read_config(config: serde_json::Value) -> Result<(Config, ExternalPluginStore), Outcome> {
+fn read_config(config: &serde_json::Value) -> Result<(Config, ExternalPluginStore), Outcome> {
     let refused = |config: String| Outcome::Config { config };
-    let oxlintrc =
-        Oxlintrc::from_json_value(&config).map_err(|error| refused(error.to_string()))?;
+    let oxlintrc = Oxlintrc::from_json_value(config).map_err(|error| refused(error.to_string()))?;
     let mut plugins = ExternalPluginStore::default();
     let config = ConfigStoreBuilder::from_oxlintrc(true, oxlintrc, None, &mut plugins, None)
         .and_then(|builder| builder.build(&mut plugins))
@@ -513,7 +505,7 @@ pub struct FileReport {
 /// # Errors
 /// Returns the outcome if the config is refused or Oxc cannot parse the file.
 pub fn lint_file(
-    config: Value,
+    config: &Value,
     cwd: &Path,
     path: &Path,
     code: &str,
@@ -606,7 +598,7 @@ impl RuleSet {
                     (name.clone(), entry.into())
                 })
                 .collect();
-            read_config(json!({
+            read_config(&json!({
                 "plugins": self.plugins,
                 "categories": {},
                 "options": { "eslintParity": true },
@@ -685,7 +677,8 @@ impl ProjectFolders {
         let name = format!("eslint-parity-{}-{count}", std::process::id());
         let folder = std::env::temp_dir().canonicalize()?.join(name);
         self.0.push(folder.clone());
-        let moved = |text: &str| text.replace(PROJECT_ROOT, &folder.to_string_lossy());
+        let moved =
+            |text: &str| text.cow_replace(PROJECT_ROOT, &folder.to_string_lossy()).into_owned();
         for (path, file) in &project.files {
             let path = folder.join(path);
             std::fs::create_dir_all(path.parent().unwrap())?;
@@ -827,7 +820,7 @@ fn lint_typed_with(
     // Each case has its own config for its rule, but this option only counts in the root config
     let is_parity = cases.first().is_some_and(|case| case.eslint_parity);
     let base = json!({ "categories": {}, "options": { "eslintParity": is_parity } });
-    let Ok((base, plugins)) = read_config(base) else { unreachable!("the config is valid") };
+    let Ok((base, plugins)) = read_config(&base) else { unreachable!("the config is valid") };
     let mut messages: FxHashMap<PathBuf, Result<Vec<Message>, String>> = FxHashMap::default();
     let config = ConfigStore::new(base, configs, plugins);
     let options = LintOptions { fix: FixKind::All, ..LintOptions::default() };

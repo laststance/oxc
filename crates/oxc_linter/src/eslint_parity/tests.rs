@@ -255,7 +255,7 @@ fn react_counts_as_used_only_in_files_with_jsx() {
 fn marked_global_of_a_script_may_stay_let_in_prefer_const() {
     // Arrange
     let count = |script: bool, code: &str, also: Vec<String>| {
-        count_reports(&Case { script, also, ..case("eslint", "prefer-const", "file.jsx", code) })
+        count_reports(&Case { also, script, ..case("eslint", "prefer-const", "file.jsx", code) })
     };
     let jsx_rules = || vec!["react/jsx-uses-react".to_string(), "react/jsx-uses-vars".to_string()];
     let global = "let App = load(); render(<App />);";
@@ -342,7 +342,7 @@ fn no_committed_file_holds_a_path_of_one_computer() {
             // What a person ignores on their computer alone still counts
             files.hidden(false).git_global(false).git_exclude(false).build().flatten()
         })
-        .filter(|entry| entry.file_type().is_some_and(|kind| kind.is_file()))
+        .filter(|entry| entry.file_type().is_some_and(|kind| !kind.is_dir()))
         .collect();
     let found: Vec<_> = files
         .par_iter()

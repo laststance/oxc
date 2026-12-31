@@ -32,7 +32,7 @@ fn main() {
                 // ESLint does not know these comments
                 .replace("oxlint-disable", "oxlint_disable")
                 .replace("oxlint-enable", "oxlint_enable");
-            let lint = || lint_file(config.clone(), cwd, Path::new(path), &code);
+            let lint = || lint_file(&config, cwd, Path::new(path), &code);
             match catch_unwind(AssertUnwindSafe(lint)) {
                 Ok(Ok(reports)) => json!({ "reports": reports }),
                 Ok(Err(outcome)) => json!(outcome),

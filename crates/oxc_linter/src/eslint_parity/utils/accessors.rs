@@ -3,7 +3,6 @@
 use oxc_ast::{AstKind, ast::*};
 use oxc_parser::Kind;
 use oxc_semantic::{AstNode, NodeId};
-use oxc_span::GetSpan;
 
 use super::{
     ast_utils::{get_function_name_with_kind, get_static_property_name},
