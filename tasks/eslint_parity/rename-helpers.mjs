@@ -63,7 +63,7 @@ const NAMES = {
   "typescript_a::ancestor_has_return_type": "typescript_return_types::ancestor_has_return_type",
   "typescript_a::collect_returns": "typescript_return_types::collect_returns",
   "typescript_a::compare_base_numeric": "collation::compare_base_numeric",
-  "typescript_a::compare_code_units": "collation::compare_code_units",
+  "typescript_a::compare_code_units": "js_text::compare_text",
   "typescript_a::immediately_returns_function": "typescript_return_types::immediately_returns_function",
   "typescript_a::is_const_assertion": "typescript_return_types::is_const_assertion",
   "typescript_a::is_function_expression": "typescript_return_types::is_function_expression",
