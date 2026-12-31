@@ -301,13 +301,14 @@ pub fn format(
         // are here, because the formatter takes a parsed program without a session.
         Err(error) => {
             let parsed = oxc_formatter::parse_for_format(read());
-            // The formatter panics on `<a b={} />`, which has this error
-            let has_empty_attribute = parsed
+            // The formatter panics on `<a b={} />` and `type A = import(b)`, which have these errors.
+            // Prettier formats the first and crashes on the second
+            let would_panic = parsed
                 .diagnostics
                 .iter()
-                .any(|error| error.code.number.as_deref() == Some("17000"));
+                .any(|error| matches!(error.code.number.as_deref(), Some("17000" | "1141")));
             if parsed.fatal_error
-                || has_empty_attribute
+                || would_panic
                 || !is_accepted_by_typescript_eslint(&parsed.diagnostics, &parsed.program)
             {
                 return Err(error);

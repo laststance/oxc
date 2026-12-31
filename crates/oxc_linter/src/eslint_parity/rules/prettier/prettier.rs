@@ -279,12 +279,14 @@ mod test {
         assert_eq!(without_config.len(), 0);
     }
 
-    /// Prettier formats such a file. An empty attribute stays an error, because the formatter panics.
+    /// Prettier formats such a file. An empty attribute and an `import()` type without a string stay
+    /// errors, because the formatter panics, which ends all of Oxlint.
     #[test]
     fn file_with_an_error_that_only_tsc_reports_is_formatted() {
         // Arrange
         let twice = "class A { b() {} b() {} }";
         let empty_attribute = "const a = <b c={} />;";
+        let import_without_string = "type A = import(b);";
 
         // Act, Assert
         assert_eq!(
@@ -294,6 +296,10 @@ mod test {
         assert_eq!(
             messages_for("a.tsx", empty_attribute, &json!([])),
             ["Parsing error: JSX attributes must only be assigned a non-empty 'expression'."]
+        );
+        assert_eq!(
+            messages_for("a.ts", import_without_string, &json!([])),
+            ["Parsing error: String literal expected."]
         );
     }
 }
