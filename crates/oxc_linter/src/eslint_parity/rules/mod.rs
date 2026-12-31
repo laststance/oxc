@@ -536,6 +536,7 @@ pub(crate) mod react {
     pub mod forbid_prop_types;
     pub mod forward_ref_uses_ref;
     pub mod function_component_definition;
+    pub mod hook_use_state;
     pub mod jsx_boolean_value;
     pub mod jsx_child_element_spacing;
     pub mod jsx_closing_bracket_location;
