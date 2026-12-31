@@ -88,7 +88,11 @@ impl Rule for StaticPropertyPlacement {
 
     fn run_once(&self, ctx: &LintContext) {
         let react = ctx.react();
-        for node in react.nodes() {
+        for node in react.nodes_of([
+            Kind::PropertyDefinition,
+            Kind::MethodDefinition,
+            Kind::MemberExpression,
+        ]) {
             let place = match node.kind() {
                 Kind::PropertyDefinition => Place::Field,
                 Kind::MethodDefinition

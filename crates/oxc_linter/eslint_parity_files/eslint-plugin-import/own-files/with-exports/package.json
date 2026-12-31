@@ -1,0 +1,6 @@
+{
+  "name": "own-with-exports",
+  "exports": {
+    ".": "./file.js"
+  }
+}

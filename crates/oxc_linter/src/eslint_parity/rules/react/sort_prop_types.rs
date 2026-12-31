@@ -3,6 +3,7 @@ use oxc_macros::declare_oxc_lint;
 use std::cmp::Ordering;
 
 use cow_utils::CowUtils;
+use oxc_ecmascript::StringToNumber;
 use oxc_span::Span;
 use rustc_hash::{FxHashMap, FxHashSet};
 use schemars::JsonSchema;
@@ -87,7 +88,15 @@ impl Rule for SortPropTypes {
         let config = &*self.0;
         // Types with a name that the walk has seen. Later ones of the same name do not count
         let mut types: FxHashMap<&str, Node> = FxHashMap::default();
-        for node in react.nodes() {
+        for node in react.nodes_of([
+            Kind::CallExpression,
+            Kind::PropertyDefinition,
+            Kind::MemberExpression,
+            Kind::ObjectExpression,
+            Kind::TSTypeAliasDeclaration,
+            Kind::FunctionDeclaration,
+            Kind::ArrowFunctionExpression,
+        ]) {
             match node.kind() {
                 Kind::CallExpression if config.sort_shape_prop && is_shape(node) => {
                     let shape = node.nodes("arguments").next();
@@ -115,7 +124,7 @@ impl Rule for SortPropTypes {
                         }
                     }
                 }
-                Kind::TSTypeAliasDeclaration if config.check_types => {
+                Kind::TSTypeAliasDeclaration => {
                     let literal =
                         node.get("typeAnnotation").filter(|types| types.is(Kind::TSTypeLiteral));
                     if let Some(literal) = literal
@@ -259,7 +268,7 @@ fn declared_name(react: React, node: Node) -> JsValue {
 fn to_number(value: &JsValue) -> f64 {
     match value {
         JsValue::Number(value) => *value,
-        value => value.to_text().trim().parse().unwrap_or(f64::NAN),
+        value => value.to_text().as_str().string_to_number(),
     }
 }
 

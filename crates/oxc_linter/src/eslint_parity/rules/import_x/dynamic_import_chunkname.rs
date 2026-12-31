@@ -1,3 +1,4 @@
+use oxc_ast::AstKind;
 use oxc_macros::declare_oxc_lint;
 
 use crate::{
@@ -51,6 +52,9 @@ impl Rule for DynamicImportChunkname {
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
+        if !matches!(node.kind(), AstKind::ImportExpression(_) | AstKind::CallExpression(_)) {
+            return;
+        }
         self.0.run(node, ctx, Original::ImportX);
     }
 }

@@ -1,6 +1,6 @@
 use rustc_hash::{FxHashMap, FxHashSet};
 use schemars::JsonSchema;
-use serde::{Deserialize, Deserializer, de::Error};
+use serde::Deserialize;
 
 use oxc_ast::{
     AstKind,
@@ -30,22 +30,7 @@ pub struct NoSetStatePropDrilling(Config);
 #[serde(default, deny_unknown_fields)]
 struct Config {
     /// How many components a setter may be passed down.
-    #[serde(deserialize_with = "integer")]
     depth: u64,
-}
-
-/// JSON Schema counts `1.0` as an integer, so this does too.
-fn integer<'de, D: Deserializer<'de>>(deserializer: D) -> Result<u64, D::Error> {
-    let number = f64::deserialize(deserializer)?;
-    if number.fract() != 0.0 || number < 0.0 {
-        return Err(D::Error::custom("`depth` must be a whole number of 0 or more"));
-    }
-    #[expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "a whole number of 0 or more"
-    )]
-    Ok(number as u64)
 }
 
 declare_oxc_lint!(
@@ -179,26 +164,21 @@ impl Rule for NoSetStatePropDrilling {
                     }
                 }
                 AstKind::CallExpression(call) => {
-                    if callee_name(&call.callee) != Some("createElement")
-                        || call.arguments.len() < 2
-                    {
+                    let [target, props, ..] = call.arguments.as_slice() else { continue };
+                    if callee_name(&call.callee) != Some("createElement") {
                         continue;
                     }
                     let Some(from) = current_component(node.id(), &frames, ctx) else { continue };
-                    let (to, intrinsic) = match call.arguments[0]
-                        .as_expression()
-                        .map(Expression::without_parentheses)
-                    {
+                    let target = target.as_expression().map(Expression::without_parentheses);
+                    let (to, intrinsic) = match target {
                         Some(Expression::Identifier(target)) => {
                             (Some(target.name.as_str()).filter(|name| is_pascal_case(name)), false)
                         }
                         Some(Expression::StringLiteral(_)) => (None, true),
                         _ => (None, false),
                     };
-                    let entries = match call.arguments[1]
-                        .as_expression()
-                        .map(Expression::without_parentheses)
-                    {
+                    let props = props.as_expression().map(Expression::without_parentheses);
+                    let entries = match props {
                         Some(Expression::ObjectExpression(props)) => entries_of(props),
                         _ => Vec::new(),
                     };
@@ -271,10 +251,9 @@ fn component_name<'a>(node_id: NodeId, ctx: &LintContext<'a>) -> Option<&'a str>
     if let Some(name) = own_name.filter(|name| is_pascal_case(name)) {
         return Some(name);
     }
-    let declared = |id: NodeId, child: Span| match ctx.nodes().kind(id) {
-        AstKind::VariableDeclarator(declarator)
-            if declarator.init.as_ref().is_some_and(|init| init.span() == child) =>
-        {
+    // A function or call right below a declarator is its initial value
+    let declared = |id: NodeId| match ctx.nodes().kind(id) {
+        AstKind::VariableDeclarator(declarator) => {
             declarator.id.get_identifier_name().map(|name| name.as_str())
         }
         _ => None,
@@ -285,10 +264,9 @@ fn component_name<'a>(node_id: NodeId, ctx: &LintContext<'a>) -> Option<&'a str>
             if callee_name(&call.callee) == Some("memo")
                 && call.arguments.first().is_some_and(|first| first.span() == child) =>
         {
-            let (grandparent, call_span) = estree_parent(parent_id, ctx);
-            declared(grandparent, call_span)
+            declared(estree_parent(parent_id, ctx).0)
         }
-        _ => declared(parent_id, child),
+        _ => declared(parent_id),
     };
     name.filter(|name| is_pascal_case(name))
 }
@@ -399,18 +377,12 @@ fn propagate<'a>(
     passes: &[Pass<'a, '_>],
 ) -> Depths<'a> {
     let mut depths = Depths::default();
-    if allowed == 0 {
-        return depths;
-    }
     let mut updated = true;
     let mut found = Vec::new();
     while updated {
         updated = false;
         for pass in passes {
-            let Some(&target) = pass.to.filter(|_| !pass.intrinsic).and_then(|to| by_name.get(to))
-            else {
-                continue;
-            };
+            let Some(&target) = pass.to.and_then(|to| by_name.get(to)) else { continue };
             let Some(frame) = frames.get(&pass.from) else { continue };
             for (prop, expression) in &pass.entries {
                 let Some(prop) = prop else { continue };

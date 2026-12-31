@@ -3,6 +3,7 @@ use serde::Deserialize;
 use oxc_ast::{AstKind, ast::*};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
+use oxc_semantic::NodeId;
 
 use crate::{
     context::LintContext,
@@ -61,7 +62,9 @@ impl Rule for NoDynamicServiceWorkerUrl {
         for node in ctx.nodes().iter() {
             let AstKind::CallExpression(call) = node.kind() else { continue };
             let Some(callee) = Member::of(&call.callee) else { continue };
-            if !callee.is_named_one_of(&["register"]) || !is_container(ctx, callee.object, 0) {
+            if !callee.is_named_one_of(&["register"])
+                || !is_container(ctx, callee.object, &mut Vec::new())
+            {
                 continue;
             }
             let Some(url) = call.arguments.first() else { continue };
@@ -90,8 +93,12 @@ fn is_navigator<'a>(expression: &'a Expression<'a>) -> bool {
 
 /// Whether the value is `navigator.serviceWorker`, directly or through a variable.
 ///
-/// @param `hops` - Variables followed so far, which stops `const a = b, b = a`.
-fn is_container<'a>(ctx: &LintContext<'a>, expression: &'a Expression<'a>, hops: u8) -> bool {
+/// @param `seen` - Variables followed so far, which stops `const a = b, b = a`.
+fn is_container<'a>(
+    ctx: &LintContext<'a>,
+    expression: &'a Expression<'a>,
+    seen: &mut Vec<NodeId>,
+) -> bool {
     if let Some(member) = Member::of(expression)
         && member.is_named_one_of(&["serviceWorker"])
     {
@@ -101,7 +108,13 @@ fn is_container<'a>(ctx: &LintContext<'a>, expression: &'a Expression<'a>, hops:
     let Some(variable) = variable_of(name, ctx) else { return false };
     let Some((declarator, init)) = initializer_of(variable, ctx) else { return false };
     match &declarator.id {
-        BindingPattern::BindingIdentifier(_) => hops < 32 && is_container(ctx, init, hops + 1),
+        BindingPattern::BindingIdentifier(_) => {
+            if seen.contains(&init.node_id()) {
+                return false;
+            }
+            seen.push(init.node_id());
+            is_container(ctx, init, seen)
+        }
         BindingPattern::ObjectPattern(pattern) => {
             let picked = pattern.properties.iter().any(|property| {
                 matches!(&property.key, PropertyKey::StaticIdentifier(key)

@@ -138,15 +138,14 @@ impl Quotes {
         if !raw.starts_with(['"', '\'']) {
             return;
         }
-        let is_surrounded_by = |quote: char| raw.starts_with(quote) && raw.ends_with(quote);
         let avoid_escape = match second {
             Some(Second::Flag(AvoidEscape::AvoidEscape)) => true,
             Some(Second::Object(options)) => options.avoid_escape,
             None => false,
         };
-        if is_surrounded_by(style.quote())
+        if raw.starts_with(style.quote())
             || (avoid_escape
-                && is_surrounded_by(style.alternate_quote())
+                && raw.starts_with(style.alternate_quote())
                 && raw.contains(style.quote()))
             || matches!(parent(node.id(), ctx).kind(), AstKind::JSXAttribute(_))
             || (style == Style::Backtick && is_allowed_as_non_backtick(node, span, ctx))
@@ -184,7 +183,12 @@ impl Quotes {
         // It uses something that only template literals offer
         if is_tagged
             || !template.expressions.is_empty()
-            || template.quasis.first().is_some_and(|quasi| has_line_break(&quasi.value.raw))
+            || template.quasis.first().is_some_and(|quasi| {
+                // Only typescript-estree keeps `\r\n`, so a `\` in front escapes no more than the `\r`
+                let is_typescript = ctx.source_type().is_typescript();
+                let raw = quasi.value.raw.as_str();
+                has_line_break(if is_typescript { ctx.source_range(quasi.span) } else { raw })
+            })
         {
             return;
         }
@@ -294,16 +298,11 @@ fn convert(raw: &str, new_quote: char) -> String {
                     continue;
                 }
                 let is_placeholder = rest.starts_with("${");
-                let length =
-                    if is_placeholder || rest.starts_with("\r\n") { 2 } else { escaped.len_utf8() };
-                let sequence = &rest[..length];
-                rest = &rest[length..];
-                let unescape = (length == escaped.len_utf8() && escaped == old_quote)
-                    || (old_quote == '`' && is_placeholder);
-                if !unescape {
+                rest = &rest[escaped.len_utf8()..];
+                if escaped != old_quote && !(old_quote == '`' && is_placeholder) {
                     result.push('\\');
                 }
-                result.push_str(sequence);
+                result.push(escaped);
             }
             '"' | '\'' | '`' => {
                 if char == new_quote {
@@ -317,13 +316,6 @@ fn convert(raw: &str, new_quote: char) -> String {
                 }
                 result.push_str("${");
                 rest = &rest[1..];
-            }
-            '\r' | '\n' if old_quote == '`' => {
-                // One escape for `\r\n`
-                if char == '\r' && rest.starts_with('\n') {
-                    rest = &rest[1..];
-                }
-                result.push_str("\\n");
             }
             _ => result.push(char),
         }

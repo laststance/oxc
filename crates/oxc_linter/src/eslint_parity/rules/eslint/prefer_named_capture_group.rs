@@ -102,7 +102,7 @@ fn check_pattern(
     if parse_pattern(&units, mode, LATEST_ECMA_VERSION).is_err() {
         return;
     }
-    for group in unnamed_groups(&units, mode) {
+    for group in unnamed_groups(&units) {
         let text = String::from_utf16_lossy(&units[group.clone()]);
         let diagnostic = OxcDiagnostic::warn(format!(
             "Capture group '{text}' should be converted to a named or non-capturing group."

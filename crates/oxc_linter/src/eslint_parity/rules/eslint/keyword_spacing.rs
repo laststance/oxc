@@ -437,9 +437,8 @@ impl<'c> Checker<'c, '_> {
 
     fn function(&self, span: Span) {
         let Some(first) = self.source_code.first_token(span) else { return };
-        let value = self.source_code.value(first);
         // Any first token `async` counts, also a parameter of that name
-        if (self.is_keyword(first) && value == "function") || value == "async" {
+        if matches!(self.source_code.value(first), "function" | "async") {
             self.before(first, previous_token);
         }
     }

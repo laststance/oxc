@@ -53,8 +53,9 @@ pub struct ImportSettings {
     /// Files that rules of `eslint-plugin-import` have read, and those of `eslint-plugin-import-x`.
     pub export_maps: ModuleCache<ExportMap>,
     pub module_infos: ModuleCache<ModuleInfo>,
-    /// Files that import each other, for `no-cycle`.
-    pub groups: HashMap<String, Arc<Groups>, FxBuildHasher>,
+    /// Files that import each other, for `no-cycle`, by path and by whether the linted file is
+    /// TypeScript. Its parser reads the other files too, and may find other imports in them.
+    pub groups: HashMap<(String, bool), Arc<Groups>, FxBuildHasher>,
     /// Which exports other files use, for `no-unused-modules`.
     pub usages: UsageCache,
     original: Original,
@@ -189,7 +190,18 @@ impl ImportSettings {
 
     /// Whether `ignore` keeps rules from reading this file.
     pub fn is_ignored(&self, path: &str) -> bool {
-        !self.has_valid_extension(path) || self.ignore.iter().any(|pattern| pattern.is_match(path))
+        !self.has_valid_extension(path)
+            || self.ignore.iter().any(|pattern| pattern.is_match(self.shown_path(path)))
+    }
+
+    /// A path as the originals have it.
+    ///
+    /// `resolve` finds `src/a.js` for `a` with the option `paths: ["src"]`, and not the whole path of
+    /// the file. Rules that compare paths take these two for different files. Here such a path is
+    /// `/project/././src/a.js`, so that it works in every folder and still differs from the whole path.
+    pub fn shown_path<'p>(&self, path: &'p str) -> &'p str {
+        let inside = path.strip_prefix(self.cwd.as_str());
+        inside.and_then(|path| path.strip_prefix("/././")).unwrap_or(path)
     }
 }
 

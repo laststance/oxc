@@ -1,4 +1,4 @@
-use oxc_ast::ast::Expression;
+use oxc_ast::{AstKind, ast::Expression};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_parser::Kind;
@@ -50,6 +50,15 @@ declare_oxc_lint!(
 
 impl Rule for NoWhitespaceBeforeProperty {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
+        if !matches!(
+            node.kind(),
+            AstKind::StaticMemberExpression(_)
+                | AstKind::ComputedMemberExpression(_)
+                | AstKind::PrivateFieldExpression(_)
+                | AstKind::TSQualifiedName(_)
+        ) {
+            return;
+        }
         let Some(Member { span, object, object_expression, property, computed, optional }) =
             member_expression(node, ctx)
         else {

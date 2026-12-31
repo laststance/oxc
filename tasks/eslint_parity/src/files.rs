@@ -38,7 +38,7 @@ fn main() -> Result<(), String> {
     let results: Vec<Value> = if args.get(3).is_some_and(|mode| mode == "--types") {
         let files: Vec<_> =
             paths.par_iter().map(|path| (PathBuf::from(path), read(path))).collect();
-        lint_files_with_types(config, cwd, &files)?
+        lint_files_with_types(&config, cwd, &files)?
             .into_iter()
             .map(|result| match result {
                 Ok(reports) => json!({ "reports": reports }),
@@ -50,7 +50,7 @@ fn main() -> Result<(), String> {
             .par_iter()
             .map(|path| {
                 let code = read(path);
-                let lint = || lint_file(config.clone(), cwd, Path::new(path), &code);
+                let lint = || lint_file(&config, cwd, Path::new(path), &code);
                 match catch_unwind(AssertUnwindSafe(lint)) {
                     Ok(Ok(reports)) => json!({ "reports": reports }),
                     Ok(Err(outcome)) => json!(outcome),

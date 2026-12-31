@@ -64,11 +64,10 @@ fn is_inside_declare_module<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) -> bo
     else {
         return false;
     };
-    let ids = module.id().index() + 1..node.id().index();
     !nodes
         .iter()
-        .skip(ids.start)
-        .take(ids.len())
+        .skip(module.id().index())
+        .take_while(|inner| inner.id() != node.id())
         .any(|inner| is_declare_module(inner.kind()) && inner.span().end <= node.span().start)
 }
 

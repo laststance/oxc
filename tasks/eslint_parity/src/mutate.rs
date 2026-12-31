@@ -19,8 +19,8 @@ use std::{
 use serde::Deserialize;
 use serde_json::json;
 use syn::{
-    Arm, BinOp, Block, Expr, ExprBinary, ExprMatch, ExprUnary, Pat, Signature, spanned::Spanned,
-    visit::Visit,
+    Arm, BinOp, Block, Expr, ExprBinary, ExprMatch, ExprStruct, ExprUnary, FieldValue, Member, Pat,
+    Signature, spanned::Spanned, visit::Visit,
 };
 
 #[derive(Deserialize)]
@@ -151,10 +151,28 @@ impl<'m> Finder<'m> {
             .map(|(id, _)| *id)
     }
 
+    /// Mutant that deletes this field, so that its value comes from the `..base` of the struct. Its
+    /// span can hold the comma behind the field.
+    fn deletion_of(&self, field: &FieldValue) -> Option<usize> {
+        let range = field.span().byte_range();
+        self.mutants
+            .iter()
+            .filter(|(at, _)| at.start == range.start && at.end >= range.end)
+            .flat_map(|(_, found)| found)
+            .find(|(_, it)| it.genre == "StructField")
+            .map(|(id, _)| *id)
+    }
+
     fn body(&mut self, signature: &Signature, block: &Block) {
         let (Some(first), Some(last)) = (block.stmts.first(), block.stmts.last()) else { return };
         let range = first.span().byte_range().start..last.span().byte_range().end;
         let found = self.at(&range, "FnValue");
+        // `once(Box::leak(…))` gives `&mut T`, and no function here returns an iterator of those
+        let (wrong, found): (Vec<_>, Vec<_>) = found.into_iter().partition(|(_, it)| {
+            it.replacement.starts_with("::std::iter::once(")
+                && it.replacement.contains("Box::leak(")
+        });
+        self.unviable.extend(wrong.iter().map(|(id, _)| *id));
         if found.is_empty() || signature.constness.is_some() {
             return;
         }
@@ -320,35 +338,44 @@ impl<'ast> Visit<'ast> for Finder<'_> {
         syn::visit::visit_expr_unary(self, node);
     }
 
-    fn visit_expr_struct(&mut self, node: &'ast syn::ExprStruct) {
-        // `Type { field: value, ..base }` without the field takes it from the base
-        if let Some(base) = &node.rest {
-            for field in &node.fields {
-                let start = field.span().byte_range().start;
-                let removal = self
-                    .mutants
-                    .iter()
-                    .filter(|(at, _)| at.start == start)
-                    .flat_map(|(_, found)| found)
-                    .find(|(_, it)| it.genre == "StructField")
-                    .map(|(id, _)| *id);
-                let (Some(id), syn::Member::Named(name)) = (removal, &field.member) else {
-                    continue;
-                };
-                let range = field.expr.span().byte_range();
-                self.edits.push(Edit {
-                    range: range.clone(),
-                    pieces: vec![
-                        Piece::Text(format!("if {} {{ (", is_on(id))),
-                        Piece::Mutant(id, vec![Piece::Source(base.span().byte_range())]),
-                        Piece::Text(format!(").{name} }} else {{ ")),
-                        Piece::Source(range),
-                        text(" }"),
-                    ],
-                    mutants: vec![id],
-                    place: Place::Switch,
-                });
-            }
+    fn visit_expr_struct(&mut self, node: &'ast ExprStruct) {
+        for field in &node.fields {
+            let (Some(id), Some(base)) = (self.deletion_of(field), &node.rest) else { continue };
+            let member = match &field.member {
+                Member::Named(name) => name.to_string(),
+                Member::Unnamed(place) => place.index.to_string(),
+            };
+            // A call can run twice. The other fields still need what a name stands for
+            let from_base = if matches!(**base, Expr::Call(_) | Expr::MethodCall(_)) {
+                vec![
+                    text("let mutant_base: "),
+                    Piece::Source(node.path.span().byte_range()),
+                    text(" = "),
+                    Piece::Source(base.span().byte_range()),
+                    Piece::Text(format!("; mutant_base.{member}")),
+                ]
+            } else {
+                vec![
+                    text("Clone::clone(&("),
+                    Piece::Source(base.span().byte_range()),
+                    Piece::Text(format!(").{member})")),
+                ]
+            };
+            // `Struct { field }` has no value to put the switch around
+            let name =
+                if field.colon_token.is_none() { format!("{member}: ") } else { String::new() };
+            self.edits.push(Edit {
+                range: field.expr.span().byte_range(),
+                pieces: vec![
+                    Piece::Text(format!("{name}if {} {{ ", is_on(id))),
+                    Piece::Mutant(id, from_base),
+                    text(" } else { "),
+                    Piece::Source(field.expr.span().byte_range()),
+                    text(" }"),
+                ],
+                mutants: vec![id],
+                place: Place::Switch,
+            });
         }
         syn::visit::visit_expr_struct(self, node);
     }
@@ -499,13 +526,28 @@ impl Writer<'_> {
 
 const SWITCH: &str = "//! Written by `eslint_parity_mutate`. Never commit it.
 
-use std::sync::LazyLock;
+use std::{
+    fs::File,
+    io::Write,
+    sync::{LazyLock, Mutex, atomic::{AtomicBool, Ordering}},
+};
 
 /// Whether this run tests that mutant.
+///
+/// `ESLINT_PARITY_REACHED` names a file that gets the number of every mutant that asks.
 pub fn is_on(mutant: u32) -> bool {
     static ACTIVE: LazyLock<u32> = LazyLock::new(|| {
         std::env::var(\"ESLINT_PARITY_MUTANT\").ok().and_then(|it| it.parse().ok()).unwrap_or(0)
     });
+    static ASKED: [AtomicBool; MUTANTS + 1] = [const { AtomicBool::new(false) }; MUTANTS + 1];
+    static REACHED: LazyLock<Option<Mutex<File>>> = LazyLock::new(|| {
+        std::env::var(\"ESLINT_PARITY_REACHED\").ok().map(|it| Mutex::new(File::create(it).unwrap()))
+    });
+    if let Some(file) = &*REACHED
+        && !ASKED[mutant as usize].swap(true, Ordering::Relaxed)
+    {
+        writeln!(file.lock().unwrap(), \"{mutant}\").unwrap();
+    }
     *ACTIVE == mutant
 }
 ";
@@ -565,7 +607,8 @@ fn main() {
         files.insert(file.to_string(), places.into());
     }
     let module = root.join("crates/oxc_linter/src/eslint_parity");
-    fs::write(module.join("mutant.rs"), SWITCH).unwrap();
+    let count = format!("\nconst MUTANTS: usize = {};\n", mutants.len());
+    fs::write(module.join("mutant.rs"), format!("{SWITCH}{count}")).unwrap();
     let list = module.join("mod.rs");
     let text = read(&list.to_string_lossy());
     if !text.contains("mod mutant;") {

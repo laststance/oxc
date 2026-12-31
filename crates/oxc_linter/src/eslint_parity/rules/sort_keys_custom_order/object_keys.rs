@@ -9,7 +9,6 @@ use oxc_ast::{
     },
 };
 use oxc_macros::declare_oxc_lint;
-use oxc_semantic::NodeId;
 use oxc_span::{GetSpan, Span};
 
 use crate::{
@@ -207,10 +206,7 @@ impl ObjectKeys {
         }
         let mut child = node.kind().span();
         let mut direct = true;
-        let mut id: NodeId = node.id();
         for parent in ctx.nodes().ancestors(node.id()) {
-            let from = id;
-            id = parent.id();
             match parent.kind() {
                 // ESTree has no parentheses, and type wrappers are looked through
                 AstKind::ParenthesizedExpression(_) => continue,
@@ -221,12 +217,9 @@ impl ObjectKeys {
                     child = parent.kind().span();
                     continue;
                 }
-                // ESTree puts an `AssignmentPattern` between `a = …` and its property
-                AstKind::AssignmentTargetPropertyIdentifier(property)
-                    if property.init.is_some() && ctx.nodes().kind(from).span() == child =>
-                {
-                    direct = false;
-                }
+                // ESTree puts an `AssignmentPattern` between `a = …` and its property. Nothing but
+                // that default value can hold an object
+                AstKind::AssignmentTargetPropertyIdentifier(_) => direct = false,
                 _ => {}
             }
             let found = self.0.selectors.iter().find(|selector| {
@@ -256,7 +249,7 @@ fn holds(parent: AstKind<'_>, child: Span, target: &Target) -> bool {
             }
             // `({ a = 1 } = b)`, whose value is the pattern around `1`
             AstKind::AssignmentTargetPropertyIdentifier(property) => {
-                return property.init.is_some() && property.binding.name == target.name.as_str();
+                return property.binding.name == target.name.as_str();
             }
             _ => return false,
         };

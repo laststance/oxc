@@ -243,8 +243,7 @@ impl<'c> Group<'_, 'c> {
             .strip_prefix("/*")
             .or_else(|| after_indent.strip_prefix('*'))
             .unwrap_or(after_indent);
-        let has_star = after_star.len() < after_indent.len();
-        let space = if has_star { leading_whitespace(after_star) } else { "" };
+        let space = leading_whitespace(after_star);
         let prefix_length =
             model.chars().count() - after_star.chars().count() + space.chars().count();
 

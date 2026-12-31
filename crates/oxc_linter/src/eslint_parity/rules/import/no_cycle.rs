@@ -302,9 +302,8 @@ impl SearchX<'_, '_, '_> {
         {
             return;
         }
-        if let Some(tail) = self.routes.get(&path)
-            && tail.len() < self.rule.most_steps
-        {
+        // Every known way is short enough, because the search only finds such ones
+        if let Some(tail) = self.routes.get(&path) {
             self.report(request, tail.steps());
             return;
         }

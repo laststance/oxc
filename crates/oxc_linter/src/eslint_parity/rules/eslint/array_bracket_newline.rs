@@ -57,7 +57,6 @@ impl Config {
             Self::Keyword(Keyword::Consistent) => (false, u64::MAX, true),
             Self::Keyword(Keyword::Always) => (false, 0, false),
             Self::Keyword(Keyword::Never) => (false, u64::MAX, false),
-            Self::Object(object) if object.min_items == Some(0) => (false, 0, false),
             Self::Object(object) => {
                 (object.multiline.unwrap_or(false), object.min_items.unwrap_or(u64::MAX), false)
             }
@@ -146,9 +145,8 @@ impl ArrayBracketNewline {
         };
         let needs_breaks = count as u64 >= min_items
             || (multiline && count > 0 && spans_lines)
-            // A single block comment of several lines
+            // A single comment of several lines, which only a block comment can be
             || (count == 0
-                && source_code.text_of(first_or_comment).starts_with("/*")
                 && spans_lines
                 && first_or_comment == last_or_comment)
             || (consistent && !source_code.is_same_line(open.end(), first.start()));

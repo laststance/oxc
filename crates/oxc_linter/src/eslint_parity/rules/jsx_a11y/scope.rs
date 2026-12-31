@@ -6,7 +6,9 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::jsx_a11y::{attribute_name, is_dom_element, parent_element_type},
+    eslint_parity::utils::jsx_a11y::{
+        NoOptions, attribute_name, is_dom_element, parent_element_type,
+    },
     rule::Rule,
 };
 
@@ -36,6 +38,7 @@ declare_oxc_lint!(
     Scope,
     jsx_a11y,
     correctness,
+    config = NoOptions,
     version = "1.100.0",
     short_description = "Disallow `scope` outside of `<th>`.",
 );

@@ -21,7 +21,9 @@ static JUSTIFICATION: Lazy<EcmaRegex> = Lazy::new(|| EcmaRegex::new(r"\s-{2,}\s"
 ///
 /// @param `value` - Text of the comment without `//` or `/*`.
 pub fn is_tool_comment(value: &str) -> bool {
-    IGNORE_PATTERN.is_match(value)
+    // Few comments start with one of these letters, and the pattern takes longer
+    let first = value.trim_start_matches(is_whitespace).bytes().next();
+    matches!(first, Some(b'e' | b'g' | b'i' | b'j')) && IGNORE_PATTERN.is_match(value)
 }
 
 /// Zero-based lines that hold a comment and no code.
@@ -65,43 +67,51 @@ pub fn is_directive_comment(comment: &Comment, value: &str) -> bool {
         .any(|start| value.starts_with(start))
 }
 
-/// What follows the label of a comment that sets up ESLint, `ConfigCommentParser.parseDirective`.
+/// Label and value of a comment that sets up ESLint, `ConfigCommentParser.parseDirective`.
 ///
-/// `None` if the comment has another label. ESLint reads `exported` and `global` only from block
-/// comments, which callers check.
+/// `None` if the comment has another label. ESLint reads most labels only from block comments, which
+/// callers check.
 ///
 /// @param `text` - The comment without `/*` and `*/`.
-/// @param `label` - First word of the comment, such as `exported`.
+/// @param `is_label` - Whether the caller reads comments with this first word.
 ///
 /// @example
 /// ```ignore
-/// directive_value(" exported a, b -- used in c.js ", "exported"); // Some("a, b")
+/// directive(" exported a, b -- used in c.js ", |label| label == "exported"); // Some(("exported", "a, b"))
 /// ```
-pub fn directive_value<'t>(text: &'t str, label: &str) -> Option<&'t str> {
-    let value = text.trim_start_matches(is_whitespace).strip_prefix(label)?;
-    if !value.is_empty() && !value.starts_with(is_whitespace) {
+pub fn directive(text: &str, is_label: impl Fn(&str) -> bool) -> Option<(&str, &str)> {
+    let text = text.trim_start_matches(is_whitespace);
+    let (label, value) = text.split_at(text.find(is_whitespace).unwrap_or(text.len()));
+    if !is_label(label) {
         return None;
     }
     // Text after ` -- ` explains the comment
     let end = JUSTIFICATION.find(value).map_or(value.len(), |found| found.start);
-    Some(js_trim(&value[..end]))
+    Some((label, js_trim(&value[..end])))
 }
 
-/// Names in the `/* exported a, b */` comments of a file, `ConfigCommentParser.parseListConfig`.
+/// Names in the value of a comment, `ConfigCommentParser.parseListConfig`.
+///
+/// Only commas separate them, so `a b` is one name.
+pub fn listed_names(value: &str) -> impl Iterator<Item = &str> {
+    let names = value.split(',').map(|name| {
+        let name = js_trim(name);
+        let unquoted =
+            ['\'', '"'].iter().find_map(|quote| name.strip_prefix(*quote)?.strip_suffix(*quote));
+        unquoted.unwrap_or(name)
+    });
+    names.filter(|name| !name.is_empty())
+}
+
+/// Names in the `/* exported a, b */` comments of a file.
 ///
 /// Rules about unused things and about globals call it. ESLint counts a global with such a name as
-/// used. Only commas separate names, so `a b` and `a: true` are one name that no variable has.
+/// used.
 pub fn exported_names<'a>(ctx: &LintContext<'a>) -> impl Iterator<Item = &'a str> {
     let source = ctx.source_text();
     ctx.comments().iter().filter(|comment| comment.is_block()).flat_map(move |comment| {
-        let list = directive_value(comment.content_span().source_text(source), "exported");
-        let names = list.unwrap_or_default().split(',').map(|name| {
-            let name = js_trim(name);
-            let unquoted = ['\'', '"']
-                .iter()
-                .find_map(|quote| name.strip_prefix(*quote)?.strip_suffix(*quote));
-            unquoted.unwrap_or(name)
-        });
-        names.filter(|name| !name.is_empty())
+        let text = comment.content_span().source_text(source);
+        let list = directive(text, |label| label == "exported").map(|(_, list)| list);
+        listed_names(list.unwrap_or_default())
     })
 }

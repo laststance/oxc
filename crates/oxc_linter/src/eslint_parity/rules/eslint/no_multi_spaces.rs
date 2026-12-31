@@ -7,14 +7,18 @@ use serde::Deserialize;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_parser::Kind;
-use oxc_span::{GetSpan, Span};
+use oxc_span::Span;
 
 use crate::{
     context::LintContext,
     eslint_parity::{
         SourceCode,
         source_code::{TokenOrComment, is_line_break},
-        utils::estree_nodes::{EstreeNode, decorators_before_export, push_estree_nodes},
+        utils::{
+            ast_utils::unescape_name,
+            estree_nodes::decorators_before_export,
+            estree_tree::{EstreeId, Visit},
+        },
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -90,7 +94,7 @@ impl Rule for NoMultiSpaces {
             if excepted.contains(&(right.span().start - 1)) {
                 continue;
             }
-            let value = display_value(&source_code, right);
+            let value = display_value(&source_code, right, ctx.source_type().is_typescript());
             let gap = Span::new(left.end, right.span().start);
             ctx.diagnostic_with_fix(
                 OxcDiagnostic::warn(format!("Multiple spaces found before '{value}'."))
@@ -135,34 +139,35 @@ impl NoMultiSpaces {
         offsets: impl Iterator<Item = u32>,
     ) -> FxHashSet<u32> {
         let exceptions = &self.0.exceptions;
-        let is_excepted = |name: &Cow<'static, str>| {
-            exceptions.get(name.as_ref()).copied().unwrap_or(name == "Property")
-        };
+        let is_excepted = |name: &str| exceptions.get(name).copied().unwrap_or(name == "Property");
         let mut excepted = FxHashSet::default();
         // Nothing to look up if every exception is off
         if exceptions.get("Property") == Some(&false) && !exceptions.values().any(|on| *on) {
             return excepted;
         }
-        let mut nodes: Vec<EstreeNode> = vec![];
+        let tree = ctx.estree_tree();
         let decorators = decorators_before_export(ctx);
-        for node in ctx.nodes() {
-            let span = node.span();
-            if !decorators.iter().any(|(around, _)| around.contains_inclusive(span)) {
-                push_estree_nodes(node, ctx, &mut nodes);
+        // Outer nodes come first, so the last one that is still open is the innermost
+        let mut nodes: Vec<EstreeId> = vec![];
+        for event in tree.events() {
+            if let Visit::Enter(node) = *event
+                && !decorators.iter().any(|(around, _)| around.contains_inclusive(tree.span(node)))
+            {
+                nodes.push(node);
             }
         }
-        // Outer nodes first, so the last one that is still open is the innermost
-        nodes.sort_by_key(|(_, span)| (span.start, std::cmp::Reverse(span.end)));
 
         let mut nodes = nodes.into_iter().peekable();
-        let mut open: Vec<EstreeNode> = vec![];
+        let mut open: Vec<EstreeId> = vec![];
         for offset in offsets {
-            while let Some(node) = nodes.next_if(|(_, span)| span.start <= offset) {
-                while open.pop_if(|(_, span)| span.end <= node.1.start).is_some() {}
+            while let Some(node) = nodes.next_if(|node| tree.span(*node).start <= offset) {
+                while open.pop_if(|outer| tree.span(*outer).end <= tree.span(node).start).is_some()
+                {
+                }
                 open.push(node);
             }
-            while open.pop_if(|(_, span)| span.end <= offset).is_some() {}
-            if open.last().is_some_and(|(name, _)| is_excepted(name)) {
+            while open.pop_if(|node| tree.span(*node).end <= offset).is_some() {}
+            if open.last().is_some_and(|node| is_excepted(tree.r#type(*node))) {
                 excepted.insert(offset);
             }
         }
@@ -171,7 +176,13 @@ impl NoMultiSpaces {
 }
 
 /// The text that the message shows for what follows the spaces.
-fn display_value<'c>(source_code: &SourceCode<'c>, item: TokenOrComment<'c>) -> Cow<'c, str> {
+///
+/// @param `is_typescript` - typescript-estree gives a name as written, espree reads `\u0061` as `a`.
+fn display_value<'c>(
+    source_code: &SourceCode<'c>,
+    item: TokenOrComment<'c>,
+    is_typescript: bool,
+) -> Cow<'c, str> {
     match item {
         TokenOrComment::Comment(comment) => {
             let text = source_code.text_of(comment.content_span());
@@ -191,40 +202,11 @@ fn display_value<'c>(source_code: &SourceCode<'c>, item: TokenOrComment<'c>) -> 
         }
         TokenOrComment::Token(token) => {
             let text = source_code.value(token);
-            match token.kind() {
-                // ESLint's value of a private name has no `#`
-                Kind::PrivateIdentifier => decode_escapes(&text[1..]),
-                kind if kind.is_identifier_name() && token.escaped() => decode_escapes(text),
-                _ => Cow::Borrowed(text),
-            }
+            // ESLint's value of a private name has no `#`
+            let text = if token.kind() == Kind::PrivateIdentifier { &text[1..] } else { text };
+            if is_typescript { Cow::Borrowed(text) } else { unescape_name(text) }
         }
     }
-}
-
-/// Replaces `\uXXXX` and `\u{X}` in an identifier, whose token value in ESLint is the name.
-fn decode_escapes(name: &str) -> Cow<'_, str> {
-    if !name.contains('\\') {
-        return Cow::Borrowed(name);
-    }
-    let mut decoded = String::with_capacity(name.len());
-    let mut rest = name;
-    while let Some(start) = rest.find("\\u") {
-        decoded.push_str(&rest[..start]);
-        rest = &rest[start + 2..];
-        let (digits, length) = match rest.strip_prefix('{') {
-            Some(braced) => {
-                let end = braced.find('}').unwrap_or(braced.len());
-                (&braced[..end], end + 2)
-            }
-            None => (&rest[..rest.len().min(4)], 4),
-        };
-        if let Some(char) = u32::from_str_radix(digits, 16).ok().and_then(char::from_u32) {
-            decoded.push(char);
-        }
-        rest = &rest[length.min(rest.len())..];
-    }
-    decoded.push_str(rest);
-    Cow::Owned(decoded)
 }
 
 #[test]

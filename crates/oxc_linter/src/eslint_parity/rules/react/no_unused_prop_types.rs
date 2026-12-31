@@ -95,7 +95,7 @@ impl Rule for NoUnusedPropTypes {
 impl NoUnusedPropTypes {
     /// `reportUnusedPropType`, for one prop and the props in it.
     fn check(&self, react: React, prop: &PropType, used: &[UsedProp]) {
-        let is_shape = matches!(prop.shape, Some(PropShape::Shape(_) | PropShape::Exact(_)));
+        let is_shape = matches!(prop.shape, Some(PropShape::Shape(_)));
         if is_shape && self.0.skip_shape_props {
             return;
         }

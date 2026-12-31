@@ -1,0 +1,24 @@
+{
+  "name": "own-exports",
+  "exports": null,
+  "dependencies": {
+    "@scope/a": "1",
+    "b": "1"
+  },
+  "devDependencies": {
+    "c": "1"
+  },
+  "bundledDependencies": [
+    "d",
+    "e"
+  ],
+  "bundleDependencies": [
+    "f"
+  ],
+  "optionalDependencies": {
+    "g": "1"
+  },
+  "peerDependencies": {
+    "h": "1"
+  }
+}

@@ -18,6 +18,12 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:26-1:32 Don't use `Banned` as a type. Use Ok instead.
 1:12-1:18 Don't use `Banned` as a type. Use '{}' instead.
 1:21-1:32 Don't use `Banned<A,B>` as a type. Don't pass `A, B` as parameters to `Banned`
+1:47-1:49 Don't use `[]` as a type. z
+1:58-1:60 Don't use `{}` as a type. w
+1:69-1:72 Don't use `{}` as a type. w
+1:81-1:84 Don't use `[]` as a type. z
+1:93-1:97 Don't use `null` as a type. v
+1:110-1:112 Don't use `[]` as a type. z
 1:13-1:19 Don't use `Banned` as a type. Use Ok instead.
 1:12-1:14 Don't use `{}` as a type. Use object instead.
 1:26-1:30 Don't use `Omit` as a type. Use Ok instead.

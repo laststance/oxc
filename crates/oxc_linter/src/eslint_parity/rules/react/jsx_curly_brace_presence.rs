@@ -180,18 +180,6 @@ fn wrap_in_braces(raw: &str) -> String {
     lines.collect::<Vec<_>>().join("\n")
 }
 
-/// `containsWhitespaceExpression`: `{" "}`.
-fn is_space_expression(child: &JSXChild) -> bool {
-    matches!(
-        child,
-        JSXChild::ExpressionContainer(container) if matches!(
-            container.expression.as_expression().map(Expression::without_parentheses),
-            Some(Expression::StringLiteral(literal))
-                if literal.value.as_str().is_some_and(|value| !value.is_empty() && is_blank(value))
-        )
-    )
-}
-
 impl JsxCurlyBracePresence {
     /// Reports a container whose braces can go, with the fix that removes them.
     fn report_unnecessary<'a>(
@@ -260,16 +248,7 @@ impl JsxCurlyBracePresence {
             if before.into_iter().chain(after).any(is_container) {
                 return;
             }
-            let is_space = children.get(at).is_some_and(is_space_expression);
-            if is_space
-                && (children.len() == 1
-                    || before
-                        .into_iter()
-                        .chain(after)
-                        .any(|child| matches!(child, JSXChild::Element(_))))
-            {
-                return;
-            }
+            // The original also skips `{" "}` next to a tag. Its braces stay either way.
             self.0.children == Presence::Never
         };
         // Braces around a comment are needed
@@ -312,9 +291,6 @@ impl JsxCurlyBracePresence {
             return;
         }
         let raw = ctx.source_range(span);
-        if raw.contains(is_line_break) && is_blank(raw) || is_only_entities(raw) {
-            return;
-        }
         let diagnostic = OxcDiagnostic::warn(MISSING).with_label(span);
         if raw.contains(is_line_break) {
             ctx.diagnostic(diagnostic);
@@ -390,14 +366,6 @@ impl Rule for JsxCurlyBracePresence {
                 }
                 let raw = ctx.source_range(text.span);
                 if raw.contains(is_line_break) && is_blank(raw) || is_only_entities(raw) {
-                    return;
-                }
-                let children = match ctx.nodes().parent_kind(node.id()) {
-                    AstKind::JSXElement(element) => &element.children,
-                    AstKind::JSXFragment(fragment) => &fragment.children,
-                    _ => return,
-                };
-                if children.len() == 1 && children.first().is_some_and(is_space_expression) {
                     return;
                 }
                 let span = text.span;

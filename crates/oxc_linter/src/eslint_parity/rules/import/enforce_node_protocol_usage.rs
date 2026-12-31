@@ -121,7 +121,7 @@ impl Rule for EnforceNodeProtocolUsage {
 
 /// Whether a version of Node.js has the module. Without a version, a current one counts.
 fn is_core_module(name: &str, version: Option<&str>) -> bool {
-    let Some(version) = version.filter(|version| !version.is_empty()) else {
+    let Some(version) = version else {
         return is_nodejs_builtin_module(name);
     };
     CORE_MODULES
@@ -131,15 +131,11 @@ fn is_core_module(name: &str, version: Option<&str>) -> bool {
 }
 
 /// Checks a range such as `>= 14.18 && < 15`. An empty one means every version.
+///
+/// The original throws for a version that is not three numbers.
 fn is_in_range(version: &str, range: &str) -> bool {
     let numbers = |text: &str| -> [u32; 3] {
-        let mut parts = text.split('.').map(|part| {
-            part.split(|char: char| !char.is_ascii_digit())
-                .next()
-                .unwrap_or_default()
-                .parse()
-                .unwrap_or(0)
-        });
+        let mut parts = text.split('.').map(|part| part.parse().unwrap_or(0));
         std::array::from_fn(|_| parts.next().unwrap_or(0))
     };
     let version = numbers(version);

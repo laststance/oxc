@@ -4,7 +4,8 @@
  * `compare.mjs` and `write-cases.mjs` share it, so the table and `cargo test` see the same cases.
  */
 import { readFileSync, realpathSync } from "node:fs";
-import { basename, extname, join, relative, resolve } from "node:path";
+import { basename, dirname, extname, join, relative, resolve } from "node:path";
+import ts from "typescript";
 import { FILES_ROOT, filesFolderOf, ignoresCasing } from "./case-files.mjs";
 
 /** Folder that a case with a mocked file runs in. Originals name it in their messages. */
@@ -78,6 +79,31 @@ function pathFor({ filename, language, code, expected, project, cwd }) {
 /** Options of the original's parser that change what a rule reports. */
 const PARSER_OPTIONS = ["emitDecoratorMetadata", "experimentalDecorators", "isolatedDeclarations", "jsxFragmentName", "jsxPragma"];
 
+/**
+ * The names that JSX stands for, as the parser of typescript-eslint takes them from the
+ * `tsconfig.json` of a typed case. Oxlint reads them only from its config, so a user with such a
+ * project writes them there, and the Rust rule gets them the same way. `toRunnerCase` calls it.
+ *
+ * @param project - What `typedProjectOf` returns.
+ * @param parserOptions - Those of the case. What they set wins over the project.
+ * @returns The parser options to add.
+ */
+function jsxOptionsOfProject(project, parserOptions) {
+  if (!project) return {};
+  const readFile = (path) => project.files?.[relative(project.root, path)] ?? ts.sys.readFile(path);
+  const file = join(project.root, project.tsconfig);
+  const { config = {} } = ts.readConfigFile(file, readFile);
+  // Only the options matter, so no folder is searched for the files of the project
+  const host = { ...ts.sys, readFile, readDirectory: () => [] };
+  const { jsx, jsxFactory, jsxFragmentFactory } = ts.parseJsonConfigFileContent(config, host, dirname(file)).options;
+  const rootName = (name) => name.split(".")[0].trim();
+  const isAutomatic = jsx === ts.JsxEmit.ReactJSX || jsx === ts.JsxEmit.ReactJSXDev;
+  return {
+    ...(!("jsxPragma" in parserOptions) && (jsxFactory ? { jsxPragma: rootName(jsxFactory) } : isAutomatic && { jsxPragma: null })),
+    ...(!("jsxFragmentName" in parserOptions) && jsxFragmentFactory && { jsxFragmentName: rootName(jsxFragmentFactory) }),
+  };
+}
+
 /** ESLint has many spellings for a writable global, the config file format has one. */
 const globalsFor = (globals = {}) =>
   Object.fromEntries(
@@ -91,7 +117,7 @@ const globalsFor = (globals = {}) =>
  * Some originals change behavior with `languageOptions`, which Oxc does not have.
  * Without this the Rust rule would be compared with a setup that it was never told about.
  */
-function settingsFor({ settings, mockedFile, resolved, hidesPackageJson, language: { ecmaVersion, globalReturn, parserOptions = {} } }, readsFiles) {
+function settingsFor({ settings, mockedFile, resolved, hidesPackageJson, language: { ecmaVersion, globalReturn, parserOptions = {} } }, readsFiles, typed) {
   const parser = {
     // Both this and `sourceType: "commonjs"` run as `.cjs`, but no-invalid-this tells them apart
     ...(globalReturn && { ecmaFeatures: { globalReturn } }),
@@ -99,6 +125,7 @@ function settingsFor({ settings, mockedFile, resolved, hidesPackageJson, languag
     // Only the import rules look for a `tsconfig.json`. In other cases this is the clone on this computer
     ...(readsFiles && parserOptions.tsconfigRootDir && { tsconfigRootDir: parserOptions.tsconfigRootDir }),
     ...Object.fromEntries(PARSER_OPTIONS.filter((key) => key in parserOptions).map((key) => [key, parserOptions[key]])),
+    ...jsxOptionsOfProject(typed, parserOptions),
   };
   const languageOptions = {
     ...(typeof ecmaVersion === "number" && { ecmaVersion }),
@@ -119,16 +146,18 @@ function settingsFor({ settings, mockedFile, resolved, hidesPackageJson, languag
 export function toRunnerCase(name, plugin, testCase) {
   const readsFiles = filesFolderOf(name) !== undefined;
   // Oxlint lints no file without an extension, and one test names such a file
-  const path = readsFiles && testCase.filename && !extname(testCase.filename) ? `${testCase.filename}.ts` : pathFor(testCase);
+  // The same for the names in the tests of `eslint-plugin-prettier`. A longer one finds the same config
+  const path = readsFiles && testCase.filename && !extname(testCase.filename) ? `${testCase.filename}.ts` : /\.(md|qqq|txt)$/.test(testCase.filename) ? `${testCase.filename}.js` : pathFor(testCase);
   const typed = typedProjectOf(testCase);
   // Babel reads Flow types in imports, and TypeScript writes most of them the same way
   const holdsTypes = readsFiles && /babel/.test(testCase.language.parser ?? "") && /\b(type|interface)\b/.test(testCase.code);
   return {
     plugin: PLUGIN_NAMES[plugin] ?? plugin,
     rule: testCase.rule,
+    ...(testCase.also && { also: testCase.also }),
     code: testCase.code,
     options: testCase.options,
-    settings: settingsFor(testCase, readsFiles),
+    settings: settingsFor(testCase, readsFiles, typed),
     env: testCase.language.env,
     globals: globalsFor(testCase.language.globals),
     cwd: testCase.cwd ?? (testCase.mockedFile === undefined ? join(import.meta.dirname, "originals", name.replace("/", "__")) : MOCK_CWD),
@@ -164,7 +193,7 @@ export const PROJECTS = {
   "@eslint-react/eslint-plugin": "testing/samples",
 };
 
-const programKey = (rule, code, options) => JSON.stringify([rule, code, options ?? []]);
+export const programKey = (rule, code, options) => JSON.stringify([rule, code, options ?? []]);
 
 /**
  * Reads the programs that cannot match their original, with the cause written down.
@@ -172,16 +201,13 @@ const programKey = (rule, code, options) => JSON.stringify([rule, code, options 
  * Only these exact programs are excused. Every other case of the same rule still has to be equal.
  *
  * @param name - npm name of the original plugin.
- * @returns A function that tells whether a recorded case is one of them.
+ * @returns A function that tells whether a recorded case is one of them. Its `rules` holds their rules.
  */
 export function readNotSupported(name) {
   const file = join(import.meta.dirname, "not-supported.jsonl");
-  const known = new Set(
-    readFileSync(file, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line))
-      .filter((entry) => entry.package === name)
-      .map((entry) => programKey(entry.rule, entry.code, entry.options)),
-  );
-  return ({ rule, code, options }) => known.has(programKey(rule, code, options));
+  const entries = readFileSync(file, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)).filter((entry) => entry.package === name);
+  const known = new Set(entries.map((entry) => programKey(entry.rule, entry.code, entry.options)));
+  return Object.assign(({ rule, code, options }) => known.has(programKey(rule, code, options)), { rules: new Set(entries.map(({ rule }) => rule)) });
 }
 
 /**
@@ -195,3 +221,19 @@ export function readNotSupported(name) {
  * `component-hook-factories` is empty and deprecated.
  */
 export const NEVER_REPORT = new Set(["jsx-uses-react", "jsx-uses-vars", "fbt", "memoized-effect-dependencies", "config", "component-hook-factories"]);
+
+/** @returns The parts in which two lists of reports differ, such as `message` and `fix`. */
+export const problems = (expected, actual) => {
+  if (expected.length !== actual.length) return ["count"];
+  const found = new Set();
+  expected.forEach((want, index) => {
+    const got = actual[index];
+    if (want.message !== got.message) found.add("message");
+    if (want.line !== got.line || want.column !== got.column) found.add("start");
+    // An original that reports only a start has no end to compare
+    if (want.endLine !== undefined && (want.endLine !== got.endLine || want.endColumn !== got.endColumn)) found.add("end");
+    if ((want.fixed ?? null) !== (got.fixed ?? null)) found.add("fix");
+    if (JSON.stringify(want.suggestions ?? []) !== JSON.stringify(got.suggestions ?? [])) found.add("suggestions");
+  });
+  return [...found];
+};

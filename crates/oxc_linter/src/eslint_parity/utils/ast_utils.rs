@@ -22,7 +22,6 @@ use crate::{
         SourceCode,
         source_code::is_whitespace,
         utils::{
-            automatic_semicolons::is_arrow_body_statement,
             estree_nodes::{is_argument, is_expression, is_function, parent},
             scope_manager::{Reference, ScopeManager, VariableIndex},
         },
@@ -266,12 +265,11 @@ pub fn is_default_this_binding<'a>(
                 current = call;
             }
             // e.g. `var foo = (() => function() {})()`
-            AstKind::ArrowFunctionExpression(arrow) => {
-                let is_body = arrow.body.as_expression().is_some_and(is_current);
-                let call = call_of(skip_ts_wrappers_up(around, ctx), ctx);
-                match call {
-                    Some((call, _)) if is_body => current = call,
-                    _ => return true,
+            AstKind::ArrowFunctionExpression(_) => {
+                // The other place for an expression is a parameter, which has a node of its own
+                match call_of(skip_ts_wrappers_up(around, ctx), ctx) {
+                    Some((call, _)) => current = call,
+                    None => return true,
                 }
             }
 
@@ -493,12 +491,7 @@ fn jsdoc_comment<'c, 'a>(node: &AstNode<'a>, ctx: &'c LintContext<'a>) -> Option
         {
             target = estree_parent(target, ctx);
         }
-        let is_function_or_program = match target.kind() {
-            AstKind::Function(function) => function.is_declaration(),
-            AstKind::Program(_) => true,
-            _ => false,
-        };
-        if !is_function_or_program {
+        if !matches!(target.kind(), AstKind::Function(function) if function.is_declaration()) {
             return find_jsdoc_comment(target, ctx);
         }
     }
@@ -750,7 +743,7 @@ pub fn equal_tokens(
 }
 
 /// A name as espree gives it, where `\u0061` is `a`. Other tokens keep their text.
-fn unescape_name(text: &str) -> Cow<'_, str> {
+pub fn unescape_name(text: &str) -> Cow<'_, str> {
     let is_name = text
         .starts_with(|c: char| c == '\\' || c == '#' || c.is_alphabetic() || c == '_' || c == '$');
     if !is_name || !text.contains('\\') {
@@ -779,8 +772,8 @@ pub fn is_in_statement_list(statement: NodeId, ctx: &LintContext) -> bool {
         AstKind::Program(_)
         | AstKind::BlockStatement(_)
         | AstKind::StaticBlock(_)
-        | AstKind::SwitchCase(_) => true,
-        AstKind::FunctionBody(_) => !is_arrow_body_statement(statement, ctx),
+        | AstKind::SwitchCase(_)
+        | AstKind::FunctionBody(_) => true,
         _ => false,
     }
 }

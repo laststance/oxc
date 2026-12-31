@@ -158,7 +158,6 @@ fn value_to_string(value: &Value) -> Option<String> {
 pub fn get_static_name<'a>(expression: &Expression<'a>) -> Option<&'a str> {
     match unparenthesized(expression) {
         Expression::Identifier(it) => Some(it.name.as_str()),
-        Expression::StringLiteral(it) => it.value.as_str(),
         _ => None,
     }
 }
@@ -199,7 +198,7 @@ pub fn needs_to_be_awaited(checker: &mut Checker, node: P<Node>, ty: P<Type>) ->
         if is_type_parameter(ty) { checker.get_base_constraint_of_type(ty) } else { Some(ty) };
     // A type parameter without a constraint can be anything
     let Some(constraint) = constraint else { return Awaitable::May };
-    if is_type_flag_set(constraint, TypeFlags::Any | TypeFlags::Unknown) {
+    if is_type_flag_set(constraint, TypeFlags::AnyOrUnknown) {
         Awaitable::May
     } else if is_thenable_type(checker, node, constraint) {
         Awaitable::Always
@@ -233,9 +232,9 @@ pub fn is_start_of_arrow_function_body_needing_parentheses(
         let start = ctx.nodes().kind(current).span().start;
         let parent = ctx.nodes().parent_node(current);
         match parent.kind() {
-            AstKind::ParenthesizedExpression(_) | AstKind::Program(_) => return false,
+            AstKind::Program(_) => return false,
             // The body is the only part of an arrow function that can hold the node at its start
-            AstKind::ArrowFunctionExpression(it) if it.body.span().start == start => return true,
+            AstKind::ArrowFunctionExpression(_) => return true,
             parent if parent.span().start != start => return false,
             _ => current = parent.id(),
         }
@@ -282,11 +281,11 @@ pub fn parse_promise_call<'a>(
 /// `OperatorPrecedence` of the original, from loose to tight.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum OperatorPrecedence {
-    /// The original forgot this operator.
+    /// The original forgot this operator, or no rule can tell it from `Assignment`: `=`, `+=`, `yield`
+    /// and arrow functions.
     Invalid,
     Comma,
-    Spread,
-    Yield,
+    /// The original lists `==` where it means `=`.
     Assignment,
     /// `a ? b : c` and `??`.
     Conditional,
@@ -312,13 +311,8 @@ pub enum OperatorPrecedence {
 pub fn get_operator_precedence_for_node(node: AstKind<'_>) -> OperatorPrecedence {
     use OperatorPrecedence as P;
     match node {
-        AstKind::SpreadElement(_) => P::Spread,
-        AstKind::YieldExpression(_) | AstKind::ArrowFunctionExpression(_) => P::Yield,
         AstKind::ConditionalExpression(_) => P::Conditional,
         AstKind::SequenceExpression(_) => P::Comma,
-        // The original lists `==` where it means `=`, which leaves `=` without a precedence
-        AstKind::AssignmentExpression(it) if it.operator.is_assign() => P::Invalid,
-        AstKind::AssignmentExpression(_) => P::Assignment,
         AstKind::LogicalExpression(it) => match it.operator {
             // The original gives `??` the rank of a ternary, and calls that wrong itself
             LogicalOperator::Coalesce => P::Conditional,
@@ -361,8 +355,8 @@ pub fn get_operator_precedence_for_node(node: AstKind<'_>) -> OperatorPrecedence
             }
         }
         AstKind::ChainExpression(it) => match &it.expression {
-            ChainElement::CallExpression(_) => P::LeftHandSide,
             ChainElement::TSNonNullExpression(_) => P::Unary,
+            // No rule can tell a call in a chain from a member
             _ => P::Member,
         },
         AstKind::CallExpression(_) => P::LeftHandSide,
@@ -555,7 +549,7 @@ pub fn matches_type_or_base_type(
             return false;
         }
         let target = if is_type_reference(ty) { ty.target().unwrap_or(ty) } else { ty };
-        if !is_object_flag_set(target, ObjectFlags::Interface | ObjectFlags::Class) {
+        if !is_object_flag_set(target, ObjectFlags::ClassOrInterface) {
             return false;
         }
         let bases = types.checker().get_base_types(target);
@@ -891,10 +885,10 @@ pub fn returned_expressions<'a>(
 ) -> (Vec<&'a Expression<'a>>, bool) {
     let mut found = vec![];
     let mut has_empty = false;
-    let end = function.kind().span().end;
+    let span = function.kind().span();
     // Nodes are in the order of the code, so all parts of the function come right after it
-    let parts = ctx.nodes().iter().skip(function.id().index() + 1);
-    for node in parts.take_while(|node| node.kind().span().start < end) {
+    let parts = ctx.nodes().iter().skip(function.id().index());
+    for node in parts.take_while(|node| span.contains_inclusive(node.kind().span())) {
         let AstKind::ReturnStatement(it) = node.kind() else { continue };
         let owner = get_parent_function_node(node.id(), ctx);
         if owner.is_none_or(|owner| owner.kind().node_id() != function.id()) {
@@ -1136,14 +1130,9 @@ pub fn function_head_loc(node: &AstNode, ctx: &LintContext) -> Span {
                 _ => first.start(),
             })
         }
-        kind => {
-            let from = match kind {
-                AstKind::Function(function) => {
-                    function.id.as_ref().map_or(function.span.start, |id| id.span.end)
-                }
-                _ => node.span().start,
-            };
-            source_code.find_token_after(from, is_paren).map_or(node.span().start, Token::start)
+        _ => {
+            let start = node.span().start;
+            source_code.find_token_after(start, is_paren).map_or(start, Token::start)
         }
     };
 
@@ -1285,8 +1274,7 @@ pub fn is_definition_file(ctx: &LintContext) -> bool {
 ///
 /// `no-var-requires` and `no-require-imports` call it with the first argument of `require`.
 pub fn is_allowed_module(path: &Expression, allow: &[EcmaRegex]) -> bool {
-    !allow.is_empty()
-        && matches!(path, Expression::StringLiteral(_) | Expression::TemplateLiteral(_))
+    matches!(path, Expression::StringLiteral(_) | Expression::TemplateLiteral(_))
         && static_string_value(path)
             .is_some_and(|text| allow.iter().any(|pattern| pattern.is_match(&text)))
 }

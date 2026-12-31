@@ -117,12 +117,12 @@ fn is_missing_semicolon_before<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> 
 }
 
 /// Whether the parent starts with the node.
+///
+/// The original also names `a = b` and `a++`. Nothing that a rule wraps can stand on their left side.
 fn is_left_hand_side(node: NodeId, parent: AstKind<'_>) -> bool {
     match parent {
-        AstKind::UpdateExpression(_) => true,
         AstKind::BinaryExpression(it) => is_same_expression(&it.left, node),
         AstKind::LogicalExpression(it) => is_same_expression(&it.left, node),
-        AstKind::AssignmentExpression(it) => !is_same_expression(&it.right, node),
         AstKind::ConditionalExpression(it) => is_same_expression(&it.test, node),
         AstKind::CallExpression(it) => is_same_expression(&it.callee, node),
         AstKind::TaggedTemplateExpression(it) => is_same_expression(&it.tag, node),

@@ -137,8 +137,7 @@ impl Rule for NoInsecureRedirects {
                     }
                 } else {
                     let Some(member) = Member::of_target(&assignment.left) else { return };
-                    let is_navigation = (is_location_member(&member)
-                        && matches!(member.object, Expression::Identifier(_)))
+                    let is_navigation = is_location_member(&member)
                         || (static_key(&member).is_some_and(|key| key == "href")
                             && is_location_target(member.object));
                     if !is_navigation

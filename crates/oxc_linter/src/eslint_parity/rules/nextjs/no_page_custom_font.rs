@@ -59,9 +59,8 @@ impl Rule for NoPageCustomFont {
         let filename = ctx.file_path().to_string_lossy();
         // Without `pages` in it the whole name is the page, so the rule runs everywhere
         let page = filename.rsplit("pages").next().unwrap_or_default();
-        if page.is_empty()
-            || !matches!(node_value(element, "href", ctx), NodeValue::Text(href)
-                if href.starts_with("https://fonts.googleapis.com/css"))
+        if !matches!(node_value(element, "href", ctx), NodeValue::Text(href)
+            if href.starts_with("https://fonts.googleapis.com/css"))
         {
             return;
         }
@@ -172,7 +171,7 @@ fn exported_before<'a>(program: &Program<'a>, at: u32) -> (ExportedName<'a>, Exp
                 kind = ExportedKind::Function;
                 name = id(function.id.as_ref());
             }
-            ExportDefaultDeclarationKind::ClassDeclaration(class) if class.is_declaration() => {
+            ExportDefaultDeclarationKind::ClassDeclaration(class) => {
                 kind = ExportedKind::Class;
                 let document = default_import_before(program, "next/document", export.span.start);
                 if extends(class, document) {

@@ -100,8 +100,117 @@ type Nodes = FxHashSet<P<Node>>;
 /// Names of each module that a search already followed.
 type SeenExports = FxHashMap<P<Symbol>, FxHashSet<&'static str>>;
 
+/// Names of everything in the project that can stand for a function, a module or a wrapper of React.
+///
+/// [`Analysis::symbol_at`] asks it. The type of `a` in `a.b` can take long to work out. The symbol of `a.b` comes from
+/// a declaration with the name `b`, so if no such declaration leads anywhere, nobody needs that type.
+struct Names(FxHashSet<&'static str>);
+
+impl Names {
+    fn new(types: &TypeServices) -> Self {
+        // `memo` and `forwardRef` count wherever they come from, and `default` can be the name of anything
+        let mut names = Self(FxHashSet::from_iter(["default", "forwardRef", "memo"]));
+        let mut by_value = FxHashMap::default();
+        for source in types.program.get_source_files() {
+            if source.is_declaration_file() {
+                names.add_renamed(source.statements.nodes());
+            } else {
+                names.add_declarations(source.as_node(), types, &mut by_value);
+            }
+        }
+        // `{ load: useCart }` makes `load` a name to follow, and `{ start: api.load }` then `start`
+        let mut pending: Vec<&'static str> = names.0.iter().copied().collect();
+        while let Some(name) = pending.pop() {
+            for name in by_value.remove(name).into_iter().flatten() {
+                if names.0.insert(name) {
+                    pending.push(name);
+                }
+            }
+        }
+        names
+    }
+
+    /// Adds what a file without code calls by another name, as in `export { memo as wrap }`. Such a file can also pass
+    /// on a function of the project under its own name, which `add_declarations` finds.
+    fn add_renamed(&mut self, statements: &[P<Node>]) {
+        for statement in statements {
+            if statement.kind() == Kind::ModuleDeclaration {
+                self.add_renamed(statements_of(*statement));
+            }
+            self.add_renamed_in(*statement);
+        }
+    }
+
+    fn add_renamed_in(&mut self, node: P<Node>) {
+        let is_same_name =
+            ast::is_import_or_export_specifier(node) && node.property_name().is_none();
+        if let Some(symbol) = node.symbol().filter(|symbol| !is_same_name && leads_on(*symbol)) {
+            self.0.insert(symbol.name());
+        }
+        if matches!(
+            node.kind(),
+            Kind::ImportDeclaration
+                | Kind::ImportClause
+                | Kind::NamedImports
+                | Kind::ExportDeclaration
+                | Kind::NamedExports
+        ) {
+            for_each_child(node, |child| self.add_renamed_in(child));
+        }
+    }
+
+    /// @param `by_value` - Gets the names whose value is another name, by that name.
+    fn add_declarations(
+        &mut self,
+        node: P<Node>,
+        types: &TypeServices,
+        by_value: &mut FxHashMap<&'static str, Vec<&'static str>>,
+    ) {
+        if let Some(symbol) = node.symbol() {
+            // The checker knows the name of `[KEY]: useCart`
+            let name = || {
+                let symbol = types.checker().get_symbol_of_declaration_exported(node);
+                symbol.map_or("", |symbol| symbol.name())
+            };
+            if leads_on(symbol) || is_function(node) {
+                self.0.insert(name());
+            } else if let Some(value) = initializer_of(node).map(unwrap) {
+                let value = match value.kind() {
+                    Kind::CallExpression => value.expression().map_or(value, unwrap),
+                    _ => value,
+                };
+                match value.kind() {
+                    Kind::Identifier | Kind::PropertyAccessExpression => {
+                        let value = name_node(value).text();
+                        by_value.entry(value).or_default().push(name());
+                    }
+                    // Both can stand for a function
+                    Kind::ThisKeyword | Kind::MetaProperty => {
+                        self.0.insert(name());
+                    }
+                    _ if is_function(value) => {
+                        self.0.insert(name());
+                    }
+                    _ => {}
+                }
+            }
+        }
+        for_each_child(node, |child| self.add_declarations(child, types, by_value));
+    }
+}
+
+/// Whether the symbol is a module, or another name of something.
+fn leads_on(symbol: P<Symbol>) -> bool {
+    is_module(symbol) || symbol.flags().intersects(SymbolFlags::Alias)
+}
+
+fn is_function(node: P<Node>) -> bool {
+    ast::is_function_like(node) && node.body().is_some()
+}
+
 struct Analysis<'c> {
     types: &'c TypeServices,
+    names: Names,
     root: String,
     /// Starts of the import paths that `paths` in `tsconfig.json` maps to files of the project.
     local_prefixes: Vec<String>,
@@ -182,7 +291,7 @@ fn name_node(node: P<Node>) -> P<Node> {
 }
 
 fn is_module(symbol: P<Symbol>) -> bool {
-    symbol.flags().intersects(SymbolFlags::ValueModule | SymbolFlags::NamespaceModule)
+    symbol.flags().intersects(SymbolFlags::Module)
 }
 
 fn for_each_child(node: P<Node>, mut visit: impl FnMut(P<Node>)) {
@@ -244,6 +353,7 @@ impl<'c> Analysis<'c> {
             });
         Ok(Self {
             types,
+            names: Names::new(types),
             local_prefixes: local_prefixes.collect(),
             root,
             sources: types
@@ -449,8 +559,16 @@ impl<'c> Analysis<'c> {
 
     /// `symbolAt`, what a name stands for behind all imports.
     fn symbol_at(&self, node: P<Node>) -> Option<P<Symbol>> {
+        let parent = node.parent();
+        let access = if is_property_access(node) { Some(node) } else { parent };
+        if let Some(name) = access.filter(|it| is_property_access(*it)).and_then(|it| it.name())
+            && (is_property_access(node) || node == name)
+            && !self.names.0.contains(name.text())
+        {
+            return None;
+        }
         let mut checker = self.types.checker();
-        let mut symbol = match node.parent() {
+        let mut symbol = match parent {
             Some(parent)
                 if node.kind() == Kind::Identifier
                     && parent.kind() == Kind::ShorthandPropertyAssignment =>
@@ -643,7 +761,7 @@ impl<'c> Analysis<'c> {
         enclosing: Option<usize>,
     ) -> Result<(), String> {
         let mut current = enclosing;
-        if ast::is_function_like(node) && node.body().is_some() {
+        if is_function(node) {
             let info = self.known_info(source);
             let start = start_of(source, node);
             let identity = (info.path.clone(), start, node.kind());

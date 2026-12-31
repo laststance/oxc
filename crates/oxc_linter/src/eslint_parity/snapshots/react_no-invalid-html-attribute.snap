@@ -13,6 +13,13 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:11-1:17 “icon” is not a valid “rel” attribute value for <form>.
 1:11-1:21 “pingback” is not a valid “rel” attribute value for <form>.
 1:8-1:32 ”rel“ attribute values should be space delimited.
+1:8-1:24 “a-shortcut” is never a valid “rel” attribute value.
+1:8-1:24 “foo” is never a valid “rel” attribute value.
+1:8-1:24 “shortcut” can not be directly followed by “foo” without “icon”.
+1:36-1:52 “a_shortcut” is never a valid “rel” attribute value.
+1:36-1:52 “foo” is never a valid “rel” attribute value.
+1:64-1:79 “ashortcut” is never a valid “rel” attribute value.
+1:64-1:79 “foo” is never a valid “rel” attribute value.
 1:11-1:25 “foo” is never a valid “rel” attribute value.
 1:11-1:25 “shortcut” can not be directly followed by “foo” without “icon”.
 1:11-1:13 An empty “rel” attribute is meaningless.
@@ -36,6 +43,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:8-1:30 “alternatex” is never a valid “rel” attribute value.
 1:11-1:21 “bookmark” is not a valid “rel” attribute value for <form>.
 1:34-1:56 “alternate alternatex” is never a valid “rel” attribute value.
+1:34-1:39 “bad” is never a valid “rel” attribute value.
 1:7-1:10 The ”rel“ attribute only has meaning on the tags: "<link>", "<a>", "<area>", "<form>"
 1:33-1:38 “foo” is never a valid “rel” attribute value.
 1:90-1:93 “x” is never a valid “rel” attribute value.
@@ -77,6 +85,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:11-1:22 “prerender” is not a valid “rel” attribute value for <area>.
 1:7-1:10 The ”rel“ attribute only has meaning on the tags: "<link>", "<a>", "<area>", "<form>"
 1:33-1:55 “alternatex alternate” is never a valid “rel” attribute value.
+1:66-1:71 “bad” is never a valid “rel” attribute value.
 1:11-1:20 “preload” is not a valid “rel” attribute value for <area>.
 1:11-1:27 ”rel“ attribute values should be space delimited.
 1:11-1:21 “manifest” is not a valid “rel” attribute value for <area>.
@@ -111,6 +120,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:11-1:19 “opener” is not a valid “rel” attribute value for <link>.
 1:11-1:22 “alternate” is not a valid “rel” attribute value for <form>.
 1:9-1:27 ”rel“ attribute values should be space delimited.
+1:33-1:37 “true” is never a valid “rel” attribute value.
+1:74-1:76 “1” is never a valid “rel” attribute value.
 1:11-1:17 “icon” is not a valid “rel” attribute value for <area>.
 1:11-1:23 “noreferrer” is not a valid “rel” attribute value for <link>.
 1:9-1:13 “rel” attribute only supports strings.
@@ -148,6 +159,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:11-1:21 “shortcut” must be directly followed by “icon”.
 1:8-1:23 “modulepreload” is not a valid “rel” attribute value for <a>.
 1:11-1:22 “canonical” is not a valid “rel” attribute value for <form>.
+1:31-1:34 The ”rel“ attribute only has meaning on the tags: "<link>", "<a>", "<area>", "<form>"
 1:9-1:20 ”rel“ attribute values should be space delimited.
 1:9-1:27 ”rel“ attribute values should be space delimited.
 1:11-1:16 “tag” is not a valid “rel” attribute value for <link>.
@@ -171,10 +183,36 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:8-1:36 ”rel“ attribute values should be space delimited.
 1:11-1:22 “prerender” is not a valid “rel” attribute value for <form>.
 1:8-1:36 “foobar” is never a valid “rel” attribute value.
+1:34-1:37 “x” is never a valid “rel” attribute value.
+1:122-1:125 “x” is never a valid “rel” attribute value.
+1:196-1:199 “x” is never a valid “rel” attribute value.
 1:33-1:34 “1” is never a valid “rel” attribute value.
 1:11-1:21 “bookmark” is not a valid “rel” attribute value for <link>.
 1:11-1:21 “noopener” is not a valid “rel” attribute value for <link>.
 1:8-1:20 “stylesheet” is not a valid “rel” attribute value for <a>.
+1:10-1:23 “-shortcut” is never a valid “rel” attribute value.
+1:10-1:23 “x” is never a valid “rel” attribute value.
+1:10-1:23 “shortcut” can not be directly followed by “x” without “icon”.
+1:32-1:45 “_shortcut” is never a valid “rel” attribute value.
+1:32-1:45 “x” is never a valid “rel” attribute value.
+1:54-1:67 “xshortcut” is never a valid “rel” attribute value.
+1:54-1:67 “y” is never a valid “rel” attribute value.
+1:76-1:90 “é” is never a valid “rel” attribute value.
+1:76-1:90 “shortcut” is not a valid “rel” attribute value for <a>.
+1:76-1:90 “x” is never a valid “rel” attribute value.
+1:76-1:90 “shortcut” can not be directly followed by “x” without “icon”.
+1:100-1:112 “shortcut” is not a valid “rel” attribute value for <a>.
+1:100-1:112 “shortcut” must be directly followed by “icon”.
+1:100-1:112 ”rel“ attribute values should be space delimited.
+1:122-1:133 “shortcut” is not a valid “rel” attribute value for <a>.
+1:122-1:133 “shortcut” must be directly followed by “icon”.
+1:122-1:133 ”rel“ attribute values should be space delimited.
+1:142-1:145 “s” is never a valid “rel” attribute value.
+1:154-1:164 “shortcut” is not a valid “rel” attribute value for <a>.
+1:154-1:164 “shortcut” must be directly followed by “icon”.
+1:173-1:178 “a” is never a valid “rel” attribute value.
+1:173-1:178 ”rel“ attribute values should be space delimited.
+1:173-1:178 ”rel“ attribute values should be space delimited.
 1:11-1:26 “modulepreload” is not a valid “rel” attribute value for <form>.
 1:11-1:17 “icon” is not a valid “rel” attribute value for <area>.
 1:11-1:23 “preconnect” is not a valid “rel” attribute value for <form>.
@@ -246,6 +284,12 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:8-1:36 ”rel“ attribute values should be space delimited.
 1:11-1:16 “tag” is not a valid “rel” attribute value for <form>.
 1:11-1:21 “prefetch” is not a valid “rel” attribute value for <area>.
+1:9-1:21 “shortcut” is not a valid “rel” attribute value for <a>.
+1:9-1:21 “shortcut” must be directly followed by “icon”.
+1:9-1:21 ”rel“ attribute values should be space delimited.
+1:34-1:45 “shortcut” is not a valid “rel” attribute value for <a>.
+1:34-1:45 “shortcut” must be directly followed by “icon”.
+1:34-1:45 ”rel“ attribute values should be space delimited.
 1:11-1:21 “bookmark” is not a valid “rel” attribute value for <form>.
 1:34-1:46 “alternatex” is never a valid “rel” attribute value.
 1:11-1:13 An empty “rel” attribute is meaningless.
@@ -275,6 +319,12 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:28-1:36 The ”rel“ attribute cannot be a method.
 1:9-1:13 “rel” attribute only supports strings.
 1:34-1:56 “alternatex alternate” is never a valid “rel” attribute value.
+1:33-1:37 “true” is never a valid “rel” attribute value.
+1:74-1:77 “10” is never a valid “rel” attribute value.
+1:114-1:121 “/a(b)/g” is never a valid “rel” attribute value.
+1:156-1:159 The ”rel“ attribute only has meaning on the tags: "<link>", "<a>", "<area>", "<form>"
+1:253-1:256 The ”rel“ attribute only has meaning on the tags: "<link>", "<a>", "<area>", "<form>"
+1:263-1:266 The ”rel“ attribute only has meaning on the tags: "<link>", "<a>", "<area>", "<form>"
 1:11-1:27 ”rel“ attribute values should be space delimited.
 1:11-1:21 “manifest” is not a valid “rel” attribute value for <area>.
 1:11-1:20 “preload” is not a valid “rel” attribute value for <area>.

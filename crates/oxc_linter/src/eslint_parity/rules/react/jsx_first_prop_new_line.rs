@@ -104,9 +104,7 @@ impl Rule for JsxFirstPropNewLine {
                     |fixer| fixer.replace(Span::new(name_end, first.start), "\n"),
                 );
             }
-        } else if (mode == Mode::Never || (mode == Mode::Multiprop && multiline))
-            && !first_on_tag_line
-        {
+        } else if matches!(mode, Mode::Never | Mode::Multiprop) && !first_on_tag_line {
             // This fix counts from the tag name, so it also removes type arguments
             let name_end = element.name.span().end;
             ctx.diagnostic_with_fix(

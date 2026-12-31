@@ -38,8 +38,8 @@ pub struct PropType {
 
 #[derive(Debug, Clone)]
 pub enum PropShape {
+    /// `shape` and `exact`.
     Shape(PropTypes),
-    Exact(PropTypes),
     /// `arrayOf` and `objectOf`. The only entry has the name `__ANY_KEY__`.
     Object(PropTypes),
     Union(Vec<PropType>),
@@ -59,18 +59,14 @@ impl PropType {
     /// Nested props by name. A union has none.
     pub fn children(&self) -> Option<&PropTypes> {
         match self.shape.as_ref()? {
-            PropShape::Shape(children)
-            | PropShape::Exact(children)
-            | PropShape::Object(children) => Some(children),
+            PropShape::Shape(children) | PropShape::Object(children) => Some(children),
             PropShape::Union(_) => None,
         }
     }
 
     fn children_mut(&mut self) -> Option<&mut PropTypes> {
         match self.shape.as_mut()? {
-            PropShape::Shape(children)
-            | PropShape::Exact(children)
-            | PropShape::Object(children) => Some(children),
+            PropShape::Shape(children) | PropShape::Object(children) => Some(children),
             PropShape::Union(_) => None,
         }
     }
@@ -122,26 +118,23 @@ fn add_prop(prop_types: &mut PropTypes, name: CompactStr, prop: PropType) {
 
 /// `propWrapperUtil.isPropWrapperFunction`.
 pub fn is_prop_wrapper_function(react: React, name: Option<&str>) -> bool {
-    is_in_prop_wrappers(react.prop_wrappers().iter(), name)
+    is_in_prop_wrappers(react.prop_wrappers(), name)
 }
 
 /// Prop wrappers that forbid props without a declaration, which is a setting of its own.
-pub fn exact_prop_wrappers<'c>(react: React<'c, '_>) -> impl Iterator<Item = &'c PropWrapper> {
-    react.prop_wrappers().iter().filter(|wrapper| wrapper.exact)
+pub fn exact_prop_wrappers<'c>(react: React<'c, '_>) -> Vec<&'c PropWrapper> {
+    react.prop_wrappers().iter().filter(|wrapper| wrapper.exact).collect()
 }
 
+/// Whether one of the prop wrappers has this name. With the ones of [`exact_prop_wrappers`] it is
 /// `propWrapperUtil.isExactPropWrapperFunction`.
-pub fn is_exact_prop_wrapper_function(react: React, name: &str) -> bool {
-    is_in_prop_wrappers(exact_prop_wrappers(react), Some(name))
-}
-
-fn is_in_prop_wrappers<'w>(
-    mut wrappers: impl Iterator<Item = &'w PropWrapper>,
+pub fn is_in_prop_wrappers<'w>(
+    wrappers: impl IntoIterator<Item = &'w PropWrapper>,
     name: Option<&str>,
 ) -> bool {
     let Some(name) = name else { return false };
     let parts = name.split_once('.').filter(|(_, rest)| !rest.contains('.'));
-    wrappers.any(|wrapper| {
+    wrappers.into_iter().any(|wrapper| {
         let has_both = parts.is_some_and(|(object, property)| {
             wrapper.object.as_deref() == Some(object)
                 && wrapper.property.as_deref() == Some(property)
@@ -160,9 +153,6 @@ pub fn is_required_prop_type(node: Node) -> bool {
 /// The original runs out of stack for a variable that stands for itself, and gives up.
 #[derive(Debug)]
 struct Endless;
-
-/// Far deeper than any real declaration of props.
-const MAX_DEPTH: usize = 256;
 
 /// Something that the original passes on without a check, where `null` and a missing field differ.
 #[derive(Clone, Copy)]
@@ -349,10 +339,7 @@ impl<'c, 'a, 'o> Detector<'c, 'a, 'o> {
                 let is_in_lifecycle_method = parent
                     .and_then(Node::parent)
                     .is_some_and(|owner| self.is_lifecycle_method(owner));
-                if is_in_lifecycle_method
-                    && node.count("properties") > 0
-                    && let Some(parent) = parent
-                {
+                if is_in_lifecycle_method && let Some(parent) = parent {
                     self.mark_as_used(parent, &[]);
                 }
             }
@@ -434,8 +421,13 @@ impl<'c, 'a, 'o> Detector<'c, 'a, 'o> {
         types: Given<'c, 'a>,
     ) -> Result<Given<'c, 'a>, Endless> {
         let mut types = types;
-        for _ in 0..MAX_DEPTH {
+        let mut path = vec![];
+        loop {
             let Given::Node(given) = types else { return Ok(types) };
+            if path.contains(&given.id()) {
+                return Err(Endless);
+            }
+            path.push(given.id());
             types = match given.kind() {
                 Kind::Identifier => {
                     let variable = given.name().and_then(|name| self.react.variable(node, name));
@@ -458,7 +450,6 @@ impl<'c, 'a, 'o> Detector<'c, 'a, 'o> {
                 _ => return Ok(types),
             };
         }
-        Err(Endless)
     }
 
     fn read_declaration(
@@ -484,11 +475,13 @@ impl<'c, 'a, 'o> Detector<'c, 'a, 'o> {
                         *is_ignored = true;
                         continue;
                     };
-                    let mut prop = self.read_prop_type(Some(value), &key.to_joined(), root, 0)?;
+                    let mut prop = self.read_prop_type(Some(value), &key.to_joined(), root, &[])?;
                     prop.full_name = key.clone();
                     prop.node = Some(property.id());
                     prop.is_required = is_required_prop_type(value);
-                    add_prop(declared, key.to_text(), PropType { name: key, ..prop });
+                    let name = key.to_text();
+                    prop.name = key;
+                    add_prop(declared, name, prop);
                 }
             }
             Kind::MemberExpression => {
@@ -547,7 +540,7 @@ impl<'c, 'a, 'o> Detector<'c, 'a, 'o> {
             let parent_name = strip_prop_types_prefix(object.text());
             let value = parent.get("right");
             let name = JsValue::of(property.name());
-            let mut prop = self.read_prop_type(value, parent_name, root, 0)?;
+            let mut prop = self.read_prop_type(value, parent_name, root, &[])?;
             prop.full_name = JsValue::String(full_name(parent_name, &name));
             prop.node = Some(parent.id());
             prop.is_required = value.is_some_and(is_required_prop_type);
@@ -555,7 +548,9 @@ impl<'c, 'a, 'o> Detector<'c, 'a, 'o> {
             for key in &path {
                 target = target.get_mut(key).and_then(PropType::children_mut).ok_or(Endless)?;
             }
-            add_prop(target, name.to_text(), PropType { name, ..prop });
+            let key = name.to_text();
+            prop.name = name;
+            add_prop(target, key, prop);
             return Ok(());
         }
         // Prop types inside of other prop types are no use of them
@@ -598,16 +593,15 @@ impl<'c, 'a, 'o> Detector<'c, 'a, 'o> {
     }
 
     /// `buildReactDeclarationTypes`: reads a value such as `PropTypes.shape({ a: ... })`.
+    ///
+    /// @param `path` - Calls around the value. A variable can lead back to one of them.
     fn read_prop_type(
         &self,
         value: Option<Node<'c, 'a>>,
         parent_name: &str,
         root: Option<Node<'c, 'a>>,
-        depth: usize,
+        path: &[EstreeId],
     ) -> Result<PropType, Endless> {
-        if depth > MAX_DEPTH {
-            return Err(Endless);
-        }
         let anything = PropType::new(None);
         let validator = value.and_then(|value| value.get("callee")?.object_name());
         if validator.is_some_and(|name| self.custom_validators.iter().any(|it| it == name)) {
@@ -628,6 +622,10 @@ impl<'c, 'a, 'o> Detector<'c, 'a, 'o> {
         let Some(call) = value.filter(|value| value.is(Kind::CallExpression)) else {
             return Ok(anything);
         };
+        if path.contains(&call.id()) {
+            return Err(Endless);
+        }
+        let path = &[path, &[call.id()]].concat();
         let Some(argument) = call.list("arguments").next().flatten() else { return Ok(anything) };
         let name = call.get("callee").and_then(Node::property_name);
         let shape = match name {
@@ -640,22 +638,19 @@ impl<'c, 'a, 'o> Detector<'c, 'a, 'o> {
                     let Some(value) = property.get("value") else { continue };
                     let key = property.key_value();
                     let full_name = full_name(parent_name, &key);
-                    let mut child =
-                        self.read_prop_type(Some(value), &full_name, root, depth + 1)?;
+                    let mut child = self.read_prop_type(Some(value), &full_name, root, path)?;
                     child.full_name = JsValue::String(full_name);
                     child.node = Some(property.id());
-                    add_prop(&mut children, key.to_text(), PropType { name: key, ..child });
+                    let name = key.to_text();
+                    child.name = key;
+                    add_prop(&mut children, name, child);
                 }
-                if name == Some("shape") {
-                    PropShape::Shape(children)
-                } else {
-                    PropShape::Exact(children)
-                }
+                PropShape::Shape(children)
             }
             Some("arrayOf" | "objectOf") => {
                 let any_key = "__ANY_KEY__";
                 let full_name = full_name(parent_name, &JsValue::of(Some("*")));
-                let mut child = self.read_prop_type(Some(argument), &full_name, root, depth + 1)?;
+                let mut child = self.read_prop_type(Some(argument), &full_name, root, path)?;
                 child.full_name = JsValue::String(full_name);
                 child.name = JsValue::of(Some(any_key));
                 child.node = Some(argument.id());
@@ -664,7 +659,7 @@ impl<'c, 'a, 'o> Detector<'c, 'a, 'o> {
             Some("oneOfType") => {
                 let types: Vec<PropType> = argument
                     .list("elements")
-                    .map(|element| self.read_prop_type(element, parent_name, root, depth + 1))
+                    .map(|element| self.read_prop_type(element, parent_name, root, path))
                     .collect::<Result<_, _>>()?;
                 if types.is_empty() {
                     return Ok(anything);
@@ -704,9 +699,7 @@ impl<'c, 'a, 'o> Detector<'c, 'a, 'o> {
         } else {
             node.get("superTypeParameters")
         };
-        let Some(arguments) = arguments.filter(|arguments| arguments.count("params") > 0) else {
-            return;
-        };
+        let Some(arguments) = arguments else { return };
         // Old versions of Flow had the props in the second place
         let is_first = match self.react.flow_version() {
             Some(version) => version >= (0, 53, 0),
@@ -840,7 +833,7 @@ impl<'c, 'a, 'o> Detector<'c, 'a, 'o> {
             declared,
             members: vec![],
             seen: FxHashSet::default(),
-            depth: 0,
+            path: vec![],
             is_ignored: false,
             has_children: false,
             has_class_name: false,
@@ -970,12 +963,11 @@ impl<'c, 'a, 'o> Detector<'c, 'a, 'o> {
                         Some(id) if id.is(Kind::ObjectPattern) => {
                             self.mark_as_used(id, &all_names);
                         }
-                        Some(id) if id.is(Kind::Identifier) => {
-                            if let Some(name) = id.name() {
+                        id => {
+                            if let Some(name) = id.and_then(Node::name) {
                                 self.variables.set(name, all_names.clone());
                             }
                         }
-                        _ => {}
                     }
                     if name != "__COMPUTED_PROP__" && !is_object_method(&name) {
                         used = node.get("property").map(|property| UsedProp {
@@ -1314,7 +1306,8 @@ struct TypeReader<'d, 'c, 'a, 'o> {
     members: Vec<Node<'c, 'a>>,
     /// Names that the reader looked up already, against types that contain themselves.
     seen: FxHashSet<&'c str>,
-    depth: usize,
+    /// Types around the current one. `ReturnType<typeof f>` can lead back to one of them.
+    path: Vec<EstreeId>,
     is_ignored: bool,
     has_children: bool,
     has_class_name: bool,
@@ -1323,10 +1316,10 @@ struct TypeReader<'d, 'c, 'a, 'o> {
 impl<'c, 'a> TypeReader<'_, 'c, 'a, '_> {
     fn visit(&mut self, node: Option<Node<'c, 'a>>) -> Result<(), Endless> {
         let Some(node) = node else { return Ok(()) };
-        self.depth += 1;
-        if self.depth > MAX_DEPTH {
+        if self.path.contains(&node.id()) {
             return Err(Endless);
         }
+        self.path.push(node.id());
         match node.kind() {
             Kind::TSTypeAnnotation => self.visit(node.get("typeAnnotation"))?,
             Kind::TSTypeReference | Kind::TSInterfaceHeritage => self.visit_reference(node)?,
@@ -1343,7 +1336,7 @@ impl<'c, 'a> TypeReader<'_, 'c, 'a, '_> {
             }
             _ => self.is_ignored = true,
         }
-        self.depth -= 1;
+        self.path.pop();
         Ok(())
     }
 
@@ -1413,10 +1406,9 @@ impl<'c, 'a> TypeReader<'_, 'c, 'a, '_> {
             let name = query.get("exprName").and_then(Node::name);
             let mut functions = vec![];
             for item in self.detector.react.program().nodes("body") {
-                let is_wanted = item.is(Kind::VariableDeclaration)
-                    && item
-                        .nodes("declarations")
-                        .any(|declarator| declarator.get("id").and_then(Node::name) == name);
+                let is_wanted = item
+                    .nodes("declarations")
+                    .any(|declarator| declarator.get("id").and_then(Node::name) == name);
                 // The original takes all variables of the statement
                 if is_wanted {
                     functions.extend(item.nodes("declarations").map(|it| it.get("init")));
@@ -1469,12 +1461,14 @@ impl<'c, 'a> TypeReader<'_, 'c, 'a, '_> {
                         Some(value),
                         &key.to_joined(),
                         self.root,
-                        0,
+                        &[],
                     )?;
                     prop.full_name = key.clone();
                     prop.node = Some(property.id());
                     prop.is_required = is_required_prop_type(value);
-                    add_prop(self.declared, key.to_text(), PropType { name: key, ..prop });
+                    let name = key.to_text();
+                    prop.name = key;
+                    add_prop(self.declared, name, prop);
                 }
             }
             Kind::CallExpression => match value.type_arguments() {

@@ -73,7 +73,7 @@ impl Rule for ButtonHasType {
 
     fn run_once(&self, ctx: &LintContext) {
         let react = ctx.react();
-        for node in react.nodes() {
+        for node in react.nodes_of([Kind::JSXElement, Kind::CallExpression]) {
             match node.kind() {
                 Kind::JSXElement => self.check_element(node, ctx),
                 Kind::CallExpression if react.is_create_element(node) => {
@@ -122,9 +122,7 @@ impl ButtonHasType {
     /// Checks `React.createElement("button", { type: "button" })`.
     fn check_create_element(&self, call: Node, ctx: &LintContext) {
         let mut arguments = call.nodes("arguments");
-        let is_button = arguments
-            .next()
-            .is_some_and(|tag| tag.is(Kind::Literal) && tag.value().as_str() == Some("button"));
+        let is_button = arguments.next().is_some_and(|tag| tag.value().as_str() == Some("button"));
         if !is_button {
             return;
         }
@@ -191,12 +189,9 @@ fn find_type<'c, 'a>(opening: Node<'c, 'a>) -> Option<Node<'c, 'a>> {
         }
         let object =
             attribute.get("argument").filter(|object| object.is(Kind::ObjectExpression))?;
-        object.nodes("properties").find(|property| {
-            property.is(Kind::Property)
-                && property
-                    .get("key")
-                    .is_some_and(|key| key.is(Kind::Identifier) && is_type(key.name()))
-        })
+        object
+            .nodes("properties")
+            .find(|property| property.get("key").is_some_and(|key| is_type(key.name())))
     })
 }
 

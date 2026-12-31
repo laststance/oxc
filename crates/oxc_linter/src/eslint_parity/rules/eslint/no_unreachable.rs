@@ -1,5 +1,5 @@
 use oxc_ast::{
-    AstKind,
+    AstKind, AstType,
     ast::{ClassElement, MethodDefinitionKind, PropertyDefinitionType, VariableDeclarationKind},
 };
 use oxc_diagnostics::OxcDiagnostic;
@@ -9,7 +9,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        code_path::{CodePathRule, CurrentPath, analyze_code_paths},
+        code_path::{CodePathRule, CurrentPath},
         estree_nodes::{is_active_statement, is_expression, parent},
     },
     rule::Rule,
@@ -156,8 +156,24 @@ impl<'a> CodePathRule<'a> for Checker<'_, 'a> {
 
 impl Rule for NoUnreachable {
     fn run_once(&self, ctx: &LintContext) {
+        // Code only becomes unreachable behind one of these, or in the fields of a class
+        let has_cause = [
+            AstType::ReturnStatement,
+            AstType::ThrowStatement,
+            AstType::BreakStatement,
+            AstType::ContinueStatement,
+            AstType::WhileStatement,
+            AstType::DoWhileStatement,
+            AstType::ForStatement,
+            AstType::Class,
+        ]
+        .into_iter()
+        .any(|kind| ctx.nodes().contains(kind));
+        if !has_cause {
+            return;
+        }
         let mut checker = Checker { ctx, range: None, constructors: vec![] };
-        analyze_code_paths(ctx.nodes().program(), &mut checker);
+        ctx.code_paths().tell(&mut checker);
     }
 }
 

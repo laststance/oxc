@@ -5,6 +5,8 @@
 //! the value to all things of that name in the file. Two unrelated things of one name count as one,
 //! as they do in the original.
 
+use std::rc::Rc;
+
 use rustc_hash::{FxHashMap, FxHashSet};
 
 use oxc_ast::{AstKind, ast::VariableDeclarator};
@@ -19,7 +21,7 @@ use crate::{
 };
 
 pub struct CircularInference {
-    tree: EstreeTree,
+    tree: Rc<EstreeTree>,
     /// Names whose type can come from what stands inside of a node.
     names_by_node: FxHashMap<EstreeId, FxHashSet<String>>,
     /// Names with the same number can reach each other.
@@ -30,10 +32,10 @@ pub struct CircularInference {
 
 impl CircularInference {
     pub fn new(ctx: &LintContext<'_>) -> Self {
-        let tree = EstreeTree::new(ctx.nodes().program());
+        let tree = ctx.estree_tree();
         let mut sources = Sources { tree: &tree, by_node: FxHashMap::default(), by_name: vec![] };
         let mut identifiers = FxHashMap::default();
-        let mut pending = vec![tree.root()];
+        let mut pending = vec![EstreeTree::ROOT];
         while let Some(node) = pending.pop() {
             if matches!(tree.r#type(node), "Identifier" | "JSXIdentifier") {
                 identifiers.entry(tree.span(node)).or_insert(node);
@@ -82,7 +84,7 @@ impl CircularInference {
 
     /// The value of the declarator with this place.
     fn node_at(&self, span: Span) -> Option<EstreeId> {
-        let mut pending = vec![self.tree.root()];
+        let mut pending = vec![EstreeTree::ROOT];
         while let Some(node) = pending.pop() {
             if self.tree.r#type(node) == "VariableDeclarator"
                 && let Some(init) = self.tree.node(node, "init")

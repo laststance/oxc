@@ -1,0 +1,9 @@
+{
+  "name": "eslint-parity-other-linters",
+  "private": true,
+  "description": "The linters that `benchmark-others.mjs` measures. They have their own folder, because all worktrees share the `node_modules` of the folder above.",
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@rslint/core": "0.11.2"
+  }
+}

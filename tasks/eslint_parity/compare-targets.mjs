@@ -2,12 +2,17 @@
  * Runs every ported rule and its original over real repositories, and compares each report with its
  * position, message, fix and suggestions.
  *
- * Usage: node compare-targets.mjs [--target <name>] [--package <npm name>] [--rule <name>] [--shard <k>/<n>] [--types only|no]
+ * Usage: node compare-targets.mjs [--target <name>] [--package <npm name>] [--rule <name>] [--shard <k>/<n>] [--types only|no] [--options <JSON list>]
  *
  * Rules that read types only run on a target with a `tsconfig.json`. Both linters read the same
  * folder: with its packages if somebody installed them, and with the same unresolved types if not.
- * `outside` counts files that no `tsconfig.json` includes, which the original refuses.
+ * `outside` counts files that no `tsconfig.json` includes, which the original refuses. `otherTypes`
+ * counts files that use a global which only an assignment in JavaScript declares.
  * With `--folder <path>` it reads that git folder instead of the copies, as `early-errors.mjs` asks.
+ *
+ * `clean` counts the files in which the original reports nothing, and `clean differ` the ones of them
+ * that differ. `reported` and `reported differ` do the same for the other files. `--options` holds
+ * the options of each rule, so use it with `--rule`.
  *
  * It reads the copies that `clone-targets.mjs` made in `out/targets/`. Some of them are private code,
  * so it prints counts and rule names only. Every difference is in `out/target-differences/`, which
@@ -43,18 +48,38 @@ async function portedRules(name, plugin, typed) {
 /** ESLint does not know `oxlint-` comments. The runner changes them the same way, so both read one text. */
 const readTarget = (file) => readFileSync(file, "utf8").replace(/oxlint-(?=disable|enable)/g, "oxlint_");
 
+/**
+ * Finds the globals that TypeScript 6 only knows from an assignment in a `.js` file.
+ *
+ * `process.env.PORT = 1` declares `process` for the whole project if `@types/node` is missing.
+ * TypeScript 7 dropped that, so files that use the name have other types.
+ */
+function globalsByAssignment(program, ts) {
+  const checker = program.getTypeChecker();
+  const names = program.getSourceFiles().flatMap((file) => [...(file.jsGlobalAugmentations?.keys() ?? [])]);
+  return [...new Set(names)].filter((name) => {
+    const declarations = checker.resolveName(name, undefined, ts.SymbolFlags.Value, false)?.declarations ?? [];
+    return declarations.every((declaration) => ts.isSourceFileJS(declaration.getSourceFile()));
+  });
+}
+
 /** Lints a share of the files with the original. Runs in a worker thread. */
-async function runOriginalShare({ name, rules, typed, files, folder, share, shares }) {
+async function runOriginalShare({ name, rules, typed, options, files, folder, share, shares }) {
   const { Linter } = await import(NEEDS_ESLINT_9.has(name) ? "eslint-9" : "eslint");
   const typescriptParser = await import("@typescript-eslint/parser");
+  const { default: ts } = await import("typescript");
   const { plugin } = await loadRules(name);
   const prefix = prefixOf(name);
+  // This rule reports nothing. It is the only way to the program that the other rules read.
+  let program;
+  const readProgram = { create: ({ sourceCode }) => ((program = sourceCode.parserServices.program), {}) };
+  const globals = new WeakMap();
   const configFor = (enabled) => [{
     files: ["**/*.*"],
     ...(plugin && { plugins: { [prefix]: { rules: plugin.rules } } }),
     linterOptions: { reportUnusedDisableDirectives: "off" },
     languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
-    rules: Object.fromEntries(enabled.map((rule) => [plugin ? `${prefix}/${rule}` : rule, "error"])),
+    rules: Object.fromEntries(enabled.map((rule) => [plugin ? `${prefix}/${rule}` : rule, ["error", ...options]])),
   }, {
     files: ["**/*.{ts,mts,cts}"],
     languageOptions: { parser: typescriptParser, parserOptions: { ecmaFeatures: { jsx: false } } },
@@ -66,6 +91,8 @@ async function runOriginalShare({ name, rules, typed, files, folder, share, shar
     languageOptions: { sourceType: "commonjs" },
   }, ...(typed ? [{
     files: ["**/*.*"],
+    plugins: { comparison: { rules: { "read-program": readProgram } } },
+    rules: { "comparison/read-program": "error" },
     languageOptions: { parser: typescriptParser, parserOptions: { projectService: true, tsconfigRootDir: folder } },
   }] : [])];
   const all = configFor(rules);
@@ -75,6 +102,7 @@ async function runOriginalShare({ name, rules, typed, files, folder, share, shar
     const lint = (config) => linter.verify(text, config, { filename: files[index] });
     const crashed = [];
     let messages;
+    program = undefined;
     try {
       messages = lint(all);
     } catch {
@@ -90,9 +118,11 @@ async function runOriginalShare({ name, rules, typed, files, folder, share, shar
     }
     const bom = text.startsWith("\uFEFF") ? 1 : 0;
     const edit = ({ range: [start, end], text: content }, message) => ({ message, start: Math.max(start, 0) + bom, end: end + bom, text: content });
+    if (program && !globals.has(program)) globals.set(program, globalsByAssignment(program, ts));
     parentPort.postMessage({
       index,
       crashed,
+      hasOtherTypes: Boolean(program) && globals.get(program).some((name) => new RegExp(`(?<![\\w$.])${name}(?![\\w$])`).test(text)),
       fatal: messages.find(({ fatal }) => fatal)?.message,
       reports: messages
         .filter(({ ruleId, message }) => ruleId && !message.startsWith("Definition for rule"))
@@ -108,11 +138,13 @@ async function runOriginalShare({ name, rules, typed, files, folder, share, shar
   }
 }
 
-async function runOriginal({ name, rules, typed }, files, folder) {
+async function runOriginal({ name, rules, typed }, options, files, folder) {
   const results = [];
+  // Some originals look for files from the folder that ESLint was started in. Workers take it over
+  process.chdir(folder);
   const shares = Math.max(1, Math.min(Number(process.env.ESLINT_PARITY_THREADS ?? (typed ? TYPED_SHARES : availableParallelism() / 2)), Math.ceil(files.length / 40)));
   await Promise.all(Array.from({ length: shares }, (_, share) => new Promise((done, fail) => {
-    const worker = new Worker(import.meta.filename, { workerData: { name, rules, typed, files, folder, share, shares }, resourceLimits: { maxOldGenerationSizeMb: 8192 } });
+    const worker = new Worker(import.meta.filename, { workerData: { name, rules, typed, options, files, folder, share, shares }, resourceLimits: { maxOldGenerationSizeMb: 8192 } });
     worker.on("message", (result) => (results[result.index] = result));
     worker.on("error", fail);
     worker.on("exit", done);
@@ -120,14 +152,15 @@ async function runOriginal({ name, rules, typed }, files, folder) {
   return results;
 }
 
-function runPort({ plugin, rules, typed }, files, folder) {
+function runPort({ plugin, rules, typed }, options, files, folder) {
   const config = join(ROOT, "out", `target-config-${process.pid}.json`);
   const configName = PLUGIN_NAMES[plugin] ?? plugin;
   writeFileSync(config, JSON.stringify({
     plugins: [configName], categories: {}, options: { eslintParity: true },
-    rules: Object.fromEntries(rules.map((rule) => [`${configName}/${rule}`, "error"])),
+    rules: Object.fromEntries(rules.map((rule) => [`${configName}/${rule}`, ["error", ...options]])),
   }));
   const run = spawnSync(join(ROOT, "../../target/debug/eslint_parity_files"), [config, folder, ...(typed ? ["--types"] : [])], { input: files.join("\n"), encoding: "utf8", maxBuffer: 1 << 30 });
+  rmSync(config);
   if (run.status !== 0) throw new Error(`eslint_parity_files failed: ${run.stderr}`);
   return run.stdout.trimEnd().split("\n").map((line) => JSON.parse(line));
 }
@@ -156,7 +189,7 @@ function normalizeTypes(message) {
   return message.replace(/`([^`]*)`|(?<=type )'(.*)'(?= )/g, (quoted, inBackticks, inQuotes) => {
     const type = inBackticks ?? inQuotes;
     if (type.length > LONGEST || type.includes("...")) return "<long type>";
-    return /\{ | \| /.test(type) ? type.split(/[^\w$".-]+/).sort().join(" ") : quoted;
+    return /\{ | \| /.test(type) ? type.split(/[^\w$".-]+/).filter(Boolean).sort().join(" ") : quoted;
   });
 }
 
@@ -181,12 +214,26 @@ function subtract(from, other) {
   });
 }
 
+/** One table for the whole file, because a large file can have ten thousand reports. */
+function unitsByByte(source) {
+  const size = Buffer.byteLength(source);
+  if (size === source.length) return (offset) => offset;
+  const units = new Uint32Array(size + 1).fill(source.length);
+  let byte = 0;
+  let unit = 0;
+  for (const character of source) {
+    const width = Buffer.byteLength(character);
+    units.fill(unit, byte, byte + width);
+    byte += width;
+    unit += character.length;
+  }
+  return (offset) => units[offset];
+}
+
 function compareFile(file, folder, want, got) {
   const source = readTarget(file);
-  const bytes = Buffer.from(source);
-  const isAscii = bytes.length === source.length;
   // The Rust side counts bytes, ESLint counts UTF-16 units
-  const fromBytes = (offset) => (isAscii ? offset : bytes.subarray(0, offset).toString().length);
+  const fromBytes = unitsByByte(source);
   const wanted = want.reports.map((report) => describe(report, source, (offset) => offset));
   // Some originals give no end, so ours is not compared there
   const openEnded = new Set(wanted.filter(({ end }) => !end).map(({ rule, start }) => `${rule} ${start}`));
@@ -197,7 +244,8 @@ function compareFile(file, folder, want, got) {
 }
 
 async function main() {
-  const { values: only } = parseArgs({ options: { target: { type: "string" }, package: { type: "string" }, rule: { type: "string" }, shard: { type: "string", default: "0/1" }, types: { type: "string" }, folder: { type: "string" } } });
+  const { values: only } = parseArgs({ options: { target: { type: "string" }, package: { type: "string" }, rule: { type: "string" }, shard: { type: "string", default: "0/1" }, types: { type: "string" }, options: { type: "string", default: "[]" }, folder: { type: "string" } } });
+  const options = JSON.parse(only.options);
   const [shard, shards] = only.shard.split("/").map(Number);
   const originals = JSON.parse(readFileSync(join(ROOT, "originals.json"), "utf8"));
   const targets = only.folder
@@ -219,12 +267,12 @@ async function main() {
   const outside = mkdtempSync(join(realpathSync(tmpdir()), "eslint-parity-targets-"));
   symlinkSync(join(ROOT, "out/targets"), join(outside, "targets"));
   process.on("exit", () => rmSync(outside, { recursive: true, force: true }));
-  const totals = { files: 0, skipped: 0, reports: 0, outside: 0, onlyOneParses: 0, crashes: 0, differences: 0 };
+  const totals = { files: 0, skipped: 0, reports: 0, outside: 0, otherTypes: 0, onlyOneParses: 0, crashes: 0, differences: 0, clean: 0, "clean differ": 0, reported: 0, "reported differ": 0 };
   const byRule = {};
   for (const [position, { name: target, private: isPrivate, folder = join(outside, "targets", target) }] of targets.entries()) {
     const { files: all, skipped } = filesOf(folder);
     const files = all.filter((_, index) => index % shards === shard);
-    const row = { files: files.length, skipped, reports: 0, outside: 0, onlyOneParses: 0, crashes: 0, differences: 0 };
+    const row = { ...Object.fromEntries(Object.keys(totals).map((key) => [key, 0])), files: files.length, skipped };
     const found = [];
     const hasProject = existsSync(join(folder, "tsconfig.json"));
     const runs = packages.filter(({ typed }) => !typed || hasProject).flatMap((entry) => {
@@ -232,9 +280,14 @@ async function main() {
       const size = entry.typed ? files.length : BATCH;
       return Array.from({ length: Math.ceil(files.length / size) }, (_, batch) => ({ entry, batch: files.slice(batch * size, (batch + 1) * size) }));
     });
-    for (const { entry, batch } of runs) {
+    // `process.cwd()` never has a link in it, so rules that use it need the real folder. Only the
+    // checker has to see the linked one.
+    const real = realpathSync(folder);
+    for (const { entry, batch: listed } of runs) {
       const { name } = entry;
-      const [want, got] = [await runOriginal(entry, batch, folder), runPort(entry, batch, folder)];
+      const place = entry.typed ? folder : real;
+      const batch = listed.map((file) => join(place, relative(folder, file)));
+      const [want, got] = [await runOriginal(entry, options, batch, place), runPort(entry, options, batch, place)];
       // An old binary does not know a new rule and then lints nothing, which looks like a parse error
       const refused = got.find(({ config }) => config);
       if (refused) throw new Error(`Oxlint refuses the config of ${name}, build \`eslint_parity_files\` again: ${refused.config}`);
@@ -243,23 +296,32 @@ async function main() {
           row.outside++;
           return;
         }
+        if (want[index].hasOtherTypes && got[index].panic === undefined) {
+          row.otherTypes++;
+          return;
+        }
         if (got[index].panic !== undefined) {
           row.differences++;
-          found.push({ package: name, file: relative(folder, file), panic: got[index].panic });
+          found.push({ package: name, file: relative(place, file), panic: got[index].panic });
           return;
         }
         // Neither linter runs a rule on a file that it cannot parse
         if (want[index].fatal || !got[index].reports) {
           if (Boolean(want[index].fatal) !== !got[index].reports) {
             row.onlyOneParses++;
-            found.push({ package: name, file: relative(folder, file), original: want[index].fatal ?? "parses", port: got[index].reports ? "parses" : got[index] });
+            found.push({ package: name, file: relative(place, file), original: want[index].fatal ?? "parses", port: got[index].reports ? "parses" : got[index] });
           }
           return;
         }
         row.reports += want[index].reports.length;
         row.crashes += want[index].crashed.length;
-        const { missing, extra } = compareFile(file, folder, want[index], got[index]);
+        const { missing, extra } = compareFile(file, place, want[index], got[index]);
         row.differences += missing.length + extra.length;
+        if (want[index].crashed.length === 0) {
+          const kind = want[index].reports.length === 0 ? "clean" : "reported";
+          row[kind]++;
+          if (missing.length + extra.length > 0) row[`${kind} differ`]++;
+        }
         for (const key of [...missing, ...extra]) {
           const rule = `${name}/${key.slice(0, key.indexOf(" "))}`;
           byRule[rule] = (byRule[rule] ?? 0) + 1;
@@ -274,7 +336,10 @@ async function main() {
   }
   console.log(`total ${Object.entries(totals).map(([key, value]) => `${key} ${value}`).join("  ")}`);
   for (const [rule, count] of Object.entries(byRule).sort(([, a], [, b]) => b - a)) console.log(`  ${rule}: ${count}`);
-  process.exitCode = totals.differences === 0 ? 0 : 1;
+  // A rule that is known to differ only shows its counts
+  const isKnown = (rule) => Object.entries(originals).some(([name, { neverEqual = [] }]) => neverEqual.some((other) => rule === `${name}/${other}`));
+  const known = Object.entries(byRule).filter(([rule]) => isKnown(rule)).reduce((sum, [, count]) => sum + count, 0);
+  process.exitCode = totals.differences === known ? 0 : 1;
 }
 
 await (isMainThread ? main() : runOriginalShare(workerData));

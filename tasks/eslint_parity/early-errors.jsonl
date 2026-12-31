@@ -119,6 +119,11 @@
 {"diagnostic": "delete_of_unqualified", "code": "export {}; var x; delete x;"}
 {"diagnostic": "delete_of_unqualified", "code": "delete x;"}
 {"diagnostic": "delete_of_unqualified", "code": "export {}; delete (x);"}
+{"diagnostic": "delete_of_unqualified", "code": "(x as any) = 1; delete y;"}
+{"diagnostic": "delete_of_unqualified", "code": "!this?.#x; delete y;"}
+{"diagnostic": "delete_of_unqualified", "code": "typeof a?.#b; delete y;"}
+{"diagnostic": "delete_of_unqualified", "code": "a?.b.#c; delete y;"}
+{"diagnostic": "delete_of_unqualified", "code": "(a?.b).#c; delete y;"}
 {"diagnostic": "delete_private_field", "code": "class A { #x; m() { delete this.#x; } }"}
 {"diagnostic": "delete_private_field", "code": "class A { #x; m() { delete (this.#x); } }"}
 {"diagnostic": "delete_private_field", "code": "class A { #x; m() { delete this?.#x; } }"}
@@ -131,7 +136,16 @@
 {"diagnostic": "jsdoc_type_modifier", "code": "let x: string!;"}
 {"diagnostic": "jsdoc_type_modifier", "code": "let x: !string;"}
 {"diagnostic": "jsdoc_type_modifier", "code": "const a = b as any[]!;"}
-{"diagnostic": "jsdoc_type", "unreachable": "the parser never builds a `JSDocUnknownType`"}
+{"diagnostic": "jsdoc_type", "code": "<?>{};"}
+{"diagnostic": "jsdoc_type", "code": "x = <?>y;"}
+{"diagnostic": "jsdoc_type", "code": "let x: ? | a;"}
+{"diagnostic": "jsdoc_type", "code": "let x: A<?>;"}
+{"diagnostic": "jsdoc_type", "code": "let x: A<?, b>;"}
+{"diagnostic": "jsdoc_type", "code": "let x: (?);"}
+{"diagnostic": "jsdoc_type", "code": "interface I { a: ? }"}
+{"diagnostic": "jsdoc_type", "code": "class C<T = ?> {}"}
+{"diagnostic": "jsdoc_type", "code": "f<?>();"}
+{"diagnostic": "jsdoc_type", "code": "function f(a: ?) {}"}
 {"diagnostic": "not_allowed_namespace_declaration", "code": "{ namespace N {} }"}
 {"diagnostic": "not_allowed_namespace_declaration", "code": "function f() { namespace N {} }"}
 {"diagnostic": "not_allowed_namespace_declaration", "code": "if (a) { module M {} }"}
@@ -198,6 +212,7 @@
 {"diagnostic": "invalid_numeric_separator", "code": "x = 1__0;"}
 {"diagnostic": "invalid_character", "code": "x = 1 \u0007;"}
 {"diagnostic": "invalid_character", "code": "x = §;"}
+{"diagnostic": "invalid_character", "code": "var a = 1; \u0001"}
 {"diagnostic": "invalid_number_end", "code": "x = 3in y;"}
 {"diagnostic": "invalid_number_end", "code": "x = 1abc;"}
 {"diagnostic": "unterminated_multi_line_comment", "code": "x; /* abc"}
@@ -215,6 +230,33 @@
 {"diagnostic": "escaped_keyword", "code": "v\\u0061r x;"}
 {"diagnostic": "escaped_keyword", "code": "x = tr\\u0075e;"}
 {"diagnostic": "escaped_keyword", "code": "({ n\\u0065w: 1 }); n\\u0065w A();"}
+{"diagnostic": "escaped_keyword", "code": "import { type \\u{61}s x } from \"m\";"}
+{"diagnostic": "escaped_keyword", "code": "import { type as \\u{61}s x } from \"m\";"}
+{"diagnostic": "escaped_keyword", "code": "export { type \\u{61}s as };"}
+{"diagnostic": "escaped_keyword", "code": "export { type as \\u{61}s x }; const as = 1;"}
+{"diagnostic": "escaped_keyword", "code": "import { type x \\u{61}s y } from \"m\";"}
+{"diagnostic": "escaped_keyword", "code": "export { x \\u{61}s y }; const x = 1;"}
+{"diagnostic": "escaped_keyword", "code": "import \\u{74}ype x from \"m\";"}
+{"diagnostic": "escaped_keyword", "code": "import \\u{74}ype { x } from \"m\";"}
+{"diagnostic": "escaped_keyword", "code": "import \\u{74}ype * as x from \"m\";"}
+{"diagnostic": "escaped_keyword", "code": "import \\u{74}ype x = require(\"m\");"}
+{"diagnostic": "escaped_keyword", "code": "import { \\u{74}ype x } from \"m\";"}
+{"diagnostic": "escaped_keyword", "code": "import { \\u{74}ype as } from \"m\";"}
+{"diagnostic": "escaped_keyword", "code": "export { \\u{74}ype x }; type x = 1;"}
+{"diagnostic": "escaped_keyword", "code": "export \\u{74}ype * from \"m\";"}
+{"diagnostic": "escaped_keyword", "code": "export \\u{74}ype x = 1;"}
+{"diagnostic": "escaped_keyword", "code": "{ \\u{74}ype A = 1; }"}
+{"diagnostic": "escaped_keyword", "code": "import \\u{64}efer * as x from \"m\";"}
+{"diagnostic": "escaped_keyword", "code": "import \\u{73}ource x from \"m\";"}
+{"diagnostic": "escaped_keyword", "code": "function f() { new.\\u{74}arget; }"}
+{"diagnostic": "escaped_keyword", "code": "function f() { new . /* c */ \\u{74}arget; }"}
+{"diagnostic": "escaped_keyword", "code": "import.\\u{6d}eta;"}
+{"diagnostic": "escaped_keyword", "code": "x = [...\\u{61}sync () => 1];"}
+{"diagnostic": "escaped_keyword", "code": "import * \\u{61}s x from \"m\";"}
+{"diagnostic": "escaped_keyword", "code": "for (x \\u{6f}f y) {}"}
+{"diagnostic": "escaped_keyword", "code": "import  \\u{74}ype x from \"m\";"}
+{"diagnostic": "escaped_keyword", "code": "import type x \\u{66}rom \"m\";"}
+{"diagnostic": "escaped_keyword", "code": "import type x = \\u{72}equire(\"m\");"}
 {"diagnostic": "auto_semicolon_insertion", "code": "let a b;"}
 {"diagnostic": "auto_semicolon_insertion", "code": "x y"}
 {"diagnostic": "lineterminator_before_arrow", "code": "let f = (a)\n=> a;"}
@@ -302,6 +344,9 @@
 {"diagnostic": "invalid_assignment", "code": "(x?.a as any) = 1;"}
 {"diagnostic": "invalid_assignment", "code": "f() = 1;"}
 {"diagnostic": "invalid_assignment", "code": "f()++;"}
+{"diagnostic": "invalid_assignment", "code": "x as any = 1;"}
+{"diagnostic": "invalid_assignment", "code": "x satisfies any = 1;"}
+{"diagnostic": "invalid_assignment", "code": "<any>x = 1;"}
 {"diagnostic": "assignment_is_not_simple", "code": "[a] += 1;"}
 {"diagnostic": "invalid_new_optional_chain", "code": "new a?.b;"}
 {"diagnostic": "invalid_new_optional_chain", "code": "new a?.b();"}
@@ -513,6 +558,10 @@
 {"diagnostic": "decorators_in_export_and_class", "code": "@a export @b class A {}"}
 {"diagnostic": "decorators_are_not_valid_here", "code": "function f(@a x) {}"}
 {"diagnostic": "decorators_are_not_valid_here", "code": "class A { @a static {} }"}
+{"diagnostic": "decorators_are_not_valid_here", "code": "@d export * from \"m\";"}
+{"diagnostic": "decorators_are_not_valid_here", "code": "function f(@d a) {}"}
+{"diagnostic": "decorators_are_not_valid_here", "code": "x = { m(@d a) {} };"}
+{"diagnostic": "decorators_are_not_valid_here", "code": "function f(@a {x}) {}"}
 {"diagnostic": "decorator_on_overload", "code": "class A { @a m(): void; m() {} }"}
 {"diagnostic": "decorator_on_overload", "code": "declare class A { @a m(): void }"}
 {"diagnostic": "type_arguments_in_ts", "unreachable": "only for JavaScript files"}
@@ -583,6 +632,7 @@
 {"diagnostic": "modifier_cannot_be_used_here", "code": "abstract const x = 1;"}
 {"diagnostic": "modifier_cannot_be_used_here", "code": "abstract enum E {}"}
 {"diagnostic": "modifier_cannot_be_used_here", "code": "abstract type T = 1;"}
+{"diagnostic": "modifier_cannot_be_used_here", "code": "@d default class C {}"}
 {"diagnostic": "cannot_appear_on_a_parameter", "code": "class A { constructor(abstract a) {} }"}
 {"diagnostic": "cannot_appear_on_a_parameter", "code": "class A { m(readonly a) {} }"}
 {"diagnostic": "cannot_appear_on_a_parameter", "code": "function f(private a) {}"}
@@ -603,10 +653,15 @@
 {"diagnostic": "invalid_lhs_assignment", "code": "a<b> = 1;"}
 {"diagnostic": "constructor_accessor", "code": "class A { accessor 'constructor'; }"}
 {"diagnostic": "definite_assignment_assertion_not_permitted", "code": "class A { static accessor a!: number; }"}
+{"diagnostic": "definite_assignment_assertion_not_permitted", "code": "abstract class A { abstract accessor a!: string; }"}
 {"diagnostic": "ts_property_or_signature_expected", "code": "interface I { public get x(): number }"}
 {"diagnostic": "ts_property_or_signature_expected", "code": "type T = { readonly set x(v) };"}
 {"diagnostic": "invalid_identifier_in_using_declaration", "code": "using x = y, {a} = z;"}
 {"diagnostic": "invalid_identifier_in_using_declaration", "code": "{ await using x = y, [a] = z; }"}
+{"diagnostic": "invalid_identifier_in_using_declaration", "code": "for (await using {} of []) {}"}
+{"diagnostic": "invalid_identifier_in_using_declaration", "code": "for (await using {a} of []) {}"}
+{"diagnostic": "invalid_identifier_in_using_declaration", "code": "for await (await using {} of []) {}"}
+{"diagnostic": "invalid_identifier_in_using_declaration", "code": "await using {a} = x;"}
 {"diagnostic": "await_using_declarations_not_allowed_in_ambient_contexts", "code": "declare namespace N { await using a = b; }"}
 {"diagnostic": "unexpected_private_identifier", "code": "x = 1 + #a in b;"}
 {"diagnostic": "modifier_already_seen", "code": "class A { readonly readonly x; }"}
@@ -634,5 +689,44 @@
 {"diagnostic": "reserved_keyword", "code": "let [let] = x;"}
 {"diagnostic": "reserved_keyword", "code": "let [a, let] = x;"}
 {"diagnostic": "reserved_keyword", "code": "class A { static { let await = 1; } }"}
+{"diagnostic": "reserved_keyword", "code": "async (a = await) => {};"}
+{"diagnostic": "reserved_keyword", "code": "async ([a = await]) => {};"}
+{"diagnostic": "reserved_keyword", "code": "async (a = (await)) => {};"}
+{"diagnostic": "reserved_keyword", "code": "async (a = { await }) => {};"}
+{"diagnostic": "reserved_keyword", "code": "async ({ [await]: a }) => {};"}
+{"diagnostic": "reserved_keyword", "code": "async (a = !await) => {};"}
+{"diagnostic": "reserved_keyword", "code": "async (await) => {};"}
+{"diagnostic": "reserved_keyword", "code": "async (...await) => {};"}
+{"diagnostic": "reserved_keyword", "code": "async ({await}) => {};"}
+{"diagnostic": "reserved_keyword", "code": "async (a = x => await) => {};"}
+{"diagnostic": "reserved_keyword", "code": "async (a: await) => {};"}
+{"diagnostic": "reserved_keyword", "code": "async (a = class { x = await }) => {};"}
+{"diagnostic": "reserved_keyword", "code": "async (a = function () { await; }) => {};"}
+{"diagnostic": "reserved_keyword", "code": "async function f() { (await) => 1; }"}
+{"diagnostic": "reserved_keyword", "code": "async function f() { (await: number) => 1; }"}
+{"diagnostic": "reserved_keyword", "code": "async function f() { async (await) => 1; }"}
+{"diagnostic": "reserved_keyword", "code": "async function f() { (a, await) => 1; }"}
+{"diagnostic": "reserved_keyword", "code": "async function f() { ({ await }) => 1; }"}
+{"diagnostic": "reserved_keyword", "code": "async function f() { (a = await) => 1; }"}
+{"diagnostic": "reserved_keyword", "code": "async function f() { x = a as await; }"}
+{"diagnostic": "reserved_keyword", "code": "async function f(): await {}"}
+{"diagnostic": "reserved_keyword", "code": "async function f() { class await {} }"}
+{"diagnostic": "reserved_keyword", "code": "async function f() { abstract class await {} }"}
+{"diagnostic": "reserved_keyword", "code": "async function f() { type await = 1; }"}
+{"diagnostic": "reserved_keyword", "code": "async function f() { interface await {} }"}
+{"diagnostic": "reserved_keyword", "code": "async function f() { enum await {} }"}
+{"diagnostic": "reserved_keyword", "code": "async function f() { namespace await {} }"}
+{"diagnostic": "reserved_keyword", "code": "async function f() { import await = N.M; }"}
+{"diagnostic": "reserved_keyword", "code": "async function f() { function g() { type await = 1; } }"}
+{"diagnostic": "reserved_keyword", "code": "async () => { type await = 1; };"}
+{"diagnostic": "reserved_keyword", "code": "class A { static { (await) => 1; } }"}
+{"diagnostic": "reserved_keyword", "code": "function* g() { type yield = 1; }"}
+{"diagnostic": "reserved_keyword", "code": "function* g() { enum yield {} }"}
+{"diagnostic": "reserved_keyword", "code": "function* g() { (yield) => 1; }"}
+{"diagnostic": "reserved_keyword", "code": "function* g() { var await; }"}
+{"diagnostic": "reserved_keyword", "code": "async function f() {} type await = 1;"}
+{"diagnostic": "reserved_keyword", "code": "let x: T; async (a = await) => {};"}
+{"diagnostic": "reserved_keyword", "code": "x = package in y;"}
+{"diagnostic": "reserved_keyword", "code": "x = [static in y, class {}];"}
 {"diagnostic": "unexpected_token", "code": "export {}; <!-- x"}
 {"diagnostic": "unexpected_token", "code": "export {};\n--> x"}

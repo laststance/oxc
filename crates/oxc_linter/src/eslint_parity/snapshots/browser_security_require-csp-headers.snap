@@ -119,6 +119,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
    Fix: Use helmet.contentSecurityPolicy() or set CSP header manually | https://cwe.mitre.org/data/definitions/1021.html
 2:7-2:47 🔒 CWE-1021 OWASP:A05-Injection CVSS:6.5 | HTML response without Content-Security-Policy header | MEDIUM
    Fix: Use helmet.contentSecurityPolicy() or set CSP header manually | https://cwe.mitre.org/data/definitions/1021.html
+1:38-1:53 🔒 CWE-1021 OWASP:A05-Injection CVSS:6.5 | HTML response without Content-Security-Policy header | MEDIUM
+   Fix: Use helmet.contentSecurityPolicy() or set CSP header manually | https://cwe.mitre.org/data/definitions/1021.html
+1:55-1:74 🔒 CWE-1021 OWASP:A05-Injection CVSS:6.5 | HTML response without Content-Security-Policy header | MEDIUM
+   Fix: Use helmet.contentSecurityPolicy() or set CSP header manually | https://cwe.mitre.org/data/definitions/1021.html
 1:60-1:79 🔒 CWE-1021 OWASP:A05-Injection CVSS:6.5 | HTML response without Content-Security-Policy header | MEDIUM
    Fix: Use helmet.contentSecurityPolicy() or set CSP header manually | https://cwe.mitre.org/data/definitions/1021.html
 1:72-1:110 🔒 CWE-1021 OWASP:A05-Injection CVSS:6.5 | HTML response without Content-Security-Policy header | MEDIUM

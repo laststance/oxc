@@ -1,8 +1,5 @@
 use std::{cell::Cell, sync::LazyLock};
 
-use schemars::JsonSchema;
-use serde::Deserialize;
-
 use oxc_ast::{
     AstKind,
     ast::{JSXChild, JSXOpeningElement},
@@ -16,7 +13,8 @@ use crate::{
         ecma_regex::EcmaRegex,
         js_text::{jsx_child_text, units},
         jsx_a11y::{
-            Value, element_type, get_prop, is_hidden_from_screen_reader, literal_prop_value,
+            NoOptions, Value, element_type, get_prop, is_hidden_from_screen_reader,
+            literal_prop_value,
         },
     },
     rule::Rule,
@@ -24,11 +22,6 @@ use crate::{
 
 #[derive(Debug, Default, Clone)]
 pub struct AccessibleEmoji;
-
-/// The original takes an object and reads nothing from it.
-#[derive(Debug, Default, Clone, Deserialize, JsonSchema)]
-#[expect(clippy::empty_structs_with_brackets, reason = "serde reads `{}` only into this form")]
-pub struct Config {}
 
 declare_oxc_lint!(
     /// ### What it does
@@ -53,7 +46,7 @@ declare_oxc_lint!(
     AccessibleEmoji,
     jsx_a11y,
     correctness,
-    config = Config,
+    config = NoOptions,
     version = "1.100.0",
     short_description = "Enforce that emojis are accessible.",
 );
@@ -99,7 +92,14 @@ impl Rule for AccessibleEmoji {
             }) else {
                 continue;
             };
-            if EMOJI.test_units(units(&jsx_child_text(text, ctx)), &last_index) {
+            let text = jsx_child_text(text, ctx);
+            // Every emoji has a character outside of ASCII, and a failed search starts over. This
+            // skips the search, and in most projects the compile of the large expression too
+            if text.is_ascii() {
+                last_index.set(0);
+                continue;
+            }
+            if EMOJI.test_units(units(&text), &last_index) {
                 check(element, ctx);
             }
         }

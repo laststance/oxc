@@ -16,9 +16,10 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        ast_utils::static_string_value,
-        estree_nodes::{self, estree_span},
+        ast_utils::{get_static_property_name, static_string_value},
+        estree_nodes::{self, estree_span, is_expression},
         scope_manager::DefinitionKind,
+        typescript::property_key_node,
     },
     rule::Rule,
 };
@@ -135,17 +136,16 @@ impl Rule for NoUnusedPrivateClassMembers {
 
 /// Key and name of a member. `None` if the name is not known from the code.
 fn member_name(key: &PropertyKey) -> Option<(String, String, Span)> {
-    let (lookup, name) = match key {
-        PropertyKey::StaticIdentifier(id) => (id.name.to_string(), id.name.to_string()),
-        PropertyKey::PrivateIdentifier(id) => {
-            (format!("#private@@{}", id.name), format!("#{}", id.name))
-        }
-        key => {
-            let text = literal_name(key.as_expression()?)?;
-            (text.clone(), text)
-        }
+    let (lookup, name) = if let PropertyKey::PrivateIdentifier(id) = key {
+        (format!("#private@@{}", id.name), format!("#{}", id.name))
+    } else {
+        let text = match key.as_expression() {
+            Some(expression) => literal_name(expression)?,
+            None => get_static_property_name(key)?,
+        };
+        (text.clone(), text)
     };
-    Some((lookup, name, key.span()))
+    Some((lookup, name, property_key_node(key).span()))
 }
 
 /// Name that a literal stands for. A template gives its source, as the original reads `raw`.
@@ -265,6 +265,8 @@ impl<'a> Analysis<'_, 'a> {
         let ctx = self.ctx;
         let (target, value) = match ctx.nodes().kind(node) {
             AstKind::AssignmentExpression(assignment) => (&assignment.left, &assignment.right),
+            // `[{ a } = this] = b`
+            AstKind::AssignmentTargetWithDefault(target) => (&target.binding, &target.init),
             AstKind::FormalParameter(parameter) => {
                 if let (BindingPattern::ObjectPattern(pattern), Some(init)) =
                     (&parameter.pattern, &parameter.initializer)
@@ -382,9 +384,16 @@ impl<'a> Analysis<'_, 'a> {
                     return Some((id, Some(ThisContext { class, is_static: true })));
                 }
                 AstKind::Function(function) if function.body.is_some() => {
-                    let is_static = match nodes.parent_kind(id) {
-                        AstKind::MethodDefinition(method) => Some(method.r#static),
-                        AstKind::PropertyDefinition(property) => Some(property.r#static),
+                    // A function in a computed key is no part of the class
+                    let is_static = match estree_nodes::parent(id, self.ctx).kind() {
+                        AstKind::MethodDefinition(method) if method.value.node_id() == id => {
+                            Some(method.r#static)
+                        }
+                        AstKind::PropertyDefinition(property)
+                            if property.value.as_ref().is_some_and(|it| is_expression(it, id)) =>
+                        {
+                            Some(property.r#static)
+                        }
                         _ => None,
                     };
                     let context = match is_static {
@@ -402,7 +411,6 @@ impl<'a> Analysis<'_, 'a> {
                     };
                     return Some((id, context));
                 }
-                AstKind::Program(_) => return Some((id, None)),
                 _ => {}
             }
         }

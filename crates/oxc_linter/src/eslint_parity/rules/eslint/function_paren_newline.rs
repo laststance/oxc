@@ -151,7 +151,7 @@ impl Rule for FunctionParenNewline {
         let Some(((left, right), elements)) = parts else { return };
         self.check_parens(&source_code, (left, right), &elements, ctx);
         if matches!(*self.0, Config::Keyword(Keyword::MultilineArguments)) {
-            self.check_arguments(&source_code, left, &elements, ctx);
+            self.check_arguments(&source_code, &elements, ctx);
         }
     }
 }
@@ -244,16 +244,9 @@ impl FunctionParenNewline {
         }
     }
 
-    fn check_arguments(
-        &self,
-        source_code: &SourceCode,
-        left: &Token,
-        elements: &[Span],
-        ctx: &LintContext,
-    ) {
-        let Some(after_left) = source_code.token_after(left.end()) else { return };
-        let has_left_newline = !source_code.is_same_line(left.end(), after_left.start());
-        if !self.needs_newlines(source_code, elements, has_left_newline) {
+    fn check_arguments(&self, source_code: &SourceCode, elements: &[Span], ctx: &LintContext) {
+        // The break after the `(` only counts for a single element, which has no neighbor to check
+        if !self.needs_newlines(source_code, elements, false) {
             return;
         }
         for pair in elements.windows(2) {

@@ -91,17 +91,23 @@ impl Rule for ConsistentThis {
             return;
         }
         let scopes = ctx.scope_manager();
+        // An arrow function has no `this` to store
+        let functions: Vec<_> = ctx
+            .nodes()
+            .iter()
+            .filter(|node| {
+                is_function(node.kind())
+                    && !matches!(node.kind(), AstKind::ArrowFunctionExpression(_))
+            })
+            .collect();
+        // The original checks a scope when it leaves it. That decides the order of the parameters of a
+        // function and its name, which report the same place
+        for node in functions.into_iter().rev() {
+            self.check_scope(scopes.scope_of(node.id(), ctx), scopes, ctx);
+        }
         self.check_scope(ScopeManager::GLOBAL, scopes, ctx);
         if is_module(ctx) {
             self.check_scope(scopes.global_scope().child_scopes[0], scopes, ctx);
-        }
-        for node in ctx.nodes() {
-            // An arrow function has no `this` to store
-            if is_function(node.kind())
-                && !matches!(node.kind(), AstKind::ArrowFunctionExpression(_))
-            {
-                self.check_scope(scopes.scope_of(node.id(), ctx), scopes, ctx);
-            }
         }
     }
 }

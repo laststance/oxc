@@ -1,14 +1,15 @@
 use std::cmp::Reverse;
 
-use rustc_hash::FxHashMap;
+use rustc_hash::{FxHashMap, FxHashSet};
 use schemars::JsonSchema;
 use serde::Deserialize;
 
 use oxc_ast::AstKind;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
+use oxc_parser::Token;
 use oxc_semantic::NodeId;
-use oxc_span::{GetSpan, Span};
+use oxc_span::GetSpan;
 
 use crate::{
     AstNode,
@@ -157,9 +158,19 @@ impl Rule for Complexity {
             }
         }
 
+        // Every code path has one path, so with a limit only those that got more can be over it
+        let candidates: Vec<&AstNode> = if max == 0 {
+            ctx.nodes().iter().collect()
+        } else {
+            let over = paths.iter().filter(|(_, added)| **added + 1 > max);
+            // A function that is a field value can be in there twice
+            let nodes: FxHashSet<NodeId> = over.map(|((node, _), _)| *node).collect();
+            nodes.into_iter().map(|node| ctx.nodes().get_node(node)).collect()
+        };
+
         // Where each code path ends, its node, and what to report there
         let mut reports = vec![];
-        for node in ctx.nodes() {
+        for node in candidates {
             let kind = node.kind();
             if matches!(kind, AstKind::ParenthesizedExpression(_)) {
                 continue;
@@ -175,7 +186,9 @@ impl Rule for Complexity {
                 reports.push((order, name, complexity(false), span));
             }
             if matches!(kind, AstKind::StaticBlock(_)) && complexity(false) > max {
-                let span = Span::sized(node.span().start, 6);
+                // `static`, or a modifier that only `tsc` refuses
+                let first = ctx.source_code().first_token(node.span());
+                let span = first.map_or(node.span(), Token::span);
                 reports.push((order, "Class static block".to_string(), complexity(false), span));
             }
             // The paths of a function count for itself, never for the field

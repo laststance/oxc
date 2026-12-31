@@ -25,6 +25,7 @@ use serde_json::{Value, json};
 use oxc_allocator::Allocator;
 use oxc_parser::Source;
 use oxc_span::SourceType;
+use oxc_type_aware::Request;
 
 use super::{find_rule, needs_types, utils::node_path::HAS_CASE_SENSITIVE_FILES};
 use crate::{
@@ -392,6 +393,10 @@ fn build_config(case: &Case) -> Result<(Config, ExternalPluginStore), Outcome> {
     });
     for name in &case.also {
         config["rules"][name] = json!("error");
+        // The plugin of the rule is there already
+        if name.strip_prefix(&case.plugin).is_some_and(|rest| rest.starts_with('/')) {
+            continue;
+        }
         // The name of a plugin can hold a slash too, as in `@next/next/no-img-element`
         if let (Some((plugin, _)), Some(plugins)) =
             (name.rsplit_once('/'), config["plugins"].as_array_mut())
@@ -410,13 +415,14 @@ fn build_config(case: &Case) -> Result<(Config, ExternalPluginStore), Outcome> {
     if case.eslint_parity {
         config["options"] = json!({ "eslintParity": true });
     }
-    read_config(config)
+    read_config(&config)
 }
 
-fn read_config(config: serde_json::Value) -> Result<(Config, ExternalPluginStore), Outcome> {
+pub(super) fn read_config(
+    config: &serde_json::Value,
+) -> Result<(Config, ExternalPluginStore), Outcome> {
     let refused = |config: String| Outcome::Config { config };
-    let oxlintrc =
-        Oxlintrc::from_json_value(&config).map_err(|error| refused(error.to_string()))?;
+    let oxlintrc = Oxlintrc::from_json_value(config).map_err(|error| refused(error.to_string()))?;
     let mut plugins = ExternalPluginStore::default();
     let config = ConfigStoreBuilder::from_oxlintrc(true, oxlintrc, None, &mut plugins, None)
         .and_then(|builder| builder.build(&mut plugins))
@@ -466,7 +472,13 @@ fn describe_all(case: &Case, mut messages: Vec<Message>) -> Outcome {
 /// `tasks/eslint_parity` calls it for the comparison tables, and every parity rule's test calls
 /// it for that rule's recorded cases.
 pub fn lint(case: &Case) -> Outcome {
-    let case = &case.with_real_paths();
+    let mut case = case.with_real_paths();
+    // A rule that reads files finds the ones of the case in a folder on disk
+    let mut folders = ProjectFolders::default();
+    if let Some(project) = case.typed.as_ref().filter(|project| !project.files.is_empty()) {
+        case.cwd = folders.add(project).expect("the temp folder takes new files");
+    }
+    let case = &case;
     let path = case.cwd.join(&case.path);
     let outcome = build_config(case)
         .and_then(|(config, plugins)| lint_syntax(case, &path, config, plugins))
@@ -505,7 +517,7 @@ pub struct FileReport {
 /// # Errors
 /// Returns the outcome if the config is refused or Oxc cannot parse the file.
 pub fn lint_file(
-    config: Value,
+    config: &Value,
     cwd: &Path,
     path: &Path,
     code: &str,
@@ -527,7 +539,7 @@ pub fn lint_file(
 /// # Errors
 /// Returns a text if the config is refused, or if TypeScript cannot load a file.
 pub fn lint_files_with_types(
-    config: Value,
+    config: &Value,
     cwd: &Path,
     files: &[(PathBuf, String)],
 ) -> Result<Vec<Result<Vec<FileReport>, Outcome>>, String> {
@@ -540,7 +552,12 @@ pub fn lint_files_with_types(
             let paths = files.iter().map(|(path, _)| path.to_string_lossy().to_string());
             let texts =
                 files.iter().map(|(path, code)| (path.to_string_lossy().to_string(), code.clone()));
-            linter.lint(paths.collect(), texts.collect(), cwd, None)?
+            linter.lint(Request {
+                files: paths.collect(),
+                source_overrides: texts.collect(),
+                cwd: cwd.to_string_lossy().into_owned(),
+                ..Request::default()
+            })?
         }
         None => TypeAwareOutput::default(),
     };
@@ -652,7 +669,7 @@ impl RuleSet {
                     (name.clone(), entry.into())
                 })
                 .collect();
-            read_config(json!({
+            read_config(&json!({
                 "plugins": self.plugins,
                 "categories": {},
                 "options": { "eslintParity": true },
@@ -753,6 +770,19 @@ impl ProjectFolders {
             }
         }
         Ok(moved(&project.root.to_string_lossy()).into())
+    }
+
+    /// Gives the folder its recorded name again in the messages about one of its files.
+    fn with_recorded_names(&self, path: &Path, mut outcome: Outcome) -> Outcome {
+        if let Outcome::Reports { reports } = &mut outcome
+            && let Some(folder) = self.0.iter().find(|folder| path.starts_with(folder))
+        {
+            for Report { message, .. } in reports {
+                *message =
+                    message.cow_replace(&*folder.to_string_lossy(), PROJECT_ROOT).into_owned();
+            }
+        }
+        outcome
     }
 }
 
@@ -884,7 +914,7 @@ fn lint_typed_with(
     // Each case has its own config for its rule, but this option only counts in the root config
     let is_parity = cases.first().is_some_and(|case| case.eslint_parity);
     let base = json!({ "categories": {}, "options": { "eslintParity": is_parity } });
-    let Ok((base, plugins)) = read_config(base) else { unreachable!("the config is valid") };
+    let Ok((base, plugins)) = read_config(&base) else { unreachable!("the config is valid") };
     let mut messages: FxHashMap<PathBuf, Result<Vec<Message>, String>> = FxHashMap::default();
     let config = ConfigStore::new(base, configs, plugins);
     let options = LintOptions { fix: FixKind::All, ..LintOptions::default() };
@@ -896,7 +926,14 @@ fn lint_typed_with(
                 .map(|(path, code)| (path.to_string_lossy().to_string(), code.to_string())),
         );
         let files = paths.iter().map(|(_, path)| path.to_string_lossy().to_string()).collect();
-        linter.lint(files, memory, &cwd, default_lib.map(str::to_string)).map(|output| {
+        let request = Request {
+            files,
+            source_overrides: memory,
+            cwd: cwd.to_string_lossy().into_owned(),
+            default_lib: default_lib.map(str::to_string),
+            ..Request::default()
+        };
+        linter.lint(request).map(|output| {
             let found = output.messages.into_iter().flat_map(|(path, messages)| {
                 without_disabled(messages, directives.get(&path))
                     .into_iter()
@@ -942,7 +979,8 @@ fn lint_typed_with(
                         } else if let Some(fatal) = marked(UNPARSED) {
                             Outcome::Fatal { fatal: fatal.to_string() }
                         } else {
-                            describe_all(&cases[index], messages)
+                            let outcome = describe_all(&cases[index], messages);
+                            project_folders.with_recorded_names(&path, outcome)
                         }
                     }
                     None => Outcome::Reports { reports: vec![] },

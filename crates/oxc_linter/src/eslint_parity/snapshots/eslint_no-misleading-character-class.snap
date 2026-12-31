@@ -43,6 +43,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:28-1:42 Unexpected surrogate pair in character class. Use 'u' flag.
 1:33-1:35 Unexpected combined character in character class.
 1:33-1:81 Unexpected joined character sequence in character class.
+2:2-2:4 Unexpected surrogate pair in character class. Use 'u' flag.
 1:24-1:38 Unexpected surrogate pair in character class. Use 'u' flag.
 1:40-1:47 Unexpected combined character in character class.
 4:26-4:35 Unexpected combined character in character class.
@@ -128,17 +129,21 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:11-1:23 Unexpected combined character in character class.
 1:11-1:41 Unexpected joined character sequence in character class.
 1:11-1:15 Unexpected modified Emoji in character class.
+1:18-1:20 Unexpected surrogate pair in character class. Use 'u' flag.
 1:11-1:24 Unexpected modified Emoji in character class.
 1:11-1:16 Unexpected joined character sequence in character class.
 1:18-1:23 Unexpected joined character sequence in character class.
 2:18-2:20 Unexpected surrogate pair in character class. Use 'u' flag.
 1:22-1:24 Unexpected surrogate pair in character class. Use 'u' flag.
 1:3-1:6 Unexpected surrogate pair in character class. Use 'u' flag.
+1:3-1:6 Unexpected combined character in character class.
 1:10-1:12 Unexpected surrogate pair in character class. Use 'u' flag.
 1:11-1:29 Unexpected modified Emoji in character class.
+1:3-1:7 Unexpected joined character sequence in character class.
 1:14-1:22 Unexpected combined character in character class.
 1:23-1:25 Unexpected surrogate pair in character class. Use 'u' flag.
 1:25-1:27 Unexpected surrogate pair in character class. Use 'u' flag.
+1:22-1:24 Unexpected surrogate pair in character class. Use 'u' flag.
 1:36-1:43 Unexpected surrogate pair in character class. Use 'u' flag.
 1:26-1:28 Unexpected surrogate pair in character class. Use 'u' flag.
 1:11-1:13 Unexpected surrogate pair in character class. Use 'u' flag.

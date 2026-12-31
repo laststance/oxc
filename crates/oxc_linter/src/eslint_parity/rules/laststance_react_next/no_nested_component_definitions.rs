@@ -2,10 +2,7 @@ use rustc_hash::FxHashSet;
 
 use oxc_ast::{
     AstKind,
-    ast::{
-        ArrowFunctionBody, AssignmentTarget, CallExpression, Class, Expression, FunctionBody,
-        FunctionType,
-    },
+    ast::{ArrowFunctionBody, AssignmentTarget, CallExpression, Class, Expression, FunctionBody},
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
@@ -65,12 +62,7 @@ impl Rule for NoNestedComponentDefinitions {
         let mut components: Vec<(NodeId, Span)> = Vec::new();
         for node in ctx.nodes() {
             match node.kind() {
-                AstKind::Function(function)
-                    if matches!(
-                        function.r#type,
-                        FunctionType::FunctionDeclaration | FunctionType::FunctionExpression
-                    ) =>
-                {
+                AstKind::Function(function) => {
                     if function.body.as_deref().is_some_and(body_returns_jsx_like)
                         && is_named_component(node.id(), ctx)
                     {

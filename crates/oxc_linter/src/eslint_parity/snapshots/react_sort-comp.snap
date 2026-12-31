@@ -55,6 +55,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:11-4:22 render should be placed after foo
 5:13-7:14 render should be placed after onClick
 7:11-7:30 foo should be placed before constructor
+4:110-4:136 render should be placed before getdefaultprops
 3:11-3:47 getDerivedStateFromProps should be placed after foo
 4:11-6:12 render should be placed after displayName
 7:11-7:19 foo should be placed before constructor

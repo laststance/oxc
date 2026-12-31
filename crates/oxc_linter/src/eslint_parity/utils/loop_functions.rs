@@ -4,7 +4,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        estree_nodes::{self},
+        estree_nodes,
         scope_manager::{DefinitionKind, ReferenceIndex, ScopeManager},
     },
 };
@@ -166,7 +166,7 @@ fn is_safe(
             | VariableDeclarationKind::AwaitUsing => return true,
             VariableDeclarationKind::Let => {
                 let span = loop_node.span();
-                if declaration.span.start > span.start && declaration.span.end < span.end {
+                if span.contains_inclusive(declaration.span) {
                     return true;
                 }
                 block_declaration = Some(declaration.span);

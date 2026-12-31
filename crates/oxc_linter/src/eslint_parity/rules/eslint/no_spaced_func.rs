@@ -52,15 +52,13 @@ impl Rule for NoSpacedFunc {
         let Some(last) = source_code.last_token(callee.without_parentheses().span()) else {
             return;
         };
-        let mut previous = last;
-        let mut paren = source_code.token_after(last.end());
-        while let Some(token) =
-            paren.filter(|token| token.end() < span.end && token.kind() != Kind::LParen)
-        {
-            previous = token;
-            paren = source_code.token_after(token.end());
-        }
-        let Some(paren) = paren.filter(|token| token.end() < span.end) else { return };
+        // `new Foo` has no `(`, and behind type arguments it is not the next token
+        let rest = source_code.tokens_in(Span::new(last.end(), span.end));
+        let Some(index) = rest.iter().position(|token| token.kind() == Kind::LParen) else {
+            return;
+        };
+        let paren = &rest[index];
+        let previous = rest[..index].last().unwrap_or(last);
         if source_code.is_space_between(previous.end(), paren.start()) {
             let gap = Span::new(previous.end(), paren.start());
             ctx.diagnostic_with_fix(

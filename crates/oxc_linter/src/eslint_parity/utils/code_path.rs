@@ -5,8 +5,9 @@
 //! A rule that must report exactly the same needs the same segments, so this is a port of
 //! `eslint/lib/linter/code-path-analysis`. Method names follow the original.
 //!
-//! A rule implements [`CodePathRule`] and starts the walk with [`analyze_code_paths`]. The rules
-//! of Hooks carry an old copy of the original, see [`Dialect`].
+//! A rule implements [`CodePathRule`] and calls `ctx.code_paths().tell(..)`. All rules on a file
+//! share one analysis, see [`CodePaths`]. The rules of Hooks carry an old copy of the original, see
+//! [`Dialect`].
 
 use rustc_hash::FxHashSet;
 use smallvec::SmallVec;
@@ -57,45 +58,46 @@ struct Segment {
 pub struct Segments(
     IndexVec<SegmentId, Segment>,
     /// Loops that closed and that the rule has not heard of, each as its first and last segment.
-    Option<Vec<(SegmentId, SegmentId)>>,
+    Vec<(SegmentId, SegmentId)>,
 );
 
 /// One segment that a [`SegmentWalk`] visits.
 #[derive(Debug)]
-pub struct WalkedSegment {
+pub struct WalkedSegment<'s> {
     pub segment: SegmentId,
-    /// Reachable segments before it at the time of the walk.
-    pub prev: Vec<SegmentId>,
-    looped_prev: Vec<SegmentId>,
+    /// Reachable segments before it.
+    pub prev: &'s [SegmentId],
 }
 
 /// The segments that `CodePath#traverseSegments` visits, in its order.
 ///
-/// ESLint walks a loop again when it closes, see [`CodePathRule::on_segment_loop`]. Later code
-/// changes the segments, so this keeps how they were at that time.
+/// ESLint walks a loop again when it closes, see [`CodePathRule::on_segment_loop`]. Nothing happens
+/// before [`SegmentWalk::visit`], so a rule that needs no walk pays for none.
 #[derive(Debug)]
-pub struct SegmentWalk {
-    steps: Vec<WalkedSegment>,
+pub struct SegmentWalk<'s> {
+    segments: &'s Segments,
+    first: SegmentId,
     /// The end of the loop. Nothing behind it is visited.
     last: Option<SegmentId>,
 }
 
-impl SegmentWalk {
+impl SegmentWalk<'_> {
     /// Calls `visit` for each segment.
     ///
     /// @param `visit` - Returns whether to leave out the segments that only this one leads to,
     /// which is `controller.skip()` in the original.
     pub fn visit(&self, mut visit: impl FnMut(&WalkedSegment) -> bool) {
         let mut skipped = FxHashSet::default();
-        for step in &self.steps {
+        for segment in self.segments.order_from(self.first) {
+            let Segment { prev, looped_prev, .. } = &self.segments.0[segment];
             let is_behind_skipped = !skipped.is_empty()
-                && !step.prev.is_empty()
-                && step
-                    .prev
-                    .iter()
-                    .all(|prev| skipped.contains(prev) || step.looped_prev.contains(prev));
-            if is_behind_skipped || visit(step) || self.last == Some(step.segment) {
-                skipped.insert(step.segment);
+                && !prev.is_empty()
+                && prev.iter().all(|prev| skipped.contains(prev) || looped_prev.contains(prev));
+            if is_behind_skipped
+                || visit(&WalkedSegment { segment, prev })
+                || self.last == Some(segment)
+            {
+                skipped.insert(segment);
             }
         }
     }
@@ -201,18 +203,15 @@ impl Segments {
             if self.0[to].all_prev.len() >= 2 {
                 self.0[to].looped_prev.push(from);
             }
-            if self.is_reachable(from)
-                && self.is_reachable(to)
-                && let Some(loops) = &mut self.1
-            {
-                loops.push((to, from));
+            if self.is_reachable(from) && self.is_reachable(to) {
+                self.1.push((to, from));
             }
         }
     }
 
     /// The segments from `first` on, each one behind those that lead to it.
-    fn walk(&self, first: SegmentId, last: Option<SegmentId>) -> SegmentWalk {
-        let mut steps = vec![];
+    fn order_from(&self, first: SegmentId) -> Vec<SegmentId> {
+        let mut order = vec![];
         let mut visited = FxHashSet::default();
         let mut stack = vec![(first, 0)];
         while let Some(&(segment, index)) = stack.last() {
@@ -228,11 +227,7 @@ impl Segments {
                     continue;
                 }
                 visited.insert(segment);
-                steps.push(WalkedSegment {
-                    segment,
-                    prev: prev.clone(),
-                    looped_prev: looped_prev.clone(),
-                });
+                order.push(segment);
             }
             if let Some(&following) = next.get(index) {
                 stack.last_mut().unwrap().1 += 1;
@@ -241,7 +236,7 @@ impl Segments {
                 stack.pop();
             }
         }
-        SegmentWalk { steps, last }
+        order
     }
 
     fn disconnect(&mut self, prev: &[SegmentId], next: &[SegmentId]) {
@@ -454,7 +449,7 @@ struct State<'a> {
 }
 
 /// Segments that leave a code path.
-#[derive(Debug, Default)]
+#[derive(Debug, Clone, Default)]
 pub struct PathEnds {
     returned: Vec<SegmentId>,
     thrown: Vec<SegmentId>,
@@ -1139,22 +1134,12 @@ pub trait CodePathRule<'a> {
     /// @param `segments` - Gives access to the segments before this one.
     fn on_segment_start(&mut self, _segment: SegmentId, _segments: &Segments) {}
     fn on_segment_end(&mut self, _segment: SegmentId) {}
-    /// Whether the rule wants [`CodePathRule::on_segment_loop`]. Walking loops costs time.
-    fn follows_loops(&self) -> bool {
-        false
-    }
-    /// Whether the rule reads the segments before or after a segment before its code path ends.
-    ///
-    /// ESLint 10 analyzes the whole file before a rule hears of it, so there a segment already has
-    /// the links that loops give it later. Such a rule costs a second walk. Only ask it for
-    /// [`Segments`] links if this says so.
-    fn reads_links(&self) -> bool {
-        self.follows_loops()
-    }
     /// A loop closed. ESLint calls this `onCodePathSegmentLoop`.
     ///
+    /// The rules of Hooks never ask about loops, so [`Dialect::ReactHooks`] leaves this out.
+    ///
     /// @param `walk` - From the start of the loop to its end.
-    fn on_segment_loop(&mut self, _walk: &SegmentWalk) {}
+    fn on_segment_loop(&mut self, _walk: &SegmentWalk<'_>) {}
     /// @param `path` - The code path that the node belongs to.
     fn enter_node(&mut self, _node: AstKind<'a>, _path: &CurrentPath<'_>) {}
     fn leave_node(&mut self, _node: AstKind<'a>, _path: &CurrentPath<'_>) {}
@@ -1176,46 +1161,207 @@ impl CurrentPath<'_> {
 pub struct FinishedPath<'s> {
     pub initial_segment: SegmentId,
     pub ends: &'s PathEnds,
-    /// Holds the segments of the code paths around it too, which are not finished.
+    /// Holds the segments of the code paths around it too.
     pub segments: &'s Segments,
 }
 
 impl FinishedPath<'_> {
     /// All segments that code can reach, which is `codePath.traverseSegments` without options.
-    pub fn walk(&self) -> SegmentWalk {
-        self.segments.walk(self.initial_segment, None)
+    pub fn walk(&self) -> SegmentWalk<'_> {
+        SegmentWalk { segments: self.segments, first: self.initial_segment, last: None }
     }
 }
 
-/// Walks a program and tells the rule about every node and segment.
-pub fn analyze_code_paths<'a>(program: &Program<'a>, rule: &mut impl CodePathRule<'a>) {
-    analyze_code_paths_like(Dialect::Eslint, program, rule);
+/// All that the analysis tells a rule about a file, in its order.
+///
+/// ESLint 10 analyzes the whole file before a rule hears of it. So a rule sees the finished segments
+/// from the start, with the links that a loop gives them later, and every rule sees the same. That is
+/// why one analysis is enough. `LintContext::code_paths` keeps it for the file.
+pub struct CodePaths<'a> {
+    nodes: Vec<AstKind<'a>>,
+    steps: Vec<Step>,
+    /// In the order of [`Step::Current`].
+    current: Vec<SegmentList>,
+    /// In the order of [`Step::Loop`], each as its first and last segment.
+    loops: Vec<(SegmentId, SegmentId)>,
+    /// In the order of [`Step::EndPath`].
+    ended: Vec<EndedPath>,
+    segments: Segments,
 }
 
-/// Like [`analyze_code_paths`], for an original that has its own copy of the analysis.
+struct EndedPath {
+    /// Place in `CodePaths::nodes`.
+    node: u32,
+    initial_segment: SegmentId,
+    ends: PathEnds,
+}
+
+/// One moment of the analysis. Numbers are places in `CodePaths::nodes`.
+#[derive(Debug, Clone, Copy)]
+enum Step {
+    Enter(u32),
+    Leave(u32),
+    StartPath(u32),
+    EndPath,
+    StartSegment(SegmentId),
+    EndSegment(SegmentId),
+    Loop,
+    /// The code path has other current segments from here on.
+    Current,
+}
+
+impl<'a> CodePaths<'a> {
+    /// Analyzes a program the way ESLint does.
+    ///
+    /// @param `node_count` - Nodes of the program, or a guess. It only saves copies.
+    pub fn new(program: &Program<'a>, node_count: usize) -> Self {
+        let mut recorder = Recorder {
+            nodes: Vec::with_capacity(node_count),
+            steps: Vec::with_capacity(node_count * 2 + node_count / 4),
+            ..Recorder::default()
+        };
+        let mut analyzer = Analyzer::new(&mut recorder, Dialect::Eslint);
+        analyzer.visit_program(program);
+        let segments = analyzer.segments;
+        let Recorder { nodes, steps, current, loops, ended, .. } = recorder;
+        Self { nodes, steps, current, loops, ended, segments }
+    }
+
+    /// Tells a rule about every node and segment.
+    pub fn tell(&self, rule: &mut impl CodePathRule<'a>) {
+        let segments = &self.segments;
+        let mut lists = self.current.iter();
+        let mut loops = self.loops.iter();
+        let mut ended = self.ended.iter();
+        // The segments of the code paths around the innermost one
+        let mut outer: Vec<&[SegmentId]> = vec![];
+        let mut current: &[SegmentId] = &[];
+        for step in &self.steps {
+            match *step {
+                Step::Enter(node) => {
+                    let path = CurrentPath { current_segments: current, segments };
+                    rule.enter_node(self.nodes[node as usize], &path);
+                }
+                Step::Leave(node) => {
+                    let path = CurrentPath { current_segments: current, segments };
+                    rule.leave_node(self.nodes[node as usize], &path);
+                }
+                Step::Current => current = lists.next().map_or(&[], SegmentList::as_slice),
+                Step::StartSegment(segment) => rule.on_segment_start(segment, segments),
+                Step::EndSegment(segment) => rule.on_segment_end(segment),
+                Step::Loop => {
+                    if let Some(&(first, last)) = loops.next() {
+                        rule.on_segment_loop(&SegmentWalk { segments, first, last: Some(last) });
+                    }
+                }
+                Step::StartPath(node) => {
+                    outer.push(std::mem::take(&mut current));
+                    rule.on_code_path_start(self.nodes[node as usize]);
+                }
+                Step::EndPath => {
+                    if let Some(EndedPath { node, initial_segment, ends }) = ended.next() {
+                        let path =
+                            FinishedPath { initial_segment: *initial_segment, ends, segments };
+                        rule.on_code_path_finish(self.nodes[*node as usize], &path);
+                        rule.on_code_path_end();
+                    }
+                    current = outer.pop().unwrap_or_default();
+                }
+            }
+        }
+    }
+}
+
+/// Analyzes a program for one rule, for an original that has its own copy of the analysis.
 pub fn analyze_code_paths_like<'a>(
     dialect: Dialect,
     program: &Program<'a>,
     rule: &mut impl CodePathRule<'a>,
 ) {
-    // ESLint walks the file once ahead. The copy of `eslint-plugin-react-hooks` does not.
-    let finished = (dialect == Dialect::Eslint && rule.reads_links()).then(|| {
-        let mut nothing = Nothing;
-        let mut ahead = Analyzer::new(&mut nothing, dialect, Segments::default(), None);
-        ahead.visit_program(program);
-        ahead.segments
-    });
-    let mut segments = Segments::default();
-    if rule.follows_loops() {
-        segments.1 = Some(vec![]);
+    match dialect {
+        Dialect::Eslint => CodePaths::new(program, 0).tell(rule),
+        // This copy walks the file only once, so its rules see segments that still change
+        Dialect::ReactHooks => Analyzer::new(rule, dialect).visit_program(program),
     }
-    Analyzer::new(rule, dialect, segments, finished).visit_program(program);
 }
 
-/// A rule that only lets the segments be built.
-struct Nothing;
+/// Writes down what the analysis tells, for [`CodePaths`].
+#[derive(Default)]
+struct Recorder<'a> {
+    nodes: Vec<AstKind<'a>>,
+    steps: Vec<Step>,
+    current: Vec<SegmentList>,
+    loops: Vec<(SegmentId, SegmentId)>,
+    ended: Vec<EndedPath>,
+    /// Places in `nodes` of the nodes around the next one.
+    open_nodes: Vec<u32>,
+    /// Places in `nodes` of the nodes that opened a code path, each with the place in `current` of
+    /// the last list written down for that path.
+    open_paths: Vec<(u32, Option<usize>)>,
+}
 
-impl CodePathRule<'_> for Nothing {}
+impl<'a> Recorder<'a> {
+    #[expect(clippy::cast_possible_truncation, reason = "a file has less than 4 GiB of nodes")]
+    fn add_node(&mut self, node: AstKind<'a>) -> u32 {
+        self.nodes.push(node);
+        self.nodes.len() as u32 - 1
+    }
+
+    /// Writes down the current segments if they changed since the last node.
+    fn note_current(&mut self, path: &CurrentPath<'_>) {
+        let Some((_, last)) = self.open_paths.last_mut() else { return };
+        if last.is_some_and(|last| self.current[last].as_slice() == path.current_segments) {
+            return;
+        }
+        *last = Some(self.current.len());
+        self.current.push(SegmentList::from(path.current_segments));
+        self.steps.push(Step::Current);
+    }
+}
+
+impl<'a> CodePathRule<'a> for Recorder<'a> {
+    fn on_code_path_start(&mut self, node: AstKind<'a>) {
+        let node = self.add_node(node);
+        self.open_paths.push((node, None));
+        self.steps.push(Step::StartPath(node));
+    }
+
+    fn on_code_path_finish(&mut self, _node: AstKind<'a>, path: &FinishedPath<'_>) {
+        let Some((node, _)) = self.open_paths.pop() else { return };
+        let ends = path.ends.clone();
+        self.ended.push(EndedPath { node, initial_segment: path.initial_segment, ends });
+        self.steps.push(Step::EndPath);
+    }
+
+    fn on_segment_start(&mut self, segment: SegmentId, _segments: &Segments) {
+        self.steps.push(Step::StartSegment(segment));
+    }
+
+    fn on_segment_end(&mut self, segment: SegmentId) {
+        self.steps.push(Step::EndSegment(segment));
+    }
+
+    fn on_segment_loop(&mut self, walk: &SegmentWalk<'_>) {
+        if let Some(last) = walk.last {
+            self.loops.push((walk.first, last));
+            self.steps.push(Step::Loop);
+        }
+    }
+
+    fn enter_node(&mut self, node: AstKind<'a>, path: &CurrentPath<'_>) {
+        self.note_current(path);
+        let node = self.add_node(node);
+        self.open_nodes.push(node);
+        self.steps.push(Step::Enter(node));
+    }
+
+    fn leave_node(&mut self, _node: AstKind<'a>, path: &CurrentPath<'_>) {
+        self.note_current(path);
+        if let Some(node) = self.open_nodes.pop() {
+            self.steps.push(Step::Leave(node));
+        }
+    }
+}
 
 struct Analyzer<'a, 'r, R> {
     rule: &'r mut R,
@@ -1224,18 +1370,11 @@ struct Analyzer<'a, 'r, R> {
     /// Nodes around the current one, without parentheses.
     ancestors: Vec<AstKind<'a>>,
     dialect: Dialect,
-    /// The segments of a walk ahead, which the rule sees in place of the ones being built.
-    finished: Option<Segments>,
 }
 
 impl<'a, 'r, R: CodePathRule<'a>> Analyzer<'a, 'r, R> {
-    fn new(
-        rule: &'r mut R,
-        dialect: Dialect,
-        segments: Segments,
-        finished: Option<Segments>,
-    ) -> Self {
-        Self { rule, segments, paths: vec![], ancestors: vec![], dialect, finished }
+    fn new(rule: &'r mut R, dialect: Dialect) -> Self {
+        Self { rule, segments: Segments::default(), paths: vec![], ancestors: vec![], dialect }
     }
 
     fn state(&mut self) -> (&mut State<'a>, &mut Segments) {
@@ -1244,9 +1383,13 @@ impl<'a, 'r, R: CodePathRule<'a>> Analyzer<'a, 'r, R> {
 
     /// ESLint tells about a loop when it closes, which is before the segments after it start.
     fn tell_loops(&mut self) {
-        if let Some(loops) = &mut self.segments.1 {
-            for (first, last) in std::mem::take(loops) {
-                let walk = self.finished.as_ref().unwrap_or(&self.segments).walk(first, Some(last));
+        // Most nodes close no loop
+        if self.segments.1.is_empty() {
+            return;
+        }
+        for (first, last) in std::mem::take(&mut self.segments.1) {
+            if self.dialect == Dialect::Eslint {
+                let walk = SegmentWalk { segments: &self.segments, first, last: Some(last) };
                 self.rule.on_segment_loop(&walk);
             }
         }
@@ -1255,6 +1398,10 @@ impl<'a, 'r, R: CodePathRule<'a>> Analyzer<'a, 'r, R> {
     fn forward_current_to_head(&mut self) {
         self.tell_loops();
         let Some(state) = self.paths.last_mut() else { return };
+        // This runs twice for each node, and most of them stay on the same path
+        if state.fork().list.last().is_some_and(|head| *head == state.current) {
+            return;
+        }
         let head = state.head();
         let current = std::mem::replace(&mut state.current, head.clone());
         for (index, segment) in current.iter().enumerate() {
@@ -1266,8 +1413,7 @@ impl<'a, 'r, R: CodePathRule<'a>> Analyzer<'a, 'r, R> {
             if current.get(index) != Some(segment) {
                 self.segments.mark_used(*segment);
                 if self.segments.is_reachable(*segment) {
-                    let segments = self.finished.as_ref().unwrap_or(&self.segments);
-                    self.rule.on_segment_start(*segment, segments);
+                    self.rule.on_segment_start(*segment, &self.segments);
                 }
             }
         }
@@ -1290,9 +1436,11 @@ impl<'a, 'r, R: CodePathRule<'a>> Analyzer<'a, 'r, R> {
                 self.rule.on_segment_end(*segment);
             }
         }
-        let (initial_segment, ends) = (state.initial_segment, &state.ends);
-        let segments = self.finished.as_ref().unwrap_or(&self.segments);
-        let path = FinishedPath { initial_segment, ends, segments };
+        let path = FinishedPath {
+            initial_segment: state.initial_segment,
+            ends: &state.ends,
+            segments: &self.segments,
+        };
         self.rule.on_code_path_finish(node, &path);
         self.rule.on_code_path_end();
     }
@@ -1677,8 +1825,7 @@ impl<'a, R: CodePathRule<'a>> Visit<'a> for Analyzer<'a, '_, R> {
         }
         self.process_enter(node);
         let state = self.paths.last().unwrap();
-        let segments = self.finished.as_ref().unwrap_or(&self.segments);
-        self.rule.enter_node(node, &Self::current_path(state, segments));
+        self.rule.enter_node(node, &Self::current_path(state, &self.segments));
         self.ancestors.push(node);
     }
 
@@ -1689,8 +1836,7 @@ impl<'a, R: CodePathRule<'a>> Visit<'a> for Analyzer<'a, '_, R> {
         self.ancestors.pop();
         self.process_exit(node);
         let state = self.paths.last().unwrap();
-        let segments = self.finished.as_ref().unwrap_or(&self.segments);
-        self.rule.leave_node(node, &Self::current_path(state, segments));
+        self.rule.leave_node(node, &Self::current_path(state, &self.segments));
         self.postprocess(node);
     }
 }

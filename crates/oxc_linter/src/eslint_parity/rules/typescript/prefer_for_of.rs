@@ -513,12 +513,11 @@ fn computed_link_key(object: &Expression, property: &Expression) -> Option<Strin
     }
 }
 
-/// [`link_key`] of a node that is already known to be a part of a path.
+/// [`link_key`] of a node that is already known to be a part of a path. No array is `this` or `super`
+/// alone.
 fn node_link_key(node: AstKind) -> Option<String> {
     match node {
         AstKind::IdentifierReference(id) => Some(id.name.to_string()),
-        AstKind::Super(_) => Some("super".to_string()),
-        AstKind::ThisExpression(_) => Some("this".to_string()),
         AstKind::StaticMemberExpression(member) => {
             link(&member.object, member.property.name.as_str())
         }

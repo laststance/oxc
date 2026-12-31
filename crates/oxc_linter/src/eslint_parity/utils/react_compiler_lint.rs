@@ -24,6 +24,7 @@ use oxc_parser::{ParseOptions, Source};
 use oxc_react_compiler::{
     CompilationMode, CompilerTarget, DynamicGatingConfig, EnvironmentConfig, ErrorCategory,
     ExhaustiveEffectDepsMode, GatingConfig, LintDiagnostic, PluginOptions,
+    source_may_contain_hook_call,
 };
 use oxc_semantic::SemanticBuilder;
 use oxc_span::Span;
@@ -86,7 +87,7 @@ pub fn check(ctx: &LintContext<'_>, category: ErrorCategory, options: &CompilerO
 /// `runReactCompiler`: compiles the file and keeps the errors.
 pub fn run(ctx: &LintContext<'_>, options: &CompilerOptions) -> Rc<[CompilerReport]> {
     let program = ctx.nodes().program();
-    if !program.body.iter().any(may_be_react_code) {
+    if !program.body.iter().any(may_be_react_code) || !may_compile(ctx, options) {
         return Rc::new([]);
     }
     let found = if ctx.nodes().contains(AstType::ParenthesizedExpression) {
@@ -129,6 +130,18 @@ fn is_checked(category: ErrorCategory, options: &CompilerOptions) -> bool {
         }
 }
 
+/// Whether the compiler can pick a function of the file.
+///
+/// By default it only compiles functions with JSX, a call of a hook, or a directive that asks for it.
+/// Upstream's `may_contain_react_code` has the same check. An option can change what it picks.
+fn may_compile(ctx: &LintContext<'_>, options: &CompilerOptions) -> bool {
+    !options.0.is_empty()
+        || [AstType::JSXElement, AstType::JSXFragment, AstType::Directive]
+            .into_iter()
+            .any(|kind| ctx.nodes().contains(kind))
+        || source_may_contain_hook_call(ctx.source_text())
+}
+
 /// Compiles a text without nodes for parentheses, which the parsers of the original do not have
 /// either. The compiler handles some of them as unknown syntax.
 pub fn lint_text(
@@ -139,7 +152,13 @@ pub fn lint_text(
     let allocator = Allocator::default();
     let parsed = Source::from_str(text, *ctx.source_type(), &allocator)
         .parse_with_options(ParseOptions { preserve_parens: false, ..ParseOptions::default() });
-    let semantic = SemanticBuilder::new_linter().build(&parsed.program).semantic;
+    // The compiler reads the nodes and scopes, and none of what else a rule can ask for
+    let semantic = SemanticBuilder::new_linter()
+        .with_cfg(false)
+        .with_class_table(false)
+        .with_check_syntax_error(false)
+        .build(&parsed.program)
+        .semantic;
     oxc_react_compiler::lint(&parsed.program, &semantic, &allocator, compiler_options(options))
         .diagnostics
 }

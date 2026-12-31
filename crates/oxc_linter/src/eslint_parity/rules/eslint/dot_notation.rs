@@ -233,15 +233,9 @@ impl DotNotation {
             (false, true) => " .",
             (false, false) => ".",
         };
-        // Without a space, `a["b"]in c` would become `a.bin c`
+        // Without a space, `a["b"]in c` would become `a.bin c`. Only a keyword can follow like that.
         let next = ctx.source_text()[brackets.end as usize..].chars().next();
-        let space = if next.is_some_and(|next| {
-            next.is_ascii_alphanumeric() || matches!(next, '_' | '$' | '\\') || next.is_alphabetic()
-        }) {
-            " "
-        } else {
-            ""
-        };
+        let space = if next.is_some_and(|next| next.is_ascii_alphabetic()) { " " } else { "" };
         ctx.diagnostic_with_fix(diagnostic, |fixer| {
             fixer.replace(brackets, format!("{dot}{value}{space}"))
         });
@@ -261,7 +255,8 @@ fn check_keyword(member: &StaticMemberExpression, ctx: &LintContext) {
     let Some(dot) = ctx.find_next_token_within(object_end, property.span.start, dot_text) else {
         return;
     };
-    let gap = Span::new(object_end + dot + u32::from(member.optional) + 1, property.span.start);
+    // Between the dot and the name. For `?.` it starts one character early, which holds no comment.
+    let gap = Span::new(object_end + dot + 1, property.span.start);
     // `let[` at the start of a statement declares variables
     if (identifier_name(&member.object) == Some("let") && !member.optional)
         || ctx.semantic().has_comments_between(gap)

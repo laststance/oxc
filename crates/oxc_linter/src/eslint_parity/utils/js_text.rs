@@ -17,6 +17,32 @@ use oxc_syntax::xml_entities::XML_ENTITIES;
 
 use crate::eslint_parity::source_code::is_whitespace;
 
+/// `text.toLowerCase() === wanted`.
+///
+/// Rules that look for a name ask it for every name or string of the file, and ASCII text needs no
+/// copy for it.
+pub fn is_lower_case_of(wanted: &str, text: &str) -> bool {
+    if text.is_ascii() {
+        return wanted.len() == text.len()
+            && wanted
+                .bytes()
+                .zip(text.bytes())
+                .all(|(one, other)| one == other.to_ascii_lowercase());
+    }
+    text.cow_to_lowercase() == wanted
+}
+
+/// Whether an ASCII text holds an ASCII word, in upper or lower case.
+///
+/// Rules call it in front of a regular expression that looks for the word, which takes longer.
+pub fn contains_ignoring_case(text: &str, word: &str) -> bool {
+    let (text, word) = (text.as_bytes(), word.as_bytes());
+    let Some(first) = word.first() else { return true };
+    memchr::memchr2_iter(first.to_ascii_lowercase(), first.to_ascii_uppercase(), text).any(|at| {
+        text.get(at..at + word.len()).is_some_and(|found| found.eq_ignore_ascii_case(word))
+    })
+}
+
 /// The first character that stands for half an emoji. Unicode gives these no meaning.
 const HALVES: u32 = 0x0010_F000;
 

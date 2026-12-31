@@ -65,9 +65,6 @@ impl Rule for NoRestrictedImports {
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
-        if self.0.imports.is_empty() {
-            return;
-        }
         match node.kind() {
             AstKind::ImportDeclaration(import) => self.check(&ModuleUse::of_import(import), ctx),
             AstKind::ExportFromDeclaration(export) => {
