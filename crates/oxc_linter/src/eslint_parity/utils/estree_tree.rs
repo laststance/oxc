@@ -1,3 +1,5 @@
+use std::cell::OnceCell;
+
 use oxc_ast::ast::Program;
 use oxc_data_structures::code_buffer::CodeBuffer;
 use oxc_estree::{
@@ -24,15 +26,36 @@ pub struct EstreeTree {
     /// JSON text of all strings, numbers and booleans.
     text: String,
     root: EstreeId,
+    /// The order of `EstreeTree::events`, once a rule asked for it.
+    events: OnceCell<Vec<Visit>>,
 }
 
 struct Node {
     /// Where the node type stands in `text`, empty for a plain object such as `regex`.
-    r#type: (usize, usize),
+    r#type: Part,
     span: Span,
     parent: Option<EstreeId>,
     /// Range in `EstreeTree::fields`.
-    fields: (usize, usize),
+    fields: Part,
+}
+
+/// Where the parts of a node lie in one of the lists of the tree. The tree holds one for each field
+/// of the file, so it is small.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Part {
+    start: u32,
+    end: u32,
+}
+
+impl Part {
+    #[expect(clippy::cast_possible_truncation, reason = "files are under 4 GiB")]
+    fn new(start: usize, end: usize) -> Self {
+        Self { start: start as u32, end: end as u32 }
+    }
+
+    fn range(self) -> std::ops::Range<usize> {
+        self.start as usize..self.end as usize
+    }
 }
 
 /// Value of a node's field.
@@ -40,9 +63,9 @@ struct Node {
 pub enum Value {
     Node(EstreeId),
     /// Range in `EstreeTree::items`.
-    List(usize, usize),
+    List(Part),
     /// Range in `EstreeTree::text`.
-    Primitive(usize, usize),
+    Primitive(Part),
 }
 
 impl EstreeTree {
@@ -72,6 +95,7 @@ impl EstreeTree {
             items: builder.items,
             text: builder.buffer.into_string(),
             root,
+            events: OnceCell::new(),
         }
     }
 
@@ -115,8 +139,7 @@ impl EstreeTree {
 
     /// ESTree name of the node type, for example `Property`.
     pub fn r#type(&self, node: EstreeId) -> &str {
-        let (start, end) = self.nodes[node as usize].r#type;
-        &self.text[start..end]
+        &self.text[self.nodes[node as usize].r#type.range()]
     }
 
     pub fn span(&self, node: EstreeId) -> Span {
@@ -128,17 +151,18 @@ impl EstreeTree {
     }
 
     pub fn fields(&self, node: EstreeId) -> &[(&'static str, Value)] {
-        let (start, end) = self.nodes[node as usize].fields;
-        &self.fields[start..end]
+        &self.fields[self.nodes[node as usize].fields.range()]
     }
 
     pub fn field(&self, node: EstreeId, name: &str) -> Option<Value> {
-        self.fields(node).iter().find(|(key, _)| *key == name).map(|(_, value)| *value)
+        // Few names share the first letter, so this seldom compares the whole text
+        let is_same = |key: &str| key.as_bytes().first() == name.as_bytes().first() && key == name;
+        self.fields(node).iter().find(|(key, _)| is_same(key)).map(|(_, value)| *value)
     }
 
     pub fn items(&self, value: Value) -> &[Value] {
         match value {
-            Value::List(start, end) => &self.items[start..end],
+            Value::List(part) => &self.items[part.range()],
             _ => &[],
         }
     }
@@ -146,7 +170,7 @@ impl EstreeTree {
     /// JSON text of a primitive, for example `"a"` or `1`.
     pub fn json(&self, value: Value) -> &str {
         match value {
-            Value::Primitive(start, end) => &self.text[start..end],
+            Value::Primitive(part) => &self.text[part.range()],
             _ => "",
         }
     }
@@ -235,20 +259,26 @@ impl EstreeTree {
         }
     }
 
-    /// Visits all nodes in depth-first order.
-    pub fn walk(&self, mut visit: impl FnMut(Visit)) {
-        let mut stack = vec![Visit::Enter(self.root)];
-        // One list for the children of every node, so that no node allocates its own
-        let mut children = vec![];
-        while let Some(event) = stack.pop() {
-            visit(event);
-            if let Visit::Enter(node) = event {
-                stack.push(Visit::Exit(node));
-                children.clear();
-                self.sorted_children_into(node, &mut children);
-                stack.extend(children.iter().rev().map(|child| Visit::Enter(*child)));
+    /// All nodes in depth-first order, with the children of each in source order.
+    ///
+    /// The `indent` rules go through the file this way, and more than one of them can be on.
+    pub fn events(&self) -> &[Visit] {
+        self.events.get_or_init(|| {
+            let mut events = Vec::with_capacity(self.nodes.len() * 2);
+            let mut stack = vec![Visit::Enter(self.root)];
+            // One list for the children of every node, so that no node allocates its own
+            let mut children = vec![];
+            while let Some(event) = stack.pop() {
+                events.push(event);
+                if let Visit::Enter(node) = event {
+                    stack.push(Visit::Exit(node));
+                    children.clear();
+                    self.sorted_children_into(node, &mut children);
+                    stack.extend(children.iter().rev().map(|child| Visit::Enter(*child)));
+                }
             }
-        }
+            events
+        })
     }
 }
 
@@ -279,7 +309,7 @@ impl Builder {
         let start = self.buffer.len();
         self.result = None;
         value.serialize(&mut *self);
-        self.result.take().unwrap_or(Value::Primitive(start, self.buffer.len()))
+        self.result.take().unwrap_or(Value::Primitive(Part::new(start, self.buffer.len())))
     }
 }
 
@@ -299,10 +329,10 @@ impl<'s> Serializer for &'s mut Builder {
     fn serialize_struct(self) -> NodeBuilder<'s> {
         let id = EstreeId::try_from(self.nodes.len()).unwrap_or(EstreeId::MAX);
         self.nodes.push(Node {
-            r#type: (0, 0),
+            r#type: Part::default(),
             span: Span::empty(0),
             parent: None,
-            fields: (0, 0),
+            fields: Part::default(),
         });
         NodeBuilder { id, first_field: self.open_fields.len(), builder: self }
     }
@@ -335,9 +365,9 @@ impl StructSerializer for NodeBuilder<'_> {
 
     fn serialize_field<T: ESTree + ?Sized>(&mut self, key: &'static str, value: &T) {
         let value = self.builder.add(value);
-        if let ("type", Value::Primitive(start, end)) = (key, value) {
+        if let ("type", Value::Primitive(Part { start, end })) = (key, value) {
             // Leave out the quotes
-            self.builder.nodes[self.id as usize].r#type = (start + 1, end - 1);
+            self.builder.nodes[self.id as usize].r#type = Part { start: start + 1, end: end - 1 };
         }
         self.builder.open_fields.push((key, value));
     }
@@ -364,8 +394,7 @@ impl StructSerializer for NodeBuilder<'_> {
             self.builder;
         let own = &open_fields[self.first_field..];
         let node = &mut nodes[self.id as usize];
-        let (start, end) = node.r#type;
-        let r#type = &buffer.as_str()[start..end];
+        let r#type = &buffer.as_str()[node.r#type.range()];
         // ESLint's parsers have no nodes for parentheses, so what they hold takes their place
         let inner = match r#type {
             "ParenthesizedExpression" => "expression",
@@ -380,8 +409,8 @@ impl StructSerializer for NodeBuilder<'_> {
         if r#type == "TemplateElement" && !*is_typescript {
             // espree widens the range over the delimiters, as typescript-eslint does
             let is_tail = own.iter().any(|(key, value)| {
-                matches!((*key, value), ("tail", Value::Primitive(start, end))
-                    if &buffer.as_str()[*start..*end] == "true")
+                matches!((*key, value), ("tail", Value::Primitive(part))
+                    if &buffer.as_str()[part.range()] == "true")
             });
             node.span.start -= 1;
             node.span.end += if is_tail { 1 } else { 2 };
@@ -394,12 +423,12 @@ impl StructSerializer for NodeBuilder<'_> {
             }
         }
         let node = &mut nodes[self.id as usize];
-        node.fields = (fields.len(), fields.len() + own.len());
+        node.fields = Part::new(fields.len(), fields.len() + own.len());
         fields.extend(open_fields.drain(self.first_field..));
-        for (_, value) in &fields[node.fields.0..node.fields.1] {
+        for (_, value) in &fields[node.fields.range()] {
             let children = match value {
                 Value::Node(_) => std::slice::from_ref(value),
-                Value::List(start, end) => &items[*start..*end],
+                Value::List(part) => &items[part.range()],
                 Value::Primitive(..) => &[],
             };
             for child in children {
@@ -436,6 +465,6 @@ impl SequenceSerializer for ListBuilder<'_> {
         let Builder { items, open_items, result, .. } = self.builder;
         let start = items.len();
         items.extend(open_items.drain(self.first_item..));
-        *result = Some(Value::List(start, items.len()));
+        *result = Some(Value::List(Part::new(start, items.len())));
     }
 }

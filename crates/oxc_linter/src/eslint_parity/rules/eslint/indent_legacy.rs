@@ -178,11 +178,11 @@ impl Rule for IndentLegacy {
             ctx,
             case_indents: RefCell::default(),
         };
-        tree.walk(|event| {
-            if let Visit::Enter(node) = event {
+        for event in tree.events() {
+            if let Visit::Enter(node) = *event {
                 let _ = checker.enter(node);
             }
-        });
+        }
     }
 }
 
