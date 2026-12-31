@@ -1,0 +1,17 @@
+# An unchanged copy of `unicode-id-start` 1.4.0 from crates.io, which upstream uses.
+#
+# `tsrs_core` asks for exactly 1.1.2, and Cargo takes only one 1.x version of a crate from one source. Without
+# this copy, the parser would get the older one too, and refuse names from Unicode 16 and 17 that upstream reads.
+# `check-lockfile.mjs` fails when upstream moves to another version.
+[package]
+name = "unicode-id-start"
+version = "1.4.0"
+authors = ["David Tolnay <dtolnay@gmail.com>", "Boshen <boshenc@gmail.com>"]
+description = "Determine whether characters have the ID_Start or ID_Continue properties according to Unicode Standard Annex #31"
+edition = "2018"
+license = "(MIT OR Apache-2.0) AND Unicode-3.0"
+repository = "https://github.com/Boshen/unicode-id-start"
+publish = false
+
+[lib]
+doctest = false
