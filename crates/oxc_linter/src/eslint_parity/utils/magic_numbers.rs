@@ -1,10 +1,6 @@
 //! The core `no-magic-numbers`, which both versions of the rule call.
 
-use crate::{
-    AstNode,
-    context::LintContext,
-    eslint_parity::utils::estree_nodes::{self},
-};
+use crate::{AstNode, context::LintContext, eslint_parity::utils::estree_nodes};
 use oxc_ast::{
     AstKind,
     ast::{Argument, Expression, PropertyDefinitionType, VariableDeclarationKind},

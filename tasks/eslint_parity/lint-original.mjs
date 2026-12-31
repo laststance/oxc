@@ -364,6 +364,11 @@ export async function lintWithOriginal(name, testCase) {
   if (testCase.project) return lintInProject(name, testCase);
   const folder = filesFolderOf(name);
   if (folder && !testCase.inFiles) return lintWithFiles(name, folder, testCase);
+  // `prettier/prettier` formats by the name of the file. Its tests read these with parsers or processors
+  // for other languages, and Oxlint lints none of them.
+  if (testCase.rule === "prettier" && /\.(graphql|json|mdx|vue)$/.test(testCase.filename ?? "")) {
+    return { fatal: "a file of a language that Oxlint does not lint" };
+  }
   const { rules, plugin } = await load(name);
   const { language } = testCase;
   const typescript = isTypeScript(testCase);
@@ -419,7 +424,9 @@ export async function lintWithOriginal(name, testCase) {
   try {
     // ESLint lints nothing outside its folder, and a test may name a file like `/app/layout.tsx`
     const base = relative(cwd, filename).startsWith("..") ? parse(filename).root : cwd;
-    const verify = () => new Linter({ cwd: base }).verify(testCase.code, config, { filename });
+    // ESLint leaves this folder out, and the tests of `eslint-plugin-prettier` turn that off
+    const configs = filename.includes("/node_modules/") ? [{ ignores: ["!**/node_modules/"] }, config] : config;
+    const verify = () => new Linter({ cwd: base }).verify(testCase.code, configs, { filename });
     messages = testCase.mockedFile === undefined ? verify() : withMockedFile(testCase.mockedFile, verify);
   } catch (error) {
     return { crash: error.message.split("\n")[0] };

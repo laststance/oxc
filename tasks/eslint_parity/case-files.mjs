@@ -79,9 +79,13 @@ export function ignoresCasing({ code, filename }, folder) {
   const start = dirname(resolve(folder, filename ?? "file.js"));
   return Array.from(withRealPaths(code, folder).matchAll(/["'`]([./][^"'`\n]*)["'`]/g), ([, specifier]) => resolve(start, specifier)).some((path) => {
     // Outside of the folder, `/users/1` in a URL would look like `/Users` of a Mac
-    for (let current = path; current.startsWith(`${folder}/`); current = dirname(current)) {
-      const names = existsSync(dirname(current)) ? readdirSync(dirname(current)) : [];
-      const spellings = names.flatMap((name) => [name, name.replace(/\.[^.]+$/, "")]);
+    if (!path.toLowerCase().startsWith(`${folder.toLowerCase()}/`)) return false;
+    const spellingsIn = (parent) => (existsSync(parent) ? readdirSync(parent) : []).flatMap((name) => [name, name.replace(/\.[^.]+$/, "")]);
+    // The path of the folder can be in capitals, and Linux then finds nothing in it
+    const inside = folder + path.slice(folder.length);
+    if (inside !== path && spellingsIn(dirname(inside)).includes(basename(inside))) return true;
+    for (let current = inside; current.startsWith(`${folder}/`); current = dirname(current)) {
+      const spellings = spellingsIn(dirname(current));
       const isSame = (name) => name.toLowerCase() === basename(current).toLowerCase();
       if (!spellings.includes(basename(current)) && spellings.some(isSame)) return true;
     }

@@ -27,6 +27,7 @@ const flag = (name) => {
 };
 const show = Number(flag("--show") ?? 0);
 const binary = flag("--bin") ?? join(ROOT, "../../target/debug/eslint_parity");
+if (!existsSync(binary)) throw new Error(`${binary} is missing, run \`cargo build -p eslint_parity\` first`);
 const outName = flag("--out") ?? "result";
 const upstreamAt = args.indexOf("--upstream");
 const parity = upstreamAt < 0;

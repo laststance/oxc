@@ -4,7 +4,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        estree_nodes::{self},
+        estree_nodes,
         scope_manager::{DefinitionKind, ReferenceIndex, ScopeManager},
     },
 };

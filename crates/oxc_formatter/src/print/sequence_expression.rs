@@ -58,8 +58,26 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, SequenceExpression<'a>> {
         //   b
         // );
         // ```
-        if is_in_own_parens || matches!(parent, AstNodes::ArrowFunctionExpression(_)) {
+        // Prettier only does so for a unary's argument and an arrow's body, elsewhere the rest lines up with the `(`
+        let is_block_in_parens = is_in_own_parens
+            && (!f.options().prettier_exceptions || matches!(parent, AstNodes::UnaryExpression(_)));
+        if is_block_in_parens || matches!(parent, AstNodes::ArrowFunctionExpression(_)) {
             write!(f, group(&soft_block_indent(&format_inner)));
+        } else if f.options().prettier_exceptions
+            && matches!(
+                parent,
+                AstNodes::ReturnStatement(_)
+                    | AstNodes::ThrowStatement(_)
+                    | AstNodes::YieldExpression(_)
+            )
+            // One in front breaks the parens by itself
+            && f.comments()
+                .printed_comments()
+                .last()
+                .is_none_or(|comment| comment.span.start < parent.span().start)
+        {
+            // In Prettier the expressions break together with the parens that the parent writes
+            write!(f, format_inner);
         } else {
             write!(f, group(&format_inner));
         }

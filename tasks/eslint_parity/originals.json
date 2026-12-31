@@ -14,7 +14,7 @@
   "eslint-plugin-sort-keys-custom-order": {"plugin": "sort_keys_custom_order", "version": "4.3.0", "license": "ISC", "repo": "hugoattal/eslint-plugin-sort-keys-custom-order", "tests": ["src/rules/**/*.spec.ts"]},
   "eslint-plugin-react-refresh": {"plugin": "react", "version": "0.5.8", "license": "MIT", "repo": "ArnaudBarre/eslint-plugin-react-refresh", "commit": "d867da5ae0", "tests": ["src/*.test.ts"]},
   "eslint-plugin-react": {"plugin": "react", "version": "7.37.5", "license": "MIT", "repo": "jsx-eslint/eslint-plugin-react", "commit": "2c98b83c45", "tests": ["tests/lib/rules/*.js"]},
-  "eslint-plugin-prettier": {"plugin": "prettier", "version": "5.5.7", "license": "MIT", "repo": "prettier/eslint-plugin-prettier", "ref": "v5.5.7", "tests": ["test/*.mjs"]},
+  "eslint-plugin-prettier": {"plugin": "prettier", "version": "5.5.7", "license": "MIT", "repo": "prettier/eslint-plugin-prettier", "ref": "v5.5.7", "tests": ["test/*.mjs"], "files": "test", "neverEqual": ["prettier"]},
   "@eslint-react/eslint-plugin": {"plugin": "eslint_react", "version": "5.30.10", "license": "MIT", "repo": "Rel1cx/eslint-react", "ref": "v5.30.10", "tests": ["plugins/**/*.spec.{ts,tsx}"]},
   "eslint-plugin-expo": {"plugin": "expo", "version": "1.2.1", "license": "MIT", "repo": "expo/expo", "ref": "eslint-plugin-expo@1.2.1", "sparse": ["packages/eslint-plugin-expo"], "tests": ["packages/eslint-plugin-expo/**/*.test.{js,ts}", "packages/eslint-plugin-expo/tests/**/*.{js,ts}"]}
 }

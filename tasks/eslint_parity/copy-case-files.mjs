@@ -16,7 +16,13 @@ const only = process.argv[2];
 const UNUSED = /yarn-pnp\/(\.yarn|yarn\.lock)|\/\.npmrc$/;
 
 /** Test files that lie between the fixtures. The recorder runs them from the clone. */
-const TEST_FILES = { "@next/eslint-plugin-next": /\.test\.ts$/ };
+const TEST_FILES = { "@next/eslint-plugin-next": /\.test\.ts$/, "eslint-plugin-prettier": /\/prettier\.mjs$/ };
+
+/** Files above the fixtures that a rule looks for, such as a config in the root of the repository. */
+const ROOT_FILES = { "eslint-plugin-prettier": [".editorconfig", ".prettierignore", ".prettierrc"] };
+
+/** A Prettier plugin for one more language, reduced to the list that Prettier picks a parser from. */
+const prettierPlugin = (languages) => ({ "index.js": `module.exports = { languages: ${JSON.stringify(languages)} };\n` });
 
 /**
  * Packages that the tests expect in `node_modules`, reduced to what a rule can see of them.
@@ -59,6 +65,13 @@ const PACKAGES = {
     },
     typescript: { "index.js": "module.exports = {};\n", "index.d.ts": "declare namespace ts {\n  function createProgram(): void;\n}\nexport = ts;\n" },
   },
+  // Its `.prettierrc` names these. None of them changes how JavaScript or TypeScript is formatted.
+  "eslint-plugin-prettier": {
+    "@prettier/plugin-pug": prettierPlugin([{ name: "Pug", parsers: ["pug"], extensions: [".jade", ".pug"] }]),
+    // It only adds to the parser of `package.json`
+    "prettier-plugin-pkg": prettierPlugin([]),
+    "prettier-plugin-svelte": prettierPlugin([{ name: "svelte", parsers: ["svelte"], extensions: [".svelte"] }]),
+  },
 };
 
 /**
@@ -86,6 +99,7 @@ for (const [name, { files }] of Object.entries(ORIGINALS)) {
   cpSync(join(clone, files), join(folder, files), { recursive: true, verbatimSymlinks: true, filter: (path) => !UNUSED.test(path) && !TEST_FILES[name]?.test(path) });
   // Not every repository spells the license file the same way
   for (const file of readdirSync(clone).filter((entry) => /^(licen[sc]e|package\.json$)/i.test(entry))) cpSync(join(clone, file), join(folder, file));
+  for (const file of ROOT_FILES[name] ?? []) cpSync(join(clone, file), join(folder, file));
   for (const [file, text] of Object.entries(REPLACED[name] ?? {})) writeFileSync(join(folder, file), text);
   for (const [module, contents] of Object.entries(PACKAGES[name] ?? {})) {
     const { "package.json": manifest = { main: "index.js" }, ...rest } = contents;
