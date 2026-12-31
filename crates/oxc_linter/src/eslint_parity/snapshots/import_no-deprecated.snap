@@ -6,7 +6,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:39-1:40 Deprecated: a gone
 1:10-1:13 Deprecated: don't use this!
 1:43-1:46 Deprecated: don't use this!
+1:20-1:30 Parse errors in imported module './t34.js': ',' expected. (3:19)
+1:20-1:30 Parse errors in imported module './t34.js': Unexpected token 2 (3:20)
 1:10-1:12 Deprecated: please use 'x' instead.
+1:20-1:30 Parse errors in imported module './t33.js': Unexpected token 2 (2:20)
 1:9-1:10 Deprecated: a gone
 1:10-1:13 Deprecated: don't use this!
 2:45-2:48 Deprecated: don't use this!
@@ -60,6 +63,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:320-1:322 Deprecated: please use 'x' instead.
 1:390-1:408 Deprecated: please stop sending/handling this action type.
 1:8-1:9 Deprecated: ns
+1:20-1:30 Parse errors in imported module './t35.js': 'return' outside of function (3:1)
 1:10-1:28 Deprecated: please stop sending/handling this action type.
 1:64-1:82 Deprecated: please stop sending/handling this action type.
 1:9-1:10 Deprecated: a gone
@@ -80,6 +84,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:9-1:11 Deprecated: please use 'x' instead.
 1:42-1:44 Deprecated: please use 'x' instead.
 1:42-1:44 Deprecated: please use 'x' instead.
+1:12-1:13 Deprecated: ret
+1:32-1:33 Deprecated: ret
 1:1-1:39 Deprecated: this module is the worst.
 1:10-1:13 Deprecated: don't use this!
 1:47-1:55 Deprecated: don't use this!
@@ -113,6 +119,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:390-1:391 Deprecated: decl
 1:648-1:657 Deprecated: fn
 1:1-1:38 Deprecated: this module is the worst.
+1:20-1:30 Parse errors in imported module './t33.js': ',' expected. (2:19)
 1:9-1:11 Deprecated: please use 'x' instead.
 1:41-1:43 Deprecated: please use 'x' instead.
 1:52-1:54 Deprecated: please use 'x' instead.

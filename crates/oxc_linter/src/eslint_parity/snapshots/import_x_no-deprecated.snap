@@ -29,6 +29,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:50-1:51 Deprecated: c gone
 1:10-1:28 Deprecated: Please stop sending/handling this action type.
 1:74-1:92 Deprecated: Please stop sending/handling this action type.
+1:12-1:13 Deprecated: ret 
+1:32-1:33 Deprecated: ret 
 1:9-1:10 Deprecated: a gone
 1:12-1:13 Deprecated: c gone
 1:47-1:48 Deprecated: a gone

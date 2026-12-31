@@ -5,6 +5,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:7-1:60 Caution: `assign-arrow.js` has a default export `arrow`. This requires `arrow` as `myArrow`. Check if you meant to write `const arrow = require('./no-rename-default/assign-arrow')` instead.
 1:8-1:19 Caution: `assign-generator.js` has a default export `generator`. This imports `generator` as `myGenerator`. Check if you meant to write `import generator from './no-rename-default/assign-generator'` instead.
 1:8-1:13 Caution: `index.js` has a default export `_default`. This imports `_default` as `other`. Check if you meant to write `import _default from '@org/abc'` instead.
+1:8-1:13 Caution: `t33.js` has a default export `Foo`. This imports `Foo` as `other`. Check if you meant to write `import Foo from './../texts/t33.js'` instead.
 1:8-1:16 Caution: `default-class.js` has a default export `Store`. This imports `Store` as `HTMLFile`. Check if you meant to write `import Store from 'html-file/.'` instead.
 1:8-1:16 Caution: `generator-reader.js` has a default export `reader`. This imports `reader` as `myReader`. Check if you meant to write `import reader from './no-rename-default/generator-reader'` instead.
 1:8-1:14 Caution: `assign-class-named.js` has a default export `User`. This imports `User` as `MyUser`. Check if you meant to write `import User from './no-rename-default/assign-class-named'` instead.
