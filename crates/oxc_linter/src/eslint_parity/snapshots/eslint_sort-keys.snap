@@ -86,6 +86,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:30-1:31 Expected object keys to be in natural insensitive descending order. 'A' should be before '11'.
 1:20-1:21 Expected object keys to be in descending order. 'a' should be before ''.
 1:23-1:35 Expected object keys to be in ascending order. '/(?<zero>0)/' should be before 'null'.
+1:24-1:32 Expected object keys to be in ascending order. '\ud800' should be before '\ud801'.
 9:21-9:22 Expected object keys to be in ascending order. 'f' should be before 'z'.
 15:21-15:22 Expected object keys to be in ascending order. 'b' should be before 'f'.
 1:23-1:24 Expected object keys to be in ascending order. 'C' should be before 'c'.

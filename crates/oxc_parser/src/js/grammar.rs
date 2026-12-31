@@ -28,6 +28,50 @@ impl<'a, C: Config> CoverGrammar<'a, Expression<'a>, C> for AssignmentTarget<'a>
     }
 }
 
+impl<'a, C: Config> ParserImpl<'a, C> {
+    /// Refine the target of an assignment, which can also be `f()!` or `(f() as T)`.
+    pub(super) fn recover_assignment_target(
+        &mut self,
+        mut lhs: Expression<'a>,
+    ) -> AssignmentTarget<'a> {
+        let is_target = matches!(
+            lhs.get_inner_expression(),
+            Expression::Identifier(_)
+                | Expression::StaticMemberExpression(_)
+                | Expression::ComputedMemberExpression(_)
+                | Expression::PrivateFieldExpression(_)
+        );
+        let has_type = matches!(
+            lhs.without_parentheses(),
+            Expression::TSAsExpression(_)
+                | Expression::TSSatisfiesExpression(_)
+                | Expression::TSNonNullExpression(_)
+                | Expression::TSTypeAssertion(_)
+        );
+        if is_target || !has_type {
+            return AssignmentTarget::cover(lhs, self);
+        }
+        self.error(diagnostics::invalid_assignment(lhs.span()));
+        loop {
+            return match lhs {
+                Expression::ParenthesizedExpression(expr) => {
+                    lhs = expr.unbox().expression;
+                    continue;
+                }
+                Expression::TSAsExpression(expr) => AssignmentTarget::TSAsExpression(expr),
+                Expression::TSSatisfiesExpression(expr) => {
+                    AssignmentTarget::TSSatisfiesExpression(expr)
+                }
+                Expression::TSNonNullExpression(expr) => {
+                    AssignmentTarget::TSNonNullExpression(expr)
+                }
+                Expression::TSTypeAssertion(expr) => AssignmentTarget::TSTypeAssertion(expr),
+                lhs => AssignmentTarget::cover(lhs, self),
+            };
+        }
+    }
+}
+
 impl<'a, C: Config> CoverGrammar<'a, Expression<'a>, C> for SimpleAssignmentTarget<'a> {
     fn cover(expr: Expression<'a>, p: &mut ParserImpl<'a, C>) -> Self {
         match expr {
@@ -306,7 +350,9 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                 self.check_cover_binding(literal).is_ok()
             }
             // `(this): T => …` is reported as an arrow function with a `this` parameter.
-            CoverElement::Expression(Expression::ThisExpression(_)) => self.is_ts && index == 0,
+            CoverElement::Expression(Expression::ThisExpression(_)) => {
+                self.is_ts && index == 0 || self.options.recover_like_typescript
+            }
             CoverElement::Expression(expression) => {
                 self.check_cover_binding_element(expression).is_ok()
             }

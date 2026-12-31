@@ -3,6 +3,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 1:1-1:9 Confusing combination of non-null assertion and equality test like `a! == b`, which looks very similar to `a !== b`.
 2:1-2:8 Confusing combination of non-null assertion and `in` operator like `a! in b`, which might be misinterpreted as `!(a in b)`.
+1:1-1:10 Confusing combination of non-null assertion and assignment like `a! = b`, which looks very similar to `a != b`.
 1:1-1:16 Confusing combination of non-null assertion and `instanceof` operator like `a! instanceof b`, which might be misinterpreted as `!(a instanceof b)`.
 1:45-1:52 Confusing combination of non-null assertion and equality test like `a! == b`, which looks very similar to `a !== b`.
 1:54-1:62 Confusing combination of non-null assertion and equality test like `a! == b`, which looks very similar to `a !== b`.
@@ -18,3 +19,5 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:12 Confusing combination of non-null assertion and equality test like `a! == b`, which looks very similar to `a !== b`.
 1:1-1:8 Confusing combination of non-null assertion and equality test like `a! == b`, which looks very similar to `a !== b`.
 1:1-1:46 Confusing combination of non-null assertion and assignment like `a! = b`, which looks very similar to `a != b`.
+1:1-1:10 Confusing combination of non-null assertion and assignment like `a! = b`, which looks very similar to `a != b`.
+1:1-1:16 Confusing combination of non-null assertion and assignment like `a! = b`, which looks very similar to `a != b`.

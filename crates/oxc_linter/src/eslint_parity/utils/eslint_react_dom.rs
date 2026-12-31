@@ -9,7 +9,10 @@ use oxc_diagnostics::OxcDiagnostic;
 use oxc_span::{GetSpan, Span};
 
 use super::eslint_react::unwrap_expression;
-use crate::{context::LintContext, eslint_parity::source_code::is_whitespace};
+use crate::{
+    context::LintContext,
+    eslint_parity::{source_code::is_whitespace, utils::js_text::js_text},
+};
 
 /// What a local name means to the imports of one module.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -27,11 +30,9 @@ fn imported_from<'a>(program: &'a Program<'a>, source: &str, local: &str) -> Opt
     let mut found = None;
     for statement in &program.body {
         let Statement::ImportDeclaration(declaration) = statement else { continue };
-        let is_from_source = declaration.source.value.as_str().is_some_and(|specifier| {
-            specifier
-                .strip_prefix(source)
-                .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
-        });
+        let is_from_source = js_text(declaration.source.value)
+            .strip_prefix(source)
+            .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'));
         if declaration.import_kind.is_type() || !is_from_source {
             continue;
         }

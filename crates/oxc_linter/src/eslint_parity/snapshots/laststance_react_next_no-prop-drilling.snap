@@ -11,6 +11,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:58-1:63 Avoid forwarding the received prop "v" through two or more component levels. Read the value closer to its owner or use composition or state management.
 1:58-1:63 Avoid forwarding the received prop "v" through two or more component levels. Read the value closer to its owner or use composition or state management.
 1:58-1:63 Avoid forwarding the received prop "v" through two or more component levels. Read the value closer to its owner or use composition or state management.
+1:58-1:63 Avoid forwarding the received prop "v" through two or more component levels. Read the value closer to its owner or use composition or state management.
 9:30-9:47 Avoid forwarding the received prop "user" through two or more component levels. Read the value closer to its owner or use composition or state management.
 6:30-6:47 Avoid forwarding the received prop "user" through two or more component levels. Read the value closer to its owner or use composition or state management.
 1:61-1:66 Avoid forwarding the received prop "x" through two or more component levels. Read the value closer to its owner or use composition or state management.

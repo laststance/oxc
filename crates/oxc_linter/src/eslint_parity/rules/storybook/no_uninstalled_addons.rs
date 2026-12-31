@@ -16,6 +16,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
+        js_text::js_text,
         node_path::resolve_path,
         storybook::{find_property, is_literal, meta_object},
     },
@@ -112,7 +113,7 @@ struct Addon {
 impl Addon {
     fn from_literal(literal: &Expression<'_>) -> Self {
         let name = match literal {
-            Expression::StringLiteral(literal) => Some(literal.value.display().to_string()),
+            Expression::StringLiteral(literal) => Some(js_text(literal.value).into_owned()),
             _ => None,
         };
         Self { name, span: literal.span() }

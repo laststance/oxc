@@ -219,6 +219,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 8:38-8:44 'unused' PropType is defined but prop is never used
 7:11-7:12 'z' PropType is defined but prop is never used
 11:11-11:12 'y' PropType is defined but prop is never used
+1:17-1:25 '\ud83d' PropType is defined but prop is never used
 4:25-4:28 'zap' PropType is defined but prop is never used
 5:38-5:44 'unused' PropType is defined but prop is never used
 15:15-15:21 'a.*.unused' PropType is defined but prop is never used

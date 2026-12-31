@@ -18,6 +18,7 @@ use crate::{
             ast_utils::unescape_name,
             estree_nodes::decorators_before_export,
             estree_tree::{EstreeId, Visit},
+            js_text::{from_units, units},
         },
     },
     rule::{DefaultRuleConfig, Rule},
@@ -188,15 +189,12 @@ fn display_value<'c>(
             let text = source_code.text_of(comment.content_span());
             let (open, close) = if comment.is_line() { ("//", "") } else { ("/*", "*/") };
             let line = text.split('\n').next().unwrap_or_default();
-            let units: Vec<u16> = line.encode_utf16().take(13).collect();
+            let units: Vec<u16> = units(line).into_iter().take(13).collect();
             let value = if line.len() == text.len() && units.len() <= 12 {
                 Cow::Borrowed(line)
             } else {
                 // The original cuts after 12 UTF-16 units, even inside a character
-                Cow::Owned(format!(
-                    "{}...",
-                    String::from_utf16_lossy(&units[..units.len().min(12)])
-                ))
+                Cow::Owned(format!("{}...", from_units(units.into_iter().take(12))))
             };
             Cow::Owned(format!("{open}{value}{close}"))
         }

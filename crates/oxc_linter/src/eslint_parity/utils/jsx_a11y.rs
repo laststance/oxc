@@ -29,7 +29,7 @@ use super::{
     minimatch::{GlobOptions, Minimatch},
     react::compare_utf16,
 };
-use crate::{AstNode, context::LintContext};
+use crate::{AstNode, context::LintContext, eslint_parity::utils::js_text::js_text};
 
 /// Options of a rule whose original takes an object and reads nothing from it.
 #[derive(Debug, Default, Clone, Deserialize, JsonSchema)]
@@ -571,7 +571,7 @@ fn non_null(node: Node<'_, '_>) -> Value {
 /// A literal as it is, without reading `"true"` as a boolean.
 fn literal_raw(expression: &Expression<'_>) -> Option<Value> {
     match expression {
-        Expression::StringLiteral(text) => Some(Value::String(text.value.display().to_string())),
+        Expression::StringLiteral(text) => Some(Value::String(js_text(text.value).into_owned())),
         expression => literal(expression),
     }
 }

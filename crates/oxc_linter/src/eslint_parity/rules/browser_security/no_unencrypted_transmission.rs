@@ -21,7 +21,7 @@ use crate::{
                 is_protocol_inspection,
             },
             ecma_regex::{EcmaRegex, escape_pattern},
-            js_text::literal_value,
+            js_text::{json_text, literal_value},
         },
     },
     rule::{DefaultRuleConfig, Rule},
@@ -211,9 +211,8 @@ impl NoUnencryptedTransmission {
             replace_all(value, protocol, secure)
         };
         // `JSON.stringify`, so the suggestion always has double quotes
-        let Ok(quoted) = serde_json::to_string(&replaced) else { return };
         ctx.diagnostic_with_suggestion(diagnostic, |fixer| {
-            fixer.replace(span, quoted).with_message(SUGGESTION)
+            fixer.replace(span, json_text(&replaced)).with_message(SUGGESTION)
         });
     }
 }

@@ -673,8 +673,10 @@ fn enter_ssa_impl<'a>(
 
             // Handle inner function SSA
             if let Some(fid) = func_expr_id {
-                for place in &env.functions[fid].context {
-                    builder.unmark_unknown(place.identifier);
+                if !env.config.follow_published_compiler {
+                    for place in &env.functions[fid].context {
+                        builder.unmark_unknown(place.identifier);
+                    }
                 }
                 builder.processed_functions.push(fid);
                 let inner_func = &mut env.functions[fid];

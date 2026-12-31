@@ -11,7 +11,7 @@ use oxc_span::Span;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::SourceCode,
+    eslint_parity::{SourceCode, utils::js_text::from_units},
     fixer::RuleFixer,
     rule::{DefaultRuleConfig, Rule},
 };
@@ -107,16 +107,16 @@ impl<'t> Line<'t> {
         let Some(&(at, char)) = self.units.get(index) else {
             return [&self.text[..self.end], alternative, &self.text[self.end..]].concat();
         };
-        // Rust has no text with half an emoji, so this character stands for the half that stays
-        let (left, right) = if char.len_utf16() == 1 {
-            ("", "")
-        } else if index > 0 && self.units[index - 1].0 == at {
-            ("\u{fffd}", "")
-        } else {
-            ("", "\u{fffd}")
+        // The half of an emoji that stays, as `from_units` writes it
+        let mut units = [0; 2];
+        let half = |unit: u16| from_units([unit]);
+        let (left, right) = match char.encode_utf16(&mut units) {
+            [high, _] if index > 0 && self.units[index - 1].0 == at => (half(*high), String::new()),
+            [_, low] => (String::new(), half(*low)),
+            _ => (String::new(), String::new()),
         };
         let after = &self.text[at + char.len_utf8()..];
-        [&self.text[..at], left, alternative, right, after].concat()
+        [&self.text[..at], &left, alternative, &right, after].concat()
     }
 }
 

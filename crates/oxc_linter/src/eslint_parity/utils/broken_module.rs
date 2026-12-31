@@ -82,7 +82,7 @@ fn has_other_export(text: &str) -> bool {
 }
 
 /// The text behind spaces and comments.
-fn after_blanks(text: &str) -> &str {
+pub fn after_blanks(text: &str) -> &str {
     let mut rest = text;
     loop {
         rest = rest.trim_start_matches(is_space);

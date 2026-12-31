@@ -12,6 +12,7 @@ use oxc_macros::declare_oxc_lint;
 use oxc_semantic::NodeId;
 use oxc_span::{GetSpan, Span};
 
+use crate::eslint_parity::utils::js_text::js_text_in;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
@@ -98,7 +99,7 @@ impl Rule for NoDuplicates {
         let mut groups: IndexMap<Key, Vec<&ImportDeclaration>, FxBuildHasher> = IndexMap::default();
         for node in ctx.nodes().iter() {
             let AstKind::ImportDeclaration(import) = node.kind() else { continue };
-            let specifier = import.source.value.as_str().unwrap_or_default();
+            let specifier = js_text_in(import.source.value, ctx);
             let key = Key {
                 parent: ctx.nodes().parent_id(node.id()),
                 kind: self.kind_of(import),

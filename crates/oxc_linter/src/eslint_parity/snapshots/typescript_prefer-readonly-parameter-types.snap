@@ -14,7 +14,16 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 8:14-8:22 Parameter should be a read only type.
 4:12-4:23 Parameter should be a read only type.
 1:14-1:47 Parameter should be a read only type.
+2:14-2:17 Parameter should be a read only type.
+3:11-3:21 Parameter should be a read only type.
 1:14-1:34 Parameter should be a read only type.
+2:14-2:17 Parameter should be a read only type.
+2:31-2:44 Parameter should be a read only type.
+2:51-2:57 Parameter should be a read only type.
+3:14-3:17 Parameter should be a read only type.
+3:31-3:44 Parameter should be a read only type.
+4:14-4:17 Parameter should be a read only type.
+4:40-4:54 Parameter should be a read only type.
 4:14-4:17 Parameter should be a read only type.
 2:14-2:25 Parameter should be a read only type.
 2:14-6:2 Parameter should be a read only type.

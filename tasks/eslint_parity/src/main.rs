@@ -15,7 +15,7 @@ use serde_json::{Value, json};
 use oxc_allocator::Allocator;
 use oxc_linter::eslint_parity::{
     LINT_THREAD_STACK_SIZE,
-    case::{Case, Outcome, RunsIn, lint, lint_typed, runs_in},
+    case::{Case, Outcome, RunsIn, halves_from_json, halves_to_json, lint, lint_typed, runs_in},
 };
 use oxc_parser::{ParseOptions, Parser};
 use oxc_semantic::SemanticBuilder;
@@ -32,11 +32,13 @@ fn main() {
         print_parse_errors(&lines);
         return;
     }
+    // `check-not-supported.mjs` passes it, for a difference that comes from the library files
+    let with_own_library = std::env::args().any(|argument| argument == "--own-library");
     rayon::ThreadPoolBuilder::new().stack_size(LINT_THREAD_STACK_SIZE).build_global().unwrap();
     let mut results: Vec<String> = lines
         .par_iter()
         .map(|line| {
-            let case: Case = match serde_json::from_str(line) {
+            let case: Case = match serde_json::from_str(&halves_from_json(line)) {
                 Ok(case) => case,
                 Err(error) => {
                     eprintln!("unreadable case: {error}");
@@ -61,19 +63,19 @@ fn main() {
     for pass in [RunsIn::TypedPass, RunsIn::TypeAwareProcess] {
         let typed: Vec<(usize, Case)> = (0..lines.len())
             .filter(|index| results[*index].is_empty())
-            .map(|index| (index, serde_json::from_str(&lines[index]).unwrap()))
+            .map(|index| (index, serde_json::from_str(&halves_from_json(&lines[index])).unwrap()))
             .filter(|(_, case)| runs_in(case) == pass)
             .collect();
         for batch in typed.chunks(TYPED_BATCH) {
             let cases: Vec<Case> = batch.iter().map(|(_, case)| case.clone()).collect();
-            for ((index, _), outcome) in batch.iter().zip(lint_typed(&cases)) {
+            for ((index, _), outcome) in batch.iter().zip(lint_typed(&cases, with_own_library)) {
                 results[*index] = serde_json::to_string(&outcome).unwrap();
             }
         }
     }
     let mut out = io::BufWriter::new(io::stdout().lock());
     for result in results {
-        writeln!(out, "{result}").unwrap();
+        writeln!(out, "{}", halves_to_json(&result)).unwrap();
     }
 }
 
@@ -101,7 +103,7 @@ fn errors_of(code: &str, source_type: SourceType) -> Value {
     let options = ParseOptions {
         parse_regular_expression: true,
         allow_return_outside_function: true,
-        recover_from_regular_expression_flags: source_type.is_typescript(),
+        recover_like_typescript: source_type.is_typescript(),
         ..ParseOptions::default()
     };
     let parsed = Parser::new(&allocator, code, source_type).with_options(options).parse();

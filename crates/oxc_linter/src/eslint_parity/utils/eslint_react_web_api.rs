@@ -11,12 +11,15 @@ use oxc_diagnostics::OxcDiagnostic;
 use oxc_semantic::NodeId;
 use oxc_span::{GetSpan, Span};
 
-use super::eslint_react::{
-    Definition, ancestors, argument, argument_kind, assignment_target_kind, binding_pattern_kind,
-    callee_name, climb_type_expressions, enclosing_function, expression_kind, first_definition,
-    is_function, is_same_assignment_target, is_same_node, is_type_expression,
-    is_type_or_chain_expression, last_definition, property_key_kind, strip_parentheses, unwrap,
-    unwrap_expression,
+use super::{
+    eslint_react::{
+        Definition, ancestors, argument, argument_kind, assignment_target_kind,
+        binding_pattern_kind, callee_name, climb_type_expressions, enclosing_function,
+        expression_kind, first_definition, is_function, is_same_assignment_target, is_same_node,
+        is_type_expression, is_type_or_chain_expression, last_definition, property_key_kind,
+        strip_parentheses, unwrap, unwrap_expression,
+    },
+    js_text::js_text,
 };
 use crate::context::LintContext;
 
@@ -117,9 +120,9 @@ pub fn as_member(node: AstKind) -> Option<Member> {
 /// The text of a string, or of a template without values. `written_key` and the rules call it.
 pub fn written_text(node: AstKind) -> Option<String> {
     match node {
-        AstKind::StringLiteral(literal) => Some(literal.value.display().to_string()),
+        AstKind::StringLiteral(literal) => Some(js_text(literal.value).into_owned()),
         AstKind::TemplateLiteral(template) => {
-            template.single_quasi().map(|text| text.display().to_string())
+            template.single_quasi().map(|text| js_text(text).into_owned())
         }
         _ => None,
     }
@@ -131,7 +134,7 @@ pub fn written_text(node: AstKind) -> Option<String> {
 pub fn written_key(key: &PropertyKey) -> Option<String> {
     match key {
         PropertyKey::StaticIdentifier(name) => Some(name.name.to_string()),
-        PropertyKey::StaticStringLiteral(literal) => Some(literal.value.display().to_string()),
+        PropertyKey::StaticStringLiteral(literal) => Some(js_text(literal.value).into_owned()),
         _ => written_text(unwrap_expression(key.as_expression()?)),
     }
 }

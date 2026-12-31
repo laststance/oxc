@@ -19,6 +19,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         estree_nodes::identifier_name,
+        js_text::js_text_in,
         laststance_react_next::{
             estree_parent, is_imported_from_react, is_pascal_case, is_react_namespace,
             return_arguments, written_key,
@@ -153,7 +154,7 @@ impl Rule for NoPropDrilling {
                     }
                     let target = graph.resolve(target, node.id());
                     let function = graph.owning_function(node.id());
-                    for (report, prop, value) in entries_of(props) {
+                    for (report, prop, value) in entries_of(props, ctx) {
                         let site =
                             Site { function, start: value.without_parentheses().span().start };
                         passes.push(Pass { report, from, target, prop, value, site });
@@ -167,11 +168,14 @@ impl Rule for NoPropDrilling {
 }
 
 /// The props of a `createElement` object. A method is a function, which forwards no prop.
-fn entries_of<'a, 'b>(props: &'b ObjectExpression<'a>) -> Vec<(Span, &'a str, &'b Expression<'a>)> {
+fn entries_of<'a, 'b>(
+    props: &'b ObjectExpression<'a>,
+    ctx: &LintContext<'a>,
+) -> Vec<(Span, &'a str, &'b Expression<'a>)> {
     let entry = |property: &'b ObjectPropertyKind<'a>| match property {
         ObjectPropertyKind::SpreadProperty(spread) => Some((spread.span, ALL, &spread.argument)),
         ObjectPropertyKind::ObjectProperty(property) => {
-            Some((property.span, written_key(&property.key)?, &property.value))
+            Some((property.span, written_key(&property.key, ctx)?, &property.value))
         }
         ObjectPropertyKind::MethodProperty(_) => None,
     };
@@ -179,11 +183,11 @@ fn entries_of<'a, 'b>(props: &'b ObjectExpression<'a>) -> Vec<(Span, &'a str, &'
 }
 
 /// The `name` in `object.name` or `object["name"]`.
-fn member_name<'a>(member: &MemberExpression<'a>) -> Option<&'a str> {
+fn member_name<'a>(member: &MemberExpression<'a>, ctx: &LintContext<'a>) -> Option<&'a str> {
     match member {
         MemberExpression::ComputedMemberExpression(member) => {
             match member.expression.without_parentheses() {
-                Expression::StringLiteral(property) => property.value.as_str(),
+                Expression::StringLiteral(property) => Some(js_text_in(property.value, ctx)),
                 _ => None,
             }
         }
@@ -239,7 +243,7 @@ impl<'a> Graph<'a, '_> {
                 })
             }
             callee => callee.as_member_expression().is_some_and(|member| {
-                member_name(member) == Some(api)
+                member_name(member, self.ctx) == Some(api)
                     && is_react_namespace(member.object(), false, self.ctx)
             }),
         }
@@ -341,7 +345,7 @@ impl<'a> Graph<'a, '_> {
                         component.props.insert(variable, ALL);
                     }
                     for property in &pattern.properties {
-                        let Some(prop) = written_key(&property.key) else { continue };
+                        let Some(prop) = written_key(&property.key, ctx) else { continue };
                         if let Some(local) = local_name(&property.value)
                             && let Some(variable) = resolve(local)
                         {
@@ -385,8 +389,11 @@ impl<'a> Graph<'a, '_> {
                         continue;
                     }
                     let Some(local) = local_name(&property.value) else { continue };
-                    let prop =
-                        if source == ALL { written_key(&property.key) } else { Some(source) };
+                    let prop = if source == ALL {
+                        written_key(&property.key, self.ctx)
+                    } else {
+                        Some(source)
+                    };
                     if let Some(prop) = prop {
                         add(local, prop);
                     }
@@ -446,7 +453,9 @@ impl<'a> Graph<'a, '_> {
             AstKind::StaticMemberExpression(member) => Some(member.property.name.as_str()),
             AstKind::ComputedMemberExpression(member) => {
                 match member.expression.without_parentheses() {
-                    Expression::StringLiteral(property) => property.value.as_str(),
+                    Expression::StringLiteral(property) => {
+                        Some(js_text_in(property.value, self.ctx))
+                    }
                     _ => None,
                 }
             }
@@ -496,7 +505,7 @@ impl<'a> Graph<'a, '_> {
             Expression::Identifier(object) => self.resolve(&object.name, object.node_id()),
             _ => None,
         };
-        let name = member_name(member);
+        let name = member_name(member, self.ctx);
         // `prop.name` where `prop` is a destructured object
         if variable.is_some_and(|variable| component.props.contains_key(&variable))
             && self.member_written_before(variable, name.unwrap_or(ALL), site)

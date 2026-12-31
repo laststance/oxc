@@ -11,6 +11,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:45-1:49 Unused state field: 'a'
 5:15-5:21 Unused state field: 'foo'
 6:15-6:21 Unused state field: 'bar'
+1:45-1:56 Unused state field: '\ud83d'
 6:15-6:23 Unused state field: 'foo'
 4:22-4:31 Unused state field: 'true'
 4:13-4:27 Unused state field: 'initial'

@@ -14,7 +14,7 @@ use oxc_syntax::number::ToJsString;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::SourceCode,
+    eslint_parity::{SourceCode, utils::js_text::js_text},
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -140,13 +140,8 @@ impl LinesAroundDirective {
         let prologue: Vec<Prologue> = directives
             .iter()
             .map(|directive| {
-                let value = &directive.expression.value;
-                Prologue {
-                    span: directive.span,
-                    value: value
-                        .as_str()
-                        .map_or_else(|| directive.directive.to_string(), ToString::to_string),
-                }
+                let value = js_text(directive.expression.value).into_owned();
+                Prologue { span: directive.span, value }
             })
             .chain(literals)
             .collect();
@@ -197,7 +192,7 @@ impl LinesAroundDirective {
 /// The value of a literal as a string, if the expression is one.
 fn literal_value(expression: &Expression, ctx: &LintContext) -> Option<String> {
     Some(match expression.without_parentheses() {
-        Expression::StringLiteral(literal) => literal.value.as_str()?.to_string(),
+        Expression::StringLiteral(literal) => js_text(literal.value).into_owned(),
         Expression::NumericLiteral(literal) => literal.value.to_js_string(),
         Expression::BooleanLiteral(literal) => literal.value.to_string(),
         Expression::NullLiteral(_) => "null".to_string(),

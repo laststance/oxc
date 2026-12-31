@@ -19,3 +19,4 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:22-1:36 'foo' module is restricted from being used. Please use 'bar' module instead.
 1:1-1:19 'crypto' module is restricted from being used.
 1:28-1:45 '../foo' module is restricted from being used by a pattern.
+1:21-1:33 'a' module is restricted from being used.

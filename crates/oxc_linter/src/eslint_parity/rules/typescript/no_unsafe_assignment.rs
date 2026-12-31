@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use rustc_hash::FxHashMap;
 
 use oxc_ast::{AstKind, ast::*};
@@ -11,10 +13,11 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
+        js_text::js_text,
         ts_api_utils::{get_properties, is_intrinsic_error_type},
         type_utils::{
             TypeText, get_contextual_type, is_type_any_array_type, is_type_any_type,
-            is_type_unknown_type, is_unsafe_assignment,
+            is_type_unknown_type, is_unsafe_assignment, symbol_name,
         },
         typescript::{assignment_target_node, is_any_this, property_key_node, unparenthesized},
     },
@@ -273,17 +276,17 @@ impl<'a> Pattern<'a> {
 fn known_key(key: &PropertyKey<'_>) -> Option<String> {
     Some(match key {
         PropertyKey::StaticIdentifier(it) => it.name.to_string(),
-        PropertyKey::StaticStringLiteral(it) => it.value.display().to_string(),
+        PropertyKey::StaticStringLiteral(it) => js_text(it.value).into_owned(),
         PropertyKey::StaticNumericLiteral(it) => it.value.to_js_string(),
         PropertyKey::StaticBigIntLiteral(it) => it.value.to_string(),
         key => match unparenthesized(key.as_expression()?) {
-            Expression::StringLiteral(it) => it.value.display().to_string(),
+            Expression::StringLiteral(it) => js_text(it.value).into_owned(),
             Expression::NumericLiteral(it) => it.value.to_js_string(),
             Expression::BigIntLiteral(it) => it.value.to_string(),
             Expression::BooleanLiteral(it) => it.value.to_string(),
             Expression::NullLiteral(_) => "null".to_string(),
             Expression::TemplateLiteral(it) if it.quasis.len() == 1 => {
-                it.quasis[0].value.cooked?.display().to_string()
+                js_text(it.quasis[0].value.cooked?).into_owned()
             }
             _ => return None,
         },
@@ -346,13 +349,13 @@ fn check_destructure<'a>(
             }
         }
         Shape::Object(properties) => {
-            let senders: FxHashMap<&str, P<Type>> = {
+            let senders: FxHashMap<Cow<str>, P<Type>> = {
                 let mut checker = types.checker();
                 get_properties(&mut checker, types.program, sender)
                     .iter()
                     .filter_map(|property| {
                         let ty = checker.get_type_of_symbol_at_location(*property, Some(node))?;
-                        Some((property.name(), ty))
+                        Some((symbol_name(*property), ty))
                     })
                     .collect()
             };

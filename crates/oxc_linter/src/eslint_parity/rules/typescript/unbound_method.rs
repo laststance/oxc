@@ -16,6 +16,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
+        js_text::{from_typescript, to_typescript},
         ts_api_utils::{
             call_signatures, get_property_of_type, intersection_constituents, is_type_flag_set,
             literal_text, union_constituents,
@@ -380,7 +381,7 @@ impl UnboundMethod {
         if let Some(init) = init {
             if !is_natively_bound(AstKind::from_expression(unparenthesized(init)), key, ctx) {
                 let ty = types.type_of(init);
-                let symbol = types.checker().get_property_of_type(ty, name);
+                let symbol = types.checker().get_property_of_type(ty, &to_typescript(name));
                 if self.check_method(key.span(), symbol, ctx) {
                     return;
                 }
@@ -396,7 +397,8 @@ impl UnboundMethod {
     fn check_parts(&self, span: Span, name: &str, ty: P<Type>, ctx: &LintContext<'_>) -> bool {
         union_constituents(&ty).iter().any(|part| {
             intersection_constituents(part).iter().any(|part| {
-                let symbol = ctx.types().checker().get_property_of_type(*part, name);
+                let symbol =
+                    ctx.types().checker().get_property_of_type(*part, &to_typescript(name));
                 self.check_method(span, symbol, ctx)
             })
         })
@@ -912,7 +914,7 @@ fn report_implementation(
     ty: P<Type>,
     ctx: &LintContext<'_>,
 ) {
-    let mut name = ast::escape_internal_symbol_name(ast::symbol_name(symbol));
+    let mut name = ast::escape_internal_symbol_name(&from_typescript(ast::symbol_name(symbol)));
     // A symbol as key has a name that only the checker knows, such as `__@iterator@12`
     if name.starts_with("__@") {
         name = format!("[{}]", ctx.source_range(span));

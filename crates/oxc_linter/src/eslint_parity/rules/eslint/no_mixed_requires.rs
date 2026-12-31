@@ -12,7 +12,7 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::estree_nodes::identifier_name,
+    eslint_parity::utils::{estree_nodes::identifier_name, js_text::js_text},
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -94,16 +94,14 @@ fn infer_module_type(expression: &Expression) -> ModuleType {
     let Expression::CallExpression(call) = expression else { return ModuleType::Computed };
     let name = match call.arguments.first().and_then(Argument::as_expression) {
         Some(argument) => match argument.without_parentheses() {
-            Expression::StringLiteral(name) => name.value.as_str(),
+            Expression::StringLiteral(name) => js_text(name.value),
             _ => return ModuleType::Computed,
         },
         None => return ModuleType::Computed,
     };
-    match name {
-        Some(name) if BUILTIN_MODULES.contains(&name) => ModuleType::Core,
-        Some(name)
-            if name.starts_with('/') || name.starts_with("./") || name.starts_with("../") =>
-        {
+    match name.as_ref() {
+        name if BUILTIN_MODULES.contains(&name) => ModuleType::Core,
+        name if name.starts_with('/') || name.starts_with("./") || name.starts_with("../") => {
             ModuleType::File
         }
         _ => ModuleType::Module,
