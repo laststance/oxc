@@ -234,10 +234,12 @@ impl LintRunnerBuilder {
                 )
             })
             .flatten();
-        // The separate linter is only needed for what `typed_rules` cannot do
-        let needs_tsgolint = typed_rules.is_none()
-            || self.type_check
-            || config.has_rule_with(RuleFlags::IS_TSGOLINT_RULE);
+        // The separate linter is only needed for what `typed_rules` cannot do. With `eslintParity`, a
+        // config without any typed rule needs neither
+        let needs_tsgolint = self.type_check
+            || self.type_check_only
+            || config.has_rule_with(RuleFlags::IS_TSGOLINT_RULE)
+            || (typed_rules.is_none() && !config.eslint_parity());
         let type_aware_linter = if self.type_aware_enabled && needs_tsgolint {
             match TsGoLintState::try_new(
                 self.lint_service_options.cwd(),

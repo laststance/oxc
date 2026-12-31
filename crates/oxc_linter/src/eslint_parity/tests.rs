@@ -375,6 +375,31 @@ fn fix_of_a_rule_with_types_changes_the_right_place_after_a_byte_order_mark() {
     std::fs::remove_dir_all(folder).unwrap();
 }
 
+/// The type checker is inside the package, so a config with `typeAware` asks for no other one. The one of
+/// upstream is only needed for its own rules.
+#[test]
+fn config_with_types_but_no_rule_that_reads_them_starts_without_another_package() {
+    // Arrange
+    let folder = write_project("no-typed-rule", &[("file.ts", "debugger;\n")]);
+    let config = serde_json::json!({
+        "categories": { "correctness": "off" },
+        "options": { "eslintParity": true },
+        "rules": { "no-debugger": "error" },
+    });
+    let Ok((config, plugins)) = read_config(&config) else { panic!("the config is valid") };
+    let config = ConfigStore::new(config, FxHashMap::default(), plugins);
+    let linter = Linter::new(LintOptions::default(), config, None);
+
+    // Act
+    let runner = LintRunner::builder(LintServiceOptions::new(folder.clone()), linter)
+        .with_type_aware(true)
+        .build();
+
+    // Assert
+    assert_eq!(runner.err(), None);
+    std::fs::remove_dir_all(folder).unwrap();
+}
+
 /// The original follows `T extends T` until its stack is full and ends the run, so no recorded case can hold this.
 #[test]
 fn restrict_plus_operands_ends_on_a_type_parameter_that_extends_itself() {

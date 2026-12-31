@@ -18,10 +18,10 @@ export const metadata: Metadata = {
 };
 
 const COMMANDS = [
-  { name: "npm", command: `npm install --save-dev oxlint@npm:${PACKAGE_NAME}` },
-  { name: "pnpm", command: `pnpm add -D oxlint@npm:${PACKAGE_NAME}` },
-  { name: "yarn", command: `yarn add -D oxlint@npm:${PACKAGE_NAME}` },
-  { name: "bun", command: `bun add -d oxlint@npm:${PACKAGE_NAME}` },
+  { name: "npm", command: `npm install --save-dev oxlint@npm:${PACKAGE_NAME}@latest` },
+  { name: "pnpm", command: `pnpm add -D oxlint@npm:${PACKAGE_NAME}@latest` },
+  { name: "yarn", command: `yarn add -D oxlint@npm:${PACKAGE_NAME}@latest` },
+  { name: "bun", command: `bun add -d oxlint@npm:${PACKAGE_NAME}@latest` },
 ];
 
 const SECTIONS = [
