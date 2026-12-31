@@ -9270,6 +9270,13 @@ impl RuleRunner
 }
 
 impl RuleRunner
+    for crate::eslint_parity::rules::react::no_adjacent_inline_elements::NoAdjacentInlineElements
+{
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
+}
+
+impl RuleRunner
     for crate::eslint_parity::rules::react::no_arrow_function_lifecycle::NoArrowFunctionLifecycle
 {
     const NODE_TYPES: Option<&AstTypesBitset> = None;
