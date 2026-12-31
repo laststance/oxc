@@ -22,6 +22,8 @@ mod disable_comments;
 mod file_cache;
 #[cfg(any(test, feature = "eslint_parity_cases"))]
 pub mod port_cases;
+#[cfg(any(test, feature = "eslint_parity_cases"))]
+pub mod project_runs;
 pub mod rules;
 mod source_code;
 #[cfg(test)]

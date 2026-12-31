@@ -106,7 +106,7 @@ impl TypeAwareRun {
                         message.move_offset(BYTE_ORDER_MARK.len_utf8() as u32);
                     }
                 }
-                let found = without_disabled(found, directives.get(&path).as_ref());
+                let found = directives.without_disabled(&path, found);
                 let source_type = SourceType::from_path(&path)
                     .ok()
                     .map(|it| if it.is_javascript() { it.with_jsx(true) } else { it });
@@ -193,7 +193,7 @@ impl TypeAwareLinter {
         Ok(output
             .messages
             .into_iter()
-            .flat_map(|(path, messages)| without_disabled(messages, directives.get(&path).as_ref()))
+            .flat_map(|(path, messages)| directives.without_disabled(&path, messages))
             .collect())
     }
 
@@ -229,12 +229,12 @@ impl TypeAwareLinter {
         let guess = if guess.is_javascript() { guess.with_jsx(true) } else { guess };
         let allocator = Allocator::default();
         let text = types.file.text();
-        let mut attempts = vec![guess];
-        if self.linter.eslint_parity() && guess.is_unambiguous() {
-            // TypeScript reads `await (x)` as a call in a file without imports, and the original gets
-            // its syntax tree from TypeScript here
-            let is_module = types.file.external_module_indicator().is_some();
-            attempts.insert(usize::from(!is_module), guess.with_module(true));
+        // The original gets its syntax tree from TypeScript here, which reads `await (x)` as a call in a
+        // script. Each file is one of the two there. `.cjs` and `.cts` files count as modules, and so do
+        // all others with `moduleDetection: "force"`
+        let mut attempts = [guess.with_unambiguous(true), guess.with_module(true)];
+        if types.file.external_module_indicator().is_some() {
+            attempts.reverse();
         }
         // The regular pass reports the syntax errors
         let Some(sub_host) = attempts
@@ -264,8 +264,8 @@ impl TypeAwareLinter {
                 parse_regular_expression: true,
                 allow_return_outside_function: true,
                 build_module_record: true,
-                recover_from_regular_expression_flags: self.linter.eslint_parity()
-                    && source_type.is_typescript(),
+                // `accepts_errors` decides about these errors too
+                recover_from_regular_expression_flags: true,
                 ..ParseOptions::default()
             },
             RuntimeParserConfig::new(self.linter.needs_tokens()),
@@ -291,7 +291,7 @@ impl TypeAwareLinter {
             0,
             ContextSubHostOptions {
                 parser_tokens: parsed.tokens.into_boxed_slice(),
-                respect_eslint_disable_directives: false,
+                applies_disable_comments: false,
                 ..ContextSubHostOptions::default()
             },
         ))
@@ -409,8 +409,8 @@ fn lintable(files: &[Arc<OsStr>]) -> Vec<String> {
 
 /// Removes the messages that a comment such as `eslint-disable-line` turns off.
 ///
-/// Call it with what the regular pass collected, so the comment counts as used.
-///
+/// Call it with what the regular pass collected, and not with a copy. The comment then counts as used, and
+/// nobody reports or deletes it.
 pub fn without_disabled(
     messages: Vec<Message>,
     directives: Option<&DisableDirectives>,

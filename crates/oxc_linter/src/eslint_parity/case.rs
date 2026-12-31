@@ -280,7 +280,7 @@ impl RuntimeFileSystem for CaseFileSystem<'_> {
 }
 
 /// Serves the code of many typed cases from memory.
-struct MemoryFileSystem<'c>(FxHashMap<PathBuf, &'c str>);
+pub(super) struct MemoryFileSystem<'c>(pub(super) FxHashMap<PathBuf, &'c str>);
 
 impl RuntimeFileSystem for MemoryFileSystem<'_> {
     fn read_source<'a>(
