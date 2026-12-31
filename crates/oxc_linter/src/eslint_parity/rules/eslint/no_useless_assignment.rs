@@ -16,9 +16,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        code_path::{
-            CodePathRule, CurrentPath, FinishedPath, SegmentId, Segments, analyze_code_paths,
-        },
+        code_path::{CodePathRule, CurrentPath, FinishedPath, SegmentId, Segments},
         comments::exported_names,
         estree_nodes::estree_span,
         identifier_names::identifiers_of,
@@ -447,7 +445,7 @@ impl Rule for NoUselessAssignment {
             path_scopes: FxHashSet::default(),
             exported: exported_names(ctx).collect(),
         };
-        analyze_code_paths(ctx.nodes().program(), &mut checker);
+        ctx.code_paths().tell(&mut checker);
     }
 }
 

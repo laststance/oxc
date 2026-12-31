@@ -16,7 +16,7 @@ use crate::{
             function_head_span, get_function_name_with_kind, get_static_property_name,
             is_property_descriptor,
         },
-        code_path::{CodePathRule, CurrentPath, analyze_code_paths},
+        code_path::{CodePathRule, CurrentPath},
         estree_nodes::{is_function, parent},
     },
     rule::{DefaultRuleConfig, Rule},
@@ -178,7 +178,7 @@ impl Rule for GetterReturn {
             return;
         }
         let mut checker = Checker { allow_implicit: self.0.allow_implicit, functions: vec![], ctx };
-        analyze_code_paths(ctx.nodes().program(), &mut checker);
+        ctx.code_paths().tell(&mut checker);
     }
 }
 

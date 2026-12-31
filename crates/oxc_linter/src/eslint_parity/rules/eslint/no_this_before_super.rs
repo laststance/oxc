@@ -12,10 +12,7 @@ use oxc_span::Span;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        code_path::{
-            CodePathRule, CurrentPath, FinishedPath, SegmentId, SegmentWalk, Segments,
-            analyze_code_paths,
-        },
+        code_path::{CodePathRule, CurrentPath, FinishedPath, SegmentId, SegmentWalk, Segments},
         estree_nodes::{is_expression, parent},
     },
     rule::Rule,
@@ -130,10 +127,6 @@ impl Checker<'_, '_> {
 }
 
 impl<'a> CodePathRule<'a> for Checker<'_, 'a> {
-    fn follows_loops(&self) -> bool {
-        true
-    }
-
     fn on_code_path_start(&mut self, node: AstKind<'a>) {
         let is_derived_constructor = self.is_derived_constructor(node.node_id());
         self.functions.push(FunctionInfo { is_derived_constructor, current: vec![] });
@@ -176,7 +169,7 @@ impl<'a> CodePathRule<'a> for Checker<'_, 'a> {
         }
     }
 
-    fn on_segment_loop(&mut self, walk: &SegmentWalk) {
+    fn on_segment_loop(&mut self, walk: &SegmentWalk<'_>) {
         if !self.functions.last().is_some_and(|function| function.is_derived_constructor) {
             return;
         }
@@ -238,7 +231,7 @@ impl Rule for NoThisBeforeSuper {
         });
         if has_constructor {
             let mut checker = Checker { functions: vec![], segments: FxHashMap::default(), ctx };
-            analyze_code_paths(ctx.nodes().program(), &mut checker);
+            ctx.code_paths().tell(&mut checker);
         }
     }
 }
