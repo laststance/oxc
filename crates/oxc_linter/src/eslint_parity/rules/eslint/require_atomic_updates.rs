@@ -77,6 +77,10 @@ impl<'a> CodePathRule<'a> for Checker<'_, 'a> {
         self.functions.pop();
     }
 
+    fn reads_links(&self) -> bool {
+        true
+    }
+
     fn on_segment_start(&mut self, segment: SegmentId, segments: &Segments) {
         let mut variables = ReadVariables::default();
         for prev in segments.prev(segment) {
