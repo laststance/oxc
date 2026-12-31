@@ -5,7 +5,7 @@
 
 use oxc_ast::{
     AstKind,
-    ast::{ImportDeclaration, ImportDeclarationSpecifier, VariableDeclaration},
+    ast::{BindingPattern, ImportDeclaration, ImportDeclarationSpecifier, VariableDeclaration},
 };
 use oxc_parser::{Kind, Token};
 use oxc_semantic::NodeId;
@@ -93,6 +93,23 @@ fn steps_around<'a>(name: NodeId, ctx: &LintContext<'a>) -> Vec<Step<'a>> {
     let mut is_after_rest = false;
     for node in nodes.ancestors(name) {
         let kind = match node.kind() {
+            // typescript-estree reads `f(...a = 1)` as a rest element without the default, and
+            // `[...a = 1]` as the default without the rest element
+            AstKind::AssignmentPattern(_)
+                if matches!(nodes.parent_kind(node.id()), AstKind::BindingRestElement(_))
+                    && matches!(
+                        nodes.parent_kind(nodes.parent_id(node.id())),
+                        AstKind::FormalParameterRest(_)
+                    ) =>
+            {
+                continue;
+            }
+            AstKind::BindingRestElement(rest)
+                if matches!(rest.argument, BindingPattern::AssignmentPattern(_))
+                    && matches!(nodes.parent_kind(node.id()), AstKind::ArrayPattern(_)) =>
+            {
+                continue;
+            }
             AstKind::VariableDeclarator(_) => StepKind::Declarator,
             AstKind::VariableDeclaration(declaration) => StepKind::Declaration(declaration),
             AstKind::BindingProperty(_) => StepKind::Property,
