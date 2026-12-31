@@ -13,7 +13,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
    Fix: Use a static, hardcoded path for service worker registration. | https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerContainer/register
 1:1-1:54 🔒 CWE-829 OWASP:A08-Data CVSS:8.1 | Using dynamic URL for service worker registration. A compromised URL could give attacker persistent control over the page. | HIGH
    Fix: Use a static, hardcoded path for service worker registration. | https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerContainer/register
-1:1-1:287 🔒 CWE-829 OWASP:A08-Data CVSS:8.1 | Using dynamic URL for service worker registration. A compromised URL could give attacker persistent control over the page. | HIGH
+1:1-1:252 🔒 CWE-829 OWASP:A08-Data CVSS:8.1 | Using dynamic URL for service worker registration. A compromised URL could give attacker persistent control over the page. | HIGH
    Fix: Use a static, hardcoded path for service worker registration. | https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerContainer/register
 1:1-1:44 🔒 CWE-829 OWASP:A08-Data CVSS:8.1 | Using dynamic URL for service worker registration. A compromised URL could give attacker persistent control over the page. | HIGH
    Fix: Use a static, hardcoded path for service worker registration. | https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerContainer/register
