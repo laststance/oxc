@@ -1064,6 +1064,12 @@ Modifying component props or hook arguments is not allowed. Consider using a loc
 
 > 1 | function C(foo) { foo = 1; return <a b={() => foo} />; }
     |                   ^^^ `foo` cannot be modified
+1:17-1:18 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+> 1 | function A(p) { p.b = 1; const x = { a: 1n }; return <a />; }
+    |                 ^ value cannot be modified
 23:3-23:8 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -1255,6 +1261,12 @@ Modifying a value returned from 'useState()', which should not be modified direc
   7 |   return state;
   8 | }
   9 |
+1:17-1:18 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+> 1 | function A(p) { p.b = 1; const {[1n]: x} = p; return <a />; }
+    |                 ^ value cannot be modified
 1:58-1:59 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -1416,6 +1428,12 @@ Modifying component props or hook arguments is not allowed. Consider using a loc
 
 > 1 | function C({foo}) { useEffect(() => { foo = 1; }, []); return foo; }
     |                                       ^^^ `foo` cannot be modified
+1:17-1:18 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+> 1 | function A(p) { p.b = 1; return <a />; } class B { a = 1n }
+    |                 ^ value cannot be modified
 1:66-1:67 Error: This value cannot be modified
 
 Modifying a value returned from a hook is not allowed. Consider moving the modification into the hook where the value is constructed.

@@ -172,8 +172,7 @@ fn require_async<'a>(ctx: &LintContext<'a>, node: AstKind<'a>, message: &'static
 /// Whether `check_function` can report anything for a body. `run` asks before it searches the file.
 fn has_directive_like(body: &FunctionBody) -> bool {
     let is_wanted = |directive: &Directive| {
-        directive.directive == "use server"
-            || directive.expression.value.as_str().and_then(directive_name).is_some()
+        directive.expression.value.as_str().and_then(directive_name).is_some()
     };
     body.directives.iter().any(is_wanted)
         || body.statements.iter().any(|statement| match_directive(statement).is_some())
