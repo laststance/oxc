@@ -16,6 +16,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:8-1:19 Unexpected console statement. Only these console methods are allowed: warn, error.
 1:1-1:11 Unexpected console statement.
 2:1-2:12 Unexpected console statement.
+1:20-1:32 Unexpected console statement. Only these console methods are allowed: log.
 1:22-1:33 Unexpected console statement.
 1:1-1:12 Unexpected console statement. Only these console methods are allowed: warn.
 1:17-1:29 Unexpected console statement. Only these console methods are allowed: warn.

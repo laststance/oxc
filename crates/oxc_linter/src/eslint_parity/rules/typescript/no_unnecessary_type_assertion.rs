@@ -1,3 +1,5 @@
+use std::iter::successors;
+
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -20,6 +22,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         member_names::static_member_value,
+        scope_manager::ScopeIndex,
         ts_api_utils::{
             call_signatures, construct_signatures, get_properties, is_boolean_literal_type,
             is_rest_parameter, is_type_parameter, is_type_reference, number_index_type,
@@ -778,13 +781,16 @@ fn is_possibly_used_before_assigned<'a>(
     if list.is_some_and(|list| list.flags().is_empty())
         && ast::get_source_file_of_node(declaration) == Some(types.file)
     {
-        let scope = ctx.nodes().get_node(identifier.node_id.get()).scope_id();
+        let scopes = ctx.scope_manager();
+        let scope = scopes.scope_of(identifier.node_id.get(), ctx);
         let start = types.start_of(declaration);
         let declarator = ctx.nodes().iter().find(
             |node| matches!(node.kind(), AstKind::VariableDeclarator(it) if it.span.start == start),
         );
         if declarator.is_some_and(|declarator| {
-            ctx.scoping().scope_ancestors(declarator.scope_id()).skip(1).any(|it| it == scope)
+            let upper = |scope: ScopeIndex| scopes.scopes[scope].upper;
+            successors(upper(scopes.scope_of(declarator.id(), ctx)), |it| upper(*it))
+                .any(|it| it == scope)
         }) {
             return true;
         }

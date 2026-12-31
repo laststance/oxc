@@ -12,7 +12,6 @@ use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_parser::{Kind, Token};
 use oxc_span::{GetSpan, Span};
-use oxc_syntax::number::ToJsString;
 
 use crate::{
     context::LintContext,
@@ -358,13 +357,11 @@ fn static_key(key: &PropertyKey<'_>) -> Option<String> {
         return match key {
             PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.to_string()),
             PropertyKey::StaticStringLiteral(literal) => Some(literal.value.display().to_string()),
-            PropertyKey::StaticNumericLiteral(literal) => Some(literal.value.to_js_string()),
             _ => None,
         };
     };
     match expression.without_parentheses() {
         Expression::StringLiteral(literal) => Some(literal.value.display().to_string()),
-        Expression::NumericLiteral(literal) => Some(literal.value.to_js_string()),
         Expression::TemplateLiteral(template) => {
             template.single_quasi().map(|quasi| quasi.display().to_string())
         }

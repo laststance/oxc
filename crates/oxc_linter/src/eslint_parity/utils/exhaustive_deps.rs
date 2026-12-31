@@ -25,8 +25,8 @@ use crate::{
         source_code::count_line_breaks,
         utils::{
             eslint_react::{
-                argument_kind, callee_name, expression_kind, identifier_name, is_function,
-                member_object, parent, text_of, unwrap_expression,
+                argument_kind, callee_name, expression_kind, identifier_name, member_object,
+                parent, text_of, unwrap_expression,
             },
             react::compare_utf16,
             scope_manager::{
@@ -190,12 +190,9 @@ fn without_as(mut node: AstKind<'_>) -> AstKind<'_> {
     node
 }
 
-fn is_function_expression(node: AstKind<'_>) -> bool {
-    match node {
-        AstKind::ArrowFunctionExpression(_) => true,
-        AstKind::Function(function) => is_function(node) && function.is_expression(),
-        _ => false,
-    }
+/// Whether an expression is a function.
+fn is_function_expression(expression: AstKind<'_>) -> bool {
+    matches!(expression, AstKind::ArrowFunctionExpression(_) | AstKind::Function(_))
 }
 
 fn is_async(node: AstKind<'_>) -> bool {
@@ -663,8 +660,7 @@ impl<'c, 'a> Checker<'c, 'a> {
         let variable = &scopes.variables[index];
         let def = if is_unstable_rule {
             let mut initialized = variable.defs.iter().filter(|def| {
-                def.kind == DefinitionKind::Variable
-                    && self.declarator(def).is_some_and(|declarator| declarator.init.is_some())
+                self.declarator(def).is_some_and(|declarator| declarator.init.is_some())
             });
             let def = initialized.next()?;
             if initialized.next().is_some() {
@@ -815,9 +811,7 @@ impl<'c, 'a> Checker<'c, 'a> {
         let function = *scopes.scopes[callback.component].child_scopes.iter().find(|child| {
             let block = self.nodes.kind(scopes.scopes[**child].block);
             match node {
-                AstKind::Function(function) if function.is_function_declaration() => {
-                    function.id.is_some() && block.node_id() == def.node
-                }
+                AstKind::Function(_) => block.node_id() == def.node,
                 AstKind::VariableDeclarator(_) => self.parent(block).node_id() == def.node,
                 _ => false,
             }
@@ -1085,7 +1079,7 @@ impl<'c, 'a> Checker<'c, 'a> {
     fn insert_dependencies(&self, hook: HookCall<'a>, array: &str) -> Option<Edit> {
         let arguments = &hook.call.arguments;
         let index = hook.dependencies_index;
-        if arguments.iter().take(index + 1).any(Argument::is_spread) {
+        if arguments.iter().take(index).any(Argument::is_spread) {
             return None;
         }
         if let Some(argument) = arguments.get(index).map(argument_kind) {
@@ -1398,14 +1392,8 @@ impl<'c, 'a> Checker<'c, 'a> {
                 {
                     init.and_then(|init| construction_type(expression_kind(init)))
                 }
-                (DefinitionKind::FunctionName, AstKind::Function(function))
-                    if function.is_function_declaration() =>
-                {
-                    Some("function")
-                }
-                (DefinitionKind::ClassName, AstKind::Class(class)) if class.is_declaration() => {
-                    Some("class")
-                }
+                (DefinitionKind::FunctionName, _) => Some("function"),
+                (DefinitionKind::ClassName, _) => Some("class"),
                 _ => None,
             };
             let Some(kind) = kind else { continue };

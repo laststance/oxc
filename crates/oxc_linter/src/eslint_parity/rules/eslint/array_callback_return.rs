@@ -3,7 +3,7 @@ use serde::Deserialize;
 
 use oxc_ast::{
     AstKind,
-    ast::{Argument, Expression, ReturnStatement},
+    ast::{Argument, Expression, ReturnStatement, Statement},
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
@@ -19,7 +19,7 @@ use crate::{
             function_head_span, get_function_name_with_kind, precedence_of, skip_chain_to_member,
             static_member_name,
         },
-        code_path::{CodePathRule, CurrentPath, analyze_code_paths},
+        code_path::{CodePathRule, CurrentPath},
         eslint_tokens::is_parenthesised,
         estree_nodes::{is_argument, is_expression, is_function, parent},
     },
@@ -338,12 +338,43 @@ impl Rule for ArrayCallbackReturn {
     }
 
     fn run_once(&self, ctx: &LintContext) {
-        // The code paths are only worth building for a file with a callback
-        if !ctx.nodes().iter().any(|node| array_method_name(node, ctx).is_some()) {
+        // The code paths are only worth building for a file with a callback that they can tell apart
+        let has_empty_return = || {
+            ctx.nodes().iter().any(
+                |node| matches!(node.kind(), AstKind::ReturnStatement(it) if it.argument.is_none()),
+            )
+        };
+        let mut returns_value = None;
+        let has_callback = ctx.nodes().iter().any(|node| {
+            let last = match node.kind() {
+                AstKind::Function(function) => {
+                    function.body.as_ref().and_then(|body| body.statements.last())
+                }
+                AstKind::ArrowFunctionExpression(arrow) => {
+                    arrow.body.as_function_body().and_then(|body| body.statements.last())
+                }
+                _ => return false,
+            };
+            let is_value = matches!(node.kind(), AstKind::ArrowFunctionExpression(arrow)
+                if arrow.body.as_expression().is_some());
+            // Such a function gives a value on each way out, unless another `return` has none
+            let is_settled = is_value
+                || (matches!(
+                    last,
+                    Some(Statement::ReturnStatement(_) | Statement::ThrowStatement(_))
+                ) && *returns_value.get_or_insert_with(|| !has_empty_return()));
+            if is_settled && !self.0.check_for_each {
+                return false;
+            }
+            array_method_name(node, ctx).is_some_and(|method| {
+                if method == "forEach" { self.0.check_for_each } else { !is_settled }
+            })
+        });
+        if !has_callback {
             return;
         }
         let mut checker = Checker { config: &self.0, functions: vec![], ctx };
-        analyze_code_paths(ctx.nodes().program(), &mut checker);
+        ctx.code_paths().tell(&mut checker);
     }
 }
 

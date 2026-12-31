@@ -10,7 +10,8 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         ast_utils::is_global_name,
-        estree_nodes::{estree_span, is_assigned_member, parent},
+        estree_nodes::{is_assigned_member, is_heritage_member, parent},
+        identifier_names::identifiers_of,
     },
     rule::Rule,
 };
@@ -27,15 +28,14 @@ fn should_check<'a>(node: NodeId, kind: AstKind<'a>, name: &str, ctx: &LintConte
         (AstKind::IdentifierName(_), AstKind::StaticMemberExpression(_)) => {
             return is_assigned_member(around.id(), ctx);
         }
-        // JSX names are no `Identifier` nodes in ESTree, and the original skips every call
-        (
-            _,
-            AstKind::CallExpression(_)
-            | AstKind::NewExpression(_)
-            | AstKind::JSXOpeningElement(_)
-            | AstKind::JSXClosingElement(_)
-            | AstKind::JSXMemberExpression(_),
-        )
+        // `b` in `implements a.b`
+        (AstKind::IdentifierName(_), AstKind::TSQualifiedName(_))
+            if is_heritage_member(around, ctx) =>
+        {
+            return false;
+        }
+        // The original skips every call
+        (_, AstKind::CallExpression(_) | AstKind::NewExpression(_))
         // `a` in `var { a: b } = c`
         | (
             AstKind::IdentifierName(_),
@@ -45,17 +45,9 @@ fn should_check<'a>(node: NodeId, kind: AstKind<'a>, name: &str, ctx: &LintConte
         (AstKind::IdentifierName(id), AstKind::ImportSpecifier(specifier)) => {
             return !is_renamed(specifier.local.span, id.span);
         }
-        // `a` in `export { a as b } from "mod"`
-        (AstKind::IdentifierName(id), AstKind::ExportSpecifier(specifier))
-            if id.span == specifier.local.span() =>
-        {
+        // `a` in `export { a as b } from "mod"`. The exported name is never renamed itself.
+        (AstKind::IdentifierName(id), AstKind::ExportSpecifier(specifier)) => {
             return !is_renamed(id.span, specifier.exported.span());
-        }
-        // `{ a }` creates a property with that name
-        (AstKind::IdentifierReference(_), AstKind::ObjectProperty(property))
-            if property.shorthand =>
-        {
-            return true;
         }
         _ => {}
     }
@@ -118,40 +110,31 @@ impl Rule for IdBlacklist {
         };
         for node in ctx.nodes() {
             let kind = node.kind();
-            let (name, span) = match kind {
-                AstKind::IdentifierName(id) => (id.name.as_str(), id.span),
-                AstKind::IdentifierReference(id) => (id.name.as_str(), id.span),
-                AstKind::BindingIdentifier(id) => (id.name.as_str(), estree_span(ctx, node)),
-                AstKind::LabelIdentifier(id) => (id.name.as_str(), id.span),
-                // ESTree has two identifiers here
-                AstKind::ImportMeta(meta) => {
-                    let span = meta.span;
-                    for (name, span) in [
-                        ("import", Span::sized(span.start, 6)),
-                        ("meta", Span::new(span.end - 4, span.end)),
-                    ] {
-                        if self.0.contains(name) {
-                            report(name, span);
+            // ESTree has two identifiers in `import.meta` and in `new.target`
+            let words = match kind {
+                AstKind::ImportMeta(_) => [("import", 6), ("meta", 4)],
+                AstKind::NewTarget(_) => [("new", 3), ("target", 6)],
+                _ => {
+                    for identifier in identifiers_of(node, ctx) {
+                        if !identifier.is_private
+                            && self.0.contains(identifier.name)
+                            && should_check(node.id(), kind, identifier.name, ctx)
+                        {
+                            report(identifier.name, identifier.span);
                         }
                     }
                     continue;
                 }
-                AstKind::NewTarget(target) => {
-                    let span = target.span;
-                    for (name, span) in [
-                        ("new", Span::sized(span.start, 3)),
-                        ("target", Span::new(span.end - 6, span.end)),
-                    ] {
-                        if self.0.contains(name) {
-                            report(name, span);
-                        }
-                    }
-                    continue;
-                }
-                _ => continue,
             };
-            if self.0.contains(name) && should_check(node.id(), kind, name, ctx) {
-                report(name, span);
+            let [(first, first_length), (last, last_length)] = words;
+            let span = kind.span();
+            for (name, span) in [
+                (first, Span::sized(span.start, first_length)),
+                (last, Span::new(span.end - last_length, span.end)),
+            ] {
+                if self.0.contains(name) {
+                    report(name, span);
+                }
             }
         }
     }

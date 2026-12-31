@@ -10,7 +10,6 @@ use oxc_ast::{
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_parser::Kind;
 use oxc_span::{GetSpan, Span};
 
 use crate::{
@@ -97,9 +96,7 @@ struct Fix {
 /// The rule calls it for two neighbors on one line, which skipped blank text may separate.
 fn is_space_between_nodes(source_code: &SourceCode, start: u32, end: u32) -> bool {
     source_code.is_space_between(start, end)
-        || source_code.tokens_in(Span::new(start, end.max(start))).iter().any(|token| {
-            token.kind() == Kind::JSXText && source_code.value(token).contains(is_whitespace)
-        })
+        || !source_code.tokens_in(Span::new(start, end.max(start))).is_empty()
 }
 
 /// `nodeDescriptor`: how the message names a child.

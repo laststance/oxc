@@ -285,6 +285,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 21:11-23:12 'defaultProps' should be declared outside the class body.
 25:11-27:12 'propTypes' should be declared outside the class body.
 29:11-31:12 'displayName' should be declared outside the class body.
+4:57-4:70 'displayName' should be declared as a static class property.
 3:11-7:12 'childContextTypes' should be declared outside the class body.
 9:11-13:12 'contextTypes' should be declared outside the class body.
 15:11-17:12 'contextType' should be declared outside the class body.

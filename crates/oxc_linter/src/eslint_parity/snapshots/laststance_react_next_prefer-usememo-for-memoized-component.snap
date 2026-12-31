@@ -2,7 +2,17 @@
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 5:35-5:46 Memoized component "MemoList" receives a new object/array for prop "config". Wrap it with useMemo to keep the value stable.
+1:268-1:271 Value "a" passed to memoized component "Comp" via prop "a" is not wrapped in useMemo. Wrap it with useMemo to prevent breaking memoization.
+1:274-1:277 Value "b" passed to memoized component "Comp" via prop "b" is not wrapped in useMemo. Wrap it with useMemo to prevent breaking memoization.
+1:310-1:314 Memoized component "Comp" receives a new object/array for prop "h". Wrap it with useMemo to keep the value stable.
+1:317-1:321 Memoized component "Comp" receives a new object/array for prop "i". Wrap it with useMemo to keep the value stable.
+1:401-1:402 Value "a" passed to memoized component "Comp" via prop "a" is not wrapped in useMemo. Wrap it with useMemo to prevent breaking memoization.
+1:407-1:408 Value "b" passed to memoized component "Comp" via prop "b" is not wrapped in useMemo. Wrap it with useMemo to prevent breaking memoization.
+1:428-1:430 Memoized component "Comp" receives a new object/array for prop "h". Wrap it with useMemo to keep the value stable.
+1:437-1:439 Memoized component "Comp" receives a new object/array for prop "i". Wrap it with useMemo to keep the value stable.
 1:38-1:42 Memoized component "l" receives a new object/array for prop "a". Wrap it with useMemo to keep the value stable.
+1:139-1:143 Memoized component "Y" receives a new object/array for prop "a". Wrap it with useMemo to keep the value stable.
+1:202-1:206 Memoized component "Z" receives a new object/array for prop "a". Wrap it with useMemo to keep the value stable.
 5:33-5:49 Memoized component "MemoList" receives a new object/array for prop "data". Wrap it with useMemo to keep the value stable.
 6:33-6:40 Value "value" passed to memoized component "MemoList" via prop "data" is not wrapped in useMemo. Wrap it with useMemo to prevent breaking memoization.
 6:50-6:57 Value "options" passed to memoized component "MemoList" via prop "options" is not wrapped in useMemo. Wrap it with useMemo to prevent breaking memoization.

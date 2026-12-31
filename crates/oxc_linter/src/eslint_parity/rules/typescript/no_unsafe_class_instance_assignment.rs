@@ -1,9 +1,6 @@
 use oxc_ast::{
     AstKind,
-    ast::{
-        Argument, ArrayExpressionElement, AssignmentOperator, Expression, JSXExpression,
-        ObjectPropertyKind,
-    },
+    ast::{Argument, ArrayExpressionElement, Expression, JSXExpression, ObjectPropertyKind},
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
@@ -88,17 +85,8 @@ impl Rule for NoUnsafeClassInstanceAssignment {
                 }
             }
             AstKind::ArrowFunctionExpression(it) => check_optional(it.body.as_expression()),
-            AstKind::AssignmentExpression(it)
-                if matches!(
-                    it.operator,
-                    AssignmentOperator::Assign
-                        | AssignmentOperator::LogicalAnd
-                        | AssignmentOperator::LogicalOr
-                        | AssignmentOperator::LogicalNullish
-                ) =>
-            {
-                check(&it.right, ctx);
-            }
+            // TypeScript expects no type to the right of `+=` and the like
+            AstKind::AssignmentExpression(it) => check(&it.right, ctx),
             AstKind::CallExpression(it) => check_arguments(&it.arguments),
             AstKind::NewExpression(it) => check_arguments(&it.arguments),
             AstKind::ConditionalExpression(it) => {
@@ -121,12 +109,8 @@ impl Rule for NoUnsafeClassInstanceAssignment {
                     }
                 }
             }
-            AstKind::PropertyDefinition(it) if !it.r#type.is_abstract() => {
-                check_optional(it.value.as_ref());
-            }
-            AstKind::AccessorProperty(it) if !it.r#type.is_abstract() => {
-                check_optional(it.value.as_ref());
-            }
+            AstKind::PropertyDefinition(it) => check_optional(it.value.as_ref()),
+            AstKind::AccessorProperty(it) => check_optional(it.value.as_ref()),
             AstKind::ReturnStatement(it) => check_optional(it.argument.as_ref()),
             AstKind::SequenceExpression(it) => check_optional(it.expressions.last()),
             AstKind::TSAsExpression(it) => check(&it.expression, ctx),
@@ -254,7 +238,6 @@ impl Comparison<'_> {
         let target = self.resolve_constraint(target)?;
         let pair = (source, target);
         if source == target
-            || is_type_flag_set(source, TypeFlags::Any | TypeFlags::Unknown | TypeFlags::Never)
             || !self.contains_class(target, &mut vec![])
             || self.active.contains(&pair)
         {

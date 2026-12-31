@@ -291,7 +291,7 @@ fn name_node(node: P<Node>) -> P<Node> {
 }
 
 fn is_module(symbol: P<Symbol>) -> bool {
-    symbol.flags().intersects(SymbolFlags::ValueModule | SymbolFlags::NamespaceModule)
+    symbol.flags().intersects(SymbolFlags::Module)
 }
 
 fn for_each_child(node: P<Node>, mut visit: impl FnMut(P<Node>)) {

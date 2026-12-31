@@ -1752,6 +1752,16 @@ fn ox_codegen_terminal<'a: 'ir, 'ir>(
         }
         ReactiveTerminal::For { init, test, update, loop_block, loop_block_span, .. } => {
             let init_val = ox_codegen_for_init(cx, init)?;
+            if cx.env.config.follow_published_compiler
+                && !matches!(init_val, Some(oxc::ForStatementInit::VariableDeclaration(_)))
+            {
+                return Err(diagnostics::unsupported_in_published_compiler(
+                    diagnostics::ErrorCategory::Invariant,
+                    "Expected a variable declaration",
+                    Some(source_span),
+                )
+                .with_help("Got ExpressionStatement"));
+            }
             let test_expr = ox_codegen_instruction_value_to_expression(cx, test)?;
             let update_expr = update
                 .as_ref()
@@ -1827,22 +1837,20 @@ fn ox_codegen_for_in<'a: 'ir, 'ir>(
     let ReactiveValue::SequenceExpression { instructions, .. } = init else {
         return Err(diagnostics::invariant_expected_sequence_expression_init(None));
     };
+    let diagnostic_span = if cx.env.config.follow_published_compiler {
+        span
+    } else {
+        compact_for_loop_span(left_span, span)
+    };
     if instructions.len() != 2 {
-        cx.record_error(diagnostics::todo_support_non_trivial_inits(compact_for_loop_span(
-            left_span, span,
-        )))?;
+        cx.record_error(diagnostics::todo_support_non_trivial_inits(diagnostic_span))?;
         return Ok(Some(oxc_ast::ast::Statement::new_empty_statement(SPAN, &cx.ast)));
     }
     let iterable_collection = &instructions[0];
     let iterable_item = &instructions[1];
     let instr_value = get_instruction_value(&iterable_item.value)?;
-    let (lval, var_decl_kind) = ox_extract_for_in_of_lval(
-        cx,
-        instr_value,
-        "for..in",
-        left_span,
-        compact_for_loop_span(left_span, span),
-    )?;
+    let (lval, var_decl_kind) =
+        ox_extract_for_in_of_lval(cx, instr_value, "for..in", left_span, diagnostic_span)?;
     let right = ox_codegen_instruction_value_to_expression(cx, &iterable_collection.value)?;
     let body = ox_codegen_block_statement(cx, loop_block, loop_block_span)?;
     let body = oxc::Statement::BlockStatement(body);
@@ -1873,6 +1881,11 @@ fn ox_codegen_for_of<'a: 'ir, 'ir>(
     let ReactiveValue::SequenceExpression { instructions: init_instrs, .. } = init else {
         return Err(diagnostics::invariant_expected_sequence_expression_init_2(None));
     };
+    let diagnostic_span = if cx.env.config.follow_published_compiler {
+        span
+    } else {
+        compact_for_loop_span(left_span, span)
+    };
     if init_instrs.len() != 1 {
         return Err(diagnostics::invariant_expected_single_expression_sequence_expression_init(
             None,
@@ -1887,20 +1900,13 @@ fn ox_codegen_for_of<'a: 'ir, 'ir>(
         return Err(diagnostics::invariant_expected_sequence_expression_test(None));
     };
     if test_instrs.len() != 2 {
-        cx.record_error(diagnostics::todo_support_non_trivial_inits_2(compact_for_loop_span(
-            left_span, span,
-        )))?;
+        cx.record_error(diagnostics::todo_support_non_trivial_inits_2(diagnostic_span))?;
         return Ok(Some(oxc_ast::ast::Statement::new_empty_statement(SPAN, &cx.ast)));
     }
     let iterable_item = &test_instrs[1];
     let instr_value = get_instruction_value(&iterable_item.value)?;
-    let (lval, var_decl_kind) = ox_extract_for_in_of_lval(
-        cx,
-        instr_value,
-        "for..of",
-        left_span,
-        compact_for_loop_span(left_span, span),
-    )?;
+    let (lval, var_decl_kind) =
+        ox_extract_for_in_of_lval(cx, instr_value, "for..of", left_span, diagnostic_span)?;
 
     let right = ox_codegen_place_to_expression(cx, collection)?;
     let body = ox_codegen_block_statement(cx, loop_block, loop_block_span)?;
@@ -1970,6 +1976,14 @@ fn ox_extract_for_in_of_lval<'a>(
                 oxc::VariableDeclarationKind::Let,
             ));
         }
+        InstructionValue::StoreGlobal { span, .. } if cx.env.config.follow_published_compiler => {
+            return Err(diagnostics::unsupported_in_published_compiler(
+                diagnostics::ErrorCategory::Invariant,
+                "Expected a StoreLocal or Destructure to be assigned to the collection",
+                *span,
+            )
+            .with_help("Found StoreGlobal"));
+        }
         _ => {
             return Err(diagnostics::unexpected_collection_instruction(
                 context_name,
@@ -1980,6 +1994,18 @@ fn ox_extract_for_in_of_lval<'a>(
     let var_decl_kind = match kind {
         InstructionKind::Const => oxc::VariableDeclarationKind::Const,
         InstructionKind::Let => oxc::VariableDeclarationKind::Let,
+        InstructionKind::Reassign if cx.env.config.follow_published_compiler => {
+            let message = if context_name == "for..in" {
+                "Destructure should never be Reassign as it would be an Object/ArrayPattern"
+            } else {
+                "Unexpected Reassign variable in for..of collection"
+            };
+            return Err(diagnostics::unsupported_in_published_compiler(
+                diagnostics::ErrorCategory::Invariant,
+                message,
+                diagnostic_span,
+            ));
+        }
         _ => {
             return Err(diagnostics::unexpected_collection_variable(kind, context_name));
         }
@@ -2604,6 +2630,16 @@ fn ox_codegen_instruction_value<'a: 'ir, 'ir>(
         }
         ReactiveValue::OptionalExpression { value, optional, .. } => {
             let opt_value = ox_codegen_instruction_value_to_expression(cx, value)?;
+            if cx.env.config.follow_published_compiler
+                && let oxc::Expression::SequenceExpression(sequence) = &opt_value
+            {
+                return Err(diagnostics::unsupported_in_published_compiler(
+                    diagnostics::ErrorCategory::Invariant,
+                    "Expected an optional value to resolve to a call expression or member expression",
+                    Some(sequence.span),
+                )
+                .with_help("Got a `SequenceExpression`"));
+            }
             ox_make_optional(cx, opt_value, *optional)
         }
     }
@@ -2753,6 +2789,15 @@ fn ox_codegen_base_instruction_value<'a: 'ir, 'ir>(
         }
         InstructionValue::MethodCall { property, args, .. } => {
             let member_expr = ox_codegen_place_to_expression(cx, property)?;
+            // `list["push"]?.(1)`
+            if cx.env.config.follow_published_compiler
+                && matches!(member_expr, oxc::Expression::SequenceExpression(_))
+            {
+                return Err(diagnostics::invalid_method_call_property(
+                    "SequenceExpression",
+                    iv.span().copied(),
+                ));
+            }
             if !ox_is_member_like(&member_expr) {
                 return Err(diagnostics::invalid_method_call_property(
                     ox_expression_type_name(&member_expr),
@@ -3079,6 +3124,13 @@ fn ox_codegen_base_instruction_value<'a: 'ir, 'ir>(
             Ok(OxValue::Expression(oxc::Expression::JSXFragment(oxc_allocator::ArenaBox::new_in(
                 fragment, &cx.ast,
             ))))
+        }
+        InstructionValue::StartMemoize { span, .. } if cx.env.config.follow_published_compiler => {
+            Err(diagnostics::unsupported_in_published_compiler(
+                diagnostics::ErrorCategory::Invariant,
+                "Unexpected StartMemoize in codegenInstructionValue",
+                *span,
+            ))
         }
         InstructionValue::StartMemoize { .. }
         | InstructionValue::FinishMemoize { .. }

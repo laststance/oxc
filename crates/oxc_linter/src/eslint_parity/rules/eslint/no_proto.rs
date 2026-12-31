@@ -67,6 +67,17 @@ fn proto_key(node: &AstNode) -> Option<Span> {
 
 impl Rule for NoProto {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
+        if !matches!(
+            node.kind(),
+            AstKind::StaticMemberExpression(_)
+                | AstKind::ComputedMemberExpression(_)
+                | AstKind::TSQualifiedName(_)
+                | AstKind::BindingProperty(_)
+                | AstKind::AssignmentTargetPropertyProperty(_)
+                | AstKind::AssignmentTargetPropertyIdentifier(_)
+        ) {
+            return;
+        }
         let span = if member_node_name(node).as_deref() == Some("__proto__") {
             // A qualified name is a member only in `implements` and in the `extends` of an interface
             member_expression(node, ctx).map(|member| member.span)

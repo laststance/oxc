@@ -117,10 +117,11 @@ impl<'a> Search<'_, 'a> {
     }
 
     fn is_safe(&mut self, left: &'a Expression<'a>) -> bool {
-        // The original also stops at the text `'NaN'`, and at any variable with this name
-        if matches!(left, Expression::Identifier(it) if it.name == "NaN")
-            || matches!(static_value(left, self.ctx), Some(Value::String(text)) if text == "NaN")
-        {
+        if matches!(left, Expression::Identifier(it) if it.name == "NaN") {
+            return false;
+        }
+        // The original also stops at the text `'NaN'`
+        if matches!(static_value(left, self.ctx), Some(Value::String(text)) if text == "NaN") {
             return false;
         }
         let ctx = self.ctx;

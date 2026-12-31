@@ -179,23 +179,26 @@ impl JsxNoUselessFragment {
             AstKind::JSXElement(parent) => Some(&parent.opening_element.name),
             _ => None,
         };
-        let in_html = matches!(
-            parent_name,
-            Some(JSXElementName::Identifier(name))
-                if !name.name.is_empty() && name.name.bytes().all(|byte| byte.is_ascii_lowercase())
-        );
+        let in_html = match parent_name {
+            Some(JSXElementName::Identifier(name)) => {
+                name.name.bytes().all(|byte| byte.is_ascii_lowercase())
+            }
+            // `<this>` looks like one too
+            Some(JSXElementName::ThisExpression(_)) => true,
+            _ => false,
+        };
         if !too_few && !in_html {
             return;
         }
 
-        // Removing the fragment must leave one expression where one is needed
+        // Removing the fragment must leave one expression where one is needed. Text needs the fragment
+        // too, but then the fragment is not reported.
         let needs_fragment = !in_jsx
             && (fragment.children.is_empty()
-                || fragment.children.iter().any(|child| match child {
-                    JSXChild::Text(_) => !is_blank(raw(child)),
-                    JSXChild::ExpressionContainer(_) => true,
-                    _ => false,
-                }));
+                || fragment
+                    .children
+                    .iter()
+                    .any(|child| matches!(child, JSXChild::ExpressionContainer(_))));
         // A component may care what its children are
         let in_component = !in_html
             && parent_name.is_some_and(|name| !is_fragment(name, pragma(ctx), fragment_name(ctx)));

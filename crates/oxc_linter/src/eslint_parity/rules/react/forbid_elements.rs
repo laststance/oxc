@@ -6,8 +6,8 @@ use schemars::JsonSchema;
 use serde::Deserialize;
 
 use crate::{
-    context::{ContextHost, LintContext},
-    eslint_parity::utils::react::Kind,
+    context::LintContext,
+    eslint_parity::utils::{react::Kind, react_presence::may_have_elements},
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -74,13 +74,12 @@ impl Rule for ForbidElements {
         DefaultRuleConfig::<Self>::from_value(value).map(DefaultRuleConfig::into_inner)
     }
 
-    fn should_run(&self, _ctx: &ContextHost) -> bool {
-        !self.0.forbid.is_empty()
-    }
-
     fn run_once(&self, ctx: &LintContext) {
+        if !may_have_elements(ctx) {
+            return;
+        }
         let react = ctx.react();
-        for node in react.nodes() {
+        for node in react.nodes_of([Kind::JSXOpeningElement, Kind::CallExpression]) {
             match node.kind() {
                 Kind::JSXOpeningElement => {
                     if let Some(name) = node.get("name") {

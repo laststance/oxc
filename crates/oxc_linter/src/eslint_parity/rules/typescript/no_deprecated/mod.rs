@@ -7,7 +7,7 @@ use oxc_ast::{
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_semantic::{AstNode, NodeId};
+use oxc_semantic::AstNode;
 use oxc_span::{GetSpan, Span};
 use oxc_syntax::number::ToJsString;
 use oxc_type_aware::{
@@ -20,7 +20,7 @@ use oxc_type_aware::{
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        estree_nodes,
+        estree_nodes::{self, estree_span},
         ts_api_utils::{
             intersection_constituents, is_object_type, is_symbol_flag_set, literal_text,
             union_constituents,
@@ -129,7 +129,9 @@ impl<'a> Check<'_, 'a> {
             // `export * as name from`, and the end of an element
             AstKind::ExportAllDeclaration(_) | AstKind::JSXClosingElement(_) => return,
             AstKind::ExportSpecifier(it) => {
-                if !is_export_name(&it.exported, node.id()) {
+                let is_exported_name = matches!(&it.exported,
+                    ModuleExportName::IdentifierName(name) if name.node_id.get() == node.id());
+                if !is_exported_name {
                     return;
                 }
                 // The tag is on this very name
@@ -157,10 +159,12 @@ impl<'a> Check<'_, 'a> {
         {
             return;
         }
+        // A parameter ends behind its type
+        let span = estree_span(self.ctx, node);
         if matches!(kind, AstKind::PrivateIdentifier(_)) {
-            self.report(kind.span(), &format!("#{name}"), &reason);
+            self.report(span, &format!("#{name}"), &reason);
         } else {
-            self.report(kind.span(), name, &reason);
+            self.report(span, name, &reason);
         }
     }
 
@@ -276,9 +280,8 @@ impl<'a> Check<'_, 'a> {
         if let Some((callee, call)) = called(node, self.ctx) {
             return self.call_reason(callee, call);
         }
-        let is_name = !matches!(node, AstKind::Super(_));
         match parent.kind() {
-            AstKind::JSXAttribute(_) if is_name => {
+            AstKind::JSXAttribute(_) => {
                 let element = self.ctx.nodes().parent_kind(parent.id());
                 let element = self.types.ts_node(element);
                 let tag = match element.kind() {
@@ -291,9 +294,7 @@ impl<'a> Check<'_, 'a> {
             }
             AstKind::ObjectProperty(_)
             | AstKind::BindingProperty(_)
-            | AstKind::AssignmentTargetPropertyProperty(_)
-                if is_name =>
-            {
+            | AstKind::AssignmentTargetPropertyProperty(_) => {
                 self.pattern_reason(node, name, parent)
             }
             // The other name in `{ a = b } = c` is a value of its own
@@ -376,14 +377,6 @@ fn name_of(node: AstKind<'_>) -> Option<&str> {
     })
 }
 
-fn is_export_name(name: &ModuleExportName<'_>, node: NodeId) -> bool {
-    match name {
-        ModuleExportName::IdentifierName(it) => it.node_id.get() == node,
-        ModuleExportName::IdentifierReference(it) => it.node_id.get() == node,
-        ModuleExportName::StringLiteral(_) => false,
-    }
-}
-
 /// The callee that the name is the last part of, and its call.
 fn called<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> Option<(AstKind<'a>, AstKind<'a>)> {
     let mut callee = node;
@@ -443,13 +436,9 @@ fn is_declaration<'a>(node: AstKind<'a>, parent: &AstNode<'a>, ctx: &LintContext
         AstKind::AssignmentTargetPropertyProperty(it) => !is_key(&it.name),
         AstKind::AssignmentTargetWithDefault(it) => !is_same_expression(&it.init, id),
         AstKind::FormalParameter(it) => {
-            let has_wrapper = it.initializer.is_some()
-                || it.accessibility.is_some()
-                || it.readonly
-                || it.r#override;
             is_binding && {
                 let function = ctx.nodes().parent_node(ctx.nodes().parent_node(parent.id()).id());
-                has_wrapper
+                it.initializer.is_some()
                     || matches!(
                         function.kind(),
                         AstKind::ArrowFunctionExpression(_)

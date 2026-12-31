@@ -35,7 +35,7 @@ impl CircularInference {
         let tree = ctx.estree_tree();
         let mut sources = Sources { tree: &tree, by_node: FxHashMap::default(), by_name: vec![] };
         let mut identifiers = FxHashMap::default();
-        let mut pending = vec![tree.root()];
+        let mut pending = vec![EstreeTree::ROOT];
         while let Some(node) = pending.pop() {
             if matches!(tree.r#type(node), "Identifier" | "JSXIdentifier") {
                 identifiers.entry(tree.span(node)).or_insert(node);
@@ -84,7 +84,7 @@ impl CircularInference {
 
     /// The value of the declarator with this place.
     fn node_at(&self, span: Span) -> Option<EstreeId> {
-        let mut pending = vec![self.tree.root()];
+        let mut pending = vec![EstreeTree::ROOT];
         while let Some(node) = pending.pop() {
             if self.tree.r#type(node) == "VariableDeclarator"
                 && let Some(init) = self.tree.node(node, "init")

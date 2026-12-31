@@ -8,10 +8,7 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::{
-        scope_manager::{DefinitionKind, ScopeKind},
-        typescript::is_definition_file,
-    },
+    eslint_parity::utils::{scope_manager::ScopeKind, typescript::is_definition_file},
     fixer::RuleFixer,
     rule::{DefaultRuleConfig, Rule},
 };
@@ -84,13 +81,10 @@ impl Rule for NoEmptyInterface {
         let scope = scopes.scope_of(node.id(), ctx);
         let merges_with_class =
             scopes.variable_in(scope, interface.id.name.as_str()).is_some_and(|variable| {
-                scopes.variables[variable].defs.iter().any(|def| {
-                    def.kind == DefinitionKind::ClassName
-                        && matches!(
-                            ctx.nodes().kind(def.node),
-                            AstKind::Class(class) if class.is_declaration()
-                        )
-                })
+                scopes.variables[variable]
+                    .defs
+                    .iter()
+                    .any(|def| matches!(ctx.nodes().kind(def.node), AstKind::Class(_)))
             });
         let is_in_ambient_block = scopes.scopes[scope].kind == ScopeKind::TsModule
             && ctx.nodes().ancestor_kinds(node.id()).find_map(|kind| match kind {

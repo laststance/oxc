@@ -5,7 +5,10 @@ use serde::Deserialize;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::react::{Kind, Node},
+    eslint_parity::utils::{
+        react::{Kind, Node},
+        react_presence::may_have_string,
+    },
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -55,7 +58,10 @@ impl Rule for ForbidForeignPropTypes {
     }
 
     fn run_once(&self, ctx: &LintContext) {
-        for node in ctx.react().nodes() {
+        if !may_have_string("propTypes", ctx) {
+            return;
+        }
+        for node in ctx.react().nodes_of([Kind::MemberExpression, Kind::ObjectPattern]) {
             let found = match node.kind() {
                 Kind::MemberExpression => node.get("property").filter(|property| {
                     let is_prop_types = match property.kind() {

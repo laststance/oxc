@@ -1,3 +1,4 @@
+use oxc_ast::AstType;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 
@@ -66,6 +67,10 @@ struct Variable<'c, 'a> {
 
 impl Rule for NoAccessStateInSetstate {
     fn run_once(&self, ctx: &LintContext) {
+        // Everything starts with `this.state` or `const { state } = this`
+        if !ctx.nodes().contains(AstType::ThisExpression) {
+            return;
+        }
         let react = ctx.react();
         let mut methods: Vec<Method> = vec![];
         let mut variables: Vec<Variable> = vec![];
@@ -77,7 +82,12 @@ impl Rule for NoAccessStateInSetstate {
                 .with_label(state.span()),
             );
         };
-        for node in react.nodes() {
+        for node in react.nodes_of([
+            Kind::CallExpression,
+            Kind::MemberExpression,
+            Kind::Identifier,
+            Kind::ObjectPattern,
+        ]) {
             match node.kind() {
                 Kind::CallExpression if react.parent_class_component(node).is_some() => {
                     let name = node.get("callee").and_then(Node::name);

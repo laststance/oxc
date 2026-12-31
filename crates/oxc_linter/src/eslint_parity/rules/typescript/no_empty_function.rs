@@ -1,6 +1,7 @@
 use schemars::JsonSchema;
 use serde::Deserialize;
 
+use oxc_ast::AstKind;
 use oxc_macros::declare_oxc_lint;
 
 use crate::{
@@ -73,6 +74,9 @@ impl Rule for NoEmptyFunction {
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
+        if !matches!(node.kind(), AstKind::Function(_) | AstKind::ArrowFunctionExpression(_)) {
+            return;
+        }
         let has = |option| self.0.allow.contains(&option);
         let allows = |kind| {
             has(AllowOption::Core(kind))

@@ -157,6 +157,9 @@ fn report<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) {
 
 impl Rule for RequireAwait {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
+        if !matches!(node.kind(), AstKind::Function(_) | AstKind::ArrowFunctionExpression(_)) {
+            return;
+        }
         if is_function(node.kind()) && lacks_await(node) {
             report(node, ctx);
         }

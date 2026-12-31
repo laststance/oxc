@@ -1,0 +1,220 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    devDependencies:
+      '@biomejs/biome':
+        specifier: 2.6.12
+        version: 2.6.12
+      '@rslint/core':
+        specifier: 0.11.2
+        version: 0.11.2
+
+packages:
+
+  '@biomejs/biome@2.6.12':
+    resolution: {integrity: sha512-gOBoblH1yDwGDBlg0uk8lc+Gwynfcj38FzUljRRR+6bG8m+ehK+FjRf3NbrcwRR90v3/4lBs09/Whmfzx+viRA==}
+    engines: {node: '>=14.21.3'}
+    hasBin: true
+
+  '@biomejs/cli-android-arm64@2.6.12':
+    resolution: {integrity: sha512-IomsLUHUkuYpYpouD7AYqECfCM46xsyXemo7xjkd5C+zlcSJvjIPPa0wzzGfTfmCBUiC+rKuW9sXYn0Vfk8tpw==}
+    engines: {node: '>=14.21.3'}
+    cpu: [arm64]
+    os: [android]
+
+  '@biomejs/cli-android-x64@2.6.12':
+    resolution: {integrity: sha512-z28SizvS6u+HPCfK/S+3nTGYFyOiGxIopQfJpEJ3aoVqeGNxeFr5pT1lW7BVVMtLNa0z7ksjcee+n75V/rvg+A==}
+    engines: {node: '>=14.21.3'}
+    cpu: [x64]
+    os: [android]
+
+  '@biomejs/cli-darwin-arm64@2.6.12':
+    resolution: {integrity: sha512-vr6zQkC+ZFPbKWaoO4PKNPy/mW/zRT+OoEj4GiZhWuRQqZKECen+VY9RVeWYl6gTkiuOIQFsrjOA1M9jtimF9A==}
+    engines: {node: '>=14.21.3'}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@biomejs/cli-darwin-x64@2.6.12':
+    resolution: {integrity: sha512-+BJVm/dCeYKnWnlsnM1NKt1Gaix31R3NN9BP9T9gTIxJe81nLmeqmtRoaD2EVdcUzmf24y5HltNxStKZA+KUGQ==}
+    engines: {node: '>=14.21.3'}
+    cpu: [x64]
+    os: [darwin]
+
+  '@biomejs/cli-linux-arm64-musl@2.6.12':
+    resolution: {integrity: sha512-Bb+f8G090Id/nwU0JZ5wim/B5yvc8WneKrvKuSkHhBjohMhPPLB470HkcZFXMVUHo9+wDafyCwA7JdARsNTkqQ==}
+    engines: {node: '>=14.21.3'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  '@biomejs/cli-linux-arm64@2.6.12':
+    resolution: {integrity: sha512-svID4XcOK/+/UHp6g0zdxoomMs2lNKFBVq3/92w95FGUV3AWfcA6Oi/Rl8pqT6h0kUPFqlZTtd/oSlyXQIuIBQ==}
+    engines: {node: '>=14.21.3'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@biomejs/cli-linux-x64-musl@2.6.12':
+    resolution: {integrity: sha512-VJfiN8dhl4X3OIqFPEArb4mDpZIkXZIQ87QuldjNgECPm7qJBYTpWxzGKHK+e5dTEYf7VxMgObzASAUZiQK2DA==}
+    engines: {node: '>=14.21.3'}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  '@biomejs/cli-linux-x64@2.6.12':
+    resolution: {integrity: sha512-EcrU1ZkYOeGu6lzA5SGqtb2VwJlU3oYg9s5e5X8stKwcPO6KnOT4pZnMAxq6T9iTUbOgT1v5TG2jLjKkM3dTAg==}
+    engines: {node: '>=14.21.3'}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@biomejs/cli-win32-arm64@2.6.12':
+    resolution: {integrity: sha512-1vENcqyuHk6T7BhHofv5WwEjqJe4l2GFYEsSuWdLPqeliWMuS4/DLJ7tE759KlVukKcX9W1+u22Wngfr/7w5lQ==}
+    engines: {node: '>=14.21.3'}
+    cpu: [arm64]
+    os: [win32]
+
+  '@biomejs/cli-win32-x64@2.6.12':
+    resolution: {integrity: sha512-qhKrlRlhBo0gnkcWEgewBMBnq9Czv79vZvywR6PtVPO72KLdLF5pjsL+tOSSxXeCtHCCjObsEg+RLjF3L33sNw==}
+    engines: {node: '>=14.21.3'}
+    cpu: [x64]
+    os: [win32]
+
+  '@rslint/core@0.11.2':
+    resolution: {integrity: sha512-OjKJFSCPIDyVQc//hjSV9eUzMfClNHzRh1DTLmoAdyDClPxKrApA6nj6sjdyDQcGkecj8zloCRiTdpG8g2jaCw==}
+    hasBin: true
+    peerDependencies:
+      jiti: ^2.7.0
+    peerDependenciesMeta:
+      jiti:
+        optional: true
+
+  '@rslint/native-darwin-arm64@0.11.2':
+    resolution: {integrity: sha512-kqLtpW4SCSA4yal4fnEzjxRUWtMwcjp67ri547aG5x8IwKMS7fZyJTZjyycn6tiCaeYzEqzC3iWxhxUGlFHIuw==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@rslint/native-darwin-x64@0.11.2':
+    resolution: {integrity: sha512-qTWjgQAppQATzDyxx/IeHSbz6ePg4EvO8aGXn/fyqGGrBGLs0MwwIdaIjb/B4gZaAlsPgErjE9+/kRezGeXZgw==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@rslint/native-linux-arm64-gnu@0.11.2':
+    resolution: {integrity: sha512-yKZJiLy7ulU3LaRscaozHGXwVmTOjeyNjXpAWIp8eubE4jx54DyuNeNmBUYiCFqAk2qg/Fkkil4gzuNzL7R72g==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@rslint/native-linux-arm64-musl@0.11.2':
+    resolution: {integrity: sha512-gE0e/2i9EBZSHsvmJbebISGhOtfBa+RcfCVjcYT3e2EBwmgUQKTW0DK4FPWcK0KE19/171cLg5xxk7q40yP1nQ==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  '@rslint/native-linux-x64-gnu@0.11.2':
+    resolution: {integrity: sha512-eZMUZ5fTKcV+ZAdnsHPGcuVvHY+SRY2l8v8x9S2i/YmNva7K7OQTL5FwxH22fR4TK/leI20WjWpQvFT5mHh6mw==}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@rslint/native-linux-x64-musl@0.11.2':
+    resolution: {integrity: sha512-utoNyX6HD6lx6EPGqXwXOXBhtruH1Ave432ayVtWfcL6ZViNpCsTXbB3Mj9axF9N0RTwyTKqH2zKbMGhhwrMmA==}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  '@rslint/native-win32-arm64-msvc@0.11.2':
+    resolution: {integrity: sha512-6F7oSUrr9OIm7DItZgKEC2YBWfzMHtECGISUjwGBPaZ1SykuCsoWjghlnfCHLn8jkZk4SjddlX0IfFQoAflrqA==}
+    cpu: [arm64]
+    os: [win32]
+
+  '@rslint/native-win32-x64-msvc@0.11.2':
+    resolution: {integrity: sha512-yl6vEv0QfJHVVn51kA1wmRzT/lJe4TH8zid8Yq+tCQ2lkLpq0h3TZwvomH4P+AjAloYS3iidqCm4eBgjw7Zyiw==}
+    cpu: [x64]
+    os: [win32]
+
+snapshots:
+
+  '@biomejs/biome@2.6.12':
+    optionalDependencies:
+      '@biomejs/cli-android-arm64': 2.6.12
+      '@biomejs/cli-android-x64': 2.6.12
+      '@biomejs/cli-darwin-arm64': 2.6.12
+      '@biomejs/cli-darwin-x64': 2.6.12
+      '@biomejs/cli-linux-arm64': 2.6.12
+      '@biomejs/cli-linux-arm64-musl': 2.6.12
+      '@biomejs/cli-linux-x64': 2.6.12
+      '@biomejs/cli-linux-x64-musl': 2.6.12
+      '@biomejs/cli-win32-arm64': 2.6.12
+      '@biomejs/cli-win32-x64': 2.6.12
+
+  '@biomejs/cli-android-arm64@2.6.12':
+    optional: true
+
+  '@biomejs/cli-android-x64@2.6.12':
+    optional: true
+
+  '@biomejs/cli-darwin-arm64@2.6.12':
+    optional: true
+
+  '@biomejs/cli-darwin-x64@2.6.12':
+    optional: true
+
+  '@biomejs/cli-linux-arm64-musl@2.6.12':
+    optional: true
+
+  '@biomejs/cli-linux-arm64@2.6.12':
+    optional: true
+
+  '@biomejs/cli-linux-x64-musl@2.6.12':
+    optional: true
+
+  '@biomejs/cli-linux-x64@2.6.12':
+    optional: true
+
+  '@biomejs/cli-win32-arm64@2.6.12':
+    optional: true
+
+  '@biomejs/cli-win32-x64@2.6.12':
+    optional: true
+
+  '@rslint/core@0.11.2':
+    optionalDependencies:
+      '@rslint/native-darwin-arm64': 0.11.2
+      '@rslint/native-darwin-x64': 0.11.2
+      '@rslint/native-linux-arm64-gnu': 0.11.2
+      '@rslint/native-linux-arm64-musl': 0.11.2
+      '@rslint/native-linux-x64-gnu': 0.11.2
+      '@rslint/native-linux-x64-musl': 0.11.2
+      '@rslint/native-win32-arm64-msvc': 0.11.2
+      '@rslint/native-win32-x64-msvc': 0.11.2
+
+  '@rslint/native-darwin-arm64@0.11.2':
+    optional: true
+
+  '@rslint/native-darwin-x64@0.11.2':
+    optional: true
+
+  '@rslint/native-linux-arm64-gnu@0.11.2':
+    optional: true
+
+  '@rslint/native-linux-arm64-musl@0.11.2':
+    optional: true
+
+  '@rslint/native-linux-x64-gnu@0.11.2':
+    optional: true
+
+  '@rslint/native-linux-x64-musl@0.11.2':
+    optional: true
+
+  '@rslint/native-win32-arm64-msvc@0.11.2':
+    optional: true
+
+  '@rslint/native-win32-x64-msvc@0.11.2':
+    optional: true

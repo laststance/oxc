@@ -1,6 +1,6 @@
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use std::collections::BTreeMap;
+use std::{cmp::Ordering, collections::BTreeMap};
 
 use rustc_hash::FxHashMap;
 use schemars::JsonSchema;
@@ -191,6 +191,9 @@ impl Rule for SortComp {
     }
 
     fn run_once(&self, ctx: &LintContext) {
+        if !ctx.may_have_components() {
+            return;
+        }
         let react = ctx.react();
         let components = react.components();
         if components.is_empty() {
@@ -207,9 +210,8 @@ impl Rule for SortComp {
                 .collect();
             for (index, member) in members.iter().enumerate() {
                 for (other_index, other) in members.iter().enumerate() {
-                    if index != other_index
-                        && let Some((place, other_place)) =
-                            wrong_places(member, other, index < other_index)
+                    if let Some((place, other_place)) =
+                        wrong_places(member, other, index.cmp(&other_index))
                     {
                         store_error(&mut errors, member, place, other, other_place);
                     }
@@ -282,10 +284,11 @@ impl<'c, 'a> Member<'c, 'a> {
     }
 }
 
-/// `comparePropsOrder`: the places of two members, unless one pair of places fits.
-fn wrong_places(member: &Member, other: &Member, is_first: bool) -> Option<(Place, Place)> {
+/// `comparePropsOrder`: the places of two members, unless one pair of places fits the order in
+/// which the members stand.
+fn wrong_places(member: &Member, other: &Member, order: Ordering) -> Option<(Place, Place)> {
     let fits = member.places.iter().any(|place| {
-        other.places.iter().any(|other| place == other || (place < other) == is_first)
+        other.places.iter().any(|other| [Ordering::Equal, order].contains(&place.cmp(other)))
     });
     if fits { None } else { Some((*member.places.last()?, *other.places.last()?)) }
 }

@@ -6,6 +6,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:32-4:58 This type resolves to `{}`, the empty object type. This was likely not intentional.
 2:19-2:39 This type resolves to `{}`, the empty object type. This was likely not intentional.
 4:19-4:45 This type resolves to `{}`, the empty object type. This was likely not intentional.
+11:11-11:16 This type resolves to `{}`, the empty object type. This was likely not intentional.
 7:19-7:57 This type resolves to `{}`, the empty object type. This was likely not intentional.
 4:27-4:53 This type resolves to `{}`, the empty object type. This was likely not intentional.
 3:19-3:52 This type resolves to `{}`, the empty object type. This was likely not intentional.

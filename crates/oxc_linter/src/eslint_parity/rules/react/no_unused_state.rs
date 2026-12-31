@@ -62,7 +62,13 @@ struct Class<'c, 'a> {
 
 impl Rule for NoUnusedState {
     fn run_once(&self, ctx: &LintContext) {
+        if !ctx.may_have_components() {
+            return;
+        }
         let react = ctx.react();
+        if !react.has_class_component() {
+            return;
+        }
         // Turns to `None` when the state leaves the component, because then anything can read it
         let mut current: Option<Class> = None;
         for step in react.steps() {
@@ -173,9 +179,9 @@ impl<'c, 'a> Class<'c, 'a> {
             return;
         }
         let function = right.ancestors().find(|node| node.is(Kind::FunctionExpression));
-        let is_in_constructor = function.and_then(Node::parent).is_some_and(|method| {
-            method.is(Kind::MethodDefinition) && method.string("kind") == Some("constructor")
-        });
+        let is_in_constructor = function
+            .and_then(Node::parent)
+            .is_some_and(|method| method.string("kind") == Some("constructor"));
         if is_in_constructor {
             self.add_fields(Some(right));
         }

@@ -17,6 +17,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         estree_nodes::chain_element_kind,
+        js_text::from_typescript,
         static_value::{self, Value, static_node_value},
         ts_api_utils::{
             call_signatures, construct_signatures, get_call_signatures_of_type,
@@ -220,9 +221,7 @@ impl NoUnnecessaryCondition {
                 conditions.check_array_predicate(it);
                 conditions.check_optional_chain(node, "");
             }
-            AstKind::StaticMemberExpression(_) | AstKind::PrivateFieldExpression(_) => {
-                conditions.check_optional_chain(node, ".");
-            }
+            AstKind::StaticMemberExpression(_) => conditions.check_optional_chain(node, "."),
             AstKind::ComputedMemberExpression(_) => conditions.check_optional_chain(node, ""),
             _ => {}
         }
@@ -264,11 +263,11 @@ fn inner_link(node: AstKind<'_>) -> Option<AstKind<'_>> {
     }))
 }
 
+/// Whether the node has `?.` of its own. TypeScript does not allow `a?.#b`.
 fn is_optional(node: AstKind<'_>) -> bool {
     match node {
         AstKind::StaticMemberExpression(it) => it.optional,
         AstKind::ComputedMemberExpression(it) => it.optional,
-        AstKind::PrivateFieldExpression(it) => it.optional,
         AstKind::CallExpression(it) => it.optional,
         _ => false,
     }
@@ -320,11 +319,14 @@ fn is_possibly_non_nullish(ty: P<Type>) -> bool {
     union_constituents(&ty).iter().any(|part| !is_type_flag_set(*part, flags))
 }
 
-/// Whether the types say too little to judge a condition.
+/// Types that say too little to judge a condition.
+const VAGUE: TypeFlags = TypeFlags::Any
+    .union(TypeFlags::Unknown)
+    .union(TypeFlags::TypeVariable)
+    .union(TypeFlags::Conditional);
+
 fn is_always_necessary(ty: P<Type>) -> bool {
-    let flags =
-        TypeFlags::Any | TypeFlags::Unknown | TypeFlags::TypeVariable | TypeFlags::Conditional;
-    union_constituents(&ty).iter().any(|part| is_type_flag_set(*part, flags))
+    union_constituents(&ty).iter().any(|part| is_type_flag_set(*part, VAGUE))
 }
 
 /// The value of a type that has only one.
@@ -342,7 +344,7 @@ fn to_static_value(checker: &Checker, ty: P<Type>) -> Option<Value> {
         return None;
     }
     Some(match ty.as_literal_type().value()? {
-        LiteralValue::String(text) => Value::String(text.to_string()),
+        LiteralValue::String(text) => Value::String(from_typescript(text).into_owned()),
         LiteralValue::Number(number) => Value::Number(number.0),
         LiteralValue::Boolean(value) => Value::Boolean(value),
         LiteralValue::BigInt(it) => Value::BigInt(match (it.base10_value, it.negative) {
@@ -662,19 +664,10 @@ impl<'a> Conditions<'_, 'a> {
     /// Reports a left side of `??` that is never or always `null` or `undefined`.
     fn check_nullish(&self, node: AstKind<'a>) {
         let ty = self.type_at(node);
-        let has_flag = |flags: TypeFlags| {
-            union_constituents(&ty).iter().any(|part| is_type_flag_set(*part, flags))
-        };
-        if has_flag(
-            TypeFlags::Any
-                | TypeFlags::Unknown
-                | TypeFlags::TypeParameter
-                | TypeFlags::TypeVariable
-                | TypeFlags::Conditional,
-        ) {
+        if is_always_necessary(ty) {
             return;
         }
-        if has_flag(TypeFlags::Never) {
+        if union_constituents(&ty).iter().any(|part| is_type_flag_set(*part, TypeFlags::Never)) {
             self.report(node.span(), "Unnecessary conditional, value is `never`.");
         } else if !is_possibly_nullish(ty) && !self.is_nullable_member(node) {
             let hides_undefined = !self.is_index_checked
@@ -721,12 +714,7 @@ impl<'a> Conditions<'_, 'a> {
             return;
         }
         let is_comparable = |ty: P<Type>, flags: TypeFlags| {
-            let mut flags = flags
-                | TypeFlags::Any
-                | TypeFlags::Unknown
-                | TypeFlags::TypeParameter
-                | TypeFlags::TypeVariable
-                | TypeFlags::Conditional;
+            let mut flags = flags.union(VAGUE);
             if matches!(operator, BinaryOperator::Equality | BinaryOperator::Inequality) {
                 flags |= TypeFlags::Null | TypeFlags::Undefined | TypeFlags::Void;
             }
@@ -847,8 +835,7 @@ impl<'a> Conditions<'_, 'a> {
                         values.iter().any(|other| !other.is_strictly_equal(value))
                     })
             }
-            _ if inner_link(source).is_some() => self.is_read_from_asserted_any(source),
-            _ => false,
+            _ => self.is_read_from_asserted_any(source),
         })
     }
 

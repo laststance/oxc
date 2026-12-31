@@ -11,6 +11,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 10:3-10:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
 15:1-15:28 Prefer using nullish coalescing operator (`??=`) instead of an assignment expression, as it is simpler to read.
 17:11-17:34 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:55-1:98 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
 3:1-3:10 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
 1:1-1:24 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
 3:1-3:11 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
@@ -47,6 +48,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:38 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
 3:1-3:11 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
 3:4-3:7 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
+1:78-1:81 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
 3:1-3:34 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
 10:3-10:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
 15:1-15:28 Prefer using nullish coalescing operator (`??=`) instead of an assignment expression, as it is simpler to read.
@@ -63,6 +65,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:11-2:13 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
 2:1-5:37 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
 6:3-8:4 Prefer using nullish coalescing operator (`??=`) instead of an assignment expression, as it is simpler to read.
+1:55-1:94 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
 2:1-5:6 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
 3:1-3:32 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
 3:1-3:14 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
@@ -97,6 +100,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 6:3-6:36 Prefer using nullish coalescing operator (`??=`) instead of an assignment expression, as it is simpler to read.
 1:1-1:37 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
 8:1-10:21 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:67-1:69 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
 3:14-3:17 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
 3:1-3:11 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
 1:1-1:38 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
@@ -120,6 +124,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:44 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
 6:10-6:12 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
 6:15-6:17 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+1:65-1:68 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
 3:1-3:21 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
 3:1-3:28 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
 4:3-4:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
@@ -221,6 +226,11 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:11-3:14 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
 3:13-3:15 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
 1:1-1:80 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+10:1-10:36 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+12:1-12:33 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+13:1-13:34 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+17:1-17:36 Prefer using nullish coalescing operator (`??=`) instead of an assignment expression, as it is simpler to read.
+19:1-19:32 Prefer using nullish coalescing operator (`??=`) instead of an assignment expression, as it is simpler to read.
 6:3-8:4 Prefer using nullish coalescing operator (`??=`) instead of an assignment expression, as it is simpler to read.
 2:1-4:37 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
 6:3-8:4 Prefer using nullish coalescing operator (`??=`) instead of an assignment expression, as it is simpler to read.
@@ -237,6 +247,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 5:14-5:16 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
 3:7-3:9 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
 3:16-3:18 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+1:109-1:111 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+1:114-1:116 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+1:119-1:121 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
+1:124-1:126 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
 1:1-1:66 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
 3:1-3:10 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
 6:12-6:14 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
@@ -361,6 +375,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 8:1-10:21 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
 3:1-3:11 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
 3:1-3:28 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
+1:55-1:96 Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read.
 5:15-5:18 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.
 3:3-3:5 Prefer using nullish coalescing operator (`??`) instead of a logical or (`||`), as it is a safer operator.
 3:17-3:20 Prefer using nullish coalescing operator (`??=`) instead of a logical assignment (`||=`), as it is a safer operator.

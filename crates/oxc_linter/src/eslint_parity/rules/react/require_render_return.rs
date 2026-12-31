@@ -51,9 +51,15 @@ struct HasReturn(bool);
 
 impl Rule for RequireRenderReturn {
     fn run_once(&self, ctx: &LintContext) {
+        if !ctx.may_have_components() {
+            return;
+        }
         let react = ctx.react();
+        if !react.has_class_component() {
+            return;
+        }
         let mut components = RuleComponents::<HasReturn>::new(react);
-        for node in react.nodes() {
+        for node in react.nodes_of([Kind::ReturnStatement, Kind::ArrowFunctionExpression]) {
             let is_render_return = match node.kind() {
                 Kind::ReturnStatement => is_return_of_render(node),
                 Kind::ArrowFunctionExpression => {

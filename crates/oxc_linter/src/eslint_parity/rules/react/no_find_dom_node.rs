@@ -1,7 +1,11 @@
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 
-use crate::{context::LintContext, eslint_parity::utils::react::Kind, rule::Rule};
+use crate::{
+    context::LintContext,
+    eslint_parity::utils::{react::Kind, react_presence::may_name},
+    rule::Rule,
+};
 
 #[derive(Debug, Default, Clone)]
 pub struct NoFindDomNode;
@@ -49,7 +53,10 @@ declare_oxc_lint!(
 
 impl Rule for NoFindDomNode {
     fn run_once(&self, ctx: &LintContext) {
-        for call in ctx.react().nodes().filter(|node| node.is(Kind::CallExpression)) {
+        if !may_name("findDOMNode", ctx) {
+            return;
+        }
+        for call in ctx.react().nodes_of([Kind::CallExpression]) {
             let Some(callee) = call.get("callee") else { continue };
             if [callee.name(), callee.property_name()].contains(&Some("findDOMNode")) {
                 ctx.diagnostic(

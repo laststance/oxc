@@ -10,6 +10,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 7:3-7:10 Promise-returning function provided to property where a void return was expected.
 11:3-11:29 Promise-returning method provided where a void return was expected by extended/implemented type 'MyInterface'.
 11:3-11:29 Promise-returning method provided where a void return was expected by extended/implemented type 'MyOtherInterface'.
+2:23-2:37 Promise-returning function provided to variable where a void return was expected.
 2:47-4:2 Promise returned in function argument where a void return was expected.
 6:26-6:40 Promise returned in function argument where a void return was expected.
 5:11-5:12 Promise-returning function provided to variable where a void return was expected.
@@ -22,6 +23,13 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:13-5:2 Promise returned in function argument where a void return was expected.
 6:3-6:30 Promise returned in function argument where a void return was expected.
 5:5-5:8 Expected non-Promise value in a boolean conditional.
+7:5-7:7 Promise returned in function argument where a void return was expected.
+8:5-8:7 Promise returned in function argument where a void return was expected.
+11:5-11:7 Promise returned in function argument where a void return was expected.
+12:35-12:37 Promise-returning function provided to property where a void return was expected.
+13:35-13:37 Promise-returning function provided to property where a void return was expected.
+15:35-15:37 Promise-returning function provided to return value where a void return was expected.
+17:5-17:11 Expected non-Promise value in a boolean conditional.
 1:13-1:30 Expected non-Promise value in a boolean conditional.
 6:3-6:38 Promise-returning method provided where a void return was expected by extended/implemented type 'EventHandlers'.
 4:19-4:64 Expected a non-Promise value to be spread in an object.
@@ -130,6 +138,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:3-4:10 Promise-returning function provided to property where a void return was expected.
 4:5-4:8 Promise returned in function argument where a void return was expected.
 3:10-3:23 Promise-returning function provided to return value where a void return was expected.
+5:21-5:35 Promise-returning function provided to variable where a void return was expected.
 4:9-4:15 Promise returned in function argument where a void return was expected.
 8:3-8:17 Promise returned in function argument where a void return was expected.
 9:23-9:24 Promise-returning function provided to variable where a void return was expected.
@@ -138,6 +147,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:13-3:40 Expected a non-Promise value to be returned.
 11:8-11:22 Promise returned in function argument where a void return was expected.
 6:3-6:50 Promise-returning method provided where a void return was expected by extended/implemented type 'Base'.
+2:12-2:15 Expected a non-Promise value to be returned.
+2:12-2:15 Expected a non-Promise value to be returned.
 6:3-6:17 Promise returned in function argument where a void return was expected.
 6:23-6:57 Promise returned in function argument where a void return was expected.
 4:9-4:15 Promise returned in function argument where a void return was expected.

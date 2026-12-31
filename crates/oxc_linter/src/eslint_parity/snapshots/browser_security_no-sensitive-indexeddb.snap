@@ -49,6 +49,12 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
    Fix: Encrypt sensitive data before storing or use server-side storage. | https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage
 4:15-4:57 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:7.5 | Storing "credentials" in IndexedDB. IndexedDB is readable by any script on the origin, so an XSS reads it. | HIGH
    Fix: Encrypt sensitive data before storing or use server-side storage. | https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage
+1:51-1:83 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:7.5 | Storing "password" in IndexedDB. IndexedDB is readable by any script on the origin, so an XSS reads it. | HIGH
+   Fix: Encrypt sensitive data before storing or use server-side storage. | https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage
+1:85-1:129 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:7.5 | Storing "token" in IndexedDB. IndexedDB is readable by any script on the origin, so an XSS reads it. | HIGH
+   Fix: Encrypt sensitive data before storing or use server-side storage. | https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage
+1:85-1:129 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:7.5 | Storing "secret" in IndexedDB. IndexedDB is readable by any script on the origin, so an XSS reads it. | HIGH
+   Fix: Encrypt sensitive data before storing or use server-side storage. | https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage
 1:1-1:39 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:7.5 | Storing "password-vault" in IndexedDB. IndexedDB is readable by any script on the origin, so an XSS reads it. | HIGH
    Fix: Encrypt sensitive data before storing or use server-side storage. | https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage
 5:9-5:56 🔒 CWE-922 OWASP:A02-Cryptographic CVSS:7.5 | Storing "api_key" in IndexedDB. IndexedDB is readable by any script on the origin, so an XSS reads it. | HIGH

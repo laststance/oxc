@@ -93,6 +93,19 @@ fn is_on(mutant: usize) -> String {
     format!("oxc_type_aware::mutant::is_on({mutant})")
 }
 
+/// Whether an expression is made of nothing but named constants, as in `Flags::A | Flags::B`. One
+/// look at its value then holds for every run.
+fn is_constant(expression: &Expr) -> bool {
+    match expression {
+        Expr::Path(it) => it.path.segments.last().is_some_and(|last| {
+            last.ident.to_string().starts_with(|char: char| char.is_uppercase())
+        }),
+        Expr::Binary(it) => is_constant(&it.left) && is_constant(&it.right),
+        Expr::Paren(it) => is_constant(&it.expr),
+        _ => false,
+    }
+}
+
 /// `a && let Some(b) = c` only stands in a condition, so no other operator can replace this one.
 fn has_let(expression: &Expr) -> bool {
     match expression {
@@ -167,6 +180,12 @@ impl<'m> Finder<'m> {
         let (Some(first), Some(last)) = (block.stmts.first(), block.stmts.last()) else { return };
         let range = first.span().byte_range().start..last.span().byte_range().end;
         let found = self.at(&range, "FnValue");
+        // `once(Box::leak(…))` gives `&mut T`, and no function here returns an iterator of those
+        let (wrong, found): (Vec<_>, Vec<_>) = found.into_iter().partition(|(_, it)| {
+            it.replacement.starts_with("::std::iter::once(")
+                && it.replacement.contains("Box::leak(")
+        });
+        self.unviable.extend(wrong.iter().map(|(id, _)| *id));
         if found.is_empty() || signature.constness.is_some() {
             return;
         }
@@ -292,10 +311,19 @@ impl<'ast> Visit<'ast> for Finder<'_> {
                         Piece::Source(left),
                         text(", "),
                         Piece::Source(right),
-                        text(") { (mutant_left, mutant_right) => "),
+                        text(") { (mutant_left, mutant_right) => { "),
                     ];
+                    // `a ^ b` is `a | b` for two constants that share no bit
+                    for (id, _) in found.iter().filter(|(_, it)| {
+                        it.replacement == "^"
+                            && matches!(node.op, BinOp::BitOr(_))
+                            && is_constant(&node.left)
+                            && is_constant(&node.right)
+                    }) {
+                        pieces.push(Piece::Text(format!("if mutant_left ^ mutant_right == mutant_left | mutant_right {{ oxc_type_aware::mutant::note_same({id}); }} ")));
+                    }
                     pieces.extend(Self::choose(&found, operator, "mutant_left", "mutant_right"));
-                    pieces.push(text(" })"));
+                    pieces.push(text(" } })"));
                     Some(pieces)
                 }
             };
@@ -526,23 +554,35 @@ use std::{
     sync::{LazyLock, Mutex, atomic::{AtomicBool, Ordering}},
 };
 
+/// The file that `ESLINT_PARITY_REACHED` names.
+static REACHED: LazyLock<Option<Mutex<File>>> = LazyLock::new(|| {
+    std::env::var(\"ESLINT_PARITY_REACHED\").ok().map(|it| Mutex::new(File::create(it).unwrap()))
+});
+
 /// Whether this run tests that mutant.
 ///
-/// `ESLINT_PARITY_REACHED` names a file that gets the number of every mutant that asks.
+/// `ESLINT_PARITY_REACHED` gets the number of every mutant that asks.
 pub fn is_on(mutant: u32) -> bool {
     static ACTIVE: LazyLock<u32> = LazyLock::new(|| {
         std::env::var(\"ESLINT_PARITY_MUTANT\").ok().and_then(|it| it.parse().ok()).unwrap_or(0)
     });
     static ASKED: [AtomicBool; MUTANTS + 1] = [const { AtomicBool::new(false) }; MUTANTS + 1];
-    static REACHED: LazyLock<Option<Mutex<File>>> = LazyLock::new(|| {
-        std::env::var(\"ESLINT_PARITY_REACHED\").ok().map(|it| Mutex::new(File::create(it).unwrap()))
-    });
     if let Some(file) = &*REACHED
         && !ASKED[mutant as usize].swap(true, Ordering::Relaxed)
     {
         writeln!(file.lock().unwrap(), \"{mutant}\").unwrap();
     }
     *ACTIVE == mutant
+}
+
+/// Writes `=<number>` to `ESLINT_PARITY_REACHED` for a mutant that gives the same value as the code.
+pub fn note_same(mutant: u32) {
+    static NOTED: [AtomicBool; MUTANTS + 1] = [const { AtomicBool::new(false) }; MUTANTS + 1];
+    if let Some(file) = &*REACHED
+        && !NOTED[mutant as usize].swap(true, Ordering::Relaxed)
+    {
+        writeln!(file.lock().unwrap(), \"={mutant}\").unwrap();
+    }
 }
 ";
 

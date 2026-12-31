@@ -3,7 +3,7 @@ use serde::Deserialize;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::react::{LATEST, report_set_state_in},
+    eslint_parity::utils::react::{LATEST, react_version, report_set_state_in},
     rule::{DefaultRuleConfig, Rule},
     utils::AllowedOrDisallowInFunc,
 };
@@ -63,7 +63,7 @@ impl Rule for NoDidMountSetState {
     }
 
     fn run_once(&self, ctx: &LintContext) {
-        let version = ctx.react().react_version();
+        let version = react_version(ctx);
         // The original turns itself off for React 16.3 and later, but only if a setting names it
         if version >= (16, 3, 0) && version != LATEST {
             return;

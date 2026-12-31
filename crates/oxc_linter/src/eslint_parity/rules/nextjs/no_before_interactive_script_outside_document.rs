@@ -58,9 +58,7 @@ impl Rule for NoBeforeInteractiveScriptOutsideDocument {
         if filename.cow_replace('\\', "/").contains("/app/") {
             return;
         }
-        let Some(script) =
-            default_import_before(ctx.nodes().program(), "next/script", element.span.start)
-        else {
+        let Some(script) = default_import_before(ctx, "next/script", element.span.start) else {
             return;
         };
         if element_name(&element.name) != Some(script)

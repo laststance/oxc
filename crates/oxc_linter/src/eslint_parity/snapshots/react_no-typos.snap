@@ -291,6 +291,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:19-3:31 Typo in static class property declaration
 3:19-3:36 Typo in static class property declaration
 5:33-5:43 Typo in prop type chain qualifier: isrequired
+1:132-1:133 Typo in declared prop type: f
 3:18-3:35 Typo in static class property declaration
 5:31-5:41 Typo in prop type chain qualifier: isrequired
 8:14-8:24 Typo in prop type chain qualifier: isrequired
@@ -299,6 +300,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:21-3:33 Typo in static class property declaration
 3:11-3:41 Lifecycle method should be static: GetDerivedStateFromProps
 3:11-3:41 Typo in component lifecycle method declaration: GetDerivedStateFromProps should be getDerivedStateFromProps
+1:1-1:24 `'prop-types'` imported without a local `PropTypes` binding.
 5:24-5:29 Typo in declared prop type: bools
 6:24-6:29 Typo in declared prop type: Array
 7:24-7:32 Typo in declared prop type: function

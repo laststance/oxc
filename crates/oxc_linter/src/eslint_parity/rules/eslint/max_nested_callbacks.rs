@@ -88,6 +88,9 @@ impl Rule for MaxNestedCallbacks {
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
+        if !matches!(node.kind(), AstKind::Function(_) | AstKind::ArrowFunctionExpression(_)) {
+            return;
+        }
         let (max, with_constructors) = match &*self.0 {
             Config::Number(max) => (Some(*max), false),
             Config::Object(options) => (

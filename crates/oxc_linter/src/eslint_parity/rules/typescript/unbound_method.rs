@@ -467,7 +467,8 @@ impl UnboundMethod {
             AstKind::ObjectMethodProperty(it) if it.kind == ObjectMethodKind::Method => {
                 check_object_property(parent, &it.key, ctx);
             }
-            AstKind::ObjectProperty(it) if is_same_expression(&it.value, expression.id()) => {
+            // A function in the brackets of a key gives a name that no type has
+            AstKind::ObjectProperty(it) => {
                 check_object_property(parent, &it.key, ctx);
             }
             AstKind::AssignmentExpression(it)
@@ -601,8 +602,7 @@ fn function_of_this<'c, 'a>(
 
 /// Whether no earlier `this` belongs to the same function, so that it is checked once.
 fn is_first_use_of_this(node: &AstNode<'_>, function: &AstNode<'_>, ctx: &LintContext<'_>) -> bool {
-    let (first, last) = (function.id().index() + 1, node.id().index());
-    !(first..last).any(|index| {
+    !(function.id().index()..node.id().index()).any(|index| {
         let other = ctx.nodes().get_node(NodeId::new(index));
         matches!(other.kind(), AstKind::ThisExpression(_) | AstKind::Super(_))
             && function_of_this(other, ctx).is_some_and(|other| other.id() == function.id())
@@ -912,12 +912,11 @@ fn report_implementation(
     ty: P<Type>,
     ctx: &LintContext<'_>,
 ) {
-    // A symbol as key has a name that only the checker knows
-    let name = match symbol.name().strip_prefix(ast::INTERNAL_SYMBOL_NAME_PREFIX) {
-        Some(rest) if rest.starts_with('@') => format!("[{}]", ctx.source_range(span)),
-        Some(rest) => format!("__{rest}"),
-        None => symbol.name().to_string(),
-    };
+    let mut name = ast::escape_internal_symbol_name(ast::symbol_name(symbol));
+    // A symbol as key has a name that only the checker knows, such as `__@iterator@12`
+    if name.starts_with("__@") {
+        name = format!("[{}]", ctx.source_range(span));
+    }
     let ty = checker.type_text(ty);
     let message = format!(
         "This function uses `this`, but '{ty}' allows '{name}' to be called unbound. Consider using an arrow function or avoiding `this`."

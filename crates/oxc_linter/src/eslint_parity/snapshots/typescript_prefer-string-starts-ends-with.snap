@@ -8,6 +8,17 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:3-3:25 Use 'String#startsWith' method instead.
 3:11-3:32 Use 'String#startsWith' method instead.
 3:3-3:26 Use 'String#startsWith' method instead.
+3:1-3:27 Use 'String#startsWith' method instead.
+4:1-4:25 Use the 'String#endsWith' method instead.
+6:1-6:31 Use 'String#startsWith' method instead.
+7:1-7:29 Use the 'String#endsWith' method instead.
+9:1-9:26 Use the 'String#endsWith' method instead.
+10:1-10:22 Use the 'String#endsWith' method instead.
+11:1-11:35 Use 'String#startsWith' method instead.
+12:1-12:38 Use 'String#startsWith' method instead.
+15:1-15:40 Use 'String#startsWith' method instead.
+17:1-17:37 Use 'String#startsWith' method instead.
+18:1-18:38 Use the 'String#endsWith' method instead.
 3:3-3:18 Use 'String#startsWith' method instead.
 3:3-3:39 Use the 'String#endsWith' method instead.
 3:3-3:26 Use 'String#startsWith' method instead.
@@ -48,7 +59,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:3-4:19 Use 'String#startsWith' method instead.
 3:3-3:22 Use 'String#startsWith' method instead.
 3:3-3:14 Use 'String#startsWith' method instead.
+1:65-1:100 Use the 'String#endsWith' method instead.
 3:11-3:27 Use 'String#startsWith' method instead.
+2:150-2:165 Use 'String#startsWith' method instead.
+2:167-2:182 Use the 'String#endsWith' method instead.
 3:3-3:15 Use 'String#startsWith' method instead.
 1:1-1:22 Use the 'String#endsWith' method instead.
 3:3-3:19 Use 'String#startsWith' method instead.
@@ -66,6 +80,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:3-3:17 Use the 'String#endsWith' method instead.
 3:3-3:18 Use the 'String#endsWith' method instead.
 3:3-3:18 Use the 'String#endsWith' method instead.
+1:26-1:40 Use the 'String#endsWith' method instead.
 3:3-3:23 Use 'String#startsWith' method instead.
 3:3-3:53 Use the 'String#endsWith' method instead.
 3:3-3:24 Use the 'String#endsWith' method instead.

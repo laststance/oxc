@@ -159,7 +159,9 @@ fn is_annotated<'a>(
     annotation: Option<&TSTypeAnnotation<'a>>,
     scope: ScopeIndex,
 ) -> bool {
-    let Some(TSType::TSTypeReference(reference)) = annotation.map(|it| &it.type_annotation) else {
+    let Some(TSType::TSTypeReference(reference)) =
+        annotation.map(|it| it.type_annotation.without_parenthesized())
+    else {
         return false;
     };
     let TSTypeName::IdentifierReference(name) = &reference.type_name else { return false };

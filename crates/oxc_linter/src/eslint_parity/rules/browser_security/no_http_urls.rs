@@ -161,23 +161,15 @@ impl NoHttpUrls {
 
 /// The name of the attribute or property that the string is the value of.
 fn declaration_name<'a>(ctx: &LintContext<'a>, node_id: NodeId) -> Option<Cow<'a, str>> {
-    let mut value = node_id;
-    let mut parent = es_parent(value, ctx);
+    let mut parent = es_parent(node_id, ctx);
     while matches!(parent.kind(), AstKind::TemplateLiteral(_)) {
-        value = parent.id();
-        parent = es_parent(value, ctx);
+        parent = es_parent(parent.id(), ctx);
     }
-    let is_value =
-        |expression: &Expression<'a>| expression.without_parentheses().node_id() == value;
     match parent.kind() {
         AstKind::JSXAttribute(attribute) => Some(attribute_name(&attribute.name)),
-        AstKind::ObjectProperty(property) if is_value(&property.value) => key_name(&property.key),
-        AstKind::PropertyDefinition(property)
-            if property.r#type == PropertyDefinitionType::PropertyDefinition
-                && property.value.as_ref().is_some_and(is_value) =>
-        {
-            key_name(&property.key)
-        }
+        // A URL that is the key itself is none of the names that `check` looks for
+        AstKind::ObjectProperty(property) => key_name(&property.key),
+        AstKind::PropertyDefinition(property) => key_name(&property.key),
         _ => None,
     }
 }

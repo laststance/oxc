@@ -3,9 +3,9 @@
 //!
 //! `node tasks/eslint_parity/library-ports.mjs static_value` compares it with the original on generated
 //! expressions. What it does not know has no value here:
-//! - `normalize` of text that is not certain to be in that form already
 //! - functions that the original does not call itself, as a callback or as `toString`
 //! - the digits of a number from 2 ** 53 on in another radix than 10
+//! - huge values, such as `2n ** 40000n`, and programs that take 100,000 steps
 //!
 //! The local time counts as UTC.
 
@@ -13,6 +13,7 @@ use cow_utils::CowUtils;
 
 use std::{borrow::Cow, cell::Cell, cmp::Ordering, fmt::Write as _, sync::LazyLock};
 
+use icu_normalizer::{ComposingNormalizerBorrowed, DecomposingNormalizerBorrowed};
 use num_bigint::BigInt;
 use rustc_hash::FxHashMap;
 use smallvec::SmallVec;
@@ -30,7 +31,7 @@ use oxc_semantic::NodeId;
 use oxc_syntax::number::ToJsString;
 
 use super::{
-    ecma_regex::EcmaRegex,
+    ecma_regex::{EcmaRegex, regex_source},
     js_date::{date_from_parts, date_text, now, parse_date, time_clip},
     js_number::{format_number, parse_float, parse_int},
     js_text::{from_units, half_of, js_text, js_trim, units},
@@ -400,25 +401,25 @@ fn assign(entries: &mut Vec<(Key, Value)>, key: Key, value: Value) -> Evaluation
         key
     };
     // A property that the prototype allows no change of, such as `length` of a function, throws
-    if let Some((_, prototype)) = entries.iter().find(|(key, _)| *key == Key::Prototype)
+    if let Some((Key::Prototype, prototype)) = entries.first()
         && !matches!(prototype, Value::Null | Value::Object(_) | Value::Array(_))
         && !matches!(property_of(prototype, &key), Ok(Value::Undefined | Value::Builtin(_)))
     {
         return Err(Throws);
     }
-    if let Some(entry) = entries.iter_mut().find(|(existing, _)| *existing == key) {
-        entry.1 = value;
-        return Ok(());
-    }
     let index_of = |key: &Key| if let Key::String(name) = key { array_index(name) } else { None };
-    // Indexes come first, in order
-    let at = index_of(&key).map(|index| {
-        entries
-            .iter()
-            .position(|(other, _)| index_of(other).is_none_or(|other| other > index))
-            .unwrap_or(entries.len())
-    });
-    entries.insert(at.unwrap_or(entries.len()), (key, value));
+    let at = match index_of(&key) {
+        // Indexes come behind the prototype and in front of the names, in order
+        Some(index) => entries.partition_point(|(other, _)| {
+            *other == Key::Prototype || index_of(other).is_some_and(|other| other < index)
+        }),
+        None if key == Key::Prototype => 0,
+        None => entries.iter().position(|(other, _)| *other == key).unwrap_or(entries.len()),
+    };
+    match entries.get_mut(at) {
+        Some((existing, old)) if *existing == key => *old = value,
+        _ => entries.insert(at, (key, value)),
+    }
     Ok(())
 }
 
@@ -461,11 +462,7 @@ fn iterate(value: &Value) -> Evaluation<Vec<Value>> {
             .collect(),
         Value::Set(values) | Value::Iterator(_, values) => values.clone(),
         Value::Builtin("Array.prototype" | "String.prototype") => vec![],
-        Value::Object(_)
-            if !property_of(value, &Key::Symbol(well_known_symbol("iterator")))?.is_nullish() =>
-        {
-            return Err(Unknown);
-        }
+        // An object with an iterator of its own calls a function that is not known here
         _ => return Err(Throws),
     })
 }
@@ -498,8 +495,14 @@ pub fn static_value_without_names<'a>(
 
 fn evaluate<'a>(node: AstKind<'a>, knows_names: bool, ctx: &LintContext<'a>) -> Option<Value> {
     let start = node.node_id();
-    let mut evaluator =
-        Evaluator { ctx, start, knows_names, variables: SmallVec::new(), steps: 0, depth: 0 };
+    let mut evaluator = Evaluator {
+        ctx,
+        start,
+        knows_names,
+        variables: SmallVec::new(),
+        steps_left: 100_000,
+        depth: 0,
+    };
     evaluator.evaluate_node(node).ok().map(|result| result.value)
 }
 
@@ -526,15 +529,16 @@ struct Evaluator<'a, 'c> {
     knows_names: bool,
     /// Variables whose value is being read.
     variables: SmallVec<VariableIndex, 4>,
-    steps: u32,
+    steps_left: u32,
     depth: u32,
 }
 
 impl<'a> Evaluator<'a, '_> {
     /// Entry of every step, which bounds depth and work.
     fn evaluate_node(&mut self, node: AstKind<'a>) -> Evaluation<Evaluated> {
-        self.steps += 1;
-        if self.steps > 100_000 || self.depth > 100 {
+        self.steps_left = self.steps_left.checked_sub(1).ok_or(Throws)?;
+        // At about this depth, the original fills the stack of Node and catches the error
+        if self.depth >= 2_000 {
             return Err(Throws);
         }
         self.depth += 1;
@@ -554,7 +558,6 @@ impl<'a> Evaluator<'a, '_> {
         // Nodes that stand for a part of them
         let inner = match node {
             AstKind::ParenthesizedExpression(it) => expression(&it.expression),
-            AstKind::ExpressionStatement(it) => expression(&it.expression),
             AstKind::TSAsExpression(it) => expression(&it.expression),
             AstKind::TSSatisfiesExpression(it) => expression(&it.expression),
             AstKind::TSTypeAssertion(it) => expression(&it.expression),
@@ -769,7 +772,7 @@ impl<'a> Evaluator<'a, '_> {
             let is_node = |id: NodeId| id == node.id();
             match parent.kind() {
                 AstKind::AssignmentExpression(it) if is_node(it.left.node_id()) => return Ok(true),
-                AstKind::UpdateExpression(it) if is_node(it.argument.node_id()) => return Ok(true),
+                AstKind::UpdateExpression(_) => return Ok(true),
                 AstKind::CallExpression(it)
                     if is_node(it.callee.without_parentheses().node_id()) =>
                 {
@@ -1065,8 +1068,7 @@ fn add(left: &Value, right: &Value) -> Evaluation {
         return arithmetic(BinaryOperator::Addition, &left, &right);
     }
     let (mut left, right) = (text_of(&left)?, text_of(&right)?);
-    let is_half = |char: Option<char>| char.and_then(half_of).is_some();
-    if is_half(left.chars().next_back()) && is_half(right.chars().next()) {
+    if right.chars().next().and_then(half_of).is_some() {
         // Two halves can make an emoji
         return Ok(Value::String(from_units(units(&left).into_iter().chain(units(&right)))));
     }
@@ -1147,7 +1149,7 @@ fn power(base: f64, exponent: f64) -> f64 {
 fn big_arithmetic(operator: BinaryOperator, a: BigInt, b: BigInt) -> Evaluation {
     use BinaryOperator as Op;
     // Huge results would take long, and nothing reads them
-    let small = |value: &BigInt| i64::try_from(value).ok().filter(|value| value.abs() < 10_000);
+    let small = |value: &BigInt| i16::try_from(value).ok();
     let is_zero = b == BigInt::ZERO;
     Ok(match operator {
         Op::Addition => a + b,
@@ -1161,7 +1163,10 @@ fn big_arithmetic(operator: BinaryOperator, a: BigInt, b: BigInt) -> Evaluation 
         Op::ShiftLeft | Op::ShiftRight => {
             let shift = small(&b).ok_or(Unknown)?;
             let shift = if operator == Op::ShiftLeft { shift } else { -shift };
-            if shift < 0 { a >> shift.unsigned_abs() } else { a << shift.unsigned_abs() }
+            match u16::try_from(shift) {
+                Ok(left) => a << left,
+                Err(_) => a >> shift.unsigned_abs(),
+            }
         }
         Op::BitwiseOR => a | b,
         Op::BitwiseXOR => a ^ b,
@@ -1269,39 +1274,7 @@ fn regexp(source: &str, flags: &str) -> Evaluation {
     EcmaRegex::new(source, flags).map_err(|_| Throws)?;
     let mut flags: Vec<char> = flags.chars().collect();
     flags.sort_unstable();
-    let mut escaped = String::with_capacity(source.len());
-    let mut is_in_class = false;
-    let mut chars = source.chars();
-    while let Some(char) = chars.next() {
-        match char {
-            '\n' => escaped.push_str("\\n"),
-            '\r' => escaped.push_str("\\r"),
-            '\u{2028}' => escaped.push_str("\\u2028"),
-            '\u{2029}' => escaped.push_str("\\u2029"),
-            '/' if !is_in_class => escaped.push_str("\\/"),
-            '\\' => {
-                // An escaped line break stays one character that is escaped
-                let next = chars.next();
-                let next = match next {
-                    Some('\n') => "n".to_string(),
-                    Some('\r') => "r".to_string(),
-                    Some('\u{2028}') => "u2028".to_string(),
-                    Some('\u{2029}') => "u2029".to_string(),
-                    next => next.map_or_default(String::from),
-                };
-                escaped.push('\\');
-                escaped.push_str(&next);
-            }
-            _ => {
-                is_in_class = char != ']' && (is_in_class || char == '[');
-                escaped.push(char);
-            }
-        }
-    }
-    if escaped.is_empty() {
-        escaped.push_str("(?:)");
-    }
-    Ok(Value::RegExp(escaped, flags.into_iter().collect()))
+    Ok(Value::RegExp(regex_source(source), flags.into_iter().collect()))
 }
 
 /// Calls a built-in that the original allows.
@@ -1310,7 +1283,7 @@ fn call_builtin(path: &'static str, this: &Value, arguments: &[Value]) -> Evalua
         static DEPTH: Cell<u32> = const { Cell::new(0) };
     }
     // `String({ toString: "".trim })` calls itself without end
-    if DEPTH.get() > 40 {
+    if DEPTH.get() >= 40 {
         return Err(Throws);
     }
     DEPTH.set(DEPTH.get() + 1);
@@ -1334,10 +1307,10 @@ fn run_builtin(path: &'static str, this: &Value, arguments: &[Value]) -> Evaluat
         return math(name, arguments).map(Value::Number);
     }
     if let Some(name) = path.strip_prefix("Number.prototype.") {
-        let number = match this {
+        let inner = if let Value::Boxed(value) = this { value } else { this };
+        let number = match inner {
             Value::Number(number) => *number,
             Value::Builtin("Number.prototype") => 0.0,
-            Value::Boxed(value) if let Value::Number(number) = **value => number,
             _ => return Err(Throws),
         };
         return format_number(name, number, first).map(Value::String);
@@ -1390,7 +1363,7 @@ fn run_builtin(path: &'static str, this: &Value, arguments: &[Value]) -> Evaluat
             Value::array(entries.collect())
         }
         "Object.prototype.valueOf" => this.clone(),
-        "Object.prototype.toString" => Value::String(object_text(this)?),
+        "Object.prototype.toString" => Value::String(object_text(this)),
         "Function.prototype.toString" => {
             let Value::Builtin(path) = this else { return Err(Throws) };
             if !BUILTINS[path].is_function {
@@ -1519,17 +1492,14 @@ fn run_builtin(path: &'static str, this: &Value, arguments: &[Value]) -> Evaluat
 }
 
 /// `[object Object]`, or another word for some classes.
-fn object_text(value: &Value) -> Evaluation<String> {
-    let tag = match property_of(value, &Key::Symbol(well_known_symbol("toStringTag"))) {
-        Ok(Value::String(tag)) => tag,
-        _ => match value {
-            Value::Array(_) => "Array".to_string(),
-            value if value.type_of() == "function" => "Function".to_string(),
-            Value::Object(_) | Value::Builtin(_) => "Object".to_string(),
-            _ => return Err(Unknown),
-        },
-    };
-    Ok(format!("[object {tag}]"))
+///
+/// Only an object shows this text. For other values the original has more words, but there it is only
+/// the answer of a callback, which counts as true.
+fn object_text(value: &Value) -> String {
+    match property_of(value, &Key::Symbol(well_known_symbol("toStringTag"))) {
+        Ok(Value::String(tag)) => format!("[object {tag}]"),
+        _ => "[object Object]".to_string(),
+    }
 }
 
 fn collection_method(class: &str, method: &str, this: &Value, key: &Value) -> Evaluation {
@@ -1665,11 +1635,12 @@ fn string_method(method: &str, this: &Value, arguments: &[Value]) -> Evaluation 
                 None | Some(Value::Undefined) => " ".to_string(),
                 Some(value) => text_of(value)?,
             };
-            // A huge target would only build a huge string
-            if target > 100_000 && !filler.is_empty() {
-                return Err(Unknown);
+            if filler.is_empty() {
+                return Ok(Value::String(string));
             }
-            let missing = usize::try_from(target).unwrap_or(0).saturating_sub(length);
+            // A huge target would only build a huge string
+            let target = u16::try_from(target.max(0)).map_err(|_| Unknown)?;
+            let missing = usize::from(target).saturating_sub(length);
             let padding = self::units(&filler);
             let padding = text(&padding.into_iter().cycle().take(missing).collect::<Vec<_>>());
             let string = Value::String(string);
@@ -1684,25 +1655,14 @@ fn string_method(method: &str, this: &Value, arguments: &[Value]) -> Evaluation 
                 None | Some(Value::Undefined) => "NFC".to_string(),
                 Some(value) => text_of(value)?,
             };
-            if !matches!(form.as_str(), "NFC" | "NFD" | "NFKC" | "NFKD") {
-                return Err(Throws);
-            }
-            // Letters of these alphabets, kanji and emoji never join with what is in front
-            let is_stable = |char: char| match char {
-                '\0'..='\x7F' => true,
-                '\u{391}'..='\u{3CE}'
-                | '\u{400}'..='\u{482}'
-                | '\u{3041}'..='\u{3096}'
-                | '\u{30A1}'..='\u{30FA}'
-                | '\u{4E00}'..='\u{9FFF}'
-                | '\u{AC00}'..='\u{D7A3}'
-                | '\u{1F000}'..='\u{1FAFF}' => form == "NFC",
-                _ => form == "NFC" && char < '\u{300}' || half_of(char).is_some(),
+            let normalized = match form.as_str() {
+                "NFC" => ComposingNormalizerBorrowed::new_nfc().normalize(&string),
+                "NFD" => DecomposingNormalizerBorrowed::new_nfd().normalize(&string),
+                "NFKC" => ComposingNormalizerBorrowed::new_nfkc().normalize(&string),
+                "NFKD" => DecomposingNormalizerBorrowed::new_nfkd().normalize(&string),
+                _ => return Err(Throws),
             };
-            if !string.chars().all(is_stable) {
-                return Err(Unknown);
-            }
-            Value::String(string)
+            Value::text(&normalized)
         }
         "toLowerCase" => Value::String(string.cow_to_lowercase().into_owned()),
         "toUpperCase" => Value::String(string.cow_to_uppercase().into_owned()),
@@ -1719,10 +1679,8 @@ fn elements_of(value: &Value) -> Evaluation<Vec<Option<Value>>> {
         return Ok(values.clone());
     }
     let length = integer_of(Some(&property_of(value, &name("length"))?), 0)?;
-    if length > 10_000 {
-        return Err(Unknown);
-    }
-    let get = |index: i64| property_of(value, &Key::String(index.to_string())).ok();
+    let length = u16::try_from(length.max(0)).map_err(|_| Unknown)?;
+    let get = |index: u16| property_of(value, &Key::String(index.to_string())).ok();
     Ok((0..length).map(|index| get(index).filter(|value| !value.is_nullish())).collect())
 }
 
@@ -1769,13 +1727,6 @@ fn array_method(method: &str, this: &Value, arguments: &[Value]) -> Evaluation {
                 match value {
                     Value::Array(more) => result.extend(more.iter().cloned()),
                     Value::Builtin("Array.prototype") => {}
-                    value if std::ptr::eq(value, this) => {
-                        result.push(Some(call_builtin(
-                            "Object",
-                            &Value::Undefined,
-                            std::slice::from_ref(value),
-                        )?));
-                    }
                     value => result.push(Some(value.clone())),
                 }
             }
@@ -1786,9 +1737,8 @@ fn array_method(method: &str, this: &Value, arguments: &[Value]) -> Evaluation {
             Some(separator) => join(&values, &text_of(separator)?)?,
         },
         "toString" => match property_of(this, &name("join"))? {
-            Value::Builtin("Array.prototype.join") => join(&values, ",")?,
             Value::Builtin(path) if BUILTINS[path].is_function => call_builtin(path, this, &[])?,
-            _ => Value::String(object_text(this)?),
+            _ => Value::String(object_text(this)),
         },
         "slice" => {
             let from = clamp(relative(integer_of(first, 0)?, length), length);
@@ -1820,7 +1770,7 @@ fn array_method(method: &str, this: &Value, arguments: &[Value]) -> Evaluation {
                 Some(value) => {
                     relative(integer_of(Some(&Value::Number(number_of(value)?)), 0)?, length)
                 }
-                None => end - 1,
+                None => end,
             };
             (0..length)
                 .rev()

@@ -5,10 +5,7 @@ use serde::Deserialize;
 
 use oxc_ast::{
     AstKind,
-    ast::{
-        Argument, AssignmentTarget, BindingPattern, Expression, MemberExpression,
-        PropertyDefinitionType, PropertyKey,
-    },
+    ast::{Argument, AssignmentTarget, BindingPattern, Expression, MemberExpression, PropertyKey},
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
@@ -176,11 +173,10 @@ fn is_module_exports(member: &MemberExpression) -> bool {
     ) && match member {
         MemberExpression::StaticMemberExpression(member) => member.property.name == "exports",
         MemberExpression::ComputedMemberExpression(member) => {
-            match member.expression.without_parentheses() {
-                Expression::Identifier(id) => id.name == "exports",
-                Expression::StringLiteral(literal) => literal.value == "exports",
-                _ => false,
-            }
+            matches!(
+                member.expression.without_parentheses(),
+                Expression::StringLiteral(literal) if literal.value == "exports"
+            )
         }
         MemberExpression::PrivateFieldExpression(_) => false,
     }
@@ -224,9 +220,7 @@ impl Rule for FuncNameMatching {
                 let Some(function) = function_name(&property.value) else { return };
                 self.check_property(node, &property.key, property.span, function, ctx);
             }
-            AstKind::PropertyDefinition(property)
-                if property.r#type == PropertyDefinitionType::PropertyDefinition =>
-            {
+            AstKind::PropertyDefinition(property) => {
                 let Some(function) = property.value.as_ref().and_then(function_name) else {
                     return;
                 };

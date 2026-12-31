@@ -24,7 +24,8 @@ for (const plugin of readdirSync(CASES)) {
   for (const file of readdirSync(join(CASES, plugin))) {
     for (const line of readFileSync(join(CASES, plugin, file), "utf8").split("\n").filter(Boolean)) {
       const { path, code, typed } = JSON.parse(line);
-      if (typed || code.length > 4000) continue;
+      // The cases of a port of a library hold no program
+      if (typed || !path || code.length > 4000) continue;
       const extension = Math.max(EXTENSIONS.indexOf(path.split(".").at(-1)), 0);
       writeFileSync(join(corpus, String(count)), Buffer.concat([Buffer.from([extension, count % 256]), Buffer.from(code)]));
       count++;

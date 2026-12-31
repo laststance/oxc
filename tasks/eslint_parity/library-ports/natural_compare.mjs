@@ -6,7 +6,6 @@
 import naturalCompare from "natural-compare";
 
 export function want({ pairs }) {
-  if (!pairs.flat().every((text) => text.isWellFormed())) return undefined;
   return `${pairs.map(([a, b]) => Math.sign(naturalCompare(a, b))).join(" ")}\n`;
 }
 

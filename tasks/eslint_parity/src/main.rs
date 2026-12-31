@@ -13,7 +13,10 @@ use rayon::prelude::*;
 use serde_json::{Value, json};
 
 use oxc_allocator::Allocator;
-use oxc_linter::eslint_parity::case::{Case, Outcome, RunsIn, lint, lint_typed, runs_in};
+use oxc_linter::eslint_parity::{
+    LINT_THREAD_STACK_SIZE,
+    case::{Case, Outcome, RunsIn, lint, lint_typed, runs_in},
+};
 use oxc_parser::{ParseOptions, Parser};
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
@@ -29,6 +32,7 @@ fn main() {
         print_parse_errors(&lines);
         return;
     }
+    rayon::ThreadPoolBuilder::new().stack_size(LINT_THREAD_STACK_SIZE).build_global().unwrap();
     let mut results: Vec<String> = lines
         .par_iter()
         .map(|line| {

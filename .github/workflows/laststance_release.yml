@@ -204,3 +204,27 @@ jobs:
           version=$(node -p "require('./npm/laststance-oxlint/out/oxlint/package.json').version")
           tag="laststance_oxlint_v$version"
           gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --target "$GITHUB_SHA" --title "@laststance/oxlint $version" --generate-notes
+
+  report:
+    name: Open an issue
+    # Any end but a success. `failure()` leaves out a job that ran out of time, which GitHub cancels
+    if: always() && inputs.publish && needs.publish.result != 'success'
+    needs: [build, package, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RESULTS: "build ${{ needs.build.result }}, package ${{ needs.package.result }}, publish ${{ needs.publish.result }}"
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          upstream=$(node -p "require('./npm/laststance-oxlint/version.json').upstream")
+          npm/laststance-oxlint/open-issue.sh "oxlint_v$upstream was not published" "The workflow \"Release @laststance/oxlint\" stopped. The branch has the merge already, so no other run tries this release again.
+
+          Results: $RESULTS
+          Run: $RUN
+
+          Open the run and choose \"Re-run failed jobs\". It skips the packages that npm has already. The main package goes last, so nobody can install a release that lacks a binding."

@@ -67,7 +67,8 @@ impl Rule for NoWebsocketEval {
                 AstKind::NewExpression(new) => (new.span, &new.callee, &new.arguments, true),
                 _ => continue,
             };
-            let Some(sink) = dynamic_code_sink(callee, arguments, !is_new, ctx) else { continue };
+            // A timer only counts with a string in the code, and that is never a message
+            let Some(sink) = dynamic_code_sink(callee, arguments, false, ctx) else { continue };
             let reads_socket = sink
                 .code_arguments
                 .iter()
@@ -76,8 +77,7 @@ impl Rule for NoWebsocketEval {
             if !reads_socket {
                 continue;
             }
-            // A timer has no name, the original then prints `null`
-            let name = sink.name.unwrap_or("null");
+            let Some(name) = sink.name else { continue };
             let method = if is_new { format!("new {name}") } else { name.to_string() };
             ctx.diagnostic(
                 OxcDiagnostic::warn(format!(

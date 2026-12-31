@@ -2,7 +2,6 @@ use oxc_ast::{
     AstKind,
     ast::{
         Class, ExportDefaultDeclaration, ExportDefaultDeclarationKind, Expression, FunctionType,
-        Program, Statement,
     },
 };
 use oxc_diagnostics::OxcDiagnostic;
@@ -12,9 +11,7 @@ use oxc_span::GetSpan;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::nextjs::{
-        NodeValue, default_import_before, element_name, for_each_module_statement, node_value,
-    },
+    eslint_parity::utils::nextjs::{NodeValue, default_import_before, element_name, node_value},
     rule::Rule,
 };
 
@@ -59,9 +56,8 @@ impl Rule for NoPageCustomFont {
         let filename = ctx.file_path().to_string_lossy();
         // Without `pages` in it the whole name is the page, so the rule runs everywhere
         let page = filename.rsplit("pages").next().unwrap_or_default();
-        if page.is_empty()
-            || !matches!(node_value(element, "href", ctx), NodeValue::Text(href)
-                if href.starts_with("https://fonts.googleapis.com/css"))
+        if !matches!(node_value(element, "href", ctx), NodeValue::Text(href)
+            if href.starts_with("https://fonts.googleapis.com/css"))
         {
             return;
         }
@@ -96,16 +92,15 @@ enum ExportedKind {
 
 /// `parentComponent`: whether an ancestor of the link looks like the default export.
 fn is_in_exported_component<'a>(link: &AstNode<'a>, ctx: &LintContext<'a>) -> bool {
-    let program = ctx.nodes().program();
     let at = link.span().start;
-    let (mut name, kind) = exported_before(program, at);
+    let (mut name, kind) = exported_before(ctx, at);
     // With no name yet, the original takes the first `export default name` of the file
     if matches!(name, ExportedName::Unknown | ExportedName::Null)
-        && let Some(first) = first_exported_name(program, ctx.source_text())
+        && let Some(first) = first_exported_name(ctx)
     {
         name = ExportedName::Name(first);
     }
-    let document = default_import_before(program, "next/document", at);
+    let document = default_import_before(ctx, "next/document", at);
     ctx.nodes().ancestor_kinds(link.id()).any(|ancestor| {
         if kind == ExportedKind::Class {
             return matches!(ancestor, AstKind::Class(class)
@@ -145,22 +140,21 @@ fn extends(class: &Class<'_>, name: Option<&str>) -> bool {
         Some(Expression::Identifier(identifier)) if Some(identifier.name.as_str()) == name)
 }
 
-/// Every `export default` of the file, in source order.
-fn default_exports<'a, 'b>(program: &'b Program<'a>) -> Vec<&'b ExportDefaultDeclaration<'a>> {
-    let mut exports = vec![];
-    for_each_module_statement(&program.body, &mut |statement| {
-        if let Statement::ExportDefaultDeclaration(export) = statement {
-            exports.push(&**export);
-        }
-    });
-    exports
+/// Every `export default` of the file, in source order, also in a block, where only `tsc` refuses it.
+fn default_exports<'a, 'b>(
+    ctx: &'b LintContext<'a>,
+) -> impl Iterator<Item = &'a ExportDefaultDeclaration<'a>> + 'b {
+    ctx.nodes().iter().filter_map(|node| match node.kind() {
+        AstKind::ExportDefaultDeclaration(export) => Some(export),
+        _ => None,
+    })
 }
 
 /// What the `export default`s before `at` leave behind.
-fn exported_before<'a>(program: &Program<'a>, at: u32) -> (ExportedName<'a>, ExportedKind) {
+fn exported_before<'a>(ctx: &LintContext<'a>, at: u32) -> (ExportedName<'a>, ExportedKind) {
     let mut name = ExportedName::Unknown;
     let mut kind = ExportedKind::Other;
-    for export in default_exports(program).into_iter().filter(|export| export.span.start < at) {
+    for export in default_exports(ctx).filter(|export| export.span.start < at) {
         let id = |id: Option<&oxc_ast::ast::BindingIdentifier<'a>>| {
             id.map_or(ExportedName::Null, |id| ExportedName::Name(id.name.as_str()))
         };
@@ -172,9 +166,9 @@ fn exported_before<'a>(program: &Program<'a>, at: u32) -> (ExportedName<'a>, Exp
                 kind = ExportedKind::Function;
                 name = id(function.id.as_ref());
             }
-            ExportDefaultDeclarationKind::ClassDeclaration(class) if class.is_declaration() => {
+            ExportDefaultDeclarationKind::ClassDeclaration(class) => {
                 kind = ExportedKind::Class;
-                let document = default_import_before(program, "next/document", export.span.start);
+                let document = default_import_before(ctx, "next/document", export.span.start);
                 if extends(class, document) {
                     name = id(class.id.as_ref());
                 }
@@ -235,9 +229,9 @@ const KEYWORDS: [&str; 45] = [
 ];
 
 /// The first word that follows `export default` and is an identifier.
-fn first_exported_name<'a>(program: &Program<'a>, source: &'a str) -> Option<&'a str> {
-    default_exports(program).into_iter().find_map(|export| {
-        let rest = &source[export.declaration.span().start as usize..];
+fn first_exported_name<'a>(ctx: &LintContext<'a>) -> Option<&'a str> {
+    default_exports(ctx).find_map(|export| {
+        let rest = &ctx.source_text()[export.declaration.span().start as usize..];
         let end = rest
             .find(|c: char| !(c.is_alphanumeric() || c == '_' || c == '$'))
             .unwrap_or(rest.len());

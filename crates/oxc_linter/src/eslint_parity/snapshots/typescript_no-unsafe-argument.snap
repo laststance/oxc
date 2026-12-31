@@ -1,6 +1,7 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+3:7-3:8 Unsafe argument of type `any` assigned to a parameter of type `string`.
 4:5-4:12 Unsafe spread of a tuple type. The argument is of type `Set<any>` and is assigned to a parameter of type `Set<string>`.
 5:5-5:9 Unsafe spread of a tuple type. The argument is of type `any` and is assigned to a parameter of type `number`.
 3:5-3:13 Unsafe argument of type `any` assigned to a parameter of type `number`.

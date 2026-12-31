@@ -56,8 +56,14 @@ impl Rule for PreferEs6Class {
     }
 
     fn run_once(&self, ctx: &LintContext) {
+        if !ctx.may_have_components() {
+            return;
+        }
         let react = ctx.react();
-        for node in react.nodes() {
+        if !react.has_class_component() {
+            return;
+        }
+        for node in react.nodes_of([Kind::ObjectExpression, Kind::ClassDeclaration]) {
             let message = match (&self.0, node.kind()) {
                 (AlwaysNever::Always, Kind::ObjectExpression) if react.is_es5_component(node) => {
                     "Component should use es6 class instead of createClass"

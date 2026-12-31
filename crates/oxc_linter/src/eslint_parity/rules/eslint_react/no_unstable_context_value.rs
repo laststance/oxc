@@ -8,9 +8,9 @@ use rustc_hash::FxHashMap;
 use crate::{
     context::LintContext,
     eslint_parity::utils::eslint_react::{
-        CompilationMode, DEFAULT_COMPONENT_DETECTION_HINT, ObjectKind, ObjectType, Settings,
-        element_name, enclosing_function, find_plain_attribute, function_components, has_directive,
-        human_readable_kind, jsx_expression_kind, object_type,
+        CompilationMode, DEFAULT_COMPONENT_DETECTION_HINT, Settings, element_name,
+        enclosing_function, find_plain_attribute, function_components, has_directive,
+        human_readable_kind, is_from_hook, is_function, jsx_expression_kind, made_object,
     },
     rule::Rule,
 };
@@ -65,7 +65,7 @@ impl Rule for NoUnstableContextValue {
             return;
         }
         let is_react_18_or_below = settings.is_react_below(19);
-        let mut objects: FxHashMap<NodeId, Vec<ObjectType<'_>>> = FxHashMap::default();
+        let mut objects: FxHashMap<NodeId, Vec<AstKind<'_>>> = FxHashMap::default();
         for node in ctx.nodes().iter() {
             let AstKind::JSXOpeningElement(element) = node.kind() else { continue };
             let name = element_name(element);
@@ -83,8 +83,8 @@ impl Rule for NoUnstableContextValue {
                     }
                     _ => None,
                 })
-                .and_then(|value| object_type(value, ctx))
-                .filter(|object| !object.is_from_hook());
+                .and_then(|value| made_object(value, ctx))
+                .filter(|object| !is_from_hook(*object));
             if let Some(object) = object {
                 objects.entry(function.node_id()).or_default().push(object);
             }
@@ -94,12 +94,11 @@ impl Rule for NoUnstableContextValue {
         }
         for component in function_components(DEFAULT_COMPONENT_DETECTION_HINT, ctx) {
             for object in objects.get(&component.node.node_id()).into_iter().flatten() {
-                let kind = human_readable_kind(object.node);
-                let hook =
-                    if object.kind == ObjectKind::Function { "useCallback" } else { "useMemo" };
+                let kind = human_readable_kind(*object);
+                let hook = if is_function(*object) { "useCallback" } else { "useMemo" };
                 ctx.diagnostic(
                     OxcDiagnostic::warn(format!("A/an '{kind}' passed as the value prop to the context provider should not be constructed. It will change on every render. Consider wrapping it in a {hook} hook."))
-                        .with_label(object.node.span()),
+                        .with_label(object.span()),
                 );
             }
         }

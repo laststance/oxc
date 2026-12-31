@@ -853,6 +853,7 @@ Learn more about data fetching with Hooks: https://react.dev/link/hooks-data-fet
 8:6-8:8 React Hook useEffect has a missing dependency: 'local'. Either include it or remove the dependency array.
 3:9-3:24 The 'foo' logical expression could make the dependencies of useMemo Hook (at line 4) change on every render. Move it inside the useMemo callback. Alternatively, wrap the initialization of 'foo' in its own useMemo() Hook.
 5:3-7:4 The 'increment' function makes the dependencies of useEffect Hook (at line 14) change on every render. Move it inside the useEffect callback. Alternatively, wrap the definition of 'increment' in its own useCallback() Hook.
+1:115-1:117 React Hook useEffect has a missing dependency: 's'. Either include it or remove the dependency array.
 3:24-3:49 React Hook useEffect has a complex expression in the dependency array. Extract it to a separate variable so it can be statically checked.
 3:9-3:17 The 'foo' object makes the dependencies of useEffect Hook (at line 6) change on every render. Move it inside the useEffect callback. Alternatively, wrap the initialization of 'foo' in its own useMemo() Hook.
 10:6-10:8 React Hook useEffect has a missing dependency: 'increment'. Either include it or remove the dependency array. If 'setCount' needs the current value of 'increment', you can also switch to useReducer instead of useState and read 'increment' in the reducer.
@@ -1252,6 +1253,7 @@ Learn more about data fetching with Hooks: https://react.dev/link/hooks-data-fet
 3:9-3:29 The 'foo' JSX element makes the dependencies of useMemo Hook (at line 6) change on every render. Move it inside the useMemo callback. Alternatively, wrap the initialization of 'foo' in its own useMemo() Hook.
 5:6-5:14 React Hook useEffect has an unnecessary dependency: 'window'. Either exclude it or remove the dependency array. Outer scope values like 'window' aren't valid dependencies because mutating them doesn't re-render the component.
 11:6-11:8 React Hook useEffect has missing dependencies: 'count' and 'increment'. Either include them or remove the dependency array. You can also do a functional update 'setCount(c => ...)' if you only need 'count' in the 'setCount' call.
+1:86-1:88 React Hook useEffect has a missing dependency: 'v'. Either include it or remove the dependency array.
 3:7-3:15 The 'foo' object makes the dependencies of useMemo Hook (at line 4) change on every render. Move it inside the useMemo callback. Alternatively, wrap the initialization of 'foo' in its own useMemo() Hook.
 4:25-4:33 React Hook useCallback has an unnecessary dependency: 'local1'. Either exclude it or remove the dependency array.
 3:3-5:4 The 'handleNext1' function makes the dependencies of useEffect Hook (at line 15) change on every render. To fix this, wrap the definition of 'handleNext1' in its own useCallback() Hook.

@@ -1,8 +1,10 @@
+use oxc_ast::AstType;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use std::cmp::Ordering;
 
 use cow_utils::CowUtils;
+use oxc_ecmascript::StringToNumber;
 use oxc_span::Span;
 use rustc_hash::{FxHashMap, FxHashSet};
 use schemars::JsonSchema;
@@ -14,6 +16,7 @@ use crate::{
         collation::locale_compare,
         estree_tree::EstreeId,
         react::{JsValue, Kind, Node, React, compare_utf16},
+        react_presence::may_name,
         react_prop_types::is_prop_wrapper_function,
     },
     rule::{DefaultRuleConfig, Rule},
@@ -83,11 +86,27 @@ impl Rule for SortPropTypes {
     }
 
     fn run_once(&self, ctx: &LintContext) {
-        let react = ctx.react();
         let config = &*self.0;
+        // A field `props` with a type counts as `propTypes`
+        let has_place = config.sort_shape_prop
+            || config.check_types
+            || ctx.nodes().contains(AstType::Class)
+            || may_name("propTypes", ctx);
+        if !has_place {
+            return;
+        }
+        let react = ctx.react();
         // Types with a name that the walk has seen. Later ones of the same name do not count
         let mut types: FxHashMap<&str, Node> = FxHashMap::default();
-        for node in react.nodes() {
+        for node in react.nodes_of([
+            Kind::CallExpression,
+            Kind::PropertyDefinition,
+            Kind::MemberExpression,
+            Kind::ObjectExpression,
+            Kind::TSTypeAliasDeclaration,
+            Kind::FunctionDeclaration,
+            Kind::ArrowFunctionExpression,
+        ]) {
             match node.kind() {
                 Kind::CallExpression if config.sort_shape_prop && is_shape(node) => {
                     let shape = node.nodes("arguments").next();
@@ -115,7 +134,7 @@ impl Rule for SortPropTypes {
                         }
                     }
                 }
-                Kind::TSTypeAliasDeclaration if config.check_types => {
+                Kind::TSTypeAliasDeclaration => {
                     let literal =
                         node.get("typeAnnotation").filter(|types| types.is(Kind::TSTypeLiteral));
                     if let Some(literal) = literal
@@ -259,7 +278,7 @@ fn declared_name(react: React, node: Node) -> JsValue {
 fn to_number(value: &JsValue) -> f64 {
     match value {
         JsValue::Number(value) => *value,
-        value => value.to_text().trim().parse().unwrap_or(f64::NAN),
+        value => value.to_text().as_str().string_to_number(),
     }
 }
 

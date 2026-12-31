@@ -6,7 +6,7 @@ use serde::Deserialize;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        react::{Kind, Node, is_object_method},
+        react::{JsValue, Kind, Node, is_object_method},
         react_prop_types::{DefaultProps, PropTypes},
     },
     rule::{DefaultRuleConfig, Rule},
@@ -91,6 +91,9 @@ impl Rule for RequireDefaultProps {
     }
 
     fn run_once(&self, ctx: &LintContext) {
+        if !ctx.may_have_components() {
+            return;
+        }
         let react = ctx.react();
         let functions =
             if self.ignore_functional_components { FunctionStyle::Ignore } else { self.functions };
@@ -153,8 +156,9 @@ fn check_parameter(ctx: &LintContext, component: Node, prop_types: &PropTypes) {
     if !parameter.is(Kind::ObjectPattern) {
         return;
     }
-    for property in parameter.nodes("properties") {
-        let Some(name) = property.get("key").and_then(Node::name) else { continue };
+    for property in parameter.nodes("properties").filter(|it| it.is(Kind::Property)) {
+        // The original calls all keys without a name `undefined`, here and in the prop types
+        let name = &*JsValue::of(property.get("key").and_then(Node::name)).to_text();
         let is_required = match prop_types.get(name) {
             Some(prop) => prop.is_required,
             None if is_object_method(name) => false,

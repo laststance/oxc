@@ -30,4 +30,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:47-1:48 Duplicate name 'a'.
 1:72-1:73 Duplicate name 'q'.
 4:3-4:6 Duplicate name 'foo'.
+1:73-1:74 Duplicate name 'a'.
+1:103-1:104 Duplicate name 'a'.
 4:3-4:6 Duplicate name 'foo'.

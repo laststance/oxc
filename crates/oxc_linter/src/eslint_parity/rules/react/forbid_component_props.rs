@@ -1,3 +1,4 @@
+use oxc_ast::AstType;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use schemars::JsonSchema;
@@ -160,7 +161,10 @@ impl Rule for ForbidComponentProps {
     }
 
     fn run_once(&self, ctx: &LintContext) {
-        for attribute in ctx.react().nodes().filter(|node| node.is(Kind::JSXAttribute)) {
+        if !ctx.nodes().contains(AstType::JSXAttribute) {
+            return;
+        }
+        for attribute in ctx.react().nodes_of([Kind::JSXAttribute]) {
             let Some(tag) = attribute.parent().and_then(|opening| opening.get("name")) else {
                 continue;
             };

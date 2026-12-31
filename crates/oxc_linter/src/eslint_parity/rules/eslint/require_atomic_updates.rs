@@ -12,7 +12,7 @@ use oxc_syntax::operator::AssignmentOperator;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        code_path::{CodePathRule, CurrentPath, SegmentId, Segments, analyze_code_paths},
+        code_path::{CodePathRule, CurrentPath, SegmentId, Segments},
         estree_nodes::{is_expression, parent},
         scope_manager::{
             DefinitionKind, ReferenceIndex, ScopeIndex, ScopeKind, ScopeManager, VariableIndex,
@@ -307,7 +307,7 @@ impl Rule for RequireAtomicUpdates {
             assignments: FxHashMap::default(),
             functions: vec![],
         };
-        analyze_code_paths(ctx.nodes().program(), &mut checker);
+        ctx.code_paths().tell(&mut checker);
     }
 }
 

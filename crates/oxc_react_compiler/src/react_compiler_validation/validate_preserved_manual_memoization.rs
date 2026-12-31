@@ -255,6 +255,14 @@ fn visit_instruction<'h>(instr: &ReactiveInstruction<'h>, state: &mut VisitorSta
                 (span.start < span.end).then(|| Span::new(span.start, span.start + 1))
             });
 
+            // The published compiler reports the memoized value itself
+            let (unmemoized_span, callback_start_span) =
+                if state.env.config.follow_published_compiler {
+                    (decl.span, None)
+                } else {
+                    (unmemoized_span, callback_start_span)
+                };
+
             if !pruned {
                 // Check if the declared value is unmemoized
                 let decl_ident = &state.env.identifiers[decl.identifier];
@@ -726,6 +734,15 @@ fn validate_inferred_dep<'h>(
          The inferred dependencies did not match the manually specified dependencies, which could cause the value to change more or less frequently than expected. {}",
         extra.as_deref().unwrap_or_default()
     );
+
+    if env.config.follow_published_compiler {
+        return Some(diagnostics::preserve_memo_inferred_dependencies(
+            description.trim().to_string(),
+            None,
+            None,
+            memo_location,
+        ));
+    }
 
     Some(diagnostics::preserve_memo_inferred_dependencies(
         description.trim().to_string(),

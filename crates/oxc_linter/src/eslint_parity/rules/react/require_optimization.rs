@@ -67,9 +67,22 @@ impl Rule for RequireOptimization {
     }
 
     fn run_once(&self, ctx: &LintContext) {
+        if !ctx.may_have_components() {
+            return;
+        }
         let react = ctx.react();
+        if !react.has_components() {
+            return;
+        }
         let mut components = RuleComponents::<IsOptimized>::new(react);
-        for node in react.nodes() {
+        for node in react.nodes_of([
+            Kind::ClassDeclaration,
+            Kind::FunctionDeclaration,
+            Kind::FunctionExpression,
+            Kind::ArrowFunctionExpression,
+            Kind::MethodDefinition,
+            Kind::ObjectExpression,
+        ]) {
             let is_optimized = match node.kind() {
                 Kind::ClassDeclaration => {
                     node.nodes("decorators").any(|decorator| self.is_optimizing(decorator))

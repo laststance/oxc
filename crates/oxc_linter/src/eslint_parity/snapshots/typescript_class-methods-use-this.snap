@@ -17,6 +17,10 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:102-1:108 Expected 'this' to be used by class generator method 'quuux'.
 3:3-3:14 Expected 'this' to be used by class private setter #setter.
 3:3-3:22 Expected 'this' to be used by class setter 'setter'.
+1:18-1:23 Expected 'this' to be used by class method 'a'.
+1:29-1:34 Expected 'this' to be used by class method 'a'.
+1:40-1:42 Expected 'this' to be used by class private method #a.
+1:57-1:58 Expected 'this' to be used by class method 'c'.
 1:11-1:15 Expected 'this' to be used by class method 'foo'.
 1:11-1:15 Expected 'this' to be used by class method 'foo'.
 3:24-3:26 Expected 'this' to be used by class arrow function.
@@ -26,6 +30,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:20-1:34 Expected 'this' to be used by class method 'hasOwnProperty'.
 3:3-3:23 Expected 'this' to be used by class method 'property'.
 1:11-1:14 Expected 'this' to be used by class method 'foo'.
+1:46-1:47 Expected 'this' to be used by class method 'm'.
 3:3-3:21 Expected 'this' to be used by class getter 'getter'.
 3:3-3:17 Expected 'this' to be used by class method 'method'.
 3:3-3:14 Expected 'this' to be used by class private setter #setter.
@@ -44,6 +49,11 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:11-1:19 Expected 'this' to be used by class private setter #foo.
 3:3-3:24 Expected 'this' to be used by class method 'property'.
 3:3-3:13 Expected 'this' to be used by class setter 'setter'.
+1:45-1:54 Expected 'this' to be used by class method 'c'.
+1:60-1:71 Expected 'this' to be used by class method 'd'.
+1:99-1:111 Expected 'this' to be used by class method 'g'.
+1:155-1:156 Expected 'this' to be used by class method 'a'.
+1:162-1:171 Expected 'this' to be used by class method 'b'.
 3:3-3:22 Expected 'this' to be used by class setter 'setter'.
 1:11-1:25 Expected 'this' to be used by class method 'foo'.
 1:11-1:18 Expected 'this' to be used by class private method #foo.
@@ -51,6 +61,11 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:3-3:23 Expected 'this' to be used by class getter 'getter'.
 1:11-1:14 Expected 'this' to be used by class method 'foo'.
 1:11-1:17 Expected 'this' to be used by class method 'foo'.
+1:29-1:30 Expected 'this' to be used by class method 'a'.
+1:36-1:46 Expected 'this' to be used by class function.
+1:36-1:52 Expected 'this' to be used by class method.
+1:96-1:110 Expected 'this' to be used by class method 'c'.
+1:117-1:131 Expected 'this' to be used by class method 'e'.
 3:3-3:14 Expected 'this' to be used by class private getter #getter.
 1:11-1:15 Expected 'this' to be used by class private method #foo.
 3:3-3:14 Expected 'this' to be used by class private getter #getter.

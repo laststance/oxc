@@ -234,6 +234,7 @@ impl SymbolNameIndex {
 /// cells on the AST (`scope_id`/`symbol_id`/`reference_id`); everything else
 /// is derived from `Scoping` lazily on demand.
 pub struct ScopeResolver<'s> {
+    pub follow_published_compiler: bool,
     scoping: &'s Scoping,
     nodes: &'s AstNodes<'s>,
     /// Non-empty lexical scope ranges sorted by effective source start and then depth.
@@ -253,6 +254,7 @@ impl<'s> ScopeResolver<'s> {
         let nodes: &'s AstNodes<'s> = semantic.nodes();
 
         Self {
+            follow_published_compiler: false,
             scoping,
             nodes,
             scopes_by_start: OnceLock::new(),
@@ -330,6 +332,22 @@ impl<'s> ScopeResolver<'s> {
         self.scoping().get_reference(ident.reference_id.get()?).symbol_id()
     }
 
+    /// Whether an identifier gets its value from a pattern, as `x` in `[x] = list`.
+    ///
+    /// The published compiler does not count these as captured variables of a callback.
+    pub fn is_pattern_target(&self, ident: &IdentifierReference) -> bool {
+        let is_in_pattern = matches!(
+            self.nodes.parent_kind(ident.node_id()),
+            AstKind::ArrayAssignmentTarget(_)
+                | AstKind::AssignmentTargetRest(_)
+                | AstKind::AssignmentTargetWithDefault(_)
+                | AstKind::AssignmentTargetPropertyIdentifier(_)
+                | AstKind::AssignmentTargetPropertyProperty(_)
+        );
+        // Default values and computed keys only read
+        is_in_pattern && self.scoping.get_reference(ident.reference_id()).is_write()
+    }
+
     /// Resolve a binding identifier to its symbol, but only when this
     /// identifier is the symbol's original declaration site. Redeclarations
     /// (`function x() {} function x() {}`) return `None`, so callers fall back
@@ -380,7 +398,7 @@ impl<'s> ScopeResolver<'s> {
 
     /// Ambient bindings describe external values, not runtime local declarations.
     pub fn is_ambient_binding(&self, symbol_id: SymbolId) -> bool {
-        self.scoping().symbol_flags(symbol_id).is_ambient()
+        !self.follow_published_compiler && self.scoping().symbol_flags(symbol_id).is_ambient()
     }
 
     /// Map the symbol's flags and declaration node to a Babel-style binding kind.

@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "alias": [
+        "./lib/x.js"
+      ]
+    }
+  },
+  "include": [
+    "src"
+  ]
+}

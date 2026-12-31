@@ -1,6 +1,6 @@
 use oxc_ast::{
     AstKind,
-    ast::{ImportDeclaration, ImportDeclarationSpecifier, ModuleExportName, PropertyKey},
+    ast::{ImportDeclaration, ImportDeclarationSpecifier, ModuleExportName},
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
@@ -11,10 +11,11 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
+        estree_nodes::estree_span,
         import::{Original, declared_scope, declared_scope_of_tag, declared_variable},
         import_exported::{Exported, Module},
         import_file::ImportContext,
-        import_member::{Member, TagMember, is_in_closing_tag, is_opening_tag, parent_of},
+        import_member::{Member, TagMember, is_in_closing_tag, parent_of},
         import_module::name_of,
         scope_manager::ScopeKind,
     },
@@ -200,8 +201,6 @@ impl<'a> Visit<'_, 'a> {
         if is_tag {
             if self.is_import_x()
                 && !is_in_closing_tag(node.id(), ctx)
-                && !(is_opening_tag(node.id(), ctx)
-                    && name.starts_with(|it: char| it.is_ascii_lowercase()))
                 && declared_scope_of_tag(ctx, name, node.id()) == Some(ScopeKind::Module)
             {
                 self.report(description, node.span());
@@ -212,30 +211,31 @@ impl<'a> Visit<'_, 'a> {
             return;
         }
         for _ in 0..self.count_in_estree(node, parent) {
-            self.report(description, node.span());
+            self.report(description, estree_span(ctx, node));
         }
     }
 
-    /// Number of times that ESLint visits a name. `{ a }` and `export { a }` hold it twice.
+    /// Number of times that ESLint visits a name. `{ a }` and `export { a }` hold it twice, and Oxc has two
+    /// nodes for most of them.
+    ///
+    /// `eslint-plugin-import-x` only counts a node that is a reference. That is one of the two, but
+    /// ESLint's own parser puts one and the same node into both places of `export { a }`.
     fn count_in_estree(&self, node: &AstNode<'a>, parent: &AstNode<'a>) -> usize {
         let is_twice = match parent.kind() {
-            AstKind::ObjectProperty(property) => {
-                property.shorthand && !matches!(property.key, PropertyKey::StringLiteral(_))
-            }
-            AstKind::BindingProperty(property) => property.shorthand,
+            // `{ a } = b`, which Oxc keeps apart from the patterns of declarations
+            AstKind::AssignmentTargetPropertyIdentifier(_) => !self.is_import_x(),
             AstKind::ExportSpecifier(specifier) => {
                 specifier.local.span() == specifier.exported.span()
+                    && !(self.is_import_x() && self.imports.ctx.source_type().is_typescript())
             }
             _ => false,
         };
         // Oxc holds one node for the key and one for the value of some of these
         let is_key = matches!(node.kind(), AstKind::IdentifierName(_));
-        if !is_twice || self.is_import_x() {
-            1
-        } else if is_key {
-            0
-        } else {
-            2
+        match (is_twice, is_key) {
+            (false, _) => 1,
+            (true, true) => 0,
+            (true, false) => 2,
         }
     }
 

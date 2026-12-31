@@ -19,7 +19,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         import::{Original, json_string},
-        import_export_map::name_of_declaration,
+        import_export_map::id_of_declaration,
         import_exported::Module,
         import_file::ImportContext,
         import_module::{for_each_name, name_of},
@@ -210,8 +210,7 @@ fn check_import_x(ctx: &LintContext) {
                 else {
                     return;
                 };
-                let mut names = module.names(&imports);
-                names.retain(|name| name != "default");
+                let names = module.names(&imports);
                 for name in &names {
                     let is_type = star.export_kind.is_type();
                     let named = exports.entry(key(name)).or_default();
@@ -356,7 +355,6 @@ fn for_each_export<'a>(ctx: &LintContext<'a>, call: &mut impl FnMut(Found<'_, 'a
             AstKind::ExportDefaultDeclaration(export) => {
                 let default = match &export.declaration {
                     ExportDefaultDeclarationKind::FunctionDeclaration(it) => syntax_of(it),
-                    ExportDefaultDeclarationKind::ClassDeclaration(_) => Syntax::Class,
                     ExportDefaultDeclarationKind::TSInterfaceDeclaration(_) => Syntax::Interface,
                     _ => Syntax::Other,
                 };
@@ -423,27 +421,13 @@ fn for_each_declared(declaration: &Declaration, call: &mut impl FnMut(&str, Span
         }
         _ => Syntax::Other,
     };
-    if let (Some(name), Some(span)) = (name_of_declaration(declaration), id_span(declaration)) {
-        call(name, span, syntax);
+    if let Some(id) = id_of_declaration(declaration) {
+        call(&id.name, id.span, syntax);
     }
 }
 
 fn syntax_of(function: &Function) -> Syntax {
     if function.body.is_some() { Syntax::Function } else { Syntax::DeclareFunction }
-}
-
-/// Place of the name of a declaration.
-fn id_span(declaration: &Declaration) -> Option<Span> {
-    Some(match declaration {
-        Declaration::FunctionDeclaration(it) => it.id.as_ref()?.span,
-        Declaration::ClassDeclaration(it) => it.id.as_ref()?.span,
-        Declaration::TSTypeAliasDeclaration(it) => it.id.span,
-        Declaration::TSInterfaceDeclaration(it) => it.id.span,
-        Declaration::TSEnumDeclaration(it) => it.id.span,
-        Declaration::TSImportEqualsDeclaration(it) => it.id.span,
-        Declaration::TSExternalModuleDeclaration(it) => it.id.span,
-        _ => return None,
-    })
 }
 
 fn star_item(star: &ExportAllDeclaration) -> Item {

@@ -1,0 +1,49 @@
+name: Build the CLIs for the benchmarks
+
+# The benchmarks compare the fork with upstream on one quiet computer. A release build takes that computer
+# for a long time, so this makes both binaries, with one compiler and the same profile. It publishes nothing.
+#   gh workflow run laststance_benchmark.yml -f ref=laststance/oxlint
+#   gh run download <run> -n oxlint-clis
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch or commit of the fork
+        type: string
+        default: laststance/oxlint
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build both CLIs
+    runs-on: macos-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: oxc-project/setup-node@f46a72f95efdc55273fcd042d61c84e723b2892c # v1.4.1
+      - name: Fork
+        run: |
+          mkdir -p out
+          cargo build --release -p oxlint --bin oxlint
+          cp target/release/oxlint out/oxlint-fork
+      - name: Upstream release that the fork contains
+        run: |
+          version=$(node -p "require('./npm/laststance-oxlint/version.json').upstream")
+          git fetch --depth 1 https://github.com/oxc-project/oxc "refs/tags/oxlint_v$version"
+          git worktree add --detach ../upstream FETCH_HEAD
+          cd ../upstream
+          CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/upstream" cargo build --release -p oxlint --bin oxlint
+          cp "$GITHUB_WORKSPACE/target/upstream/release/oxlint" "$GITHUB_WORKSPACE/out/oxlint-upstream"
+      - run: |
+          for cli in fork upstream; do "out/oxlint-$cli" --version; done
+          shasum -a 256 out/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          if-no-files-found: error
+          name: oxlint-clis
+          path: out/

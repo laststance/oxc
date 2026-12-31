@@ -9,6 +9,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         react::{Kind, Node, React, is_object_method},
+        react_presence::may_name,
         scope_manager::DefinitionKind,
     },
     fixer::{RuleFix, RuleFixer},
@@ -70,9 +71,12 @@ impl Rule for HookUseState {
     }
 
     fn run_once(&self, ctx: &LintContext) {
+        if !may_name("useState", ctx) {
+            return;
+        }
         let react = ctx.react();
         let mut imports = Imports::default();
-        for node in react.nodes() {
+        for node in react.nodes_of([Kind::ImportDeclaration, Kind::CallExpression]) {
             match node.kind() {
                 Kind::ImportDeclaration => imports.add(node),
                 Kind::CallExpression if imports.is_use_state(node, react) => {

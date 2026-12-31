@@ -12,9 +12,9 @@ use crate::{
     eslint_parity::utils::{
         eslint_react::{
             Param, argument_kind, climb_type_expressions, enclosing_function, identifier_name,
-            is_api_call, is_function, is_same_node, params, unwrap,
+            is_api_call, is_same_node, params, unwrap,
         },
-        eslint_react_values::{find_variable, return_expressions, written_targets},
+        eslint_react_values::{return_expressions, variable_named, written_targets},
     },
     rule::Rule,
 };
@@ -105,7 +105,7 @@ fn is_outer_variable<'a>(
     ctx: &LintContext<'a>,
 ) -> bool {
     let Some(name) = identifier_name(target) else { return false };
-    let Some(variable) = find_variable(name, target, ctx) else { return true };
+    let Some(variable) = variable_named(name, target, ctx) else { return true };
     let scopes = ctx.scope_manager();
     let mut scope = Some(variable.scope);
     while let Some(index) = scope {
@@ -131,7 +131,6 @@ fn check_call<'a>(call: &'a CallExpression<'a>, ctx: &LintContext<'a>) {
     let Some(argument) = call.arguments.first().map(argument_kind) else { return };
     let callback = unwrap(argument);
     let (is_special, has_block) = match callback {
-        _ if !is_function(callback) => return,
         AstKind::Function(it) => (it.r#async || it.generator, true),
         AstKind::ArrowFunctionExpression(it) => {
             (it.r#async, matches!(it.body, ArrowFunctionBody::FunctionBody(_)))

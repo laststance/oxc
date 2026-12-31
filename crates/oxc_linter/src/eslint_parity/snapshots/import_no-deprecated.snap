@@ -1,14 +1,55 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+1:9-1:10 Deprecated: a gone
+1:36-1:37 Deprecated: a gone
+1:39-1:40 Deprecated: a gone
+1:10-1:13 Deprecated: don't use this!
+1:43-1:46 Deprecated: don't use this!
+1:20-1:30 Parse errors in imported module './t34.js': ',' expected. (3:19)
+1:20-1:30 Parse errors in imported module './t34.js': Unexpected token 2 (3:20)
 1:10-1:12 Deprecated: please use 'x' instead.
+1:20-1:30 Parse errors in imported module './t33.js': Unexpected token 2 (2:20)
+1:9-1:10 Deprecated: a gone
+1:10-1:13 Deprecated: don't use this!
+2:45-2:48 Deprecated: don't use this!
+3:5-3:8 Deprecated: don't use this!
+1:45-1:46 Deprecated: a gone
+1:10-1:13 Deprecated: don't use this!
+1:57-1:60 Deprecated: don't use this!
+2:5-2:13 Deprecated: don't use this!
 1:10-1:12 Deprecated: This function is terrible.
+1:9-1:11 Deprecated: please use 'x' instead.
+1:42-1:44 Deprecated: please use 'x' instead.
+1:42-1:44 Deprecated: please use 'x' instead.
 1:69-1:87 Deprecated: please stop sending/handling this action type.
+1:10-1:13 Deprecated: don't use this!
+1:61-1:64 Deprecated: don't use this!
 1:10-1:28 Deprecated: please stop sending/handling this action type.
 1:64-1:82 Deprecated: please stop sending/handling this action type.
 1:10-1:28 Deprecated: please stop sending/handling this action type.
+1:9-1:10 Deprecated: a gone
+1:38-1:39 Deprecated: a gone
+1:47-1:48 Deprecated: a gone
+1:51-1:52 Deprecated: a gone
+1:71-1:72 Deprecated: a gone
+1:76-1:77 Deprecated: a gone
 1:89-1:107 Deprecated: please stop sending/handling this action type.
 1:10-1:28 Deprecated: please stop sending/handling this action type.
+1:9-1:13 Deprecated: js
+1:15-1:20 Deprecated: tom2 * @deprecated js2
+1:9-1:10 Deprecated: a gone
+1:12-1:13 Deprecated: c gone
+1:47-1:48 Deprecated: a gone
+1:47-1:48 Deprecated: a gone
+1:50-1:51 Deprecated: c gone
+1:10-1:13 Deprecated: don't use this!
+1:47-1:50 Deprecated: don't use this!
+1:9-1:10 Deprecated: a gone
+1:12-1:13 Deprecated: c gone
+1:47-1:48 Deprecated: a gone
+1:47-1:48 Deprecated: a gone
+1:50-1:51 Deprecated: c gone
 1:8-1:9 Deprecated: this is awful, use NotAsBadClass.
 1:13-1:15 Deprecated: please use 'x' instead.
 1:37-1:55 Deprecated: please stop sending/handling this action type.
@@ -21,10 +62,34 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:320-1:322 Deprecated: please use 'x' instead.
 1:320-1:322 Deprecated: please use 'x' instead.
 1:390-1:408 Deprecated: please stop sending/handling this action type.
+1:8-1:9 Deprecated: ns
+1:20-1:30 Parse errors in imported module './t35.js': 'return' outside of function (3:1)
 1:10-1:28 Deprecated: please stop sending/handling this action type.
 1:64-1:82 Deprecated: please stop sending/handling this action type.
+1:9-1:10 Deprecated: a gone
+1:12-1:13 Deprecated: c gone
+1:44-1:45 Deprecated: a gone
+1:44-1:45 Deprecated: a gone
+1:53-1:54 Deprecated: a gone
+1:56-1:57 Deprecated: a gone
+1:65-1:66 Deprecated: a gone
+1:82-1:83 Deprecated: a gone
+1:88-1:89 Deprecated: a gone
+1:88-1:89 Deprecated: a gone
 1:10-1:28 Deprecated: please stop sending/handling this action type.
+1:12-1:13 Deprecated: a gone
+1:18-1:19 Deprecated: c gone
+1:21-1:22 Deprecated: d gone and more
+1:24-1:25 Deprecated: jsdoc
+1:9-1:11 Deprecated: please use 'x' instead.
+1:42-1:44 Deprecated: please use 'x' instead.
+1:42-1:44 Deprecated: please use 'x' instead.
+1:12-1:13 Deprecated: ret
+1:32-1:33 Deprecated: ret
 1:1-1:39 Deprecated: this module is the worst.
+1:10-1:13 Deprecated: don't use this!
+1:47-1:55 Deprecated: don't use this!
+1:57-1:60 Deprecated: don't use this!
 1:13-1:31 Deprecated: please stop sending/handling this action type.
 1:43-1:61 Deprecated: please stop sending/handling this action type.
 1:10-1:28 Deprecated: please stop sending/handling this action type.
@@ -32,11 +97,55 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:66-1:84 Deprecated: please stop sending/handling this action type.
 1:10-1:12 Deprecated: please use 'x' instead.
 1:10-1:28 Deprecated: Please stop sending/handling this action type.
+1:9-1:10 Deprecated: a gone
+1:12-1:13 Deprecated: c gone
+1:44-1:45 Deprecated: a gone
+1:44-1:45 Deprecated: a gone
+1:53-1:54 Deprecated: a gone
+1:56-1:57 Deprecated: a gone
+1:62-1:63 Deprecated: a gone
+1:62-1:63 Deprecated: a gone
 1:8-1:24 Parse errors in imported module './malformed.js': 'return' outside of function (1:1)
+1:9-1:11 Deprecated: please use 'x' instead.
+1:42-1:44 Deprecated: please use 'x' instead.
+1:10-1:13 Deprecated: don't use this!
+1:43-1:46 Deprecated: don't use this!
+1:54-1:62 Deprecated: don't use this!
 1:10-1:28 Deprecated: please stop sending/handling this action type.
 1:8-1:21 Deprecated: this is awful, use NotAsBadClass.
 1:10-1:13 Deprecated: don't use this!
 1:55-1:58 Deprecated: don't use this!
+1:8-1:9 Deprecated: decl
+1:390-1:391 Deprecated: decl
+1:648-1:657 Deprecated: fn
 1:1-1:38 Deprecated: this module is the worst.
+1:20-1:30 Parse errors in imported module './t33.js': ',' expected. (2:19)
+1:9-1:11 Deprecated: please use 'x' instead.
+1:41-1:43 Deprecated: please use 'x' instead.
+1:52-1:54 Deprecated: please use 'x' instead.
+1:10-1:13 Deprecated: don't use this!
+1:49-1:52 Deprecated: don't use this!
+1:58-1:61 Deprecated: don't use this!
+1:8-1:9 Deprecated: default gone
+1:12-1:13 Deprecated: a gone
 1:56-1:74 Deprecated: please stop sending/handling this action type.
+1:10-1:13 Deprecated: don't use this!
+2:45-2:48 Deprecated: don't use this!
+3:5-3:13 Deprecated: don't use this!
+1:10-1:13 Deprecated: don't use this!
+1:9-1:10 Deprecated: a gone
+1:10-1:13 Deprecated: don't use this!
+1:53-1:56 Deprecated: don't use this!
+1:60-1:63 Deprecated: don't use this!
+1:8-1:9 Deprecated: decl
+1:393-1:394 Deprecated: decl
+1:10-1:13 Deprecated: don't use this!
+1:43-1:46 Deprecated: don't use this!
+1:9-1:11 Deprecated: please use 'x' instead.
+1:36-1:38 Deprecated: please use 'x' instead.
+1:36-1:38 Deprecated: please use 'x' instead.
+1:43-1:45 Deprecated: please use 'x' instead.
+1:48-1:50 Deprecated: please use 'x' instead.
+1:65-1:67 Deprecated: please use 'x' instead.
+1:72-1:74 Deprecated: please use 'x' instead.
 1:8-1:21 Deprecated: this is awful, use NotAsBadClass.

@@ -2,10 +2,12 @@
  * Adds a program that the original tests lack, for example to catch a missed mutant.
  *
  * `node add-case.mjs <package> <rule> '<code>' ['<options JSON>'] [--ts] [--script] [--typed] [--file name.tsx] [--project '<files JSON>']`.
- * `--script` makes the code a script, where top-level names are globals. Without it, it is a module.
+ * `--script` makes the code a script, where top-level names are globals. Without it, it is a module, or
+ * CommonJS in a `.cjs` file, as ESLint and Oxlint read that extension.
  * `--typed` puts the code into the TypeScript project of the original's own tests. `--project` gives the
  * case a project of its own: the text of each file by its path, such as `{"tsconfig.json": "{}"}`.
- * The expected result still comes from the original, so this only takes the code.
+ * The expected result still comes from the original, so this only takes the code. If the original refuses
+ * the options, the case checks that Oxlint refuses them too.
  */
 import { join } from "node:path";
 import { addCounterexample } from "./case-files.mjs";
@@ -32,9 +34,9 @@ const testCase = files ? {
   language: typed ? {
     parser: "@typescript-eslint/parser", globals: {}, env: {}, typed: true,
     parserOptions: { projectService: true, tsconfigRootDir: join(import.meta.dirname, "originals", name.replace("/", "__"), PROJECTS[name]) },
-  } : { ...(typescript && { parser: "@typescript-eslint/parser" }), jsx: true, sourceType: script ? "script" : "module", globals: {}, parserOptions: {} },
+  } : { ...(typescript && { parser: "@typescript-eslint/parser" }), jsx: true, sourceType: script ? "script" : /\.cjs$/.test(filename ?? "") ? "commonjs" : "module", globals: {}, parserOptions: {} },
 };
 const result = await lintWithOriginal(name, testCase);
 console.log(JSON.stringify(result, null, 2));
-if (!result.reports) process.exit(1);
+if (!result.reports && !result.refused) process.exit(1);
 addCounterexample(name, testCase, "add-case.mjs");

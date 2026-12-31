@@ -4,11 +4,13 @@ use std::{
 };
 
 use super::utils::{
-    esquery,
+    code_path::CodePaths,
+    dead_code, esquery,
     estree_tree::EstreeTree,
     import_file::ImportFile,
     react::ReactFile,
     react_compiler_lint::{self, CompilerOptions, CompilerReport, CompilerRuns},
+    react_presence,
     react_you_might_not_need_an_effect::EffectIndex,
     scope_manager::ScopeManager,
 };
@@ -30,10 +32,14 @@ pub struct FileCache<'a> {
     pub(super) line_starts: OnceCell<Vec<u32>>,
     scopes: OnceCell<ScopeManager<'a>>,
     estree_json: OnceCell<String>,
+    estree_tokens_json: OnceCell<String>,
     estree_tree: OnceCell<Rc<EstreeTree>>,
+    code_paths: OnceCell<CodePaths<'a>>,
     effects: OnceCell<EffectIndex>,
     used_variables: RefCell<Vec<UsedVariable>>,
     react: OnceCell<ReactFile<'a>>,
+    may_have_components: OnceCell<bool>,
+    may_have_dead_code: OnceCell<bool>,
     import: OnceCell<Box<ImportFile<'a>>>,
     compiler_runs: RefCell<CompilerRuns>,
 }
@@ -76,12 +82,22 @@ impl<'a> FileCache<'a> {
         self.estree_json.get_or_init(|| esquery::serialize(ctx.nodes().program()))
     }
 
+    /// The tokens as ESTree JSON, for selectors that read `Program.tokens`.
+    pub fn estree_tokens_json(&self, ctx: &LintContext<'a>) -> &str {
+        self.estree_tokens_json.get_or_init(|| esquery::serialize_tokens(ctx))
+    }
+
     /// The program as ESTree nodes, which `indent` and the React detection walk.
     pub fn estree_tree(&self, ctx: &LintContext<'a>) -> Rc<EstreeTree> {
         Rc::clone(
             self.estree_tree
                 .get_or_init(|| Rc::new(EstreeTree::new(ctx.nodes().program(), ctx.nodes().len()))),
         )
+    }
+
+    /// The code paths of the file the way ESLint finds them.
+    pub fn code_paths(&self, ctx: &LintContext<'a>) -> &CodePaths<'a> {
+        self.code_paths.get_or_init(|| CodePaths::new(ctx.nodes().program(), ctx.nodes().len()))
     }
 
     /// Effects of the file, for the `react-you-might-not-need-an-effect` rules.
@@ -92,6 +108,16 @@ impl<'a> FileCache<'a> {
     /// The components of the file the way `eslint-plugin-react` detects them.
     pub fn react(&self, ctx: &LintContext<'a>) -> &ReactFile<'a> {
         self.react.get_or_init(|| ReactFile::new(ctx, &[]))
+    }
+
+    /// Whether [`Self::react`] can find a component.
+    pub fn may_have_components(&self, ctx: &LintContext<'a>) -> bool {
+        *self.may_have_components.get_or_init(|| react_presence::find_may_have_components(ctx))
+    }
+
+    /// Whether the code paths can show code that nothing reaches.
+    pub fn may_have_dead_code(&self, ctx: &LintContext<'a>) -> bool {
+        *self.may_have_dead_code.get_or_init(|| dead_code::find_may_have_dead_code(ctx))
     }
 
     /// Errors of the React Compiler, for the rules of `eslint-plugin-react-hooks` about it.

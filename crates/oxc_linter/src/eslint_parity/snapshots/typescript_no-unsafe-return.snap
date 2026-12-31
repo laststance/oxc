@@ -32,6 +32,7 @@ You can try to fix this by turning on the `noImplicitThis` compiler option, or a
 4:3-4:16 Unsafe return of a value of type `any`.
 4:16-4:30 Unsafe return of type `Set<any>` from function with return type `Set<string>`.
 5:3-5:16 Unsafe return of a value of type `Promise<any>`.
+2:41-2:42 Unsafe return of a value of type `any`.
 3:3-3:22 Unsafe return of a value of type `any[]`.
 3:3-3:38 Unsafe return of a value of type `Promise<any>`.
 3:3-3:30 Unsafe return of a value of type `Promise<any>`.

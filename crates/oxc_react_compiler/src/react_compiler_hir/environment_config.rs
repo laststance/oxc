@@ -103,6 +103,11 @@ pub struct EnvironmentConfig {
     pub validate_no_freezing_known_mutable_functions: bool,
     /// Report upstream Todos for syntax that Oxc can lower.
     pub report_upstream_syntax_todos: bool,
+    /// Follow the published `babel-plugin-react-compiler` where this port differs from it.
+    ///
+    /// The ESLint parity rules of Oxlint set it, because they have to report what
+    /// `eslint-plugin-react-hooks` reports.
+    pub follow_published_compiler: bool,
     pub enable_assume_hooks_follow_rules_of_react: bool,
     pub enable_transitively_freeze_function_expressions: bool,
 
@@ -157,6 +162,7 @@ impl Default for EnvironmentConfig {
             validate_no_impure_functions_in_render: false,
             validate_no_freezing_known_mutable_functions: false,
             report_upstream_syntax_todos: false,
+            follow_published_compiler: false,
             enable_assume_hooks_follow_rules_of_react: true,
             enable_transitively_freeze_function_expressions: true,
             enable_emit_hook_guards: None,

@@ -47,6 +47,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
    Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
 1:1-1:47 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
    Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
+1:21-1:66 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
+   Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
 1:70-1:96 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL
    Fix: Move authentication checks to the server | https://cwe.mitre.org/data/definitions/602.html
 1:1-1:42 🔒 CWE-602 OWASP:A06-Insecure CVSS:6.5 | Authentication logic in client code - easily bypassed | CRITICAL

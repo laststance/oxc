@@ -363,7 +363,9 @@ pub fn validate_hooks_usage(
                         visit_place(place, &value_kinds, &mut errors_by_span, env)?;
                     }
                 }
-                InstructionValue::TaggedTemplateExpression { tag, subexprs, .. } => {
+                InstructionValue::TaggedTemplateExpression { tag, subexprs, .. }
+                    if !env.config.follow_published_compiler =>
+                {
                     validate_hook_call(
                         tag,
                         block.id,
@@ -480,7 +482,9 @@ fn visit_function_expression(
                 InstructionValue::MethodCall { property, .. } => {
                     items.push(Item::Call(property.identifier, property.span));
                 }
-                InstructionValue::TaggedTemplateExpression { tag, .. } => {
+                InstructionValue::TaggedTemplateExpression { tag, .. }
+                    if !env.config.follow_published_compiler =>
+                {
                     items.push(Item::Call(tag.identifier, tag.span));
                 }
                 _ => {}

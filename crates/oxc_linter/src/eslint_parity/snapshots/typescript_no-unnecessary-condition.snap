@@ -12,6 +12,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:14-3:29 Unnecessary conditional, the types have no overlap.
 8:5-8:12 Unnecessary conditional, comparison is always true, since `Foo.a === 1` is true.
 4:11-4:30 Unnecessary `?? undefined`, the left-hand side is already `undefined` whenever the right-hand side would be used.
+1:141-1:150 Unnecessary `?? null`, the left-hand side is already `null` whenever the right-hand side would be used.
+1:152-1:161 Unnecessary `?? null`, the left-hand side is already `null` whenever the right-hand side would be used.
+1:163-1:182 Unnecessary `?? null`, the left-hand side is already `null` whenever the right-hand side would be used.
 5:13-5:14 Unnecessary conditional, expression can never have the type being checked by the type guard.
 3:8-3:13 Unnecessary conditional, value is always falsy.
 4:12-4:14 Unnecessary conditional, value is always falsy.
@@ -72,6 +75,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:10-3:24 Unnecessary `?? undefined`, the left-hand side is already `undefined` whenever the right-hand side would be used.
 4:12-4:16 Unnecessary conditional, value is always truthy.
 3:14-3:29 Unnecessary conditional, the types have no overlap.
+1:35-1:48 Unnecessary `&& '\ud83d'`, the left-hand side is already `'\ud83d'` whenever the right-hand side would be used.
 3:11-3:12 Unnecessary conditional, value is always falsy.
 3:10-3:11 Unnecessary conditional, left-hand side of `??` operator is always `null` or `undefined`.
 3:14-3:29 Unnecessary conditional, the types have no overlap.
@@ -304,6 +308,12 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 12:2-12:23 Unnecessary conditional, expected left-hand side of `??` operator to be possibly null or undefined.
 3:11-3:20 Unnecessary `?? null`, the left-hand side is already `null` whenever the right-hand side would be used.
 8:5-8:16 Unnecessary conditional, comparison is always true, since `Foo.a === Foo.a` is true.
+4:7-4:8 Unnecessary conditional, expression can never have the type being checked by the type guard.
+4:17-4:18 Unnecessary conditional, expression can never have the type being checked by the type guard.
+4:27-4:28 Unnecessary conditional, expression can never have the type being checked by the type guard.
+4:35-4:36 Unnecessary conditional, expression can never have the type being checked by the type guard.
+4:43-4:44 Unnecessary conditional, expression can never have the type being checked by the type guard.
+4:51-4:52 Unnecessary conditional, expression can never have the type being checked by the type guard.
 3:11-3:18 Unnecessary `|| ```, the left-hand side is already ```` whenever the right-hand side would be used.
 3:5-3:7 Unnecessary optional chain on a non-nullish value.
 4:12-4:14 Unnecessary conditional, value is `never`.
@@ -320,6 +330,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:14-4:18 Unnecessary conditional, value is always truthy.
 4:12-4:14 Unnecessary conditional, value is always falsy.
 3:11-3:20 Unnecessary `|| null`, the left-hand side is already `null` whenever the right-hand side would be used.
+1:64-1:84 Unnecessary `|| undefined`, the left-hand side is already `undefined` whenever the right-hand side would be used.
 3:15-3:25 Unnecessary conditional, the types have no overlap.
 21:4-21:6 Unnecessary optional chain on a non-nullish value.
 21:7-21:9 Unnecessary optional chain on a non-nullish value.
@@ -337,6 +348,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:1-3:4 Unnecessary conditional, value is always truthy.
 3:12-3:14 Unnecessary optional chain on a non-nullish value.
 3:15-3:17 Unnecessary optional chain on a non-nullish value.
+1:94-1:98 Unnecessary conditional, expected left-hand side of `??` operator to be possibly null or undefined.
 3:9-3:11 Unnecessary optional chain on a non-nullish value.
 3:1-3:4 Unnecessary conditional, expected left-hand side of `??` operator to be possibly null or undefined.
 3:8-3:10 Unnecessary conditional, value is always truthy.
@@ -436,6 +448,11 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:14-3:29 Unnecessary conditional, the types have no overlap.
 4:15-4:19 Unnecessary conditional, value is always truthy.
 3:10-3:18 Unnecessary conditional, expected left-hand side of `??` operator to be possibly null or undefined.
+1:59-1:101 This callback should return a conditional, but return is always truthy.
+1:130-1:131 Unnecessary conditional, value is always truthy.
+1:148-1:165 This callback should return a conditional, but return is always falsy.
+1:179-1:188 This callback should return a conditional, but return is always falsy.
+1:208-1:209 Unnecessary conditional, value is always truthy.
 2:1-2:15 Unnecessary conditional, comparison is always false, since `true === false` is false.
 16:5-16:7 Unnecessary conditional, value is always truthy.
 17:5-17:11 Unnecessary conditional, value is always truthy.

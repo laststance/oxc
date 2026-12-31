@@ -3,18 +3,22 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 4:36-4:50 This type declares property 'unused', but the destructuring pattern never uses it.
 11:5-11:20 This type declares property 'unused', but the destructuring pattern never uses it.
+6:32-6:41 This type declares property 'b', but the destructuring pattern never uses it.
 4:3-4:18 This type declares property 'unused', but the destructuring pattern never uses it.
 4:19-4:33 This type declares property 'other', but the destructuring pattern never uses it.
 1:32-1:40 This type declares key 'unused', but the destructuring pattern never uses it.
 6:3-6:25 This type declares index signature '[string]', but the destructuring pattern never uses it.
 3:34-3:48 This type declares property 'unused', but the destructuring pattern never uses it.
 9:3-9:19 This type declares property '[token]', but the destructuring pattern never uses it.
+1:23-1:47 This type declares index signature '[`${bigint}`]', but the destructuring pattern never uses it.
+1:22-1:46 This type declares index signature '[`${bigint}`]', but the destructuring pattern never uses it.
 4:3-4:17 This type declares property 'unused', but the destructuring pattern never uses it.
 4:51-4:67 This type declares index signature '[Key]', but the destructuring pattern never uses it.
 1:21-1:50 This type declares index signature '[string | number]', but the destructuring pattern never uses it.
 1:26-1:29 This type declares key 'a', but the destructuring pattern never uses it.
 1:32-1:35 This type declares key 'b', but the destructuring pattern never uses it.
 5:3-5:37 This type declares index signature '[`a${Uppercase<string>}`]', but the destructuring pattern never uses it.
+1:23-1:47 This type declares index signature '[`${bigint}`]', but the destructuring pattern never uses it.
 5:41-5:55 This type declares property 'unused', but the destructuring pattern never uses it.
 1:35-1:45 This type declares property 'b', but the destructuring pattern never uses it.
 4:36-4:50 This type declares property 'unused', but the destructuring pattern never uses it.
@@ -56,12 +60,16 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:53-1:67 This type declares property 'unused', but the destructuring pattern never uses it.
 1:57-1:71 This type declares index signature '[string]', but the destructuring pattern never uses it.
 1:42-1:62 This type declares index signature '[string]', but the destructuring pattern never uses it.
+6:32-6:41 This type declares property 'b', but the destructuring pattern never uses it.
+1:20-1:44 This type declares index signature '[`${bigint}`]', but the destructuring pattern never uses it.
 7:3-7:18 This type declares property 'unused', but the destructuring pattern never uses it.
+1:23-1:47 This type declares index signature '[`${bigint}`]', but the destructuring pattern never uses it.
 1:41-1:69 This type declares property 'unused', but the destructuring pattern never uses it.
 9:3-9:29 This type declares index signature '[`a${string}`]', but the destructuring pattern never uses it.
 1:39-1:52 This type declares property 'bar', but the destructuring pattern never uses it.
 1:27-1:48 This type declares index signature '[number]', but the destructuring pattern never uses it.
 1:30-1:53 This type declares index signature '[`a${number}`]', but the destructuring pattern never uses it.
+6:32-6:41 This type declares property 'b', but the destructuring pattern never uses it.
 6:31-6:45 This type declares property 'unused', but the destructuring pattern never uses it.
 1:27-1:57 This type declares index signature '[`_${number}${string}`]', but the destructuring pattern never uses it.
 3:19-3:34 This type declares property 'unused', but the destructuring pattern never uses it.
@@ -126,10 +134,12 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:33-4:47 This type declares property 'unused', but the destructuring pattern never uses it.
 4:25-4:29 This type declares property 'y', but the destructuring pattern never uses it.
 3:42-3:57 This type declares property 'unused', but the destructuring pattern never uses it.
+1:184-1:193 This type declares property 'z', but the destructuring pattern never uses it.
 3:36-3:45 This type declares property 'unused', but the destructuring pattern never uses it.
 7:27-7:41 This type declares property 'unused', but the destructuring pattern never uses it.
 2:42-2:68 This type declares property '[Symbol.iterator]', but the destructuring pattern never uses it.
 1:52-1:73 This type declares index signature '[string]', but the destructuring pattern never uses it.
+1:22-1:46 This type declares index signature '[`${bigint}`]', but the destructuring pattern never uses it.
 1:53-1:67 This type declares property 'unused', but the destructuring pattern never uses it.
 6:3-6:18 This type declares property 'unused', but the destructuring pattern never uses it.
 1:38-1:47 This type declares property 'y', but the destructuring pattern never uses it.
@@ -146,6 +156,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:50-1:70 This type declares index signature '[string]', but the destructuring pattern never uses it.
 4:29-4:41 This type declares property 'foo', but the destructuring pattern never uses it.
 3:29-3:43 This type declares property 'unused', but the destructuring pattern never uses it.
+3:29-3:38 This type declares property 'b', but the destructuring pattern never uses it.
+6:32-6:41 This type declares property 'b', but the destructuring pattern never uses it.
 1:22-1:26 This type declares property 'y', but the destructuring pattern never uses it.
 1:25-1:55 This type declares index signature '[`${string}_${string}`]', but the destructuring pattern never uses it.
 1:45-1:63 This type declares property 'unused', but the destructuring pattern never uses it.
@@ -170,6 +182,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:33-4:47 This type declares property 'unused', but the destructuring pattern never uses it.
 1:42-1:50 This type declares key 'unused', but the destructuring pattern never uses it.
 1:25-1:46 This type declares index signature '[`_${bigint}`]', but the destructuring pattern never uses it.
+3:29-3:38 This type declares property 'b', but the destructuring pattern never uses it.
+6:32-6:41 This type declares property 'b', but the destructuring pattern never uses it.
 1:41-1:55 This type declares property 'unused', but the destructuring pattern never uses it.
 8:3-8:13 This type declares property 'b', but the destructuring pattern never uses it.
 4:28-4:38 This type declares property 'b', but the destructuring pattern never uses it.

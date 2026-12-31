@@ -25,3 +25,12 @@ This API returns functions which cannot be memoized without leading to stale UI.
 
 > 1 | import {useForm} from 'react-hook-form'; function C() { const {watch} = useForm(); const v = watch('x'); return <a b={v} />; }
     |                                                                                              ^^^^^ React Hook Form's `useForm()` API returns a `watch()` function which cannot be memoized safely.
+2:62-2:76 Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+react.tsx:2:62
+  1 | import { useWindowVirtualizer, useVirtualizer } from "@tanstack/react-virtual";
+> 2 | function A() { const v = useWindowVirtualizer({}); const w = useVirtualizer({}); return <p>{v.a}{w.a}</p> }
+    |                                                              ^^^^^^^^^^^^^^ TanStack Virtual's `useVirtualizer()` API returns functions that cannot be memoized safely
+  3 |

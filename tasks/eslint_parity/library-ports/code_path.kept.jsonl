@@ -2,3 +2,5 @@
 {"code": "try { abstract class C { abstract m(): void; } } catch { f(); } g();", "type": "ts", "dialect": "eslint"}
 {"code": "class A extends B { constructor() { super(); do {} while (a); } }", "type": "script", "dialect": "eslint"}
 {"code": "a: for (;;) { do { if (x) continue a; } while (y); }", "type": "script", "dialect": "eslint"}
+{"code": "a?.[(b[c] && (d ??= e))]; throw f;", "type": "module", "dialect": "eslint"}
+{"code": "class A { #b; c() { a?.[(b.#b && (d ??= e))]; throw f; } }", "type": "module", "dialect": "eslint"}

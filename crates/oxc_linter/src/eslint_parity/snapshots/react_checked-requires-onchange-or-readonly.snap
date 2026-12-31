@@ -6,6 +6,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:61 `checked` should be used with either `onChange` or `readOnly`.
 1:1-1:41 `checked` should be used with either `onChange` or `readOnly`.
 1:1-1:41 `checked` should be used with either `onChange` or `readOnly`.
+1:41-1:82 `checked` should be used with either `onChange` or `readOnly`.
 1:1-1:38 `checked` should be used with either `onChange` or `readOnly`.
 1:1-1:49 Use either `checked` or `defaultChecked`, but not both.
 1:1-1:49 `checked` should be used with either `onChange` or `readOnly`.
@@ -39,6 +40,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:49 Use either `checked` or `defaultChecked`, but not both.
 1:1-1:49 `checked` should be used with either `onChange` or `readOnly`.
 1:1-1:49 `checked` should be used with either `onChange` or `readOnly`.
+1:36-1:77 `checked` should be used with either `onChange` or `readOnly`.
 1:1-1:31 `checked` should be used with either `onChange` or `readOnly`.
 1:1-1:49 `checked` should be used with either `onChange` or `readOnly`.
 1:1-1:38 `checked` should be used with either `onChange` or `readOnly`.

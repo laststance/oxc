@@ -9,6 +9,7 @@ import Module from "node:module";
 import { dirname, join } from "node:path";
 import * as typescriptParser from "@typescript-eslint/parser";
 import { Linter } from "eslint";
+import { readsAsName } from "../reads-as-name.mjs";
 
 const ROOT = join(import.meta.dirname, "..");
 
@@ -144,6 +145,8 @@ export function want({ code, type, dialect }) {
   };
   const messages = linter.verify(code, config, { filename: type === "ts" ? "file.ts" : "file.js" });
   if (messages.some((message) => message.fatal)) return undefined;
+  // No input has a variable with this name, so the parser read `yield` in a place that has none
+  if (type === "ts" && readsAsName("yield", code, { sourceType: "module" })) return undefined;
   if (messages.length > 0) throw new Error(`ESLint did not run the rule: ${messages[0].message}`);
   return log.map((line) => `${line}\n`).join("");
 }

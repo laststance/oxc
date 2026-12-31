@@ -12,6 +12,7 @@ import * as typescriptParser from "@typescript-eslint/parser";
 import { Linter as Linter10 } from "eslint";
 import { Linter as Linter9 } from "eslint-9";
 import ts from "typescript";
+import { readsAsName } from "./reads-as-name.mjs";
 import { filesFolderOf, fixturesOf, withRealPaths, withRecordedPaths, withoutRealPaths } from "./case-files.mjs";
 import { loadRules } from "./original-rules.mjs";
 import { MOCK_CWD, typedRootOf } from "./runner-case.mjs";
@@ -60,14 +61,23 @@ function applyFix(code, { range: [start, end], text }) {
   return (removesBom ? "" : bom) + body.slice(0, Math.max(0, start)) + text + body.slice(Math.max(0, end));
 }
 
+/** The text of the last file and where its lines start. A large file can have ten thousand reports. */
+let lines;
+function linesOf(code) {
+  if (lines?.code === code) return lines;
+  const text = code.replace(/^\uFEFF/u, "");
+  const starts = [0, ...Array.from(text.matchAll(/\r\n|[\r\n\u2028\u2029]/gu), (found) => found.index + found[0].length)];
+  lines = { code, text, starts };
+  return lines;
+}
+
 /**
  * Names an end that a byte span cannot name by the position it stands for. A few rules end a report
  * at column 0, which is the line break before that line, or on a line behind the last one, which is
  * the end of the file.
  */
 export function realEnd(code, { endLine, endColumn }) {
-  const text = code.replace(/^\uFEFF/u, "");
-  const starts = [0, ...Array.from(text.matchAll(/\r\n|[\r\n\u2028\u2029]/gu), (found) => found.index + found[0].length)];
+  const { text, starts } = linesOf(code);
   if (endLine > starts.length) return { endLine: starts.length, endColumn: text.length - starts.at(-1) + 1 };
   if (endLine === 0) return { endLine: 1, endColumn: 1 };
   // ESLint counts columns from 1 in a report, so 0 is one left of the line
@@ -98,17 +108,16 @@ function restoreTypedFile(filename, parserOptions) {
 }
 
 /**
- * What Oxlint reports where `no-single-use-hook-file` throws because it cannot read the whole project.
+ * What Oxlint reports where a rule refuses a project with an error that starts with its own name.
  *
- * The original ends the lint run with this text. Oxlint goes on, and the rule reports the text at the start of
- * each file. `lintWithOriginal` and `compare-targets.mjs` call it for each throw, so they compare the text.
+ * ESLint stops there and prints the text. Oxlint goes on, and the rule reports the text at the start of each file.
+ * `lintWithOriginal` and `compare-targets.mjs` call it for each throw, so they compare the text.
  *
  * @returns The report, or `undefined` for any other throw.
  */
 export function reportOfThrow(rule, error) {
   const [message] = error.message.split("\n");
-  const isOnPurpose = rule === "no-single-use-hook-file" && message.startsWith(rule);
-  return isOnPurpose ? { message, line: 1, column: 1, endLine: 1, endColumn: 1 } : undefined;
+  return message.startsWith(`${rule} `) ? { message, line: 1, column: 1, endLine: 1, endColumn: 1 } : undefined;
 }
 
 /** TypeScript errors about something that is "referenced directly or indirectly" in itself. */
@@ -142,6 +151,12 @@ function readsThroughSatisfies(node) {
   return Boolean(isRead || ts.forEachChild(node, readsThroughSatisfies));
 }
 
+/** Compares the types of each `a as T`, as `no-unsafe-type-assertion` does. */
+function compareAssertedTypes(node, checker) {
+  if (ts.isAssertionExpression(node)) checker.isTypeAssignableTo(checker.getTypeAtLocation(node.expression), checker.getTypeAtLocation(node));
+  ts.forEachChild(node, (child) => compareAssertedTypes(child, checker));
+}
+
 /**
  * Whether TypeScript 6, which the original uses, and TypeScript 7, which Oxlint uses, can give a typed
  * program other types. Such a program says nothing about the rule.
@@ -149,7 +164,8 @@ function readsThroughSatisfies(node) {
  * The property test calls it for a program that differs. The first kind uses a variable, function or class
  * to find its own type. TypeScript gives such a type up at the place where it notices the circle, and
  * the versions notice it at other places. The others are JavaScript that declares by assignment, an
- * assignment to a name in parentheses, and `satisfies` in front of a property.
+ * assignment to a name in parentheses, `satisfies` in front of a property, and recursive types on which
+ * only TypeScript 6 runs out of stack.
  */
 export async function dependsOnTypeScriptVersion({ code, filename, language, ...testCase }) {
   if (testCase.project) return askInProject({ code, filename, language, ...testCase }, dependsOnTypeScriptVersion);
@@ -160,7 +176,13 @@ export async function dependsOnTypeScriptVersion({ code, filename, language, ...
   const { services } = typescriptParser.parseForESLint(code, { ...parserOptions, filePath });
   const file = services.program.getSourceFile(filePath);
   if ((ts.isSourceFileJS(file) && declaresByAssignment(file)) || declaresNameInParentheses(file) || readsThroughSatisfies(file)) return true;
-  return services.program.getSemanticDiagnostics(file).some((error) => CIRCULAR.has(error.code));
+  try {
+    compareAssertedTypes(file, services.program.getTypeChecker());
+    return services.program.getSemanticDiagnostics(file).some((error) => CIRCULAR.has(error.code));
+  } catch (error) {
+    if (error instanceof RangeError) return true;
+    throw error;
+  }
 }
 
 /**
@@ -271,6 +293,9 @@ async function lintWithFiles(name, folder, testCase) {
   round++;
   forgetBetweenCases(createRequire(import.meta.url)("eslint-module-utils/ModuleCache").default);
   forgetBetweenCases((await import("eslint-plugin-import-x/utils")).ModuleCache);
+  // `eslint-plugin-import-x` keeps the exports of a file by path and settings for the whole process. With
+  // one worker, a case then sees what another one made of the same file
+  real.settings = { ...real.settings, "eslint-parity/round": round };
   if (resolved) real.settings = withRecordedAnswers(real.settings, resolved);
   // `run-original.mjs` does this for its worker threads, which are not allowed to
   if (process.cwd() !== folder) process.chdir(folder);
@@ -317,24 +342,7 @@ function hasRepeatedStatement(code, jsx, sourceType = "module") {
  * `await` of the same file as `await`. No module parser accepts that file, so Oxc reads all of
  * it as a script.
  */
-function namesAwaitInModule(code, jsx, sourceType = "module") {
-  if (sourceType !== "module" || !code.includes("await")) return false;
-  // Keys under which `await` is the name of a property or of another module's export
-  const isPropertyName = (node, key) =>
-    (key === "property" || key === "key") ? !node.computed : key === "exported" || key === "imported";
-  const names = (node) => {
-    if (Array.isArray(node)) return node.some(names);
-    if (typeof node?.type !== "string") return false;
-    if (node.type === "Identifier" && node.name === "await") return true;
-    return Object.entries(node).some(([key, child]) => key !== "parent" && !isPropertyName(node, key) && names(child));
-  };
-  try {
-    return names(typescriptParser.parse(code, { sourceType, ecmaFeatures: { jsx }, jsx }));
-  } catch {
-    // The linter reports the parse error itself
-    return false;
-  }
-}
+const namesAwaitInModule = (code, jsx, sourceType = "module") => sourceType === "module" && readsAsName("await", code, { sourceType, ecmaFeatures: { jsx }, jsx });
 
 /**
  * The name that the config gives the plugin.
@@ -384,19 +392,21 @@ function readsLetAsName(code, { ecmaVersion, sourceType, globalReturn }, jsx) {
 const splitsAwaitUsing = (code) => Array.from(code.matchAll(/\bawait\b((?:\s|\/\*[^]*?\*\/|\/\/[^\n]*)*)\busing\b/g)).some(([, between]) => between.includes("\n"));
 
 /**
- * Turns on other rules of the plugin next to the rule of a case, with their default options.
+ * Turns on other rules next to the rule of a case, with their default options.
  *
- * `lintWithOriginal` calls it for a case with `also`, which only `metamorphic.mjs` makes. A rule
- * that needs types would end the run of a case without a project, so it stays off there.
+ * `lintWithOriginal` calls it for a case with `also`. `metamorphic.mjs` names all other rules of the
+ * plugin there. A recorded case names a rule of ESLint itself. A rule that needs types would end the
+ * run of a case without a project, so it stays off there.
  */
 function otherRules(names, rules, pluginName, isTyped) {
-  const canRun = (rule) => isTyped || !rules[rule].meta?.docs?.requiresTypeChecking;
-  return Object.fromEntries(names.filter(canRun).map((rule) => [pluginName ? `${pluginName}/${rule}` : rule, "error"]));
+  const canRun = (rule) => isTyped || !rules[rule]?.meta?.docs?.requiresTypeChecking;
+  return Object.fromEntries(names.filter(canRun).map((rule) => [pluginName && Object.hasOwn(rules, rule) ? `${pluginName}/${rule}` : rule, "error"]));
 }
 
 /**
  * @param name - npm name of the original plugin.
- * @param testCase - A recorded case, or one made by a property test. `also` names other rules to turn on.
+ * @param testCase - A recorded case, or one made by a property test. `also` names other rules to turn on. The
+ *   reports of the ones of ESLint itself count too, for a rule that only changes what those report.
  * @returns Every report in source order, or `fatal` when the original cannot parse the code.
  */
 export async function lintWithOriginal(name, testCase) {
@@ -409,6 +419,8 @@ export async function lintWithOriginal(name, testCase) {
     return { fatal: "a file of a language that Oxlint does not lint" };
   }
   const { rules, plugin } = await load(name);
+  // The plugin keeps the version that it finds for `version: "detect"` as long as the process runs
+  if (name === "eslint-plugin-react") createRequire(import.meta.url)("eslint-plugin-react/lib/util/version").resetDetectedVersion();
   const { language } = testCase;
   const typescript = isTypeScript(testCase);
   const babel = /babel|hermes/.test(language.parser ?? "");
@@ -469,7 +481,8 @@ export async function lintWithOriginal(name, testCase) {
     messages = testCase.mockedFile === undefined ? verify() : withMockedFile(testCase.mockedFile, verify);
   } catch (error) {
     const report = reportOfThrow(testCase.rule, error);
-    return report ? { reports: [report] } : { crash: error.message.split("\n")[0] };
+    const crash = error.message.split("\n")[0];
+    return report ? { reports: [report] } : { crash, ...(crash.startsWith('Key "rules":') && { refused: true }) };
   }
   const fatal = messages.find((message) => message.fatal);
   // Some tests hold TypeScript but name no parser. Oxc reads both, so the original should too.
@@ -486,10 +499,11 @@ export async function lintWithOriginal(name, testCase) {
   // Without this check, a file ESLint never linted would count as clean
   const unlinted = messages.find((message) => message.ruleId === null && /No matching configuration|ignored/.test(message.message));
   if (unlinted) return { crash: unlinted.message.replace(/\/\S+/g, "<path>") };
+  const counted = [ruleId, ...(testCase.also ?? []).filter((rule) => !Object.hasOwn(rules, rule))];
   return {
     reports: messages
       // Problems with the config or a directive comment carry no rule
-      .filter((message) => message.ruleId === ruleId)
+      .filter((message) => counted.includes(message.ruleId))
       .map((message) => ({
         // The full path would name the folder of this checkout. `case.rs` cuts it the same way.
         message: message.message.replaceAll(filename, fileName),

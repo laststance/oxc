@@ -75,15 +75,17 @@ function originalValue(code) {
 }
 
 /** The last digits of these functions depend on the machine. */
-const INEXACT = /\bMath\.(acos|acosh|asin|asinh|atan|atanh|atan2|cbrt|cos|cosh|exp|expm1|log|log1p|log10|log2|pow|sin|sinh|tan|tanh|hypot)\b|\*\*/;
+const INEXACT = /\bMath\.(acos|acosh|asin|asinh|atan|atanh|atan2|cbrt|cos|cosh|exp|expm1|log|log1p|log10|log2|pow|sin|sinh|tan|tanh)\b|\*\*/;
 
 export function want({ code }) {
   // The time now is another one in each process
-  if (/(?<!new )Date(\?\.)?\(|new Date\((\)|\.)|Math\.random/.test(code)) return undefined;
+  if (/(?<!new )Date(\?\.)?\(|new Date\((\)|\.)|Math\.random/.test(code) && !/^use\((typeof|isNaN\()/.test(code)) return undefined;
   // `static_value.rs` does not know the digits of such numbers in another radix
   if (/(1e16|1e21|1e300|9007199254740993)\)*(\?\.|\.)?(\[")?toString(\?\.|"\])?\([^)]/.test(code)) return undefined;
   const found = originalValue(code);
-  return INEXACT.test(code) && /\d\.\d{14}/.test(found ?? "") ? undefined : found;
+  // `Math.cosh(10)` has 17 digits and only 12 of them behind the point
+  const hasLastDigits = (found?.match(/\d+\.\d+/g) ?? []).some((number) => number.length > 15);
+  return INEXACT.test(code) && hasLastDigits ? undefined : found;
 }
 
 // #endregion

@@ -39,6 +39,30 @@ This useMemo() value is unused. useMemo() is for computing and caching values, n
   4 |     return [];
   5 |   }, []);
   6 |   return <div />;
+43:25-49:4 Error: useMemo() callbacks must return a value
+
+This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.
+
+react.tsx:43:25
+  41 |
+  42 | function ReturnInTry({foo}) {
+> 43 |   const value = useMemo(() => {
+     |                         ^^^^^^^
+> 44 |     try {
+     | ^^^^^^^^^
+> 45 |       return foo;
+     | ^^^^^^^^^
+> 46 |     } finally {
+     | ^^^^^^^^^
+> 47 |       report('z');
+     | ^^^^^^^^^
+> 48 |     }
+     | ^^^^^^^^^
+> 49 |   }, [foo]);
+     | ^^^^ useMemo() callbacks must return a value
+  50 |   return <div>{value}</div>;
+  51 | }
+  52 |
 5:11-10:4 Error: useMemo() callbacks must return a value
 
 This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.

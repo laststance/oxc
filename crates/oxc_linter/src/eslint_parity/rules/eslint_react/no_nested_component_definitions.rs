@@ -8,8 +8,8 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::eslint_react::{
         DetectionHint, ancestors, class_components, climb_type_expressions, function_components,
-        is_api_call, is_component_name, is_inside_create_element_props, is_property,
-        is_render_method, is_same_node, parent, unwrap_expression,
+        is_api_call, is_component_name, is_inside_create_element_props, is_property_value,
+        is_same_node, unwrap_expression,
     },
     rule::Rule,
 };
@@ -70,7 +70,7 @@ impl Rule for NoNestedComponentDefinitions {
             |node| ancestors(node, ctx).any(|kind| components.contains(&kind.node_id()));
         // A property can hold the component of another module, which needs other advice
         let advice = |node| {
-            if is_property(parent(node, ctx)) { MOVE_OR_PASS_AS_PROP } else { MOVE }
+            if is_property_value(node, ctx) { MOVE_OR_PASS_AS_PROP } else { MOVE }
         };
 
         for component in &functions {
@@ -87,9 +87,8 @@ impl Rule for NoNestedComponentDefinitions {
                 if is_in_jsx_attribute(node, ctx) || is_inside_create_element_props(node, ctx) {
                     MOVE_OR_PASS_AS_PROP
                 } else if is_in_component(node) {
+                    // The original also looks for a `render` method, but a class component is around it
                     advice(node)
-                } else if ancestors(node, ctx).any(|kind| is_render_method(kind, ctx)) {
-                    MOVE
                 } else {
                     continue;
                 };
@@ -106,10 +105,7 @@ impl Rule for NoNestedComponentDefinitions {
 const MOVE: &str = "Move it to the top level.";
 const MOVE_OR_PASS_AS_PROP: &str = "Move it to the top level or pass it as a prop.";
 
-const HINT: DetectionHint = DetectionHint::DO_NOT_INCLUDE_JSX_WITH_NUMBER_VALUE
-    .union(DetectionHint::DO_NOT_INCLUDE_JSX_WITH_BOOLEAN_VALUE)
-    .union(DetectionHint::DO_NOT_INCLUDE_JSX_WITH_NULL_VALUE)
-    .union(DetectionHint::DO_NOT_INCLUDE_JSX_WITH_STRING_VALUE)
+const HINT: DetectionHint = DetectionHint::DO_NOT_INCLUDE_JSX_WITH_NULL_VALUE
     .union(DetectionHint::REQUIRE_BOTH_SIDES_OF_LOGICAL_EXPRESSION_TO_BE_JSX)
     .union(DetectionHint::REQUIRE_BOTH_BRANCHES_OF_CONDITIONAL_EXPRESSION_TO_BE_JSX)
     .union(DetectionHint::DO_NOT_INCLUDE_FUNCTION_DEFINED_AS_ARRAY_PATTERN_ELEMENT)

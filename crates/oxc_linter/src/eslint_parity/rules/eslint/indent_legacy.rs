@@ -1,6 +1,3 @@
-use std::cell::RefCell;
-
-use rustc_hash::FxHashMap;
 use schemars::JsonSchema;
 use serde::Deserialize;
 
@@ -176,13 +173,12 @@ impl Rule for IndentLegacy {
             tree: &tree,
             source_code: &source_code,
             ctx,
-            case_indents: RefCell::default(),
         };
-        tree.walk(|event| {
-            if let Visit::Enter(node) = event {
+        for event in tree.events() {
+            if let Visit::Enter(node) = *event {
                 let _ = checker.enter(node);
             }
-        });
+        }
     }
 }
 
@@ -210,8 +206,6 @@ struct Checker<'a, 'c> {
     tree: &'c EstreeTree,
     source_code: &'c SourceCode<'c>,
     ctx: &'c LintContext<'a>,
-    /// Indentation of the clauses of each `switch`, by the line it starts on.
-    case_indents: RefCell<FxHashMap<usize, f64>>,
 }
 
 impl Checker<'_, '_> {
@@ -233,9 +227,7 @@ impl Checker<'_, '_> {
             }
             "IfStatement" => {
                 let consequent = self.child(node, "consequent")?;
-                if self.tree.r#type(consequent) != "BlockStatement"
-                    && self.first_line(consequent) > self.first_line(node)
-                {
+                if self.first_line(consequent) > self.first_line(node) {
                     self.check_block(node)?;
                 }
                 Some(())
@@ -253,7 +245,7 @@ impl Checker<'_, '_> {
             "MemberExpression" => self.check_member(node),
             "SwitchStatement" => {
                 let switch_indent = self.indent_of(self.node(node), false)?.good;
-                let case_indent = self.case_indent(node, switch_indent);
+                let case_indent = switch_indent + self.width_of(self.options.switch_case);
                 self.check_list(node, "cases", 0, case_indent)?;
                 self.check_last_line(node, switch_indent)
             }
@@ -262,9 +254,9 @@ impl Checker<'_, '_> {
                     return None;
                 }
                 let switch = self.tree.parent(node)?;
-                let indent =
-                    self.case_indent(switch, self.indent_of(self.node(switch), false)?.good);
-                self.check_list(node, "consequent", 0, indent + self.indent_size)
+                let switch_indent = self.indent_of(self.node(switch), false)?.good;
+                let case_indent = switch_indent + self.width_of(self.options.switch_case);
+                self.check_list(node, "consequent", 0, case_indent + self.indent_size)
             }
             "FunctionDeclaration" => {
                 self.check_arguments(node, "params", self.options.function_declaration.parameters)
@@ -416,8 +408,8 @@ impl Checker<'_, '_> {
         };
         let start = self.source_code.line_span(self.line_of(token.start())).start;
         let text = self.source_code.text_of(Span::new(start, token.end()));
-        // Without any other character, the original leaves out the last one
-        let end = text.find(|char| char != ' ' && char != '\t').unwrap_or(text.len() - 1);
+        // The text ends with the token, so another character is always there
+        let end = text.find(|char| char != ' ' && char != '\t')?;
         let count = |wanted| u32::try_from(text[..end].matches(wanted).count()).unwrap_or(u32::MAX);
         let (spaces, tabs) = (count(' '), count('\t'));
         let (good, bad) = if self.is_tab { (tabs, spaces) } else { (spaces, tabs) };
@@ -521,17 +513,20 @@ impl Checker<'_, '_> {
         if actual.spaces > 0 && actual.tabs > 0 {
             return;
         }
-        let plural = |amount: f64| if (amount - 1.0).abs() < f64::EPSILON { "" } else { "s" };
+        let needed_text = needed.to_string();
+        let plural = |amount: &str| if amount == "1" { "" } else { "s" };
         let unit = if self.is_tab { "tab" } else { "space" };
         let found = match (actual.spaces, actual.tabs) {
             (0, 0) => "0".to_string(),
             (0, tabs) if self.is_tab => tabs.to_string(),
-            (0, tabs) => format!("{tabs} tab{}", plural(f64::from(tabs))),
-            (spaces, _) if self.is_tab => format!("{spaces} space{}", plural(f64::from(spaces))),
+            (0, tabs) => format!("{tabs} tab{}", plural(&tabs.to_string())),
+            (spaces, _) if self.is_tab => format!("{spaces} space{}", plural(&spaces.to_string())),
             (spaces, _) => spaces.to_string(),
         };
-        let message =
-            format!("Expected indentation of {needed} {unit}{} but found {found}.", plural(needed));
+        let message = format!(
+            "Expected indentation of {needed_text} {unit}{} but found {found}.",
+            plural(&needed_text)
+        );
         let start = self.source_code.line_span(self.line_of(fixed)).start;
         // A `;` below `return (\n)` ends the node on another line than the measured one, so the
         // original can replace more than whitespace, up to the end of the file
@@ -768,13 +763,10 @@ impl Checker<'_, '_> {
         if self.line_of(last_token.end()) <= self.last_line(last) {
             return None;
         }
-        let before = self.source_code.token_before(self.tree.span(last).start)?;
-        // With leading commas, the `;` stands below them
-        if before.kind() == Kind::Comma {
-            self.check_last_line(node, self.indent_of(Self::token(before), false)?.good)
-        } else {
-            self.check_last_line(node, elements_indent - self.indent_size)
-        }
+        // The caller found declarators on two lines, so the last one follows a comma, which can stand
+        // on the line of its own
+        let comma = self.source_code.token_before(self.tree.span(last).start)?;
+        self.check_last_line(node, self.indent_of(Self::token(comma), false)?.good)
     }
 
     fn check_member(&self, node: EstreeId) -> Option<()> {
@@ -797,19 +789,6 @@ impl Checker<'_, '_> {
             self.check_target(Self::token(dot), indent)?;
         }
         Some(())
-    }
-
-    fn case_indent(&self, switch: EstreeId, switch_indent: f64) -> f64 {
-        let line = self.first_line(switch);
-        // An earlier `switch` on the same line decides, unless its amount is falsy
-        if let Some(indent) = self.case_indents.borrow().get(&line)
-            && *indent > 0.0
-        {
-            return *indent;
-        }
-        let indent = switch_indent + self.width_of(self.options.switch_case);
-        self.case_indents.borrow_mut().insert(line, indent);
-        indent
     }
 
     /// Whether the statement is `return ( ... )`.

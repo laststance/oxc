@@ -189,6 +189,17 @@ impl Rule for NoRestrictedProperties {
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
+        if !matches!(
+            node.kind(),
+            AstKind::StaticMemberExpression(_)
+                | AstKind::ComputedMemberExpression(_)
+                | AstKind::PrivateFieldExpression(_)
+                | AstKind::TSQualifiedName(_)
+                | AstKind::ObjectPattern(_)
+                | AstKind::ObjectAssignmentTarget(_)
+        ) {
+            return;
+        }
         let config = &self.0;
         if config.pairs.is_empty() && config.objects.is_empty() && config.properties.is_empty() {
             return;

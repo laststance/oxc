@@ -1,7 +1,7 @@
 use schemars::JsonSchema;
 use serde::Deserialize;
 
-use oxc_ast::{AstKind, ast::FunctionType, ast::ObjectMethodKind};
+use oxc_ast::{AstKind, ast::FunctionType};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_parser::{Kind, Token};
@@ -152,11 +152,7 @@ impl Rule for GeneratorStarSpacing {
         // The `*` of a method sits before the function, inside the method
         let method: Option<Span> = match ctx.nodes().parent_kind(node.id()) {
             AstKind::MethodDefinition(method) => Some(method.span),
-            AstKind::ObjectMethodProperty(property)
-                if property.kind == ObjectMethodKind::Method =>
-            {
-                Some(property.span)
-            }
+            AstKind::ObjectMethodProperty(property) => Some(property.span),
             _ => None,
         };
         let modes = *self.0;

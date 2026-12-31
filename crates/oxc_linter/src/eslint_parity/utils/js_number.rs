@@ -1,4 +1,5 @@
-//! Texts of JavaScript numbers, as V8 reads and writes them. `static_value` needs them.
+//! Texts of JavaScript numbers, as V8 reads and writes them. `static_value` and
+//! `no-loss-of-precision` need them.
 
 use cow_utils::CowUtils;
 
@@ -134,6 +135,66 @@ fn rounded_digits(number: f64, count: impl Fn(i32) -> usize) -> (String, i32) {
     // One more digit after `99` became `100`. `toFixed` adds the zero itself.
     kept.truncate(count.max(1));
     (kept, exponent)
+}
+
+/// Whether the value of a literal is another number than its text says.
+///
+/// `eslint/no-loss-of-precision` and `typescript/no-loss-of-precision` call it for every number.
+///
+/// @param `raw` - The text of the literal, with prefix and `_`.
+pub fn loses_precision(raw: &str, value: f64) -> bool {
+    let digits = raw.cow_replace('_', "");
+    let bits_of_digit = match digits.as_bytes() {
+        [b'0', b'x' | b'X', ..] => 4,
+        [b'0', b'o' | b'O', ..] => 3,
+        [b'0', b'b' | b'B', ..] => 1,
+        // `010`, but not `08` or `0.5`
+        [b'0', rest @ ..] if rest.iter().all(|digit| matches!(digit, b'0'..=b'7')) => {
+            return loses_bits(&digits, 3);
+        }
+        _ => return loses_digits(&digits, value),
+    };
+    loses_bits(&digits[2..], bits_of_digit)
+}
+
+/// The same for the digits of a number in base 2, 8 or 16.
+fn loses_bits(digits: &str, bits_of_digit: usize) -> bool {
+    let digits = digits.trim_start_matches('0');
+    let significant = digits.trim_end_matches('0');
+    let digit = |char: Option<char>| char.and_then(|char| char.to_digit(16)).unwrap_or(0);
+    let (first, last) = (digit(significant.chars().next()), digit(significant.chars().next_back()));
+    // Zeros that fill up the first digit
+    let unused = first.leading_zeros() as usize + bits_of_digit - 32;
+    let zeros = last.trailing_zeros() as usize;
+    // A number has 53 bits, and the largest one is below `2 ** 1024`
+    !significant.is_empty()
+        && (significant.len() * bits_of_digit > 53 + unused + zeros
+            || digits.len() * bits_of_digit > 1024 + unused)
+}
+
+/// The same for a number in base 10.
+fn loses_digits(raw: &str, value: f64) -> bool {
+    let (coefficient, exponent) = raw.split_once(['e', 'E']).unwrap_or((raw, "0"));
+    let (whole, fraction) = coefficient.split_once('.').unwrap_or((coefficient, ""));
+    // Every number of 15 digits stays the same, unless it is too large or too small
+    if whole.len() + fraction.len() <= 15 && (f64::MIN_POSITIVE..f64::INFINITY).contains(&value) {
+        return false;
+    }
+    let digits = format!("{whole}{fraction}");
+    let significant = digits.trim_start_matches('0');
+    let zeros = digits.len() - significant.len();
+    // The original only drops zeros at the end if no digit follows a point
+    let significant =
+        if fraction.is_empty() { significant.trim_end_matches('0') } else { significant };
+    if significant.is_empty() {
+        return false;
+    }
+    if !value.is_finite() || significant.len() > 100 {
+        return true;
+    }
+    let magnitude = i64::try_from(whole.len()).unwrap_or(0) - i64::try_from(zeros).unwrap_or(0) - 1;
+    let (stored, stored_exponent) = rounded_digits(value, |_| significant.len());
+    stored != significant || exponent.parse::<i64>() != Ok(i64::from(stored_exponent) - magnitude)
 }
 
 /// `toFixed` for a number that is not negative.

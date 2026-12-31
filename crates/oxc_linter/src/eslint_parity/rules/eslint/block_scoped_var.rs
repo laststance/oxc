@@ -78,13 +78,11 @@ impl Rule for BlockScopedVar {
         let scopes = ctx.scope_manager();
         for variable in scopes.declared_variables(node.id()) {
             let variable = &scopes.variables[*variable];
-            let outside =
-                variable.references.iter().map(|reference| &scopes.references[*reference]).filter(
-                    |reference| {
-                        let span = reference.identifier.span;
-                        span.start < block.start || span.end > block.end
-                    },
-                );
+            let outside = variable
+                .references
+                .iter()
+                .map(|reference| &scopes.references[*reference])
+                .filter(|reference| !block.contains_inclusive(reference.identifier.span));
             for reference in outside {
                 // The first name that this declaration gives the variable
                 let Some(definition) = variable

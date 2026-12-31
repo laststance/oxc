@@ -71,18 +71,15 @@ fn describe(kind: AstKind) -> &'static str {
     }
 }
 
-/// Whether two pairs of parentheses are around the node.
+/// Whether two pairs of parentheses are around an assignment that is a whole test.
+///
+/// One pair is always there: its own, or the one of the statement.
 fn is_parenthesised_twice(span: Span, ctx: &LintContext) -> bool {
     let source_code = ctx.source_code();
-    is_parenthesised(&source_code, span)
-        && source_code
-            .token_before(span.start)
-            .and_then(|token| source_code.token_before(token.start()))
-            .is_some_and(|token| source_code.value(token) == "(")
-        && source_code
-            .token_after(span.end)
-            .and_then(|token| source_code.token_after(token.end()))
-            .is_some_and(|token| source_code.value(token) == ")")
+    source_code
+        .token_after(span.end)
+        .and_then(|token| source_code.token_after(token.end()))
+        .is_some_and(|token| source_code.value(token) == ")")
 }
 
 /// Reports an assignment that lies anywhere inside a test, up to the closest function.
@@ -111,6 +108,17 @@ impl Rule for NoCondAssign {
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
+        if !matches!(
+            node.kind(),
+            AstKind::AssignmentExpression(_)
+                | AstKind::IfStatement(_)
+                | AstKind::WhileStatement(_)
+                | AstKind::DoWhileStatement(_)
+                | AstKind::ForStatement(_)
+                | AstKind::ConditionalExpression(_)
+        ) {
+            return;
+        }
         if self.0 == Mode::Always {
             if matches!(node.kind(), AstKind::AssignmentExpression(_)) {
                 check_ancestors(node, ctx);

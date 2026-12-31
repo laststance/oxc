@@ -86,11 +86,7 @@ fn is_all_caps(units: &[Unit]) -> bool {
     let is_capital = |unit: &Unit| is_upper(*unit) || is_digit(*unit);
     units.first().is_some_and(is_capital)
         && units.last().is_some_and(is_capital)
-        && units
-            .iter()
-            .take(units.len() - 1)
-            .skip(1)
-            .all(|unit| is_capital(unit) || *unit == Some('_'))
+        && units.iter().all(|unit| is_capital(unit) || *unit == Some('_'))
 }
 
 impl Rule for JsxPascalCase {

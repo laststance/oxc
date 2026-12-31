@@ -9,7 +9,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        code_path::{CodePathRule, CurrentPath, analyze_code_paths},
+        code_path::{CodePathRule, CurrentPath},
         estree_nodes::{is_active_statement, is_expression, parent},
     },
     rule::Rule,
@@ -156,8 +156,11 @@ impl<'a> CodePathRule<'a> for Checker<'_, 'a> {
 
 impl Rule for NoUnreachable {
     fn run_once(&self, ctx: &LintContext) {
+        if !ctx.may_have_dead_code() {
+            return;
+        }
         let mut checker = Checker { ctx, range: None, constructors: vec![] };
-        analyze_code_paths(ctx.nodes().program(), &mut checker);
+        ctx.code_paths().tell(&mut checker);
     }
 }
 

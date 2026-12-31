@@ -1,4 +1,5 @@
 {"plugin":"@eslint-react","rule":"jsx-no-comment-textnodes","code":"<App /* valid */ placeholder={'foo'}/>","options":[],"settings":{},"env":{},"globals":{},"path":"react.tsx","cross_module":false,"expected":[]}
+{"plugin":"@eslint-react","rule":"jsx-no-comment-textnodes","code":"<a>/</a>;","options":[],"settings":{},"globals":{},"path":"test.mjs","cross_module":false,"expected":[]}
 {"plugin":"@eslint-react","rule":"jsx-no-comment-textnodes","code":"<div>path/to//file</div>","options":[],"settings":{},"env":{},"globals":{},"path":"react.tsx","cross_module":false,"expected":[]}
 {"plugin":"@eslint-react","rule":"jsx-no-comment-textnodes","code":"<div>// invalid</div>","options":[],"settings":{},"env":{},"globals":{},"path":"react.tsx","cross_module":false,"expected":[{"message":"Possible misused comment in text node. Comments inside children section of tag should be placed inside braces.","line":1,"column":6,"endLine":1,"endColumn":16}]}
 {"plugin":"@eslint-react","rule":"jsx-no-comment-textnodes","code":"<div>   </div>","options":[],"settings":{},"env":{},"globals":{},"path":"react.tsx","cross_module":false,"expected":[]}

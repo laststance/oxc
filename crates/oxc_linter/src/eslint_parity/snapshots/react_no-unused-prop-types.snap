@@ -108,6 +108,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:13-4:17 'name' PropType is defined but prop is never used
 9:11-9:24 'some.unused' PropType is defined but prop is never used
 4:25-4:31 'unused' PropType is defined but prop is never used
+1:12-1:13 'a' PropType is defined but prop is never used
 8:11-8:17 'unused' PropType is defined but prop is never used
 5:12-5:16 'name' PropType is defined but prop is never used
 12:11-12:14 'foo' PropType is defined but prop is never used
@@ -206,6 +207,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:11-3:19 'username' PropType is defined but prop is never used
 3:11-3:16 'books' PropType is defined but prop is never used
 7:11-7:19 'username' PropType is defined but prop is never used
+1:94-1:95 'a.*.b' PropType is defined but prop is never used
 15:11-15:22 'doSomething' PropType is defined but prop is never used
 6:32-6:38 'unused' PropType is defined but prop is never used
 8:11-8:16 'prop1' PropType is defined but prop is never used
@@ -228,6 +230,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 12:13-12:18 'prop2' PropType is defined but prop is never used
 12:38-12:59 'prop2.*' PropType is defined but prop is never used
 11:11-11:14 'bar' PropType is defined but prop is never used
+1:111-1:112 'q' PropType is defined but prop is never used
+1:121-1:122 'r' PropType is defined but prop is never used
 11:11-11:17 'unused' PropType is defined but prop is never used
 1:97-1:98 'a.c' PropType is defined but prop is never used
 1:110-1:111 'd' PropType is defined but prop is never used
@@ -378,6 +382,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 13:9-13:49 'a.b.c' PropType is defined but prop is never used
 9:11-9:19 'lastname' PropType is defined but prop is never used
 3:31-3:37 'unused' PropType is defined but prop is never used
+1:51-1:52 'a' PropType is defined but prop is never used
 16:11-16:21 'unUsedProp' PropType is defined but prop is never used
 15:11-15:22 'doSomething' PropType is defined but prop is never used
 15:11-15:22 'doSomething' PropType is defined but prop is never used
@@ -388,6 +393,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 5:13-5:16 'bar' PropType is defined but prop is never used
 4:11-4:19 'lastname' PropType is defined but prop is never used
 3:11-3:19 'lastname' PropType is defined but prop is never used
+4:17-4:18 'a' PropType is defined but prop is never used
+4:80-4:81 'y' PropType is defined but prop is never used
 16:15-16:21 'a.unused' PropType is defined but prop is never used
 17:15-17:28 'a.anotherunused' PropType is defined but prop is never used
 15:11-15:17 'unused' PropType is defined but prop is never used

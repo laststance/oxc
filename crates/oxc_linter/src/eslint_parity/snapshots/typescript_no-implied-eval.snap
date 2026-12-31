@@ -10,11 +10,18 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:23-2:25 Implied eval. Consider passing a function.
 2:22-2:24 Implied eval. Consider passing a function.
 4:13-4:16 Implied eval. Consider passing a function.
+3:23-3:26 Implied eval. Consider passing a function.
+6:22-6:25 Implied eval. Consider passing a function.
 2:27-2:29 Implied eval. Consider passing a function.
 3:15-3:18 Implied eval. Consider passing a function.
 2:20-2:22 Implied eval. Consider passing a function.
 2:12-2:19 Implied eval. Consider passing a function.
 4:12-4:15 Implied eval. Consider passing a function.
+2:12-2:23 Implied eval. Consider passing a function.
+5:12-5:26 Implied eval. Consider passing a function.
+7:12-7:20 Implied eval. Consider passing a function.
+10:12-10:21 Implied eval. Consider passing a function.
+11:12-11:23 Implied eval. Consider passing a function.
 4:13-4:16 Implied eval. Consider passing a function.
 1:12-1:22 Implied eval. Do not use the Function constructor to create functions.
 4:13-4:16 Implied eval. Consider passing a function.
@@ -67,6 +74,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:26-2:28 Implied eval. Consider passing a function.
 4:13-4:23 Implied eval. Consider passing a function.
 6:13-6:20 Implied eval. Consider passing a function.
+4:12-4:15 Implied eval. Consider passing a function.
 2:14-2:21 Implied eval. Consider passing a function.
 4:14-4:21 Implied eval. Consider passing a function.
 2:23-2:25 Implied eval. Consider passing a function.

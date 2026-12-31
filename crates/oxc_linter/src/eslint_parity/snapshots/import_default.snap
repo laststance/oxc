@@ -1,8 +1,52 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+1:8-1:9 No default export found in imported module "./assign-module".
+1:15-1:35 Parse errors in imported module './import-equals.ts': Unexpected token import (1:8)
+1:15-1:25 Parse errors in imported module './t23.js': Unexpected token 2 (2:14)
+1:8-1:9 No default export found in imported module "./assign-empty-namespace".
+1:15-1:25 Parse errors in imported module './t21.js': ';' expected. (2:13)
+1:15-1:35 Parse errors in imported module './broken-return.js': 'return' outside of function (2:1)
+1:8-1:9 No default export found in imported module "./assign-module".
+1:8-1:9 No default export found in imported module "./assign-empty-namespace".
+1:8-1:9 No default export found in imported module "./typescript-d-ts/file1".
+1:15-1:33 Parse errors in imported module './flow-broken.js': Unexpected token ; (2:18)
+1:15-1:35 Parse errors in imported module './broken-string.js': ',' expected. (2:14)
 1:65-1:66 No default export found in imported module "./named-exports".
+1:15-1:28 Parse errors in imported module './broken.js': Unexpected token ; (1:18)
+1:15-1:39 Parse errors in imported module './default-interface.ts': The keyword 'interface' is reserved (2:16)
+1:15-1:25 Parse errors in imported module './t32.ts': ',' expected. (1:22)
+1:8-1:9 No default export found in imported module "./assign-body".
+1:15-1:32 Parse errors in imported module './broken-end.js': Unexpected token (2:1)
+1:15-1:25 Parse errors in imported module './t23.js': ';' expected. (2:13)
+1:15-1:35 Parse errors in imported module './broken-string.js': Unexpected token 'y' (2:15)
+1:15-1:33 Parse errors in imported module './broken-word.js': ',' expected. (2:6)
+1:15-1:34 Parse errors in imported module './default-enum.ts': The keyword 'enum' is reserved (1:1)
 1:15-1:35 Parse errors in imported module './named-trampoline': Declaration or statement expected. (1:0)
+1:15-1:44 Parse errors in imported module './broken-return-function.js': 'return' outside of function (2:1)
+1:15-1:25 Parse errors in imported module './t34.js': Unexpected token 2 (3:20)
+1:15-1:25 Parse errors in imported module './t15.js': Unexpected token = (1:7)
+1:8-1:9 No default export found in imported module "./as-namespace".
+1:15-1:27 Parse errors in imported module './typed.js': Missing initializer in const declaration (1:15)
+1:15-1:25 Parse errors in imported module './t22.js': Unexpected token 2 (2:14)
+1:15-1:35 Parse errors in imported module './broken-return.js': Expression expected. (3:17)
 1:8-1:18 No default export found in imported module "./re-export".
+1:15-1:28 Parse errors in imported module './broken.js': Expression expected. (1:17)
+1:15-1:25 Parse errors in imported module './t33.js': Unexpected token 2 (2:20)
+1:15-1:25 Parse errors in imported module './t15.js': Expression expected. (1:8)
 1:8-1:11 No default export found in imported module "./named-exports".
+1:15-1:25 Parse errors in imported module './t21.js': Unexpected token 2 (2:14)
+1:15-1:40 Parse errors in imported module './broken-open-string.js': Unterminated string constant (2:13)
+1:15-1:25 Parse errors in imported module './t16.js': Unexpected token (2:1)
+1:15-1:40 Parse errors in imported module './broken-open-string.js': Unterminated string literal. (2:14)
+1:15-1:34 Parse errors in imported module './broken-brace.js': Unexpected token (2:1)
+1:15-1:36 Parse errors in imported module './assign-require.ts': Unexpected token = (1:10)
+1:15-1:25 Parse errors in imported module './t22.js': ';' expected. (2:13)
+1:8-1:9 No default export found in imported module "./assign-body".
+1:15-1:33 Parse errors in imported module './assign-type.ts': The keyword 'interface' is reserved (1:1)
+1:15-1:25 Parse errors in imported module './t26.js': Unexpected token 2 (2:13)
+1:15-1:25 Parse errors in imported module './t16.js': '}' expected. (2:0)
 1:15-1:28 Parse errors in imported module './flowtypes': Declaration or statement expected. (14:0)
+1:15-1:33 Parse errors in imported module './broken-word.js': Unexpected token b (2:7)
+1:15-1:25 Parse errors in imported module './t26.js': ';' expected. (2:12)
+1:15-1:25 Parse errors in imported module './t32.ts': ',' expected. (1:22)

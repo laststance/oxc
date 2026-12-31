@@ -85,8 +85,17 @@ impl Rule for NoUnstableNestedComponents {
     }
 
     fn run_once(&self, ctx: &LintContext) {
+        if !ctx.may_have_components() {
+            return;
+        }
         let react = ctx.react();
-        for node in react.nodes() {
+        for node in react.nodes_of([
+            Kind::FunctionDeclaration,
+            Kind::FunctionExpression,
+            Kind::ArrowFunctionExpression,
+            Kind::ClassDeclaration,
+            Kind::CallExpression,
+        ]) {
             let is_candidate = node.kind().is_function_like()
                 || matches!(node.kind(), Kind::ClassDeclaration | Kind::CallExpression);
             if !is_candidate {
@@ -213,8 +222,8 @@ fn is_component_in_prop(react: React, node: Node) -> bool {
         return react.is_returning_jsx(node);
     }
     let is_in_attribute = ancestors_in_program(node).any(|ancestor| {
-        ancestor.is(Kind::JSXAttribute)
-            && ancestor.get("value").is_some_and(|value| value.is(Kind::JSXExpressionContainer))
+        // Only a JSX attribute has such a value
+        ancestor.get("value").is_some_and(|value| value.is(Kind::JSXExpressionContainer))
     });
     if is_in_attribute {
         return react.is_returning_jsx(node);

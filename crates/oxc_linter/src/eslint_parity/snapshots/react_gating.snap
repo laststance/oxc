@@ -9,6 +9,14 @@ Expected a single directive but found [use memo if(a), use memo if(b)].
     |                ^^^^^^^^^^^^^^^^^ Multiple dynamic gating directives found
 
 
+1:21-1:41 Error: Dynamic gating directive is not a valid JavaScript identifier
+
+Found 'use memo if(true)'.
+
+> 1 | function A() { 'x'; 'use memo if(true)'; return <p />; }
+    |                     ^^^^^^^^^^^^^^^^^^^^ Dynamic gating directive is not a valid JavaScript identifier
+
+
 1:16-1:36 Error: Dynamic gating directive is not a valid JavaScript identifier
 
 Found 'use memo if(true)'.

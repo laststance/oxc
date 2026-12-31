@@ -11,7 +11,7 @@ use oxc_span::{GetSpan, Span};
 
 use crate::{
     AstNode,
-    context::LintContext,
+    context::{ContextHost, LintContext},
     eslint_parity::utils::eslint_react::{
         Definition, first_definition, is_function, parent, unwrap, unwrap_expression,
     },
@@ -169,16 +169,6 @@ fn require_async<'a>(ctx: &LintContext<'a>, node: AstKind<'a>, message: &'static
     }
 }
 
-/// Whether `check_function` can report anything for a body. `run` asks before it searches the file.
-fn has_directive_like(body: &FunctionBody) -> bool {
-    let is_wanted = |directive: &Directive| {
-        directive.directive == "use server"
-            || directive.expression.value.as_str().and_then(directive_name).is_some()
-    };
-    body.directives.iter().any(is_wanted)
-        || body.statements.iter().any(|statement| match_directive(statement).is_some())
-}
-
 /// Checks the directives of one function, and that a Server Function is `async`.
 fn check_function<'a>(ctx: &LintContext<'a>, node: AstKind<'a>, body: &FunctionBody<'a>) {
     let report = |message: String, span: Span| {
@@ -209,7 +199,6 @@ fn require_async_name<'a>(name: AstKind<'a>, ctx: &LintContext<'a>) {
 
 impl Rule for RscFunctionDefinition {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
-        let text = ctx.source_text();
         let is_server_file = || has_server_directive(&ctx.nodes().program().directives);
         match node.kind() {
             AstKind::Program(program) => {
@@ -225,17 +214,12 @@ impl Rule for RscFunctionDefinition {
             AstKind::Function(function) => {
                 if is_function(node.kind())
                     && let Some(body) = &function.body
-                    && has_directive_like(body)
-                    && (text.contains("use server") || text.contains("use client"))
                 {
                     check_function(ctx, node.kind(), body);
                 }
             }
             AstKind::ArrowFunctionExpression(arrow) => {
-                if let ArrowFunctionBody::FunctionBody(body) = &arrow.body
-                    && has_directive_like(body)
-                    && (text.contains("use server") || text.contains("use client"))
-                {
+                if let ArrowFunctionBody::FunctionBody(body) = &arrow.body {
                     check_function(ctx, node.kind(), body);
                 }
             }
@@ -275,6 +259,10 @@ impl Rule for RscFunctionDefinition {
             }
             _ => {}
         }
+    }
+
+    fn should_run(&self, ctx: &ContextHost) -> bool {
+        ctx.source_text().contains("use server") || ctx.source_text().contains("use client")
     }
 }
 

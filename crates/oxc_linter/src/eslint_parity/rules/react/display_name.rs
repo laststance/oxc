@@ -68,11 +68,30 @@ impl Rule for DisplayName {
     }
 
     fn run_once(&self, ctx: &LintContext) {
+        if !self.check_context_objects && !ctx.may_have_components() {
+            return;
+        }
         let react = ctx.react();
         let checks_contexts = self.check_context_objects && react.react_version() >= (16, 3, 0);
+        if !checks_contexts && !react.has_components() {
+            return;
+        }
         let mut contexts = Contexts::default();
         let mut components = RuleComponents::<HasName>::new(react);
-        for node in react.nodes() {
+        for node in react.nodes_of([
+            Kind::ExpressionStatement,
+            Kind::VariableDeclarator,
+            Kind::PropertyDefinition,
+            Kind::MethodDefinition,
+            Kind::MemberExpression,
+            Kind::FunctionDeclaration,
+            Kind::FunctionExpression,
+            Kind::ArrowFunctionExpression,
+            Kind::ClassDeclaration,
+            Kind::ClassExpression,
+            Kind::ObjectExpression,
+            Kind::CallExpression,
+        ]) {
             let now = node.enter();
             let has_name_in_code =
                 |node: Node| !self.ignore_transpiler_name && has_transpiler_name(react, node);
@@ -206,8 +225,7 @@ fn is_create_context(node: Node) -> bool {
 #[expect(clippy::option_option, reason = "the original stores contexts without a name too")]
 fn assigned_context<'c>(statement: Node<'c, '_>) -> Option<Option<&'c str>> {
     let assignment = statement.get("expression")?;
-    let is_context = assignment.is(Kind::AssignmentExpression)
-        && assignment.string("operator") == Some("=")
+    let is_context = assignment.string("operator") == Some("=")
         && assignment
             .get("right")
             .is_some_and(|right| right.is(Kind::CallExpression) && is_create_context(right));

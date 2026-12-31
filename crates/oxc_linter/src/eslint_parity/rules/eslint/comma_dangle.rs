@@ -130,12 +130,30 @@ impl Rule for CommaDangle {
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
+        if !matches!(
+            node.kind(),
+            AstKind::ObjectExpression(_)
+                | AstKind::ObjectPattern(_)
+                | AstKind::ObjectAssignmentTarget(_)
+                | AstKind::ArrayExpression(_)
+                | AstKind::ArrayPattern(_)
+                | AstKind::ArrayAssignmentTarget(_)
+                | AstKind::ImportDeclaration(_)
+                | AstKind::ExportNamedDeclaration(_)
+                | AstKind::ExportFromDeclaration(_)
+                | AstKind::Function(_)
+                | AstKind::ArrowFunctionExpression(_)
+                | AstKind::CallExpression(_)
+                | AstKind::NewExpression(_)
+        ) {
+            return;
+        }
         let Some((list, last_item)) = last_item(node) else { return };
         let value = self.value_of(list, ctx);
         if value == Value::Ignore {
             return;
         }
-        let checker = Checker { ctx, source_code: ctx.source_code(), node, last_item };
+        let checker = Checker { ctx, source_code: ctx.source_code(), last_item };
         match value {
             Value::Ignore => {}
             Value::OnlyMultiline if checker.is_multiline() => {}
@@ -261,31 +279,19 @@ fn last_parameter(params: &FormalParameters) -> Option<LastItem> {
 }
 
 /// One list of one file.
-struct Checker<'c, 'n, 'a> {
+struct Checker<'c, 'a> {
     ctx: &'c LintContext<'a>,
     source_code: SourceCode<'c>,
-    node: &'n AstNode<'a>,
     last_item: LastItem,
 }
 
-impl<'c> Checker<'c, '_, '_> {
+impl<'c> Checker<'c, '_> {
     /// The trailing comma, or the token that a trailing comma would follow.
     fn trailing_token(&self) -> Option<&'c Token> {
-        let source_code = &self.source_code;
-        match self.node.kind() {
-            // The token before the closing one
-            AstKind::ObjectExpression(_)
-            | AstKind::ArrayExpression(_)
-            | AstKind::CallExpression(_)
-            | AstKind::NewExpression(_) => {
-                let closing = source_code.last_token(self.node.kind().span())?;
-                source_code.token_before(closing.start())
-            }
-            _ => source_code
-                .token_after(self.last_item.span.end)
-                .filter(|token| token.kind() == Kind::Comma)
-                .or_else(|| source_code.last_token(self.last_item.span)),
-        }
+        self.source_code
+            .token_after(self.last_item.span.end)
+            .filter(|token| token.kind() == Kind::Comma)
+            .or_else(|| self.source_code.last_token(self.last_item.span))
     }
 
     /// Whether the token that closes the list sits on a later line.

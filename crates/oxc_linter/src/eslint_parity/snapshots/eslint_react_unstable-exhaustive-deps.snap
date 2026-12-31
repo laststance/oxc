@@ -1,10 +1,14 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+1:60-1:69 React Hook useEffect contains a call to 'setS'. Without a list of dependencies, this can lead to an infinite chain of updates. To fix this, pass [] as a second argument to the useEffect Hook.
+1:47-1:56 React Hook useEffect contains a call to 'setS'. Without a list of dependencies, this can lead to an infinite chain of updates. To fix this, pass [] as a second argument to the useEffect Hook.
 3:3-3:17 React Hook useOtherEffect contains a call to 'setX'. Without a list of dependencies, this can lead to an infinite chain of updates. To fix this, pass [] as the dependencies argument (index 0) to the useOtherEffect Hook.
 1:130-1:133 React Hook useDebounced has missing dependencies: 'b' and 's'. Either include them or remove the dependency array.
 1:170-1:172 React Hook useStoreEffect has a missing dependency: 'b'. Either include it or remove the dependency array.
+1:55-1:64 React Hook useEffect contains a call to 'setS'. Without a list of dependencies, this can lead to an infinite chain of updates. To fix this, pass [] as a second argument to the useEffect Hook.
 3:3-3:12 React Hook useEffect contains a call to 'setX'. Without a list of dependencies, this can lead to an infinite chain of updates. To fix this, pass [] as a second argument to the useEffect Hook.
+1:47-1:56 React Hook useEffect contains a call to 'setS'. Without a list of dependencies, this can lead to an infinite chain of updates. To fix this, pass [] as a second argument to the useEffect Hook.
 1:52-1:54 React Hook useMyEffect has a missing dependency: 'a'. Either include it or remove the dependency array.
 1:88-1:90 React Hook useMyEffect has a missing dependency: 'a'. Either include it or remove the dependency array.
 1:121-1:130 React Hook useEffect always requires dependencies. Please add a dependency array or an explicit `undefined`

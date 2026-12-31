@@ -3,12 +3,15 @@
 use std::{
     cell::{Cell, OnceCell, RefCell},
     fs,
+    io::ErrorKind,
+    path::Path,
     sync::{Arc, LazyLock},
-    time::{Instant, SystemTime},
+    time::{Duration, Instant, SystemTime},
 };
 
+use cow_utils::CowUtils;
 use papaya::HashMap;
-use rustc_hash::{FxBuildHasher, FxHashMap};
+use rustc_hash::{FxBuildHasher, FxHashMap, FxHashSet};
 use serde_json::Value;
 
 use oxc_diagnostics::OxcDiagnostic;
@@ -168,7 +171,7 @@ impl<'c, 'a> ImportContext<'c, 'a> {
         }
         let real = self.shared.real_package_path.get_or_init(|| {
             let manifest = node_path::join(package, "package.json");
-            let real = if self.settings.exists(&manifest) {
+            let real = if self.settings.has_manifest(&manifest) {
                 real_path(&manifest).map(|manifest| node_path::dirname(&manifest).to_string())
             } else {
                 real_path(package)
@@ -218,14 +221,62 @@ struct Found {
     manifests: FxHashMap<String, Option<String>>,
     /// Each `package.json` by its path.
     packages: FxHashMap<String, Option<Arc<Package>>>,
+    /// Whether a path is a folder.
+    folders: FxHashMap<String, bool>,
+    /// What is in each folder.
+    listings: FxHashMap<String, Arc<Listing>>,
 }
 
 thread_local! {
     static FOUND: RefCell<Found> = RefCell::default();
 }
 
+/// Whether the next change on disk gets another time than this one.
+///
+/// Linux takes the time of a change from a clock with a tick of a few milliseconds, so two changes can
+/// share one. An editor would then keep what was there between them until the next change.
+fn is_settled(modified: SystemTime) -> bool {
+    modified.elapsed().is_ok_and(|age| age > Duration::from_secs(1))
+}
+
 /// Files by path. An entry holds as long as the file does not change.
 static PACKAGES: LazyLock<Packages> = LazyLock::new(Packages::default);
+
+/// Whether a path is a folder.
+///
+/// The search for a package asks for `node_modules` in every folder on the way up, for each import of
+/// the file again.
+pub fn is_folder(path: &str) -> bool {
+    if let Some(known) = FOUND.with_borrow(|found| found.folders.get(path).copied()) {
+        return known;
+    }
+    let is_folder = Path::new(path).is_dir();
+    FOUND.with_borrow_mut(|found| found.folders.insert(path.to_string(), is_folder));
+    is_folder
+}
+
+/// Whether there can be something at this path. An answer of `false` is certain.
+///
+/// An import without an extension means one of about ten files, and most of them do not exist. The
+/// entries of the folder rule them out together.
+pub fn may_exist(path: &str) -> bool {
+    let name = node_path::basename(path);
+    // The file system may write such a name in another way
+    if !name.is_ascii() || path.ends_with('/') {
+        return true;
+    }
+    let folder = node_path::dirname(path);
+    let known = FOUND.with_borrow(|found| found.listings.get(folder).cloned());
+    let listing = known.unwrap_or_else(|| {
+        let listing = list_folder(folder);
+        FOUND.with_borrow_mut(|found| {
+            found.listings.insert(folder.to_string(), Arc::clone(&listing));
+        });
+        listing
+    });
+    let lowercase = listing.lowercase.as_ref();
+    lowercase.is_none_or(|names| names.contains(name.cow_to_ascii_lowercase().as_ref()))
+}
 
 /// Reads a `package.json`.
 ///
@@ -251,7 +302,9 @@ fn read_changed_json(path: &str) -> Option<Arc<Package>> {
     let text = fs::read_to_string(path).ok()?;
     let text = text.strip_prefix('\u{feff}').unwrap_or(&text);
     let package = Arc::new(serde_json::from_str(text).map_err(|_| text.to_string()));
-    packages.insert(path.to_string(), (modified, Arc::clone(&package)));
+    if modified.is_some_and(is_settled) {
+        packages.insert(path.to_string(), (modified, Arc::clone(&package)));
+    }
     Some(package)
 }
 
@@ -276,18 +329,23 @@ impl ImportSettings {
             manifest.map_or_else(|| self.cwd.clone(), |it| node_path::dirname(&it).to_string())
         };
         let found = self.resolvers.resolve(specifier, file, &base_folder)?;
-        resolved.insert(key, (Instant::now(), found.clone()));
+        // A missing file can appear at any time, and the originals notice it at once
+        if found.is_found() {
+            resolved.insert(key, (Instant::now(), found.clone()));
+        }
         Ok(found)
     }
 
-    /// `fs.existsSync`, which one test replaces.
-    pub fn exists(&self, path: &str) -> bool {
-        let is_hidden = self.hides_package_json && node_path::basename(path) == "package.json";
-        !is_hidden && fs::exists(path).unwrap_or(false)
+    /// Whether there is a `package.json` at this path. One recorded test hides all of them.
+    fn has_manifest(&self, path: &str) -> bool {
+        !self.hides_package_json && fs::exists(path).unwrap_or(false)
     }
 
     /// Finds the closest `package.json` above a file or folder.
     pub fn find_package_json(&self, start: &str) -> Option<String> {
+        if self.hides_package_json {
+            return None;
+        }
         // Each folder on the way up gets the same answer
         let mut passed = vec![];
         let mut folder = start;
@@ -297,7 +355,7 @@ impl ImportSettings {
             }
             passed.push(folder);
             let path = node_path::join(folder, "package.json");
-            if self.exists(&path) {
+            if self.has_manifest(&path) {
                 break Some(path);
             }
             if folder == "/" {
@@ -340,32 +398,54 @@ impl ImportSettings {
     }
 }
 
-type Listings = HashMap<String, (SystemTime, Arc<[String]>), FxBuildHasher>;
+type Listings = HashMap<String, (SystemTime, Arc<Listing>), FxBuildHasher>;
 
 /// The entries of folders. A listing holds as long as the folder does not change.
 static LISTINGS: LazyLock<Listings> = LazyLock::new(Listings::default);
 
-/// `fs.readdirSync`, or nothing for what is no folder. `check_casing` asks for the folder of every
-/// file that an import leads to.
-fn folder_names(folder: &str) -> Arc<[String]> {
+/// The names of the entries of a folder.
+struct Listing {
+    names: Vec<String>,
+    /// The names in lower case, because most computers take `A.js` and `a.js` for one file.
+    ///
+    /// Nothing, if the folder cannot be read, or if a name has a letter that the file system may write
+    /// in another way.
+    lowercase: Option<FxHashSet<String>>,
+}
+
+/// `fs.readdirSync`, with no names for what is no folder.
+///
+/// `check_casing` asks for the folder of every file that an import leads to, and `may_exist` for the
+/// folder that it names.
+fn list_folder(folder: &str) -> Arc<Listing> {
     // A file that appears or goes changes the time of its folder
     let modified = fs::metadata(folder).and_then(|metadata| metadata.modified()).ok();
     let listings = LISTINGS.pin();
-    if let Some((known, names)) = listings.get(folder)
+    if let Some((known, listing)) = listings.get(folder)
         && Some(*known) == modified
     {
-        return Arc::clone(names);
+        return Arc::clone(listing);
     }
-    let names: Arc<[String]> = fs::read_dir(folder)
+    let entries = fs::read_dir(folder);
+    let is_known = match &entries {
+        Ok(_) => true,
+        Err(error) => matches!(error.kind(), ErrorKind::NotFound | ErrorKind::NotADirectory),
+    };
+    let names: Vec<String> = entries
         .into_iter()
         .flatten()
         .flatten()
         .map(|entry| entry.file_name().to_string_lossy().into_owned())
         .collect();
-    if let Some(modified) = modified {
-        listings.insert(folder.to_string(), (modified, Arc::clone(&names)));
+    let lowercase = (is_known && names.iter().all(|name| name.is_ascii()))
+        .then(|| names.iter().map(|name| name.cow_to_ascii_lowercase().into_owned()).collect());
+    let listing = Arc::new(Listing { names, lowercase });
+    if let Some(modified) = modified
+        && is_settled(modified)
+    {
+        listings.insert(folder.to_string(), (modified, Arc::clone(&listing)));
     }
-    names
+    listing
 }
 
 impl ImportSettings {
@@ -381,6 +461,10 @@ impl ImportSettings {
         if path == "/" || path.is_empty() || (!is_strict && path.eq_ignore_ascii_case(&self.cwd)) {
             return true;
         }
+        // The original does not check the first folder of a relative path
+        if self.shown_path(path) != path && !self.shown_path(path).contains('/') {
+            return true;
+        }
         let key = (path.to_string(), is_strict);
         let known = self.casing.pin();
         if let Some((since, result)) = known.get(&key)
@@ -389,7 +473,8 @@ impl ImportSettings {
             return *result;
         }
         let (folder, name) = (node_path::dirname(path), node_path::basename(path));
-        let names = folder_names(folder);
+        let listing = list_folder(folder);
+        let names = &listing.names;
         let result = if names.iter().any(|other| other == name) {
             self.check_casing(folder, is_strict, original, false)
         } else if original == Original::Import
@@ -398,8 +483,8 @@ impl ImportSettings {
             false
         } else if is_file {
             // A bundler reads what follows `?` or `#`
-            let end = path.rfind(['?', '#']).unwrap_or(0);
-            end > 0 && self.check_casing(&path[..end], is_strict, original, true)
+            path.rfind(['?', '#'])
+                .is_some_and(|end| self.check_casing(&path[..end], is_strict, original, true))
         } else {
             // A folder that is not there at all belongs to a virtual file system
             true
@@ -407,4 +492,9 @@ impl ImportSettings {
         known.insert(key, (Instant::now(), result));
         result
     }
+}
+
+#[test]
+fn test() {
+    crate::eslint_parity::port_cases::test("import_file");
 }

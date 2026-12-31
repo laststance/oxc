@@ -88,10 +88,20 @@ impl Rule for DestructuringAssignment {
     }
 
     fn run_once(&self, ctx: &LintContext) {
+        if !ctx.may_have_components() {
+            return;
+        }
         let react = ctx.react();
         let is_always = self.0.0 == AlwaysNever::Always;
         let mut parameters = Parameters::default();
-        for step in react.steps() {
+        for step in react.steps_of([
+            Kind::FunctionDeclaration,
+            Kind::FunctionExpression,
+            Kind::ArrowFunctionExpression,
+            Kind::MemberExpression,
+            Kind::TSQualifiedName,
+            Kind::VariableDeclarator,
+        ]) {
             let node = match step {
                 Step::Enter(node) => node,
                 Step::Exit(node) => {

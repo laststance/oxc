@@ -111,7 +111,13 @@ impl Rule for BooleanPropNaming {
             components: RuleComponents::new(react),
             types: FxHashMap::default(),
         };
-        for node in react.nodes() {
+        for node in react.nodes_of([
+            Kind::PropertyDefinition,
+            Kind::MemberExpression,
+            Kind::ObjectExpression,
+            Kind::TSTypeAliasDeclaration,
+            Kind::TSInterfaceDeclaration,
+        ]) {
             match node.kind() {
                 Kind::PropertyDefinition if node.is_prop_types_declaration() => {
                     checker.visit_field(node);

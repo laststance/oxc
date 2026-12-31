@@ -116,7 +116,10 @@ fn check(imports: &ImportContext<'_, '_>, request: &Request<'_>) {
                     .is_ok_and(|resolved| resolved.path() == Some(file))
             };
             let path = join(&package, &path_in_package(specifier, &inside));
-            [package, path].into_iter().find(|specifier| leads_to_file(specifier))
+            [package, path]
+                .map(|specifier| specifier.cow_replace('\\', "/").into_owned())
+                .into_iter()
+                .find(|specifier| leads_to_file(specifier))
         }
     };
     let Some(better) = better else {
@@ -126,14 +129,9 @@ fn check(imports: &ImportContext<'_, '_>, request: &Request<'_>) {
         return;
     };
     let better_text = json_string(&better.cow_replace('\\', "/"));
-    let shown = if imports.original == Original::ImportX {
-        better.cow_replace('\\', "/").into_owned()
-    } else {
-        better
-    };
     imports.ctx.diagnostic_with_fix(
         OxcDiagnostic::warn(format!(
-            "Relative import from another package is not allowed. Use `{shown}` instead of `{specifier}`"
+            "Relative import from another package is not allowed. Use `{better}` instead of `{specifier}`"
         ))
         .with_label(request.source),
         |fixer| fixer.replace(request.source, better_text),

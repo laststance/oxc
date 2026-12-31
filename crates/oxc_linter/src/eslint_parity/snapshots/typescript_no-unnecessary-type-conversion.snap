@@ -1,10 +1,29 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+1:31-1:37 Passing a string to String() does not change the type or value of the string.
+1:59-1:65 Passing a string to String() does not change the type or value of the string.
 3:10-3:16 Passing a bigint to BigInt() does not change the type or value of the bigint.
 3:11-3:20 Concatenating a string with '' does not change the type or value of the string.
 1:1-1:3 Using ~~ on an integer does not change the type or value of the number.
+2:3-2:9 Passing a string to String() does not change the type or value of the string.
+3:3-3:14 Calling a string's .toString() method does not change the type or value of the string.
+4:4-4:16 Calling a string's .toString() method does not change the type or value of the string.
+7:5-7:16 Calling a string's .toString() method does not change the type or value of the string.
+8:5-8:16 Calling a string's .toString() method does not change the type or value of the string.
+9:3-9:13 Calling a string's .toString() method does not change the type or value of the string.
 3:1-3:3 Using ~~ on an integer does not change the type or value of the number.
+3:1-3:7 Passing a string to String() does not change the type or value of the string.
+3:5-3:11 Passing a string to String() does not change the type or value of the string.
+1:25-1:31 Passing a string to String() does not change the type or value of the string.
+1:39-1:45 Passing a string to String() does not change the type or value of the string.
+1:62-1:68 Passing a string to String() does not change the type or value of the string.
+1:76-1:82 Passing a string to String() does not change the type or value of the string.
+1:90-1:96 Passing a string to String() does not change the type or value of the string.
+1:104-1:110 Passing a string to String() does not change the type or value of the string.
+1:119-1:125 Passing a string to String() does not change the type or value of the string.
+1:133-1:139 Passing a string to String() does not change the type or value of the string.
+2:16-2:22 Passing a string to String() does not change the type or value of the string.
 1:1-1:6 Concatenating '' with a string does not change the type or value of the string.
 3:1-3:10 Concatenating a string with '' does not change the type or value of the string.
 1:1-1:7 Passing a string to String() does not change the type or value of the string.
@@ -18,14 +37,19 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:1-3:7 Passing a string to String() does not change the type or value of the string.
 3:10-3:16 Passing a string to String() does not change the type or value of the string.
 1:5-1:11 Passing a number to Number() does not change the type or value of the number.
+3:1-3:7 Passing a string to String() does not change the type or value of the string.
 1:1-1:7 Passing a number to Number() does not change the type or value of the number.
 1:1-1:3 Using ~~ on an integer does not change the type or value of the number.
 1:6-1:12 Passing a bigint to BigInt() does not change the type or value of the bigint.
+3:1-3:7 Passing a string to String() does not change the type or value of the string.
 1:10-1:17 Passing a boolean to Boolean() does not change the type or value of the boolean.
 3:10-3:16 Passing a number to Number() does not change the type or value of the number.
 3:5-3:15 Calling a string's .toString() method does not change the type or value of the string.
 1:8-1:18 Calling a string's .toString() method does not change the type or value of the string.
 1:10-1:12 Using !! on a boolean does not change the type or value of the boolean.
+3:1-3:7 Passing a string to String() does not change the type or value of the string.
+3:1-3:7 Passing a string to String() does not change the type or value of the string.
 3:10-3:17 Passing a boolean to Boolean() does not change the type or value of the boolean.
 1:1-1:3 Using !! on a boolean does not change the type or value of the boolean.
+3:1-3:7 Passing a string to String() does not change the type or value of the string.
 1:1-1:8 Passing a boolean to Boolean() does not change the type or value of the boolean.

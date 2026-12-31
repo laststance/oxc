@@ -97,7 +97,7 @@ The tree and names:
 - `context.cwd` and `process.cwd()` are `ctx.cwd()`, never `std::env::current_dir()`. An editor starts one process for several projects.
 - With `eslintParity`, rules also run on TypeScript that only `tsc` refuses, such as `class A { foo() {} foo() {} }`. `accepted_errors.rs` lists those errors, and `node tasks/eslint_parity/early-errors.mjs` compares the list with the original.
 
-Speed counts. The goal is 100 times ESLint. Match on the node type first and leave early. Never build something for the whole file per node. These views are built once per file for all rules: `ctx.source_code()`, `ctx.scope_manager()`, `ctx.estree_json()` (ESTree, for `utils/esquery.rs`), and `ctx.react()` (components of `eslint-plugin-react`).
+Speed counts. The goal is 100 times ESLint. Match on the node type first and leave early. `cargo lintgen` reads the node types from the start of `run` and only calls the rule for those. If the rule has `NODE_TYPES: None` in `src/generated/rule_runner_impls.rs`, it runs on every node, so begin with `if !matches!(node.kind(), AstKind::A(_) | AstKind::B(_)) { return; }`. Never build something for the whole file per node. These views are built once per file for all rules: `ctx.source_code()`, `ctx.scope_manager()`, `ctx.estree_json()` (ESTree, for `utils/esquery.rs`), and `ctx.react()` (components of `eslint-plugin-react`). They cost the most, so leave a file that cannot have a report before you ask for one, as with `ctx.may_have_components()`. Such a check must never be wrong when it says no. Compare the reports of the build before and after on every target too: 10,000 generated programs missed a wrong check that one real file showed.
 
 Look for a helper before you write one. The first lines of each file in `utils/` say what it has:
 
@@ -135,11 +135,23 @@ Some originals of `@typescript-eslint` and `@eslint-react` call the TypeScript c
 - If only some options need types, let `needs_types` in `eslint_parity/mod.rs` say so, as for `naming-convention`. With the others, the rule runs in the regular pass and works without a `tsconfig.json`. `ctx.types()` panics there.
 - A program where TypeScript 6 and 7 give a node another type can never match. Write it to `not-supported.jsonl`, and name both types in the cause.
 
+## Rules of the React Compiler
+
+The rules of `eslint-plugin-react-hooks` in `rules/react/` that report errors of the React Compiler run `crates/oxc_react_compiler`. That crate follows the main branch of React and has fixes of its own, so it differs from the compiler in the published plugin. Its option `follow_published_compiler` brings the published behavior back. `utils/react_compiler_lint.rs` sets it, and it is off for everybody else. `crates/oxc_react_compiler/AGENTS.md` says not to pin the crate to a published release. That text is for upstream. Here the published plugin is the truth.
+
+- Each difference is one small `if` with that name at its place in the crate, so that merges with upstream stay easy. Do not move or format the code around it.
+- With the option off, nothing may change: `cargo test -p oxc_react_compiler` passes with its snapshots as they are.
+- With the option on, `lint` also writes the new code and drops it, because the published compiler finds a few errors only there. One of them stands at `Math.floor(date.getTime())`, and the component then loses all its other reports.
+- The published compiler also throws errors without a place. The plugin cannot report those, so `process_fn` drops an error without a label.
+- `utils/react_compiler_printer.rs` puts the errors into the words of the original.
+- After a merge from upstream, look for new differences: search `crates/oxc_react_compiler` for "Unlike the TS implementation", and run its `fixtures/` through both linters. Compare the place with the same function in `tasks/eslint_parity/node_modules/eslint-plugin-react-hooks/cjs/eslint-plugin-react-hooks.development.js`, add the `if`, and record the program with `add-case.mjs`.
+- If a place would need a second copy of a whole pass, write the smallest program to `not-supported.jsonl`.
+
 ## Ports of libraries
 
-`utils/` ports `code_path`, `ecma_regex`, `esquery`, `js_text`, `minimatch`, `natural_compare`, `node_ignore`, `reference_tracker`, `regexpp`, `scope_manager` and `static_value` from libraries. The cases of rules reach only a part of such a file, so it has cases of its own in `cases/utils/<port>.jsonl`, with the answers of the library.
+`utils/` ports `code_path`, `collation`, `ecma_regex`, `esquery`, `js_text`, `minimatch`, `natural_compare`, `node_ignore`, `reference_tracker`, `regexpp`, `scope_manager` and `static_value` from libraries, or from parts of JavaScript. The cases of rules reach only a part of such a file, so it has cases of its own in `cases/utils/<port>.jsonl`, with the answers of the library.
 
 - `tasks/eslint_parity/library-ports/<port>.mjs` makes inputs and asks the library. `port_cases/<port>.rs` says the same about the port, in the same words.
 - After a change to a port: `cargo build -p eslint_parity && node tasks/eslint_parity/library-ports.mjs <port> --seed 2`.
-- For the missed mutants of a port: `node tasks/eslint_parity/mutants.mjs --file utils/<port>.rs --jobs 2`, then `node tasks/eslint_parity/library-ports.mjs <port> --kill`.
+- For the mutants of a port: `node tasks/eslint_parity/mutants.mjs --file utils/<port>.rs --jobs 2 --build-only`, then `node tasks/eslint_parity/library-ports.mjs <port> --screen`, then `mutants.mjs` again without `--build-only`.
 - To add an input by hand, put it into `library-ports/<port>.kept.jsonl` and run `library-ports.mjs <port> --write`.

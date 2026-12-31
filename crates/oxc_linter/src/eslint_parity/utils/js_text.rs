@@ -14,8 +14,35 @@ use oxc_ast::{
 use oxc_semantic::Semantic;
 use oxc_str::JSStr;
 use oxc_syntax::xml_entities::XML_ENTITIES;
+use oxc_type_aware::core::stringutil::decode_js_string_rune;
 
 use crate::eslint_parity::source_code::is_whitespace;
+
+/// `text.toLowerCase() === wanted`.
+///
+/// Rules that look for a name ask it for every name or string of the file, and ASCII text needs no
+/// copy for it.
+pub fn is_lower_case_of(wanted: &str, text: &str) -> bool {
+    if text.is_ascii() {
+        return wanted.len() == text.len()
+            && wanted
+                .bytes()
+                .zip(text.bytes())
+                .all(|(one, other)| one == other.to_ascii_lowercase());
+    }
+    text.cow_to_lowercase() == wanted
+}
+
+/// Whether an ASCII text holds an ASCII word, in upper or lower case.
+///
+/// Rules call it in front of a regular expression that looks for the word, which takes longer.
+pub fn contains_ignoring_case(text: &str, word: &str) -> bool {
+    let (text, word) = (text.as_bytes(), word.as_bytes());
+    let Some(first) = word.first() else { return true };
+    memchr::memchr2_iter(first.to_ascii_lowercase(), first.to_ascii_uppercase(), text).any(|at| {
+        text.get(at..at + word.len()).is_some_and(|found| found.eq_ignore_ascii_case(word))
+    })
+}
 
 /// The first character that stands for half an emoji. Unicode gives these no meaning.
 const HALVES: u32 = 0x0010_F000;
@@ -53,6 +80,23 @@ pub fn from_units(units: impl IntoIterator<Item = u16>) -> String {
 /// The text of a string in the AST.
 pub fn js_text(value: JSStr<'_>) -> Cow<'_, str> {
     value.as_str().map_or_else(|| Cow::Owned(from_units(value.encode_utf16())), Cow::Borrowed)
+}
+
+/// A text that the TypeScript checker holds, which has three other characters for half an emoji.
+pub fn from_typescript(text: &str) -> Cow<'_, str> {
+    // Each of the three is one of the 32 from U+FDD0 on
+    if !text.contains(|char| ('\u{FDD0}'..='\u{FDEF}').contains(&char)) {
+        return Cow::Borrowed(text);
+    }
+    let mut halves = String::with_capacity(text.len());
+    let mut rest = text;
+    while !rest.is_empty() {
+        let (code, size) = decode_js_string_rune(rest);
+        // `char` holds every code but the ones of a half
+        halves.extend(char::from_u32(code).or_else(|| char::from_u32(HALVES + code - 0xD800)));
+        rest = &rest[size..];
+    }
+    Cow::Owned(halves)
 }
 
 /// `text.trim()`.

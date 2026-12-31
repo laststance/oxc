@@ -14,6 +14,11 @@ cargo-fuzz = true
 libfuzzer-sys = "0.4"
 oxc_linter = { path = "../../../crates/oxc_linter", features = ["eslint_parity_cases"] }
 
+# `oxc_markdown_parser` asks crates.io for this crate, and two copies of its types do not fit together.
+# The main workspace has the same line
+[patch.crates-io]
+oxc_allocator = { path = "../../../crates/oxc_allocator" }
+
 [[bin]]
 name = "all_rules"
 path = "fuzz_targets/all_rules.rs"

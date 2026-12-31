@@ -154,7 +154,7 @@ impl<'a> CompiledEnvironmentTemplate<'a> {
         let config = Arc::new(config);
         let has_provider = preinstall_module_types
             && config.module_type_provider.as_ref().is_some_and(|m| !m.is_empty());
-        if config.custom_hooks.is_empty() && !has_provider {
+        if config.custom_hooks.is_empty() && !has_provider && !config.follow_published_compiler {
             return Self {
                 config,
                 extra_shapes: None,
@@ -167,6 +167,9 @@ impl<'a> CompiledEnvironmentTemplate<'a> {
 
         let mut shapes = ShapeRegistry::for_template(globals::base_shapes(), allocator);
         let mut global_registry = GlobalRegistry::with_base(globals::base_globals());
+        if config.follow_published_compiler {
+            globals::install_published_types(&mut shapes, &mut global_registry);
+        }
 
         for (hook_name, hook) in &config.custom_hooks {
             if global_registry.contains_key(hook_name) {

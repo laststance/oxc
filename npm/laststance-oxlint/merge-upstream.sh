@@ -14,33 +14,41 @@ generated=(
 )
 
 regenerate_and_build() {
-  cargo run -q -p oxc_linter_codegen
-  cargo fmt --all
-  cargo check -q -p oxlint -p eslint_parity --all-targets
+  # `set -e` does nothing in a function that is called with `||`
+  cargo run -q -p oxc_linter_codegen &&
+    cargo fmt --all &&
+    cargo check -q -p oxlint -p oxc_linter -p eslint_parity --all-targets
 }
 
 if [ "$1" != "--finish" ]; then
   tag="$1"
-  git merge --no-commit --no-ff "$tag" || true
+  # `zdiff3` also shows what a conflicting place was before both sides changed it
+  git -c merge.conflictStyle=zdiff3 merge --no-commit --no-ff "$tag" || true
+  if ! git rev-parse -q --verify MERGE_HEAD > /dev/null; then echo "git could not start a merge of $tag" && exit 1; fi
+  # GitHub refuses a push from Actions that changes a workflow, so the fork keeps its own. This also drops new ones
+  git restore --source=HEAD --staged --worktree -- .github/workflows
   # These files come out of the source, so their conflicts mean nothing
   for path in "${generated[@]}"; do
     git checkout HEAD -- "$path" 2>/dev/null || true
   done
-  if git ls-files --unmerged Cargo.lock | grep -q .; then git checkout --theirs Cargo.lock; git add Cargo.lock; fi
+  if [ -n "$(git ls-files --unmerged Cargo.lock)" ]; then git checkout --theirs Cargo.lock; git add Cargo.lock; fi
   node -e '
     const { writeFileSync } = require("node:fs");
     writeFileSync("npm/laststance-oxlint/version.json", JSON.stringify({ upstream: process.argv[1].replace("oxlint_v", ""), revision: 0 }, null, 2) + "\n");
   ' "$tag"
-  if git diff --name-only --diff-filter=U | grep -q .; then exit 2; fi
+  if [ -n "$(git diff --name-only --diff-filter=U)" ]; then exit 2; fi
   regenerate_and_build || exit 2
 fi
 
-if git diff --name-only --diff-filter=U | grep -q .; then
+if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
   echo "files with conflicts are left:" && git diff --name-only --diff-filter=U
   exit 1
 fi
 if git grep -nE '^(<<<<<<<|>>>>>>>) ' -- crates apps npm tasks ':!tasks/coverage' ':!*/fixtures/*' ':!*.md'; then
   echo "conflict markers are left" && exit 1
+fi
+if ! git diff --quiet HEAD -- .github/workflows; then
+  echo ".github/workflows changed, take it back with: git restore --source=HEAD --staged --worktree -- .github/workflows" && exit 1
 fi
 regenerate_and_build
 upstream=$(node -p "require('./npm/laststance-oxlint/version.json').upstream")

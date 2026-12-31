@@ -125,7 +125,7 @@ export function writeSeeds(name, rule, seed = "1") {
   const isNotSupported = readNotSupported(name);
   const seeds = readFileSync(join(ROOT, "out/expected", `${fileName}.jsonl`), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line))
     // Huge programs make the search slow and add little
-    .filter((testCase) => testCase.rule === rule && !isNotSupported(testCase) && testCase.expected?.reports && !isFlow(testCase) && testCase.code.length < 4000 && !isConfiguredInCode(testCase.code, rule) && !showsLongType(testCase))
+    .filter((testCase) => testCase.rule === rule && !isNotSupported(testCase) && testCase.expected?.reports && !isFlow(testCase) && testCase.code.length < 4000 && !testCase.also && !isConfiguredInCode(testCase.code, rule) && !showsLongType(testCase))
     // Babel's parser makes no references for JSX names like `<Comp />`. The parsers of ESLint and
     // typescript-eslint do, and Oxlint stands for those two. Recorded cases keep their own parser.
     .map((testCase) => (/babel|hermes/.test(testCase.language.parser ?? "") ? { ...testCase, language: { ...testCase.language, parser: undefined } } : testCase))

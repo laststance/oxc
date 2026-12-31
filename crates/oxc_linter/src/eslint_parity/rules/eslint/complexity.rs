@@ -7,8 +7,9 @@ use serde::Deserialize;
 use oxc_ast::AstKind;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
+use oxc_parser::Token;
 use oxc_semantic::NodeId;
-use oxc_span::{GetSpan, Span};
+use oxc_span::GetSpan;
 
 use crate::{
     AstNode,
@@ -157,9 +158,17 @@ impl Rule for Complexity {
             }
         }
 
+        // Every code path has one path, so with a limit only those that got more can be over it
+        let candidates: Vec<&AstNode> = if max == 0 {
+            ctx.nodes().iter().collect()
+        } else {
+            let over = paths.iter().filter(|(_, added)| **added + 1 > max);
+            over.map(|((node, _), _)| ctx.nodes().get_node(*node)).collect()
+        };
+
         // Where each code path ends, its node, and what to report there
         let mut reports = vec![];
-        for node in ctx.nodes() {
+        for node in candidates {
             let kind = node.kind();
             if matches!(kind, AstKind::ParenthesizedExpression(_)) {
                 continue;
@@ -169,20 +178,21 @@ impl Rule for Complexity {
                 |is_value: bool| 1 + paths.get(&(node.id(), is_value)).copied().unwrap_or_default();
             let order = (node.span().end, Reverse(node.id()));
             // A function as a field value is both the function and the field
-            if is_function(kind) && complexity(false) > max {
+            if is_function(kind) {
                 let name = upper_case_function_name(node, ctx);
                 let span = function_head_span(node, ctx);
                 reports.push((order, name, complexity(false), span));
             }
-            if matches!(kind, AstKind::StaticBlock(_)) && complexity(false) > max {
-                let span = Span::sized(node.span().start, 6);
+            if matches!(kind, AstKind::StaticBlock(_)) {
+                // `static`, or a modifier that only `tsc` refuses
+                let first = ctx.source_code().first_token(node.span());
+                let span = first.map_or(node.span(), Token::span);
                 reports.push((order, "Class static block".to_string(), complexity(false), span));
             }
             // The paths of a function count for itself, never for the field
-            let value_complexity = if is_function(kind) { 1 } else { complexity(true) };
-            if is_value && value_complexity > max {
+            if is_value && complexity(true) > max {
                 let name = "Class field initializer".to_string();
-                reports.push((order, name, value_complexity, node.span()));
+                reports.push((order, name, complexity(true), node.span()));
             }
         }
         // A code path reports when it ends, so an inner one comes before the one around it. Two of

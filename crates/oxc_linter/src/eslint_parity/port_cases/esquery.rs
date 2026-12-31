@@ -5,10 +5,7 @@ use std::fmt::Write as _;
 use serde_json::Value;
 
 use super::with_context;
-use crate::eslint_parity::utils::{
-    esquery::{EsTree, Selector},
-    estree_nodes::is_module,
-};
+use crate::eslint_parity::utils::esquery::{EsTree, Selector};
 
 /// @param `input` - `{"code", "type", "selectors": [selector]}`.
 pub(super) fn describe(input: &Value) -> String {
@@ -29,9 +26,7 @@ pub(super) fn describe(input: &Value) -> String {
     }
     selectors.sort_by(|(_, a), (_, b)| a.compare(b));
     let found = with_context(code, kind, &Value::Null, |ctx| {
-        let program = ctx.nodes().program();
-        let json = ctx.estree_json();
-        let tree = EsTree::new(json, program, is_module(ctx));
+        let tree = EsTree::new(ctx, selectors.iter().map(|(_, selector)| selector));
         let text = ctx.source_text();
         // ESLint counts from behind a byte order mark
         let mark = usize::from(text.starts_with('\u{feff}'));

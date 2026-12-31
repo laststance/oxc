@@ -90,7 +90,13 @@ impl<'c, 'a> Component<'c, 'a> {
 
 impl Rule for NoUnusedClassComponentMethods {
     fn run_once(&self, ctx: &LintContext) {
+        if !ctx.may_have_components() {
+            return;
+        }
         let react = ctx.react();
+        if !react.has_class_component() {
+            return;
+        }
         // A class inside of another one replaces it for good, as in the original
         let mut current: Option<Component> = None;
         for step in react.steps() {

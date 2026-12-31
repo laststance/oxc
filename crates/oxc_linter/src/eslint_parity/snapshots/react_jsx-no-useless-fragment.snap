@@ -14,6 +14,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:13 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
 1:6-1:14 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
 1:6-1:14 Passing a fragment to an HTML element is useless.
+1:1-1:19 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
 4:13-4:31 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
 4:13-4:31 Passing a fragment to an HTML element is useless.
 1:1-1:8 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
@@ -24,6 +25,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:6-1:14 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
 1:6-1:14 Passing a fragment to an HTML element is useless.
 1:1-1:8 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
+1:7-1:22 Passing a fragment to an HTML element is useless.
 1:6-1:37 Passing a fragment to an HTML element is useless.
 1:7-1:15 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.
 1:4-1:15 Fragments should contain more than one child - otherwise, there’s no need for a Fragment at all.

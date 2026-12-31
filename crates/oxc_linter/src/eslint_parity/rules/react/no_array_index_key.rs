@@ -3,7 +3,10 @@ use oxc_macros::declare_oxc_lint;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::react::{Kind, Node, React, Step},
+    eslint_parity::utils::{
+        react::{Kind, Node, React, Step},
+        react_presence::{imports_react, may_have_elements, may_name},
+    },
     rule::Rule,
 };
 
@@ -40,9 +43,13 @@ declare_oxc_lint!(
 
 impl Rule for NoArrayIndexKey {
     fn run_once(&self, ctx: &LintContext) {
+        // What a file imports from `react` can be `cloneElement` under any name
+        if !may_have_elements(ctx) && !may_name("cloneElement", ctx) && !imports_react(ctx) {
+            return;
+        }
         let react = ctx.react();
         let mut check = Check { index_names: vec![], ctx };
-        for step in react.steps() {
+        for step in react.steps_of([Kind::JSXAttribute, Kind::CallExpression]) {
             match step {
                 Step::Enter(node) if node.is(Kind::JSXAttribute) => check.check_attribute(node),
                 Step::Enter(node) if node.is(Kind::CallExpression) => {
@@ -146,12 +153,10 @@ impl Check<'_, '_, '_> {
     }
 }
 
-/// Whether a call with props creates or clones an element. The original takes every function that
+/// Whether a call creates or clones an element. The original takes every function that
 /// the file imports from `react` by name for one of these.
 fn is_create_or_clone(call: Node, react: React) -> bool {
-    let Some(callee) = call.get("callee").filter(|_| call.count("arguments") > 1) else {
-        return false;
-    };
+    let Some(callee) = call.get("callee") else { return false };
     match callee.kind() {
         Kind::MemberExpression => {
             callee.object_name() == Some(react.pragma())

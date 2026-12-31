@@ -6,6 +6,7 @@
 
 use std::borrow::Cow;
 
+use lazy_regex::{Lazy, Regex, lazy_regex};
 use rustc_hash::FxHashSet;
 
 use oxc_ast::{AstKind, ast::*};
@@ -13,7 +14,7 @@ use oxc_semantic::NodeId;
 use oxc_span::GetSpan;
 
 use super::{
-    browser_security::{Member, MemberKey, estree_ancestors},
+    browser_security::{Member, MemberKey, estree_ancestors, identifier},
     browser_security_scope::{
         FunctionNode, is_module_binding, resolve_function_node, resolve_initializer,
         single_function,
@@ -21,7 +22,7 @@ use super::{
     browser_security_urls::is_anchored_regexp_test,
     estree_nodes::identifier_name,
     js_text::js_text,
-    variables::{initializer_of, is_unshadowed_global, scope_of, variable_of},
+    variables::{initializer_of, is_unshadowed_global, parameter_position, scope_of, variable_of},
 };
 
 use crate::context::LintContext;
@@ -317,39 +318,10 @@ pub fn identity_argument_index<'a>(
 ) -> Option<usize> {
     let Expression::Identifier(callee) = call.callee.without_parentheses() else { return None };
     let function = resolve_function_node(callee, ctx)?;
-    let returned = match function {
-        FunctionNode::Function(function) => {
-            let body = function.body.as_ref()?;
-            returned_only(body)?
-        }
-        FunctionNode::Arrow(arrow) => match &arrow.body {
-            ArrowFunctionBody::FunctionBody(body) => returned_only(body)?,
-            body => body.as_expression()?,
-        },
-    };
-    let returned = identifier_name(returned)?;
-    let (parameters, this) = match function {
-        FunctionNode::Function(function) => (&function.params, function.this_param.is_some()),
-        FunctionNode::Arrow(arrow) => (&arrow.params, false),
-    };
-    let index = parameters.items.iter().position(|parameter| {
-        parameter.initializer.is_none()
-            && !parameter.has_modifier()
-            && matches!(&parameter.pattern, BindingPattern::BindingIdentifier(identifier) if identifier.name == returned)
-    })?;
-    // ESTree lists a `this` parameter with the others
-    Some(index + usize::from(this))
-}
-
-/// The value of a body whose only statement is `return value`.
-fn returned_only<'a>(body: &'a FunctionBody<'a>) -> Option<&'a Expression<'a>> {
-    if !body.directives.is_empty() || body.statements.len() != 1 {
-        return None;
-    }
-    match body.statements.first()? {
-        Statement::ReturnStatement(statement) => statement.argument.as_ref(),
-        _ => None,
-    }
+    let parameter = variable_of(identifier(function.returned()?)?, ctx)?;
+    let (owner, index) = parameter_position(parameter, false, ctx)?;
+    // It may belong to a function further out
+    (owner == function.node_id()).then_some(index)
 }
 
 /// `isSteerableUrlValue` for a member access.
@@ -418,7 +390,7 @@ pub fn is_steerable_url_value<'a>(
             template.expressions.iter().zip(&template.quasis).any(|(part, quasi)| {
                 prefix.push_str(&quasi.value.raw);
                 // Only a part before the path can change the origin
-                let decides_origin = prefix.is_empty() || is_authority_prefix(&prefix);
+                let decides_origin = prefix.is_empty() || AUTHORITY_PREFIX.is_match(&prefix);
                 prefix.push('x');
                 decides_origin && is_steerable_url_value(part, ctx, seen)
             })
@@ -439,19 +411,8 @@ pub fn is_steerable_url_value<'a>(
     }
 }
 
-/// `/^(?:[a-z][a-z0-9+.-]*:)?\/\/[^/?#\\]*$/i`: text that stops inside the host of a URL.
-fn is_authority_prefix(text: &str) -> bool {
-    let rest = match text.split_once(':') {
-        Some((scheme, rest))
-            if scheme.starts_with(|c: char| c.is_ascii_alphabetic())
-                && scheme.chars().all(|c| c.is_ascii_alphanumeric() || "+.-".contains(c)) =>
-        {
-            rest
-        }
-        _ => text,
-    };
-    rest.strip_prefix("//").is_some_and(|host| !host.contains(['/', '?', '#', '\\']))
-}
+/// Text that stops inside the host of a URL.
+static AUTHORITY_PREFIX: Lazy<Regex> = lazy_regex!(r"^(?:[a-zA-Z][a-zA-Z0-9+.-]*:)?//[^/?#\\]*$");
 
 /// `isAnchoredHostGuard`: an anchored test, written here or returned by a local function.
 pub fn is_anchored_host_guard<'a>(expression: &'a Expression<'a>, ctx: &LintContext<'a>) -> bool {
@@ -576,28 +537,25 @@ pub fn is_origin_equality_guard<'a>(test: &'a Expression<'a>, ctx: &LintContext<
                     == Some(Container::Url)
         })
     };
-    let mut pending = vec![(test, 0)];
-    while let Some((expression, depth)) = pending.pop() {
-        if depth > 6 {
-            continue;
+    conditions(test, 0).into_iter().any(|condition| {
+        matches!(condition, Expression::BinaryExpression(binary)
+            if matches!(
+                binary.operator,
+                BinaryOperator::StrictEquality | BinaryOperator::Equality
+            ) && (is_origin_read(&binary.left) || is_origin_read(&binary.right)))
+    })
+}
+
+/// What a test joins with `&&`, `||` and `??`. The originals look six of them deep.
+fn conditions<'a>(test: &'a Expression<'a>, depth: u8) -> Vec<&'a Expression<'a>> {
+    match test.without_parentheses() {
+        Expression::LogicalExpression(logical) if depth < 6 => {
+            let mut found = conditions(&logical.left, depth + 1);
+            found.extend(conditions(&logical.right, depth + 1));
+            found
         }
-        match expression.without_parentheses() {
-            Expression::LogicalExpression(logical) => {
-                pending.push((&logical.right, depth + 1));
-                pending.push((&logical.left, depth + 1));
-            }
-            Expression::BinaryExpression(binary)
-                if matches!(
-                    binary.operator,
-                    BinaryOperator::StrictEquality | BinaryOperator::Equality
-                ) && (is_origin_read(&binary.left) || is_origin_read(&binary.right)) =>
-            {
-                return true;
-            }
-            _ => {}
-        }
+        condition => vec![condition],
     }
-    false
 }
 
 /// Whether the test settles where the value may point: the host, a relative path or the origin.
@@ -622,30 +580,15 @@ pub fn is_opaque_predicate_over<'a>(
     ctx: &LintContext<'a>,
 ) -> bool {
     let target_text = text_of(target, ctx);
-    let mut pending = vec![(test, 0)];
-    while let Some((expression, depth)) = pending.pop() {
-        if depth > 6 {
-            continue;
-        }
-        match expression.without_parentheses() {
-            Expression::LogicalExpression(logical) => {
-                pending.push((&logical.right, depth + 1));
-                pending.push((&logical.left, depth + 1));
-            }
-            Expression::CallExpression(call) => {
-                let receives_target = call
-                    .arguments
-                    .iter()
-                    .filter_map(Argument::as_expression)
-                    .any(|argument| text_of(argument, ctx) == target_text);
-                if receives_target && !is_knowable_function(&call.callee, ctx) {
-                    return true;
-                }
-            }
-            _ => {}
-        }
-    }
-    false
+    conditions(test, 0).into_iter().any(|condition| {
+        let Expression::CallExpression(call) = condition else { return false };
+        let receives_target = call
+            .arguments
+            .iter()
+            .filter_map(Argument::as_expression)
+            .any(|argument| text_of(argument, ctx) == target_text);
+        receives_target && !is_knowable_function(&call.callee, ctx)
+    })
 }
 
 /// `isGuardedDestination`: something around the navigation checks where it goes.

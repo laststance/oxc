@@ -42,6 +42,9 @@ declare_oxc_lint!(
 
 impl Rule for PreferReadOnlyProps {
     fn run_once(&self, ctx: &LintContext) {
+        if !ctx.may_have_components() {
+            return;
+        }
         let react = ctx.react();
         for component in react.components() {
             for (name, prop) in component.declared_prop_types.iter().flatten() {
