@@ -25,7 +25,10 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         SourceCode,
-        utils::ecma_regex::{EcmaRegex, deserialize_pattern},
+        utils::{
+            ast_utils::precedence_of,
+            ecma_regex::{EcmaRegex, deserialize_pattern},
+        },
     },
     rule::{Rule, TupleRuleConfig},
 };
@@ -230,7 +233,7 @@ impl<'a, 'c> Checker<'a, 'c> {
                     self.report(left);
                 }
                 if !self.is_return_assign_exception(node) {
-                    self.check_with_precedence(&assignment.right, precedence(node.kind()));
+                    self.check_with_precedence(&assignment.right, precedence_of(node.kind()));
                 }
             }
             AstKind::BinaryExpression(binary) => {
@@ -402,7 +405,7 @@ impl<'a, 'c> Checker<'a, 'c> {
             AstKind::YieldExpression(expression) => {
                 if let Some(argument) = &expression.argument {
                     let argument = self.node(argument);
-                    if (precedence(argument.kind()) >= precedence(node.kind())
+                    if (precedence_of(argument.kind()) >= precedence_of(node.kind())
                         && self.has_excess_parens_after_keyword(node, argument))
                         || self.has_double_excess_parens(argument)
                     {
@@ -412,7 +415,7 @@ impl<'a, 'c> Checker<'a, 'c> {
             }
             AstKind::SequenceExpression(sequence) => {
                 for expression in &sequence.expressions {
-                    self.check_with_precedence(expression, precedence(node.kind()));
+                    self.check_with_precedence(expression, precedence_of(node.kind()));
                 }
             }
             AstKind::SwitchCase(case) => {
@@ -423,10 +426,10 @@ impl<'a, 'c> Checker<'a, 'c> {
             AstKind::SwitchStatement(statement) => self.check_expression(&statement.discriminant),
             AstKind::WithStatement(statement) => self.check_expression(&statement.object),
             AstKind::UnaryExpression(unary) => {
-                self.check_with_precedence(&unary.argument, precedence(node.kind()));
+                self.check_with_precedence(&unary.argument, precedence_of(node.kind()));
             }
             AstKind::AwaitExpression(expression) => {
-                self.check_with_precedence(&expression.argument, precedence(node.kind()));
+                self.check_with_precedence(&expression.argument, precedence_of(node.kind()));
             }
             AstKind::UpdateExpression(update) => {
                 let argument = self.ctx.nodes().get_node(update.argument.node_id());
@@ -436,7 +439,7 @@ impl<'a, 'c> Checker<'a, 'c> {
                         self.source_code.is_same_line(argument.span().end, operator.start())
                     });
                 let is_extra = if is_same_line {
-                    self.has_excess_parens_with_precedence(argument, precedence(node.kind()))
+                    self.has_excess_parens_with_precedence(argument, precedence_of(node.kind()))
                 } else {
                     self.has_double_excess_parens(argument)
                 };
@@ -590,7 +593,7 @@ impl<'a, 'c> Checker<'a, 'c> {
 
     fn has_excess_parens_with_precedence(&self, node: &AstNode<'a>, limit: i8) -> bool {
         self.has_excess_parens(node)
-            && (precedence(node.kind()) >= limit || self.is_parenthesized(node, 2))
+            && (precedence_of(node.kind()) >= limit || self.is_parenthesized(node, 2))
     }
 
     /// Allows one pair of parentheses that starts on the line of a keyword like `return`.
@@ -707,7 +710,7 @@ impl<'a, 'c> Checker<'a, 'c> {
         right: &Expression<'a>,
         is_exponentiation: bool,
     ) {
-        let limit = precedence(node.kind());
+        let limit = precedence_of(node.kind());
         let is_skipped = |operand: &AstNode<'a>| {
             !self.options.nested_binary_expressions && is_binaryish(operand.kind())
         };
@@ -715,7 +718,7 @@ impl<'a, 'c> Checker<'a, 'c> {
             && !is_skipped(left)
             && self.has_excess_parens(left)
         {
-            let own = precedence(left.kind());
+            let own = precedence_of(left.kind());
             // `(-a) ** b` is a syntax error without its parentheses
             let is_unary_base = is_exponentiation
                 && matches!(left.kind(), AstKind::AwaitExpression(_) | AstKind::UnaryExpression(_));
@@ -729,7 +732,7 @@ impl<'a, 'c> Checker<'a, 'c> {
         }
         let right = self.node(right);
         if !is_skipped(right) && self.has_excess_parens(right) {
-            let own = precedence(right.kind());
+            let own = precedence_of(right.kind());
             if (!mixes_logical_and_coalesce(right.kind(), node.kind())
                 && (own > limit || (own == limit && is_exponentiation)))
                 || self.is_parenthesized(right, 2)
@@ -748,7 +751,7 @@ impl<'a, 'c> Checker<'a, 'c> {
     ) {
         let callee = self.node(callee);
         let is_new = matches!(node.kind(), AstKind::NewExpression(_));
-        if self.has_excess_parens_with_precedence(callee, precedence(node.kind())) {
+        if self.has_excess_parens_with_precedence(callee, precedence_of(node.kind())) {
             let is_needed = is_iife(node.kind())
                 // `(new A)()` calls the result of `new A`
                 || (matches!(callee.kind(), AstKind::NewExpression(_))
@@ -788,7 +791,7 @@ impl<'a, 'c> Checker<'a, 'c> {
         let Some(heritage) = &class.heritage else { return };
         let super_class = self.node(&heritage.expression);
         // Only a left-hand side expression can follow `extends` without parentheses
-        let is_extra = if precedence(super_class.kind()) > OF_UPDATE {
+        let is_extra = if precedence_of(super_class.kind()) > OF_UPDATE {
             self.has_excess_parens(super_class)
         } else {
             self.has_double_excess_parens(super_class)
@@ -921,7 +924,9 @@ impl<'a, 'c> Checker<'a, 'c> {
             _ => false,
         };
         // The original reports an object twice if two of these hold
-        if precedence(kind) >= precedence(node.kind()) && (computed || !needs_parens_before_dot) {
+        if precedence_of(kind) >= precedence_of(node.kind())
+            && (computed || !needs_parens_before_dot)
+        {
             self.report(object);
         }
         if matches!(kind, AstKind::CallExpression(_)) {
@@ -1185,57 +1190,6 @@ enum TokenType {
     Word,
     Block,
     Line,
-}
-
-/// ESLint's `getPrecedence`. Unknown nodes, such as `a as b`, come last.
-fn precedence(kind: AstKind) -> i8 {
-    match kind {
-        AstKind::SequenceExpression(_) => 0,
-        AstKind::AssignmentExpression(_)
-        | AstKind::ArrowFunctionExpression(_)
-        | AstKind::YieldExpression(_) => OF_ASSIGNMENT,
-        AstKind::ConditionalExpression(_) => 3,
-        AstKind::LogicalExpression(logical) => match logical.operator {
-            LogicalOperator::Or | LogicalOperator::Coalesce => OF_LOGICAL_OR,
-            LogicalOperator::And => 5,
-        },
-        AstKind::BinaryExpression(binary) => match binary.operator {
-            BinaryOperator::BitwiseOR => 6,
-            BinaryOperator::BitwiseXOR => 7,
-            BinaryOperator::BitwiseAnd => 8,
-            BinaryOperator::Equality
-            | BinaryOperator::Inequality
-            | BinaryOperator::StrictEquality
-            | BinaryOperator::StrictInequality => 9,
-            BinaryOperator::LessThan
-            | BinaryOperator::LessEqualThan
-            | BinaryOperator::GreaterThan
-            | BinaryOperator::GreaterEqualThan
-            | BinaryOperator::In
-            | BinaryOperator::Instanceof => 10,
-            BinaryOperator::ShiftLeft
-            | BinaryOperator::ShiftRight
-            | BinaryOperator::ShiftRightZeroFill => 11,
-            BinaryOperator::Addition | BinaryOperator::Subtraction => 12,
-            BinaryOperator::Multiplication
-            | BinaryOperator::Division
-            | BinaryOperator::Remainder => 13,
-            BinaryOperator::Exponential => 15,
-        },
-        AstKind::PrivateInExpression(_) => 10,
-        AstKind::UnaryExpression(_) | AstKind::AwaitExpression(_) => 16,
-        AstKind::UpdateExpression(_) => OF_UPDATE,
-        AstKind::CallExpression(_) | AstKind::ChainExpression(_) | AstKind::ImportExpression(_) => {
-            18
-        }
-        AstKind::NewExpression(_) => 19,
-        AstKind::TSAsExpression(_)
-        | AstKind::TSSatisfiesExpression(_)
-        | AstKind::TSTypeAssertion(_)
-        | AstKind::TSNonNullExpression(_)
-        | AstKind::TSInstantiationExpression(_) => -1,
-        _ => 20,
-    }
 }
 
 fn is_binaryish(kind: AstKind) -> bool {

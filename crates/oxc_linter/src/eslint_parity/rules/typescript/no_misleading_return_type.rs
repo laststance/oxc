@@ -637,7 +637,7 @@ impl<'a> Check<'_, 'a> {
         if let AstKind::Function(it) = node.kind()
             && it.is_function_declaration()
         {
-            return has_overload_signatures(node.kind(), self.ctx);
+            return has_overload_signatures(node, self.ctx);
         }
         let parent = estree_parent_node(node.id(), self.ctx);
         // `private`, `static`, `override`, decorators and the name of a class member
@@ -665,7 +665,7 @@ impl<'a> Check<'_, 'a> {
                 || is_override
                 || !is_private && self.can_be_overridden(class)
                 || matches!(parent.kind(), AstKind::MethodDefinition(_))
-                    && has_overload_signatures(parent.kind(), self.ctx)
+                    && has_overload_signatures(parent, self.ctx)
                 || !is_private_name && self.has_base_class_member(parent.kind(), is_static)
             {
                 return true;

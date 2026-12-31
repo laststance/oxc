@@ -5,7 +5,7 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::{ast_utils::could_be_error, eslint_a::is_global_reference},
+    eslint_parity::utils::ast_utils::{could_be_error, is_global_name},
     rule::Rule,
 };
 
@@ -48,7 +48,7 @@ impl Rule for NoThrowLiteral {
             "Expected an error object to be thrown."
         } else if let Expression::Identifier(id) = statement.argument.without_parentheses()
             && id.name == "undefined"
-            && is_global_reference(ctx.scope_manager(), &id.name, id.node_id.get())
+            && is_global_name(&id.name, id.node_id.get(), ctx)
         {
             "Do not throw undefined."
         } else {

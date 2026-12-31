@@ -400,8 +400,9 @@ fn build_config(case: &Case) -> Result<(Config, ExternalPluginStore), Outcome> {
     });
     for name in &case.also {
         config["rules"][name] = json!("error");
+        // The name of a plugin can hold a slash too, as in `@next/next/no-img-element`
         if let (Some((plugin, _)), Some(plugins)) =
-            (name.split_once('/'), config["plugins"].as_array_mut())
+            (name.rsplit_once('/'), config["plugins"].as_array_mut())
         {
             plugins.push(json!(plugin));
         }

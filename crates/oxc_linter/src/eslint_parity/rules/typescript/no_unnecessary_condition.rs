@@ -19,6 +19,7 @@ use oxc_type_aware::{
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
+        estree_nodes::chain_element_kind,
         static_value::{self, Value, static_node_value},
         ts_api_utils::{
             call_signatures, construct_signatures, get_call_signatures_of_type,
@@ -280,16 +281,6 @@ fn is_optional(node: AstKind<'_>) -> bool {
     }
 }
 
-fn chain_element<'a>(chain: &'a ChainExpression<'a>) -> AstKind<'a> {
-    match &chain.expression {
-        ChainElement::CallExpression(it) => AstKind::CallExpression(it),
-        ChainElement::TSNonNullExpression(it) => AstKind::TSNonNullExpression(it),
-        ChainElement::ComputedMemberExpression(it) => AstKind::ComputedMemberExpression(it),
-        ChainElement::StaticMemberExpression(it) => AstKind::StaticMemberExpression(it),
-        ChainElement::PrivateFieldExpression(it) => AstKind::PrivateFieldExpression(it),
-    }
-}
-
 /// The expression in `a as B`, `<B>a`, `a satisfies B` or `a!`.
 fn asserted_expression(node: AstKind<'_>) -> Option<AstKind<'_>> {
     Some(without_parentheses(match node {
@@ -460,7 +451,7 @@ fn can_come_from<'a>(
         return comes_from(expression);
     }
     match node {
-        AstKind::ChainExpression(it) => comes_from(chain_element(it)),
+        AstKind::ChainExpression(it) => comes_from(chain_element_kind(&it.expression)),
         AstKind::AssignmentExpression(it) => {
             comes_from_expression(&it.right)
                 || logical_operator(it.operator)
@@ -756,7 +747,7 @@ impl<'a> Conditions<'_, 'a> {
                 && (self.is_array_index(node)
                     || matches!(node, AstKind::ChainExpression(it)
                         if !matches!(it.expression, ChainElement::TSNonNullExpression(_))
-                            && self.has_optional_array_index(chain_element(it))));
+                            && self.has_optional_array_index(chain_element_kind(&it.expression))));
             if !hides_undefined {
                 self.report(node.span(), "Unnecessary conditional, expected left-hand side of `??` operator to be possibly null or undefined.");
             }
@@ -875,7 +866,7 @@ impl<'a> Conditions<'_, 'a> {
         let mut object = node;
         loop {
             object = match object {
-                AstKind::ChainExpression(it) => chain_element(it),
+                AstKind::ChainExpression(it) => chain_element_kind(&it.expression),
                 AstKind::TSNonNullExpression(it) => without_parentheses(&it.expression),
                 AstKind::TSAsExpression(_) | AstKind::TSTypeAssertion(_) => {
                     let Some(expression) = asserted_expression(object) else { return false };

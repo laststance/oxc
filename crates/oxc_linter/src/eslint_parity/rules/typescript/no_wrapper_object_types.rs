@@ -3,8 +3,8 @@ use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 
 use crate::{
-    AstNode, context::LintContext, eslint_parity::utils::typescript_b::is_global_type_name,
-    rule::Rule,
+    AstNode, context::LintContext,
+    eslint_parity::utils::typescript::is_reference_to_global_function, rule::Rule,
 };
 
 #[derive(Debug, Default, Clone)]
@@ -56,7 +56,7 @@ impl Rule for NoWrapperObjectTypes {
             "Symbol" => "symbol",
             _ => return,
         };
-        if !is_global_type_name(name.span, node.id(), ctx) {
+        if !is_reference_to_global_function(&name.name, node.id(), name.span, ctx) {
             return;
         }
         let diagnostic = OxcDiagnostic::warn(format!(

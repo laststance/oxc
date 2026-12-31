@@ -10,7 +10,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         code_path::{CodePathRule, CurrentPath, analyze_code_paths},
-        estree_nodes::{is_expression, parent},
+        estree_nodes::{is_active_statement, is_expression, parent},
     },
     rule::Rule,
 };
@@ -84,37 +84,16 @@ impl Checker<'_, '_> {
 /// Whether the original looks at this node. Function declarations and imports work anywhere.
 fn is_checked(node: AstKind) -> bool {
     match node {
+        // ESTree has a `BlockStatement` for a `FunctionBody`
         AstKind::BlockStatement(_)
-        // ESTree has a `BlockStatement` here
         | AstKind::FunctionBody(_)
         | AstKind::BreakStatement(_)
-        | AstKind::ContinueStatement(_)
-        | AstKind::DebuggerStatement(_)
-        | AstKind::DoWhileStatement(_)
-        | AstKind::ExpressionStatement(_)
-        | AstKind::Directive(_)
-        | AstKind::ForInStatement(_)
-        | AstKind::ForOfStatement(_)
-        | AstKind::ForStatement(_)
-        | AstKind::IfStatement(_)
-        | AstKind::LabeledStatement(_)
-        | AstKind::ReturnStatement(_)
-        | AstKind::SwitchStatement(_)
-        | AstKind::ThrowStatement(_)
-        | AstKind::TryStatement(_)
-        | AstKind::WhileStatement(_)
-        | AstKind::WithStatement(_)
-        | AstKind::ExportNamedDeclaration(_)
-        | AstKind::ExportFromDeclaration(_)
-        | AstKind::ExportDeclaration(_)
-        | AstKind::ExportDefaultDeclaration(_)
-        | AstKind::ExportAllDeclaration(_) => true,
-        AstKind::Class(class) => class.is_declaration(),
+        | AstKind::ReturnStatement(_) => true,
         // `var a;` only declares a name, wherever it stands
         AstKind::VariableDeclaration(declaration) => {
             declaration.kind != VariableDeclarationKind::Var || declaration.has_init()
         }
-        _ => false,
+        node => is_active_statement(node),
     }
 }
 

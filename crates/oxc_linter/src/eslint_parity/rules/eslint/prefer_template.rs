@@ -14,7 +14,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_a::{is_start_of_expression_statement, needs_preceding_semicolon},
+        automatic_semicolons::{is_start_of_expression_statement, needs_preceding_semicolon},
         estree_nodes::parent,
     },
     rule::Rule,

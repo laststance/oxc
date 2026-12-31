@@ -13,8 +13,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        ast_utils::could_be_error,
-        eslint_a::{is_global_reference, skip_chain_to_member, static_member_name},
+        ast_utils::{could_be_error, is_global_name, skip_chain_to_member, static_member_name},
         estree_nodes::{is_expression, parent},
     },
     rule::{DefaultRuleConfig, Rule},
@@ -90,7 +89,7 @@ impl PreferPromiseRejectErrors {
                     && !matches!(
                         reason.without_parentheses(),
                         Expression::Identifier(id) if id.name == "undefined"
-                            && is_global_reference(ctx.scope_manager(), "undefined", id.node_id())
+                            && is_global_name("undefined", id.node_id(), ctx)
                     )
             });
         if !is_error {
@@ -142,7 +141,7 @@ fn is_promise(expression: &Expression, ctx: &LintContext) -> bool {
     matches!(
         expression.without_parentheses(),
         Expression::Identifier(id) if id.name == "Promise"
-            && is_global_reference(ctx.scope_manager(), "Promise", id.node_id())
+            && is_global_name("Promise", id.node_id(), ctx)
     )
 }
 

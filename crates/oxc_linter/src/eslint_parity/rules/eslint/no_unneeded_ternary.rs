@@ -14,7 +14,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_a::precedence_of,
+        ast_utils::precedence_of,
         eslint_tokens::{can_tokens_be_adjacent, is_parenthesised, parenthesised_span},
         estree_nodes::identifier_name,
     },
