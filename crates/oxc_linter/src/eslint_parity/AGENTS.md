@@ -72,6 +72,7 @@ Some originals of `@typescript-eslint` and `@eslint-react` call the TypeScript c
 
 ## Writing the rule
 
+- Oxlint lints files in several threads. What a rule keeps for the next file has to be right for every file, so put all that the answer depends on into the key: the folder that asks, the parser, the settings. After a change to such a cache: `cargo build -p oxlint && node tasks/eslint_parity/same-every-run.mjs`. Originals often get this wrong. We give the answer that a file gets when it is linted first.
 - Follow the control flow of the original. Rebuild its quirks and bugs too, and mark a surprising one with a one-line comment.
 - Message text is the original's, with the same quotes. `OxcDiagnostic::warn(text).with_label(span)`, without help or extra labels.
 - `RuleEnum` must stay 16 bytes, so a rule struct with options holds `Box<Config>`.
