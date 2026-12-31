@@ -134,6 +134,8 @@ function build(mutants) {
   for (const name of ["eslint_parity_mutant_cases", "eslint_parity_property", "eslint_parity_ports"]) {
     // macOS kills a program that was written over a file that ran before
     rmSync(join(OUT, "bin", name), { force: true });
+    // macOS kills a program whose file was written over after it ran
+    rmSync(join(OUT, "bin", name), { force: true });
     copyFileSync(join(checkout, "target/debug", name), join(OUT, "bin", name));
   }
   return { unviable, left };
