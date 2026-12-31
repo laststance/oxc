@@ -5,15 +5,21 @@
 //! `{"input", "want"}` per line. A port describes an input here in the same words as the script
 //! describes the answer of the library. This folder is no part of the mutation test.
 
+mod accepted_errors;
+mod broken_module;
 mod code_path;
 mod collation;
 mod ecma_regex;
 mod esquery;
+mod import_default_name;
 mod import_doc;
+mod import_groups;
+mod is_glob;
 mod js_text;
 mod minimatch;
 mod natural_compare;
 mod node_ignore;
+mod npm_client;
 mod reference_tracker;
 mod regexpp;
 mod scope_manager;
@@ -50,15 +56,21 @@ struct PortCase {
 /// Panics for an unknown port or a broken input, and when the port itself panics.
 pub fn describe(port: &str, input: &Value) -> String {
     match port {
+        "accepted_errors" => accepted_errors::describe(input),
+        "broken_module" => broken_module::describe(input),
         "code_path" => code_path::describe(input),
         "ecma_regex" => ecma_regex::describe(input),
         "esquery" => esquery::describe(input),
+        "import_default_name" => import_default_name::describe(input),
         "import_doc" => import_doc::describe(input),
+        "import_groups" => import_groups::describe(input),
+        "is_glob" => is_glob::describe(input),
         "js_text" => js_text::describe(input),
         "minimatch" => minimatch::describe(input),
         "natural_compare" => natural_compare::describe(input),
         "node_ignore" => node_ignore::describe(input),
         "collation" => collation::describe(input),
+        "npm_client" => npm_client::describe(input),
         "reference_tracker" => reference_tracker::describe(input),
         "regexpp" => regexpp::describe(input),
         "scope_manager" => scope_manager::describe(input),

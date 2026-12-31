@@ -25,7 +25,7 @@ use oxc_diagnostics::{Error, OxcDiagnostic};
 use crate::utils::should_skip_config_schema;
 use crate::{
     AllowWarnDeny, ExternalPluginStore, LintPlugins,
-    eslint_parity::{find_import_x_rule, find_rule},
+    eslint_parity::{find_import_x_rule, find_rule, read_numbers_like_javascript},
     external_plugin_store::{ExternalOptionsId, ExternalRuleId, ExternalRuleLookupError},
     rules::{RULES, RuleEnum},
     utils::is_eslint_rule_adapted_to_typescript,
@@ -264,11 +264,15 @@ impl OxlintRules {
 
                     // Configs are stored as `SmallVec<Value, 1>`, but `from_configuration` expects
                     // a single `Value` with `Value::Null` being the equivalent of empty config
-                    let config = if rule_config.config.is_empty() {
+                    let mut config = if rule_config.config.is_empty() {
                         serde_json::Value::Null
                     } else {
                         serde_json::Value::Array(rule_config.config.to_vec())
                     };
+                    // ESLint reads `{ "max": 1.0 }` in a JSON config as `{ "max": 1 }`
+                    if rule.is_eslint_parity() {
+                        read_numbers_like_javascript(&mut config);
+                    }
                     match rule.from_configuration(config) {
                         Ok(configured_rule) => {
                             rules_to_replace.push((

@@ -43,9 +43,8 @@ impl Rule for NoExtraNonNullAssertion {
         let is_extra = match estree_nodes::parent(node.id(), ctx).kind() {
             AstKind::TSNonNullExpression(_) => true,
             AstKind::CallExpression(call) => call.optional && is_node(&call.callee),
-            AstKind::StaticMemberExpression(member) => member.optional && is_node(&member.object),
+            AstKind::StaticMemberExpression(member) => member.optional,
             AstKind::ComputedMemberExpression(member) => member.optional && is_node(&member.object),
-            AstKind::PrivateFieldExpression(member) => member.optional && is_node(&member.object),
             _ => false,
         };
         if !is_extra {

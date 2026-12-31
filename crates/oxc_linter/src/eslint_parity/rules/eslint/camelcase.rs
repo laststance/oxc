@@ -17,6 +17,7 @@ use crate::{
     eslint_parity::utils::{
         ecma_regex::EcmaRegex,
         estree_nodes::{default_value, is_assigned_member, is_expression, is_function, parent},
+        identifier_names::is_import_attribute_key,
         scope_manager::{Identifier, ScopeManager},
     },
     rule::{DefaultRuleConfig, Rule},
@@ -119,7 +120,7 @@ impl<'a> Checker<'_, 'a> {
         if matches!(around, AstKind::CallExpression(_) | AstKind::NewExpression(_))
             || default_value(around).is_some_and(|value| is_expression(value, id.node))
             || (self.options.config.ignore_destructuring && self.equals_to_original_name(id))
-            || self.is_import_attribute_key(id.node)
+            || is_import_attribute_key(self.ctx.nodes().get_node(id.node), self.ctx)
         {
             return;
         }
@@ -181,7 +182,9 @@ impl<'a> Checker<'_, 'a> {
             return;
         }
         match key {
-            PropertyKey::StaticIdentifier(id) if !self.is_import_attribute_key(id.node_id()) => {
+            PropertyKey::StaticIdentifier(id)
+                if !is_import_attribute_key(self.ctx.nodes().get_node(id.node_id()), self.ctx) =>
+            {
                 self.check(&id.name, id.span);
             }
             PropertyKey::PrivateIdentifier(id) if !self.is_good_name(&id.name) => {
@@ -193,34 +196,6 @@ impl<'a> Checker<'_, 'a> {
                 }
             }
             _ => {}
-        }
-    }
-
-    /// Matches `type` in `import("a", { with: { type: "json" } })`. The host picks these names.
-    fn is_import_attribute_key(&self, node: NodeId) -> bool {
-        let mut property = parent(node, self.ctx);
-        loop {
-            let AstKind::ObjectProperty(inner) = property.kind() else { return false };
-            let is_key = inner.key.node_id() == node || inner.shorthand;
-            if property.id() == parent(node, self.ctx).id() && !is_key {
-                return false;
-            }
-            if inner.key.is_expression() {
-                return false;
-            }
-            let object = parent(property.id(), self.ctx);
-            let around = parent(object.id(), self.ctx);
-            match around.kind() {
-                AstKind::ImportExpression(import) => {
-                    return import
-                        .options
-                        .as_ref()
-                        .is_some_and(|options| is_expression(options, object.id()));
-                }
-                // The next round leaves if the object is part of a computed key
-                AstKind::ObjectProperty(_) => property = around,
-                _ => return false,
-            }
         }
     }
 }

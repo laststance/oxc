@@ -82,6 +82,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:1-4:4 Expected line after comment.
 2:1-2:8 Expected line after comment.
 2:1-2:23 Expected line before comment.
+2:3-2:10 Expected line before comment.
 2:1-2:31 Expected line after comment.
 3:9-3:24 Expected line after comment.
 2:1-2:43 Expected line after comment.

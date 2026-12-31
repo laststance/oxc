@@ -40,6 +40,36 @@ pub enum FunctionNode<'a> {
     Arrow(&'a ArrowFunctionExpression<'a>),
 }
 
+impl<'a> FunctionNode<'a> {
+    pub fn node_id(self) -> NodeId {
+        match self {
+            Self::Function(function) => function.node_id(),
+            Self::Arrow(arrow) => arrow.node_id(),
+        }
+    }
+
+    /// The value of a function that is nothing but a `return`, without parentheses.
+    pub fn returned(self) -> Option<&'a Expression<'a>> {
+        let body = match self {
+            Self::Function(function) => function.body.as_deref()?,
+            Self::Arrow(arrow) => {
+                if let Some(expression) = arrow.get_expression() {
+                    return Some(expression.without_parentheses());
+                }
+                arrow.get_function_body()?
+            }
+        };
+        // ESTree counts `"use strict"` as a statement
+        if !body.directives.is_empty() {
+            return None;
+        }
+        let [Statement::ReturnStatement(statement)] = body.statements.as_slice() else {
+            return None;
+        };
+        statement.argument.as_ref().map(Expression::without_parentheses)
+    }
+}
+
 /// The function that a name declares, if it has no other definition.
 pub fn single_function<'a>(
     identifier: &IdentifierReference<'_>,

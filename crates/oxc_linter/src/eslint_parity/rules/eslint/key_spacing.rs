@@ -184,6 +184,16 @@ impl Rule for KeySpacing {
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
+        if !matches!(
+            node.kind(),
+            AstKind::ObjectExpression(_)
+                | AstKind::ObjectProperty(_)
+                | AstKind::ObjectMethodProperty(_)
+                | AstKind::BindingProperty(_)
+                | AstKind::AssignmentTargetPropertyProperty(_)
+        ) {
+            return;
+        }
         let source_code = ctx.source_code();
         let checker = Checker { options: &self.0, source_code: &source_code, ctx };
         if let Some((on, spacing)) = self.0.align {

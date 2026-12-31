@@ -44,6 +44,19 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:11-3:29 componentWillMount is deprecated since React 16.9.0, use UNSAFE_componentWillMount instead, see https://reactjs.org/docs/react-component.html#unsafe_componentwillmount. Use https://github.com/reactjs/react-codemod#rename-unsafe-lifecycles to automatically update your components.
 4:11-4:36 componentWillReceiveProps is deprecated since React 16.9.0, use UNSAFE_componentWillReceiveProps instead, see https://reactjs.org/docs/react-component.html#unsafe_componentwillreceiveprops. Use https://github.com/reactjs/react-codemod#rename-unsafe-lifecycles to automatically update your components.
 5:11-5:30 componentWillUpdate is deprecated since React 16.9.0, use UNSAFE_componentWillUpdate instead, see https://reactjs.org/docs/react-component.html#unsafe_componentwillupdate. Use https://github.com/reactjs/react-codemod#rename-unsafe-lifecycles to automatically update your components.
+1:71-1:88 React.createClass is deprecated since React 15.5.0, use the npm module create-react-class instead
+1:141-1:150 React.DOM is deprecated since React 15.6.0, use the npm module react-dom-factories instead
+1:156-1:171 React.PropTypes is deprecated since React 15.5.0, use the npm module prop-types instead
+1:175-1:197 React.addons.TestUtils is deprecated since React 15.5.0, use ReactDOM.TestUtils instead
+1:208-1:217 React.PropTypes is deprecated since React 15.5.0, use the npm module prop-types instead
+1:219-1:222 React.DOM is deprecated since React 15.6.0, use the npm module react-dom-factories instead
+1:258-1:264 ReactDOM.render is deprecated since React 18.0.0, use createRoot instead, see https://reactjs.org/link/switch-to-createroot
+1:266-1:273 ReactDOM.hydrate is deprecated since React 18.0.0, use hydrateRoot instead, see https://reactjs.org/link/switch-to-createroot
+1:275-1:297 ReactDOM.unmountComponentAtNode is deprecated since React 18.0.0, use root.unmount instead, see https://reactjs.org/link/switch-to-createroot
+1:331-1:346 ReactDOM.render is deprecated since React 18.0.0, use createRoot instead, see https://reactjs.org/link/switch-to-createroot
+1:355-1:386 ReactDOM.unmountComponentAtNode is deprecated since React 18.0.0, use root.unmount instead, see https://reactjs.org/link/switch-to-createroot
+1:400-1:418 ReactDOMServer.renderToNodeStream is deprecated since React 18.0.0, use renderToPipeableStream instead, see https://reactjs.org/docs/react-dom-server.html#rendertonodestream
+1:487-1:498 React.createClass is deprecated since React 15.5.0, use the npm module create-react-class instead
 1:1-1:22 React.renderComponent is deprecated since React 0.12.0, use React.render instead
 1:1-1:22 React.addons.classSet is deprecated since React 0.13.0, use the npm module classnames instead
 1:1-1:27 React.renderToStaticMarkup is deprecated since React 0.14.0, use ReactDOMServer.renderToStaticMarkup instead
@@ -102,6 +115,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:20 Foo.renderComponent is deprecated since React 0.12.0, use Foo.render instead
 1:9-1:20 React.createClass is deprecated since React 15.5.0, use the npm module create-react-class instead
 1:22-1:31 React.PropTypes is deprecated since React 15.5.0, use the npm module prop-types instead
+1:1-1:13 React.render is deprecated since React 0.14.0, use ReactDOM.render instead
+1:41-1:59 componentWillMount is deprecated since React 16.9.0, use UNSAFE_componentWillMount instead, see https://reactjs.org/docs/react-component.html#unsafe_componentwillmount. Use https://github.com/reactjs/react-codemod#rename-unsafe-lifecycles to automatically update your components.
 1:1-1:16 React.PropTypes is deprecated since React 15.5.0, use the npm module prop-types instead
 1:1-1:18 React.findDOMNode is deprecated since React 0.14.0, use ReactDOM.findDOMNode instead
 3:11-3:29 componentWillMount is deprecated since React 16.9.0, use UNSAFE_componentWillMount instead, see https://reactjs.org/docs/react-component.html#unsafe_componentwillmount. Use https://github.com/reactjs/react-codemod#rename-unsafe-lifecycles to automatically update your components.
@@ -110,6 +125,13 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:18-2:36 ReactDOMServer.renderToNodeStream is deprecated since React 18.0.0, use renderToPipeableStream instead, see https://reactjs.org/docs/react-dom-server.html#rendertonodestream
 3:9-3:42 ReactDOMServer.renderToNodeStream is deprecated since React 18.0.0, use renderToPipeableStream instead, see https://reactjs.org/docs/react-dom-server.html#rendertonodestream
 1:1-1:21 this.transferPropsTo is deprecated since React 0.12.0, use spread operator ({...}) instead
+1:1-1:22 React.renderComponent is deprecated since React 0.12.0, use React.render instead
+1:24-1:45 React.addons.classSet is deprecated since React 0.13.0, use the npm module classnames instead
+1:47-1:59 React.render is deprecated since React 0.14.0, use ReactDOM.render instead
+1:68-1:85 React.createClass is deprecated since React 15.5.0, use the npm module create-react-class instead
+1:87-1:102 React.PropTypes is deprecated since React 15.5.0, use the npm module prop-types instead
+1:104-1:119 ReactDOM.render is deprecated since React 18.0.0, use createRoot instead, see https://reactjs.org/link/switch-to-createroot
+1:162-1:180 componentWillMount is deprecated since React 16.9.0, use UNSAFE_componentWillMount instead, see https://reactjs.org/docs/react-component.html#unsafe_componentwillmount. Use https://github.com/reactjs/react-codemod#rename-unsafe-lifecycles to automatically update your components.
 1:6-1:17 React.createClass is deprecated since React 15.5.0, use the npm module create-react-class instead
 1:1-1:16 Foo.createClass is deprecated since React 15.5.0, use the npm module create-react-class instead
 3:14-3:25 React.createClass is deprecated since React 15.5.0, use the npm module create-react-class instead
@@ -127,9 +149,21 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 6:11-6:30 componentWillUpdate is deprecated since React 16.9.0, use UNSAFE_componentWillUpdate instead, see https://reactjs.org/docs/react-component.html#unsafe_componentwillupdate. Use https://github.com/reactjs/react-codemod#rename-unsafe-lifecycles to automatically update your components.
 1:1-1:22 React.renderComponent is deprecated since React 0.12.0, use React.render instead
 1:1-1:18 React.createClass is deprecated since React 15.5.0, use the npm module create-react-class instead
+1:1-1:22 React.renderComponent is deprecated since React 0.12.0, use React.render instead
+1:24-1:45 React.addons.classSet is deprecated since React 0.13.0, use the npm module classnames instead
+1:47-1:59 React.render is deprecated since React 0.14.0, use ReactDOM.render instead
+1:68-1:85 React.createClass is deprecated since React 15.5.0, use the npm module create-react-class instead
+1:87-1:102 React.PropTypes is deprecated since React 15.5.0, use the npm module prop-types instead
+1:104-1:119 ReactDOM.render is deprecated since React 18.0.0, use createRoot instead, see https://reactjs.org/link/switch-to-createroot
+1:162-1:180 componentWillMount is deprecated since React 16.9.0, use UNSAFE_componentWillMount instead, see https://reactjs.org/docs/react-component.html#unsafe_componentwillmount. Use https://github.com/reactjs/react-codemod#rename-unsafe-lifecycles to automatically update your components.
 1:6-1:17 React.createClass is deprecated since React 15.5.0, use the npm module create-react-class instead
 1:19-1:28 React.PropTypes is deprecated since React 15.5.0, use the npm module prop-types instead
 1:1-1:10 React.DOM is deprecated since React 15.6.0, use the npm module react-dom-factories instead
+1:1-1:22 React.renderComponent is deprecated since React 0.12.0, use React.render instead
+1:24-1:45 React.addons.classSet is deprecated since React 0.13.0, use the npm module classnames instead
+1:47-1:59 React.render is deprecated since React 0.14.0, use ReactDOM.render instead
+1:68-1:85 React.createClass is deprecated since React 15.5.0, use the npm module create-react-class instead
+1:87-1:102 React.PropTypes is deprecated since React 15.5.0, use the npm module prop-types instead
 1:9-1:20 React.createClass is deprecated since React 15.5.0, use the npm module create-react-class instead
 1:22-1:31 React.PropTypes is deprecated since React 15.5.0, use the npm module prop-types instead
 1:9-1:20 React.createClass is deprecated since React 15.5.0, use the npm module create-react-class instead
@@ -154,6 +188,19 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:9-3:42 ReactDOMServer.renderToNodeStream is deprecated since React 18.0.0, use renderToPipeableStream instead, see https://reactjs.org/docs/react-dom-server.html#rendertonodestream
 2:18-2:36 ReactDOMServer.renderToNodeStream is deprecated since React 18.0.0, use renderToPipeableStream instead, see https://reactjs.org/docs/react-dom-server.html#rendertonodestream
 3:9-3:42 ReactDOMServer.renderToNodeStream is deprecated since React 18.0.0, use renderToPipeableStream instead, see https://reactjs.org/docs/react-dom-server.html#rendertonodestream
+1:1-1:22 React.renderComponent is deprecated since React 0.12.0, use React.render instead
+1:24-1:45 React.addons.classSet is deprecated since React 0.13.0, use the npm module classnames instead
+1:47-1:59 React.render is deprecated since React 0.14.0, use ReactDOM.render instead
+1:68-1:85 React.createClass is deprecated since React 15.5.0, use the npm module create-react-class instead
+1:87-1:102 React.PropTypes is deprecated since React 15.5.0, use the npm module prop-types instead
+1:162-1:180 componentWillMount is deprecated since React 16.9.0, use UNSAFE_componentWillMount instead, see https://reactjs.org/docs/react-component.html#unsafe_componentwillmount. Use https://github.com/reactjs/react-codemod#rename-unsafe-lifecycles to automatically update your components.
+1:9-1:17 Perf.printDOM is deprecated since React 15.0.0, use Perf.printOperations instead
+1:19-1:44 Perf.getMeasurementsSummaryMap is deprecated since React 15.0.0, use Perf.getWasted instead
+1:63-1:81 ReactDOMServer.renderToNodeStream is deprecated since React 18.0.0, use renderToPipeableStream instead, see https://reactjs.org/docs/react-dom-server.html#rendertonodestream
+1:110-1:121 ReactPerf.printDOM is deprecated since React 15.0.0, use ReactPerf.printOperations instead
+1:123-1:151 ReactPerf.getMeasurementsSummaryMap is deprecated since React 15.0.0, use ReactPerf.getWasted instead
+1:175-1:181 ReactDOM.render is deprecated since React 18.0.0, use createRoot instead, see https://reactjs.org/link/switch-to-createroot
+1:204-1:215 React.createClass is deprecated since React 15.5.0, use the npm module create-react-class instead
 1:9-1:20 React.createClass is deprecated since React 15.5.0, use the npm module create-react-class instead
 1:22-1:31 React.PropTypes is deprecated since React 15.5.0, use the npm module prop-types instead
 1:17-1:36 Foo.renderComponent is deprecated since React 0.12.0, use Foo.render instead
@@ -163,6 +210,29 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:11-4:36 componentWillReceiveProps is deprecated since React 16.9.0, use UNSAFE_componentWillReceiveProps instead, see https://reactjs.org/docs/react-component.html#unsafe_componentwillreceiveprops. Use https://github.com/reactjs/react-codemod#rename-unsafe-lifecycles to automatically update your components.
 5:11-5:30 componentWillUpdate is deprecated since React 16.9.0, use UNSAFE_componentWillUpdate instead, see https://reactjs.org/docs/react-component.html#unsafe_componentwillupdate. Use https://github.com/reactjs/react-codemod#rename-unsafe-lifecycles to automatically update your components.
 1:9-1:17 ReactPerf.printDOM is deprecated since React 15.0.0, use ReactPerf.printOperations instead
+1:1-1:30 React.renderComponentToString is deprecated since React 0.12.0, use React.renderToString instead
+1:32-1:67 React.renderComponentToStaticMarkup is deprecated since React 0.12.0, use React.renderToStaticMarkup instead
+1:69-1:91 React.isValidComponent is deprecated since React 0.12.0, use React.isValidElement instead
+1:93-1:118 React.PropTypes.component is deprecated since React 0.12.0, use React.PropTypes.element instead
+1:93-1:108 React.PropTypes is deprecated since React 15.5.0, use the npm module prop-types instead
+1:120-1:146 React.PropTypes.renderable is deprecated since React 0.12.0, use React.PropTypes.node instead
+1:120-1:135 React.PropTypes is deprecated since React 15.5.0, use the npm module prop-types instead
+1:148-1:166 React.isValidClass is deprecated since React 0.12.0
+1:168-1:195 React.addons.cloneWithProps is deprecated since React 0.13.0, use React.cloneElement instead
+1:197-1:226 React.addons.LinkedStateMixin is deprecated since React 15.0.0
+1:228-1:249 React.renderComponent is deprecated since React 0.12.0, use React.render instead
+1:251-1:272 React.addons.classSet is deprecated since React 0.13.0, use the npm module classnames instead
+1:274-1:294 React.renderToString is deprecated since React 0.14.0, use ReactDOMServer.renderToString instead
+1:296-1:322 React.renderToStaticMarkup is deprecated since React 0.14.0, use ReactDOMServer.renderToStaticMarkup instead
+1:324-1:352 React.unmountComponentAtNode is deprecated since React 0.14.0, use ReactDOM.unmountComponentAtNode instead
+1:354-1:371 React.findDOMNode is deprecated since React 0.14.0, use ReactDOM.findDOMNode instead
+1:373-1:385 React.render is deprecated since React 0.14.0, use ReactDOM.render instead
+1:1-1:22 React.renderComponent is deprecated since React 0.12.0, use React.render instead
+1:24-1:45 React.addons.classSet is deprecated since React 0.13.0, use the npm module classnames instead
+1:47-1:59 React.render is deprecated since React 0.14.0, use ReactDOM.render instead
+1:68-1:85 React.createClass is deprecated since React 15.5.0, use the npm module create-react-class instead
+1:87-1:102 React.PropTypes is deprecated since React 15.5.0, use the npm module prop-types instead
+1:162-1:180 componentWillMount is deprecated since React 16.9.0, use UNSAFE_componentWillMount instead, see https://reactjs.org/docs/react-component.html#unsafe_componentwillmount. Use https://github.com/reactjs/react-codemod#rename-unsafe-lifecycles to automatically update your components.
 1:1-1:16 React.PropTypes is deprecated since React 15.5.0, use the npm module prop-types instead
 3:11-3:29 componentWillMount is deprecated since React 16.9.0, use UNSAFE_componentWillMount instead, see https://reactjs.org/docs/react-component.html#unsafe_componentwillmount. Use https://github.com/reactjs/react-codemod#rename-unsafe-lifecycles to automatically update your components.
 4:11-4:36 componentWillReceiveProps is deprecated since React 16.9.0, use UNSAFE_componentWillReceiveProps instead, see https://reactjs.org/docs/react-component.html#unsafe_componentwillreceiveprops. Use https://github.com/reactjs/react-codemod#rename-unsafe-lifecycles to automatically update your components.

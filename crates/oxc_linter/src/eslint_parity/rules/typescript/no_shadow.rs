@@ -138,14 +138,11 @@ impl NoShadow {
         if def.kind == DefinitionKind::Parameter && variable.name == "this" {
             return;
         }
-        // The name of a class or an enum is declared once more inside of it
+        // The name of a class is declared once more inside of it
         let is_own_name = match ctx.nodes().kind(manager.scopes[scope].block) {
             AstKind::Class(class) => {
                 class.is_declaration()
                     && class.id.as_ref().is_some_and(|id| id.node_id.get() == identifier.node)
-            }
-            AstKind::TSEnumDeclaration(declaration) => {
-                declaration.id.node_id.get() == identifier.node
             }
             _ => false,
         };
@@ -252,9 +249,7 @@ fn is_declared(variable: &Variable, ctx: &LintContext) -> bool {
             AstKind::VariableDeclaration(declaration) if declaration.declare
         ),
         AstKind::Class(class) => class.declare,
-        AstKind::TSEnumDeclaration(declaration) => {
-            def.kind == DefinitionKind::TsEnumName && declaration.declare
-        }
+        AstKind::TSEnumDeclaration(declaration) => declaration.declare,
         AstKind::TSNamespaceDeclaration(declaration) => declaration.declare,
         _ => false,
     })
@@ -275,8 +270,8 @@ fn owner_of_type_parameter<'a>(variable: &Variable<'a>, ctx: &LintContext<'a>) -
     let identifier = variable.identifiers.first().filter(|_| is_type)?;
     let parameter = ctx.nodes().parent_id(identifier.node);
     let declaration = ctx.nodes().parent_id(parameter);
-    let is_parameter = matches!(ctx.nodes().kind(parameter), AstKind::TSTypeParameter(_))
-        && matches!(ctx.nodes().kind(declaration), AstKind::TSTypeParameterDeclaration(_));
+    let is_parameter =
+        matches!(ctx.nodes().kind(declaration), AstKind::TSTypeParameterDeclaration(_));
     is_parameter.then(|| ctx.nodes().parent_id(declaration))
 }
 
@@ -304,7 +299,7 @@ fn is_merged_with_import(
     let (Some(inner), Some(import)) = (variable.defs.first(), outer.defs.first()) else {
         return false;
     };
-    if import.kind != DefinitionKind::ImportBinding || !is_type_import(import.node, ctx) {
+    if !is_type_import(import.node, ctx) {
         return false;
     }
     let block = manager.scopes[scope].block;

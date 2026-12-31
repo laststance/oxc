@@ -53,9 +53,11 @@ impl Rule for ReactInJsxScope {
                 _ => continue,
             };
             let scopes = ctx.scope_manager();
-            let is_found = *in_scope
-                .entry(scopes.scope_of(node.id(), ctx))
-                .or_insert_with(|| variable_in_context(scopes, node.id(), pragma, ctx).is_some());
+            let is_found = *in_scope.entry(scopes.scope_of(node.id(), ctx)).or_insert_with(|| {
+                variable_in_context(scopes, node.id(), pragma, ctx).is_some()
+                    // A global such as `Object` that the code does not declare
+                    || scopes.has_undeclared_global(pragma, ctx)
+            });
             if !is_found {
                 let message = format!("'{pragma}' must be in scope when using JSX");
                 ctx.diagnostic(OxcDiagnostic::warn(message).with_label(span));

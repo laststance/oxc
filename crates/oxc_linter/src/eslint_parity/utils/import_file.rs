@@ -3,6 +3,7 @@
 use std::{
     cell::{Cell, OnceCell, RefCell},
     fs,
+    path::Path,
     sync::{Arc, LazyLock},
     time::{Instant, SystemTime},
 };
@@ -168,7 +169,7 @@ impl<'c, 'a> ImportContext<'c, 'a> {
         }
         let real = self.shared.real_package_path.get_or_init(|| {
             let manifest = node_path::join(package, "package.json");
-            let real = if self.settings.exists(&manifest) {
+            let real = if self.settings.has_manifest(&manifest) {
                 real_path(&manifest).map(|manifest| node_path::dirname(&manifest).to_string())
             } else {
                 real_path(package)
@@ -218,6 +219,8 @@ struct Found {
     manifests: FxHashMap<String, Option<String>>,
     /// Each `package.json` by its path.
     packages: FxHashMap<String, Option<Arc<Package>>>,
+    /// Whether a path is a folder.
+    folders: FxHashMap<String, bool>,
 }
 
 thread_local! {
@@ -226,6 +229,19 @@ thread_local! {
 
 /// Files by path. An entry holds as long as the file does not change.
 static PACKAGES: LazyLock<Packages> = LazyLock::new(Packages::default);
+
+/// Whether a path is a folder.
+///
+/// The search for a package asks for `node_modules` in every folder on the way up, for each import of
+/// the file again.
+pub fn is_folder(path: &str) -> bool {
+    if let Some(known) = FOUND.with_borrow(|found| found.folders.get(path).copied()) {
+        return known;
+    }
+    let is_folder = Path::new(path).is_dir();
+    FOUND.with_borrow_mut(|found| found.folders.insert(path.to_string(), is_folder));
+    is_folder
+}
 
 /// Reads a `package.json`.
 ///
@@ -280,14 +296,16 @@ impl ImportSettings {
         Ok(found)
     }
 
-    /// `fs.existsSync`, which one test replaces.
-    pub fn exists(&self, path: &str) -> bool {
-        let is_hidden = self.hides_package_json && node_path::basename(path) == "package.json";
-        !is_hidden && fs::exists(path).unwrap_or(false)
+    /// Whether there is a `package.json` at this path. One recorded test hides all of them.
+    fn has_manifest(&self, path: &str) -> bool {
+        !self.hides_package_json && fs::exists(path).unwrap_or(false)
     }
 
     /// Finds the closest `package.json` above a file or folder.
     pub fn find_package_json(&self, start: &str) -> Option<String> {
+        if self.hides_package_json {
+            return None;
+        }
         // Each folder on the way up gets the same answer
         let mut passed = vec![];
         let mut folder = start;
@@ -297,7 +315,7 @@ impl ImportSettings {
             }
             passed.push(folder);
             let path = node_path::join(folder, "package.json");
-            if self.exists(&path) {
+            if self.has_manifest(&path) {
                 break Some(path);
             }
             if folder == "/" {
@@ -381,6 +399,10 @@ impl ImportSettings {
         if path == "/" || path.is_empty() || (!is_strict && path.eq_ignore_ascii_case(&self.cwd)) {
             return true;
         }
+        // The original does not check the first folder of a relative path
+        if self.shown_path(path) != path && !self.shown_path(path).contains('/') {
+            return true;
+        }
         let key = (path.to_string(), is_strict);
         let known = self.casing.pin();
         if let Some((since, result)) = known.get(&key)
@@ -398,8 +420,8 @@ impl ImportSettings {
             false
         } else if is_file {
             // A bundler reads what follows `?` or `#`
-            let end = path.rfind(['?', '#']).unwrap_or(0);
-            end > 0 && self.check_casing(&path[..end], is_strict, original, true)
+            path.rfind(['?', '#'])
+                .is_some_and(|end| self.check_casing(&path[..end], is_strict, original, true))
         } else {
             // A folder that is not there at all belongs to a virtual file system
             true

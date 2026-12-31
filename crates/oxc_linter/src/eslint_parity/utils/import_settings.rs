@@ -24,7 +24,6 @@ use super::{
 };
 
 /// The settings of one original, read once for all files that share them.
-#[derive(Debug)]
 pub struct ImportSettings {
     /// Folder that relative paths in options and settings start from.
     pub cwd: String,
@@ -68,7 +67,7 @@ pub struct ImportSettings {
     pub hides_package_json: bool,
 }
 
-type Cache = HashMap<(bool, String), Arc<ImportSettings>, FxBuildHasher>;
+type Cache = HashMap<(Original, String), Arc<ImportSettings>, FxBuildHasher>;
 
 /// Most projects have one entry per original here. An override with its own `settings` adds more.
 static CACHE: LazyLock<Cache> = LazyLock::new(Cache::default);
@@ -94,13 +93,12 @@ impl ImportSettings {
                 key.push_str(&value.to_string());
             }
         }
-        let is_import_x = original == Original::ImportX;
         let cache = CACHE.pin();
-        if let Some(found) = cache.get(&(is_import_x, key.clone())) {
+        if let Some(found) = cache.get(&(original, key.clone())) {
             return Arc::clone(found);
         }
         let created = Arc::new(Self::read(settings, &cwd, original));
-        cache.insert((is_import_x, key), Arc::clone(&created));
+        cache.insert((original, key), Arc::clone(&created));
         created
     }
 
@@ -190,7 +188,18 @@ impl ImportSettings {
 
     /// Whether `ignore` keeps rules from reading this file.
     pub fn is_ignored(&self, path: &str) -> bool {
-        !self.has_valid_extension(path) || self.ignore.iter().any(|pattern| pattern.is_match(path))
+        !self.has_valid_extension(path)
+            || self.ignore.iter().any(|pattern| pattern.is_match(self.shown_path(path)))
+    }
+
+    /// A path as the originals have it.
+    ///
+    /// `resolve` finds `src/a.js` for `a` with the option `paths: ["src"]`, and not the whole path of
+    /// the file. Rules that compare paths take these two for different files. Here such a path is
+    /// `/project/././src/a.js`, so that it works in every folder and still differs from the whole path.
+    pub fn shown_path<'p>(&self, path: &'p str) -> &'p str {
+        let inside = path.strip_prefix(self.cwd.as_str());
+        inside.and_then(|path| path.strip_prefix("/././")).unwrap_or(path)
     }
 }
 

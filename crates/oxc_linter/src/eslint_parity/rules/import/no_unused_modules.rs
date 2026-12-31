@@ -296,31 +296,23 @@ fn has_exports(usage: Option<&Usage>, imports: &ImportContext) -> bool {
 /// The originals then note the name as one of its exports, but only if the file on disk does not
 /// have the import yet.
 fn imports_itself(statement: &Statement, usage: &Usage, imports: &ImportContext) -> bool {
-    let (source, names): (&StringLiteral, Vec<Key>) = match statement {
-        Statement::ExportFromDeclaration(export) => {
-            let names = export.specifiers.iter().map(|it| Key::new(&name_of(&it.local)));
-            (&export.source, names.collect())
-        }
-        Statement::ImportDeclaration(import) => {
-            let names = import.specifiers.iter().flatten().filter_map(|it| match it {
-                ImportDeclarationSpecifier::ImportDefaultSpecifier(_) => Some(Key::Default),
-                ImportDeclarationSpecifier::ImportNamespaceSpecifier(_) => None,
-                ImportDeclarationSpecifier::ImportSpecifier(it) => Some(match imports.original {
-                    Original::Import => Key::Name(name_of(&it.imported)),
-                    Original::ImportX => Key::new(&name_of(&it.imported)),
-                }),
-            });
-            (&import.source, names.collect())
-        }
-        _ => return false,
-    };
+    // A file that exports names of its own has exports anyway
+    let Statement::ImportDeclaration(import) = statement else { return false };
+    let mut names = import.specifiers.iter().flatten().filter_map(|it| match it {
+        ImportDeclarationSpecifier::ImportDefaultSpecifier(_) => Some(Key::Default),
+        ImportDeclarationSpecifier::ImportNamespaceSpecifier(_) => None,
+        ImportDeclarationSpecifier::ImportSpecifier(it) => Some(match imports.original {
+            Original::Import => Key::Name(name_of(&it.imported)),
+            Original::ImportX => Key::new(&name_of(&it.imported)),
+        }),
+    });
     let file = imports.path();
-    let resolved = imports.resolve(source.value.as_str().unwrap_or_default());
+    let resolved = imports.resolve(import.source.value.as_str().unwrap_or_default());
     resolved.path() == Some(file)
         && !is_in_node_modules(file)
-        && names.iter().any(|name| {
+        && names.any(|name| {
             !usage
-                .takes(file, |path, other| other == name && (path == file || *name != Key::Default))
+                .takes(file, |path, other| *other == name && (path == file || name != Key::Default))
         })
 }
 

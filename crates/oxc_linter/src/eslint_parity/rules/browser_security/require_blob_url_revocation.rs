@@ -206,12 +206,10 @@ fn state_of_setter<'a>(setter: &Variable<'a>, ctx: &LintContext<'a>) -> Option<K
     let root = if matches!(hook, Expression::Identifier(_)) { hook } else { namespace? };
     let imported = identifier(root).and_then(|name| single_variable(name, ctx))?.defs[0];
     let is_use_state = match ctx.nodes().kind(imported.node) {
-        AstKind::ImportSpecifier(specifier) => match &specifier.imported {
-            ModuleExportName::IdentifierName(name) => name.name == "useState",
-            ModuleExportName::IdentifierReference(name) => name.name == "useState",
-            // The original compares the code, quotes and all
-            ModuleExportName::StringLiteral(_) => false,
-        },
+        // The original compares the code, so `"useState"` in quotes is another name
+        AstKind::ImportSpecifier(specifier) => {
+            matches!(&specifier.imported, ModuleExportName::IdentifierName(name) if name.name == "useState")
+        }
         AstKind::ImportDefaultSpecifier(_)
         | AstKind::ImportNamespaceSpecifier(_)
         | AstKind::TSImportEqualsDeclaration(_) => false,

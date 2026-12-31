@@ -219,7 +219,7 @@ fn check_method<'a>(node: &AstNode<'a>, method: &TSMethodSignature<'a>, ctx: &Li
             signature(method)
         };
         let text = format!("{key}: {types}{}", delimiter(method.span, ctx));
-        let mut fix = fixer.new_fix_with_capacity(overloads.len() * 2);
+        let mut fix = fixer.new_fix_with_capacity(overloads.len());
         fix.push(fixer.replace(method.span, text));
         let source_code = ctx.source_code();
         for overload in &overloads {
@@ -227,10 +227,7 @@ fn check_method<'a>(node: &AstNode<'a>, method: &TSMethodSignature<'a>, ctx: &Li
                 continue;
             }
             if let Some(next) = source_code.token_after(overload.span.end) {
-                fix.push(fixer.delete_range(overload.span));
-                if next.start() > overload.span.end {
-                    fix.push(fixer.delete_range(Span::new(overload.span.end, next.start())));
-                }
+                fix.push(fixer.delete_range(Span::new(overload.span.start, next.start())));
             }
         }
         fix.with_message("Use a function property")

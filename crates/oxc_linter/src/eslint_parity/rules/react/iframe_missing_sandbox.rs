@@ -65,7 +65,7 @@ const ALLOWED_VALUES: [&str; 15] = [
 impl Rule for IframeMissingSandbox {
     fn run_once(&self, ctx: &LintContext) {
         let react = ctx.react();
-        for node in react.nodes() {
+        for node in react.nodes_of([Kind::JSXOpeningElement, Kind::CallExpression]) {
             match node.kind() {
                 Kind::JSXOpeningElement => {
                     if node.get("name").and_then(Node::name) != Some("iframe") {
@@ -78,16 +78,14 @@ impl Rule for IframeMissingSandbox {
                 }
                 Kind::CallExpression if react.is_create_element(node) => {
                     let mut arguments = node.nodes("arguments");
-                    let is_iframe = arguments.next().is_some_and(|tag| {
-                        tag.is(Kind::Literal) && tag.value().as_str() == Some("iframe")
-                    });
+                    let is_iframe =
+                        arguments.next().is_some_and(|tag| tag.value().as_str() == Some("iframe"));
                     if !is_iframe {
                         continue;
                     }
                     let property = arguments.next().and_then(|props| {
                         props.nodes("properties").find(|property| {
-                            property.is(Kind::Property)
-                                && property.get("key").and_then(Node::name) == Some("sandbox")
+                            property.get("key").and_then(Node::name) == Some("sandbox")
                         })
                     });
                     check(node, property.into_iter(), ctx);
@@ -108,7 +106,7 @@ fn check<'c, 'a: 'c>(
     for sandbox in sandboxes {
         is_missing = false;
         // The original only reads values that are written as a string
-        if let Some(value) = sandbox.get("value").filter(|value| value.is(Kind::Literal))
+        if let Some(value) = sandbox.get("value")
             && let Some(text) = value.value().as_str()
         {
             check_value(iframe, text, ctx);

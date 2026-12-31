@@ -162,7 +162,7 @@ impl ClassMethodsUseThis {
                 _ => {}
             }
         }
-        if key.is_computed() || config.except_methods.is_empty() {
+        if key.is_computed() {
             return true;
         }
         let hash = if matches!(key, PropertyKey::PrivateIdentifier(_)) { "#" } else { "" };

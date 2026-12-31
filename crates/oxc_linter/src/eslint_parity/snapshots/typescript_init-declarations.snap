@@ -25,6 +25,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:7-3:36 Variable 'numberOfGreetings' should not be initialized on declaration.
 1:10-1:15 Variable 'i' should not be initialized on declaration.
 7:11-7:14 Variable 'baz' should be initialized on declaration.
+1:138-1:139 Variable 'a' should be initialized on declaration.
+1:171-1:172 Variable 'c' should be initialized on declaration.
 3:7-3:16 Variable 'a' should not be initialized on declaration.
 2:10-2:13 Variable 'foo' should not be initialized on declaration.
 4:7-4:16 Variable 'bar' should not be initialized on declaration.

@@ -196,7 +196,7 @@ impl<'c> SourceCode<'c> {
     }
 
     pub fn comments_exist_between(&self, start: u32, end: u32) -> bool {
-        start < end && !self.comments_in(Span::new(start, end)).is_empty()
+        !self.comments_in(Span::new(start, end)).is_empty()
     }
 
     /// Span of the token or comment that ends at or before `offset`. The `#!` line counts.
@@ -204,14 +204,8 @@ impl<'c> SourceCode<'c> {
         let token = self.token_before(offset).map(Token::span);
         let index = self.comments.partition_point(|comment| comment.span.end <= offset);
         let comment = index.checked_sub(1).map(|index| self.comments[index].span);
-        match (token, comment) {
-            (Some(token), Some(comment)) => {
-                Some(if comment.end > token.end { comment } else { token })
-            }
-            (token, comment) => {
-                token.or(comment).or_else(|| self.hashbang().filter(|line| line.end <= offset))
-            }
-        }
+        let closest = token.into_iter().chain(comment).max_by_key(|span| span.end);
+        closest.or_else(|| self.hashbang().filter(|line| line.end <= offset))
     }
 
     /// Span of the token or comment that starts at or after `offset`.
@@ -219,25 +213,16 @@ impl<'c> SourceCode<'c> {
         let token = self.token_after(offset).map(Token::span);
         let index = self.comments.partition_point(|comment| comment.span.start < offset);
         let comment = self.comments.get(index).map(|comment| comment.span);
-        match (token, comment) {
-            (Some(token), Some(comment)) => {
-                Some(if comment.start < token.start { comment } else { token })
-            }
-            (token, comment) => token.or(comment),
-        }
+        token.into_iter().chain(comment).min_by_key(|span| span.start)
     }
 
     /// Whether whitespace separates two neighbors. Text inside comments does not count.
     pub fn is_space_between(&self, start: u32, end: u32) -> bool {
-        let mut at = start;
-        while at < end {
-            match self.token_or_comment_after(at) {
-                Some(next) if next.start == at => at = next.end,
-                // Nothing starts here, so this is a space
-                _ => return true,
-            }
-        }
-        false
+        let gap = Span::new(start, end);
+        let tokens = self.tokens_in(gap).iter().map(Token::span);
+        let comments = self.comments_in(gap).iter().map(|comment| comment.span);
+        // Whitespace is all that belongs to neither
+        tokens.chain(comments).map(Span::size).sum::<u32>() != gap.size()
     }
 
     /// Offsets where each line starts. ESLint also breaks lines at U+2028 and U+2029.

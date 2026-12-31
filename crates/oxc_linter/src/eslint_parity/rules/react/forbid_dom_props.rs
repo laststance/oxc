@@ -4,7 +4,7 @@ use schemars::JsonSchema;
 use serde::Deserialize;
 
 use crate::{
-    context::{ContextHost, LintContext},
+    context::LintContext,
     eslint_parity::utils::react::{Kind, Node, fill_placeholders, starts_with_lower_case},
     rule::{DefaultRuleConfig, Rule},
 };
@@ -102,12 +102,8 @@ impl Rule for ForbidDomProps {
         DefaultRuleConfig::<Self>::from_value(value).map(DefaultRuleConfig::into_inner)
     }
 
-    fn should_run(&self, _ctx: &ContextHost) -> bool {
-        !self.0.forbid.is_empty()
-    }
-
     fn run_once(&self, ctx: &LintContext) {
-        for attribute in ctx.react().nodes().filter(|node| node.is(Kind::JSXAttribute)) {
+        for attribute in ctx.react().nodes_of([Kind::JSXAttribute]) {
             let tag = attribute.parent().and_then(|opening| opening.get("name")?.name());
             let Some(tag) = tag.filter(|tag| starts_with_lower_case(tag)) else { continue };
             let Some(prop) = attribute.get("name").and_then(Node::name) else { continue };

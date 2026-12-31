@@ -6,7 +6,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        jsx_a11y::{Attributes, Value, element_type},
+        jsx_a11y::{Attributes, NoOptions, Value, element_type},
         jsx_a11y_data::{ROLE_ELEMENTS, Schema},
     },
     rule::Rule,
@@ -38,6 +38,7 @@ declare_oxc_lint!(
     PreferTagOverRole,
     jsx_a11y,
     correctness,
+    config = NoOptions,
     version = "1.100.0",
     short_description = "Prefer HTML elements over roles.",
 );

@@ -174,11 +174,11 @@ impl Rule for IndentLegacy {
             source_code: &source_code,
             ctx,
         };
-        tree.walk(|event| {
-            if let Visit::Enter(node) = event {
+        for event in tree.events() {
+            if let Visit::Enter(node) = *event {
                 let _ = checker.enter(node);
             }
-        });
+        }
     }
 }
 

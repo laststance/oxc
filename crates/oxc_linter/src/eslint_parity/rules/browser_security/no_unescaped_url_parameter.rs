@@ -1,3 +1,4 @@
+use lazy_regex::{Lazy, Regex, lazy_regex};
 use schemars::JsonSchema;
 use serde::Deserialize;
 
@@ -115,6 +116,8 @@ declare_oxc_lint!(
     short_description = "Require encoding of untrusted URL parameters.",
 );
 
+static AUTHORITY_PREFIX: Lazy<Regex> = lazy_regex!(r"^(?:[a-zA-Z][a-zA-Z0-9+.-]*:)?//");
+
 /// The written text of a string that is built up, and where the other parts go.
 #[derive(Default)]
 struct Shape<'a> {
@@ -163,16 +166,7 @@ impl<'a> Shape<'a> {
 
     /// How long `scheme://` or `//` is at the start, if the text names a host.
     fn authority_length(&self) -> Option<usize> {
-        let after_scheme = match self.text.split_once(':') {
-            Some((scheme, _))
-                if scheme.starts_with(|c: char| c.is_ascii_alphabetic())
-                    && scheme.chars().all(|c| c.is_ascii_alphanumeric() || "+.-".contains(c)) =>
-            {
-                scheme.len() + 1
-            }
-            _ => 0,
-        };
-        self.text[after_scheme..].starts_with("//").then_some(after_scheme + 2)
+        AUTHORITY_PREFIX.find(&self.text).map(|prefix| prefix.len())
     }
 
     /// Whether the part at `offset` lands after the host, where encoding matters.

@@ -487,7 +487,6 @@ fn contains_generic(annotation: &TSType, generics: &FxHashSet<&str>) -> bool {
         TSType::TSTypeOperatorType(operator) => Some(&operator.type_annotation),
         TSType::TSArrayType(array) => Some(&array.element_type),
         TSType::TSMappedType(mapped) => mapped.type_annotation.as_ref(),
-        TSType::TSNamedTupleMember(member) => member.element_type.as_ts_type(),
         _ => None,
     };
     inner.is_some_and(|inner| contains_generic(inner, generics))
@@ -532,8 +531,9 @@ fn other_length<'s, 'b, 'a>(
     first: &'s Signature<'b, 'a>,
     second: &'s Signature<'b, 'a>,
 ) -> Option<Unify<'s, 'b, 'a>> {
-    let (shorter, longer) =
-        if first.params.len() < second.params.len() { (first, second) } else { (second, first) };
+    let mut signatures = [first, second];
+    signatures.sort_by_key(|signature| signature.params.len());
+    let [shorter, longer] = signatures;
     let shared = shorter.params.len();
     let takes_this = |signature: &Signature| signature.params.first().is_some_and(Param::is_this);
     let is_this_void =

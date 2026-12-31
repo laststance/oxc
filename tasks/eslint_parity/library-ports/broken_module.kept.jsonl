@@ -1,0 +1,21 @@
+{"code":"export const a = ;\n"}
+{"code":"export const a: ?string = 1, b = 2;\nimport { c } from './c';\n"}
+{"code":"export function a(b: {| c: d |}): ?string { return import('./e'); }\n"}
+{"code":"export default class A extends B { c: ?d; }\nexport * from './f';\n"}
+{"code":"import a, { b as c } from './g';\nimport * as d from './h';\nexport { a, c, d, e };\nconst x = (y: any);\n"}
+{"code":"export const { a, b: [c] } = (d: any);\n"}
+{"code":"export const a = (;\n"}
+{"code":"export const a = 'b;\n"}
+{"code":"export type A = ?B;\n"}
+{"code":"import type { A } from './i';\nexport const b: ?A = 1;\n"}
+{"code":"export enum A { b }\nconst c = ;\n"}
+{"code":"// export it\nexport const a = ;\n"}
+{"code":"const a = ;\nmodule.exports = a;\n"}
+{"code":"export const a = /['(]/, b = c / d / e;\nconst f = ;\n"}
+{"code":"export const a = `${{ b: `)` }}`;\nconst c = ;\n"}
+{"code":"export default from './j';\n"}
+{"code":"import.meta.url;\nconst a = ;\n"}
+{"code":"import a from ;\nexport const c = 1"}
+{"code":"import a from ;\nx = 'y'"}
+{"code":"import a.b from './w'\nexport const c = 1 2"}
+{"code": "import a ;\nimport './x'\nexport { a }"}

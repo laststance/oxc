@@ -7,7 +7,7 @@ use serde::Deserialize;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_parser::Kind;
-use oxc_span::{GetSpan, Span};
+use oxc_span::Span;
 
 use crate::{
     context::LintContext,
@@ -16,7 +16,8 @@ use crate::{
         source_code::{TokenOrComment, is_line_break},
         utils::{
             ast_utils::unescape_name,
-            estree_nodes::{EstreeNode, decorators_before_export, push_estree_nodes},
+            estree_nodes::decorators_before_export,
+            estree_tree::{EstreeId, Visit},
         },
     },
     rule::{DefaultRuleConfig, Rule},
@@ -138,34 +139,35 @@ impl NoMultiSpaces {
         offsets: impl Iterator<Item = u32>,
     ) -> FxHashSet<u32> {
         let exceptions = &self.0.exceptions;
-        let is_excepted = |name: &Cow<'static, str>| {
-            exceptions.get(name.as_ref()).copied().unwrap_or(name == "Property")
-        };
+        let is_excepted = |name: &str| exceptions.get(name).copied().unwrap_or(name == "Property");
         let mut excepted = FxHashSet::default();
         // Nothing to look up if every exception is off
         if exceptions.get("Property") == Some(&false) && !exceptions.values().any(|on| *on) {
             return excepted;
         }
-        let mut nodes: Vec<EstreeNode> = vec![];
+        let tree = ctx.estree_tree();
         let decorators = decorators_before_export(ctx);
-        for node in ctx.nodes() {
-            let span = node.span();
-            if !decorators.iter().any(|(around, _)| around.contains_inclusive(span)) {
-                push_estree_nodes(node, ctx, &mut nodes);
+        // Outer nodes come first, so the last one that is still open is the innermost
+        let mut nodes: Vec<EstreeId> = vec![];
+        for event in tree.events() {
+            if let Visit::Enter(node) = *event
+                && !decorators.iter().any(|(around, _)| around.contains_inclusive(tree.span(node)))
+            {
+                nodes.push(node);
             }
         }
-        // Outer nodes first, so the last one that is still open is the innermost
-        nodes.sort_by_key(|(_, span)| (span.start, std::cmp::Reverse(span.end)));
 
         let mut nodes = nodes.into_iter().peekable();
-        let mut open: Vec<EstreeNode> = vec![];
+        let mut open: Vec<EstreeId> = vec![];
         for offset in offsets {
-            while let Some(node) = nodes.next_if(|(_, span)| span.start <= offset) {
-                while open.pop_if(|(_, span)| span.end <= node.1.start).is_some() {}
+            while let Some(node) = nodes.next_if(|node| tree.span(*node).start <= offset) {
+                while open.pop_if(|outer| tree.span(*outer).end <= tree.span(node).start).is_some()
+                {
+                }
                 open.push(node);
             }
-            while open.pop_if(|(_, span)| span.end <= offset).is_some() {}
-            if open.last().is_some_and(|(name, _)| is_excepted(name)) {
+            while open.pop_if(|node| tree.span(*node).end <= offset).is_some() {}
+            if open.last().is_some_and(|node| is_excepted(tree.r#type(*node))) {
                 excepted.insert(offset);
             }
         }

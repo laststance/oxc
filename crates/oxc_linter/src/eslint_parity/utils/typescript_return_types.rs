@@ -116,9 +116,7 @@ fn is_typed_parent(parent: &AstNode, callee: Option<NodeId>) -> bool {
         | AstKind::JSXExpressionContainer(_)
         | AstKind::JSXSpreadAttribute(_) => true,
         AstKind::VariableDeclarator(declarator) => declarator.type_annotation.is_some(),
-        AstKind::FormalParameter(parameter) => {
-            parameter.type_annotation.is_some() && parameter.initializer.is_some()
-        }
+        AstKind::FormalParameter(parameter) => parameter.type_annotation.is_some(),
         AstKind::PropertyDefinition(property) => {
             property.r#type == PropertyDefinitionType::PropertyDefinition
                 && property.type_annotation.is_some()
@@ -203,7 +201,6 @@ pub fn ancestor_has_return_type(node: &AstNode, ctx: &LintContext) -> bool {
         AstKind::ObjectProperty(property) => {
             ctx.nodes().get_node(property.value.without_parentheses().node_id())
         }
-        AstKind::ObjectMethodProperty(method) => ctx.nodes().get_node(method.value.node_id.get()),
         _ => parent,
     };
     match ancestor.kind() {

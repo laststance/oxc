@@ -41,21 +41,12 @@ impl NodeIgnore {
                 let (is_negative, pattern) = pattern
                     .strip_prefix('!')
                     .map_or((false, pattern.as_str()), |rest| (true, rest));
-                // A backslash keeps `!` and `#` at the start from having a meaning
-                let pattern = match pattern.strip_prefix('\\') {
-                    Some(rest) if rest.starts_with(['!', '#']) => rest,
-                    _ => pattern,
-                };
                 EcmaRegex::new(&regex_source(pattern), if ignore_case { "i" } else { "" })
                     .map(|regex| IgnoreRule { is_negative, regex })
                     .map_err(|error| format!("Invalid pattern `{pattern}`: {error}"))
             })
             .collect::<Result<_, _>>()
             .map(Self)
-    }
-
-    pub fn is_empty(&self) -> bool {
-        self.0.is_empty()
     }
 
     /// Whether the patterns ignore the path or a folder around it.

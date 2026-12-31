@@ -2,7 +2,6 @@
 //!
 //! The CORS and CSRF rules share it.
 
-use cow_utils::CowUtils;
 use rustc_hash::FxHashSet;
 
 use oxc_ast::ast::*;
@@ -12,6 +11,7 @@ use super::{
     browser_security::Member,
     browser_security_scope::{is_module_binding, resolve_initializer},
     estree_nodes::identifier_name,
+    js_text::is_lower_case_of,
     scope_manager::ScopeIndex,
     variables::{find_variable, initializer_of, is_undeclared, scope_of},
 };
@@ -28,7 +28,7 @@ pub fn is_cors_call<'a>(call: &'a CallExpression<'a>, ctx: &LintContext<'a>) -> 
 /// `readsRequestOrigin`: `request.headers.origin` and its spellings.
 pub fn reads_request_origin(expression: &Expression<'_>) -> bool {
     Member::of(expression).is_some_and(|member| {
-        member.property_name().is_some_and(|name| name.cow_to_lowercase() == "origin")
+        member.property_name().is_some_and(|name| is_lower_case_of("origin", &name))
             && Member::of(member.object)
                 .is_some_and(|receiver| receiver.is_named_one_of(&["headers"]))
     })
@@ -84,10 +84,21 @@ pub struct Registration<'a> {
     pub path: Option<&'a Expression<'a>>,
 }
 
-/// Whether the expression is `something.route(…)`.
-fn is_route_call(expression: &Expression<'_>) -> bool {
-    matches!(expression.without_parentheses(), Expression::CallExpression(call)
-        if Member::of(&call.callee).is_some_and(|callee| callee.is_named_one_of(&["route"])))
+/// The `.route(path)` call that a chain such as `app.route(path).get(read).post` starts with.
+fn route_call<'a>(mut receiver: &'a Expression<'a>) -> Option<&'a Expression<'a>> {
+    while let Expression::CallExpression(call) = receiver.without_parentheses() {
+        let member = Member::of(&call.callee)?;
+        if member.is_named_one_of(&["route"]) {
+            return Some(receiver);
+        }
+        if !member
+            .is_named_one_of(&["all", "get", "post", "put", "delete", "patch", "head", "options"])
+        {
+            return None;
+        }
+        receiver = member.object;
+    }
+    None
 }
 
 /// Whether the expression can be the path of a route.
@@ -107,7 +118,8 @@ fn is_route_path(expression: &Expression<'_>) -> bool {
     }
 }
 
-/// `asExpressRouteRegistration`: `app.post(path, handler)` or `app.route(path).post(handler)`.
+/// `asExpressRouteRegistration` and `asChainedRouteRegistration`: `app.post(path, handler)`, or a
+/// verb behind `app.route(path)`.
 pub fn route_registration<'a>(
     call: &'a CallExpression<'a>,
     scope: ScopeIndex,
@@ -116,53 +128,18 @@ pub fn route_registration<'a>(
 ) -> Option<Registration<'a>> {
     let callee = Member::of(&call.callee)?;
     let method = callee.property_name()?;
-    if !methods.iter().any(|allowed| *allowed == method.cow_to_lowercase())
-        || !is_express_app(callee.object, scope, ctx, &mut FxHashSet::default())
-    {
+    if !methods.iter().any(|allowed| is_lower_case_of(allowed, &method)) {
         return None;
     }
     let method = method.into_owned();
-    if is_route_call(callee.object) {
+    let route = route_call(callee.object);
+    if !is_express_app(route.unwrap_or(callee.object), scope, ctx, &mut FxHashSet::default()) {
+        return None;
+    }
+    if route.is_some() {
         return (!call.arguments.is_empty()).then_some(Registration { method, path: None });
     }
-    if call.arguments.len() < 2 {
-        return None;
-    }
-    let path = call.arguments.first()?.as_expression()?;
+    let [path, _, ..] = call.arguments.as_slice() else { return None };
+    let path = path.as_expression()?;
     is_route_path(path).then_some(Registration { method, path: Some(path) })
-}
-
-/// A later verb of a chain such as `app.route(path).get(read).post(write)`.
-pub fn chained_route_registration<'a>(
-    call: &'a CallExpression<'a>,
-    scope: ScopeIndex,
-    ctx: &LintContext<'a>,
-    methods: &[String],
-) -> Option<Registration<'a>> {
-    let callee = Member::of(&call.callee)?;
-    let method = callee.property_name()?;
-    if !methods.iter().any(|allowed| *allowed == method.cow_to_lowercase()) {
-        return None;
-    }
-    // Walks back over the earlier verbs to the `.route(path)` call
-    let mut receiver = callee.object;
-    loop {
-        let Expression::CallExpression(receiver_call) = receiver.without_parentheses() else {
-            return None;
-        };
-        let member = Member::of(&receiver_call.callee)?;
-        if member
-            .is_named_one_of(&["all", "get", "post", "put", "delete", "patch", "head", "options"])
-        {
-            receiver = member.object;
-            continue;
-        }
-        if !member.is_named_one_of(&["route"])
-            || !is_express_app(receiver, scope, ctx, &mut FxHashSet::default())
-        {
-            return None;
-        }
-        return (!call.arguments.is_empty())
-            .then(|| Registration { method: method.into_owned(), path: None });
-    }
 }

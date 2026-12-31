@@ -18,10 +18,15 @@ c)' should be converted to a named or non-capturing group.
 1:1-1:23 Capture group '(a)' should be converted to a named or non-capturing group.
 1:1-1:16 Capture group '(a)' should be converted to a named or non-capturing group.
 1:1-1:32 Capture group '([0-9]{4})' should be converted to a named or non-capturing group.
+1:1-1:25 Capture group '(b)' should be converted to a named or non-capturing group.
+1:1-1:25 Capture group '(e)' should be converted to a named or non-capturing group.
 1:1-1:27 Capture group '(a)' should be converted to a named or non-capturing group.
 1:1-1:17 Capture group '(a)' should be converted to a named or non-capturing group.
 1:1-1:36 Capture group '(b)' should be converted to a named or non-capturing group.
+1:1-1:10 Capture group '(b)' should be converted to a named or non-capturing group.
 1:1-1:35 Capture group '(b)' should be converted to a named or non-capturing group.
+1:1-1:13 Capture group '(a)' should be converted to a named or non-capturing group.
+1:1-1:13 Capture group '(b)' should be converted to a named or non-capturing group.
 1:1-1:21 Capture group '([0-9]{4})' should be converted to a named or non-capturing group.
 1:1-1:36 Capture group '([0-9]{4})' should be converted to a named or non-capturing group.
 1:1-1:34 Capture group '(a)' should be converted to a named or non-capturing group.

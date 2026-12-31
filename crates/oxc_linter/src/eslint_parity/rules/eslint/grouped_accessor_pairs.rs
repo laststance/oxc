@@ -124,6 +124,15 @@ impl Rule for GroupedAccessorPairs {
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
+        if !matches!(
+            node.kind(),
+            AstKind::ObjectExpression(_)
+                | AstKind::ClassBody(_)
+                | AstKind::TSTypeLiteral(_)
+                | AstKind::TSInterfaceBody(_)
+        ) {
+            return;
+        }
         let Config(order, options) = &*self.0;
         let order = order.unwrap_or_default();
         let checks_types = options.as_ref().is_some_and(|options| options.enforce_for_ts_types);

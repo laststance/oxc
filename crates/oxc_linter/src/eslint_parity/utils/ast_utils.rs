@@ -22,7 +22,6 @@ use crate::{
         SourceCode,
         source_code::is_whitespace,
         utils::{
-            automatic_semicolons::is_arrow_body_statement,
             estree_nodes::{is_argument, is_expression, is_function, parent},
             scope_manager::{Reference, ScopeManager, VariableIndex},
         },
@@ -146,7 +145,7 @@ pub fn first_token_span(node: &AstNode, ctx: &LintContext) -> Span {
 }
 
 /// Checks a member such as `Reflect.apply`, also as `Reflect["apply"]` and `Reflect?.apply`.
-fn is_specific_member_access(
+pub fn is_specific_member_access(
     expression: &Expression,
     object: impl Fn(&str) -> bool,
     property: impl Fn(&str) -> bool,
@@ -773,8 +772,8 @@ pub fn is_in_statement_list(statement: NodeId, ctx: &LintContext) -> bool {
         AstKind::Program(_)
         | AstKind::BlockStatement(_)
         | AstKind::StaticBlock(_)
-        | AstKind::SwitchCase(_) => true,
-        AstKind::FunctionBody(_) => !is_arrow_body_statement(statement, ctx),
+        | AstKind::SwitchCase(_)
+        | AstKind::FunctionBody(_) => true,
         _ => false,
     }
 }

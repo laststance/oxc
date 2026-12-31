@@ -1,1 +1,25 @@
 {"code": "var a = b + 1;", "type": "script", "selectors": ["VariableDeclaration > VariableDeclarator", "BinaryExpression[operator='+'] Literal:exit", ":expression"]}
+{"code": "const x = <a:b c=\"&amp;&nbsp;\" d={1} {...e}><></>f&nbsp;n<g.h></g.h></a:b>;", "type": "jsx", "selectors": ["*", "JSXText[value.1=' ']", "[value.value=/^&/]", "JSXText[bigint]", "[bigint=/n$/]"]}
+{"code": "const x = <a:b c=\"&amp;&nbsp;\" d={1} {...e}><></>f&nbsp;n<g.h></g.h>{...i}</a:b>;", "type": "tsx", "selectors": ["*", "JSXText[value.1=' ']", "[value.value=/^&/]", "JSXText[bigint]", "[bigint=/n$/]"]}
+{"code": "export * as a from \"b\" with { type: \"json\" }; import c from \"d\" with { type: \"json\" }; export { e } from \"f\"; import(\"g\", { with: {} }); import(\"h\");", "type": "ts", "selectors": ["*", "[assertions.length=1]", "[assertions.0.type]", "[assertions.length=0]", ".attributes", "[attributes.type]", "[attributes=undefined]", "[options=null]"]}
+{"code": "type A<B> = B extends infer C extends D ? C[\"e\"] : typeof f; type G = { [K in keyof A as L]?: M }; type N = import(\"o\").P<Q>; type R = import(\"s\"); export as namespace T; function u() { new.target; }", "type": "ts", "selectors": ["*", "[argument.literal.value=o]", "[argument.type=TSLiteralType]", "[typeParameter.name.name=K]", "[typeParameter.constraint.type=TSTypeOperator]", "[typeArguments=null]", "[typeArguments=undefined]", "[constraint=undefined]", "[default=undefined]"]}
+{"code": "enum A { b, c = 1 } declare module \"d\" {} namespace E {} declare module \"f\";", "type": "ts", "selectors": ["[members.length=2]", "[members.0.type=TSEnumMember]", "[attributes.length=0]", "[attributes=undefined]", "[body=null]", "[body=undefined]"]}
+{"code": "declare function a(): void; function b(c): asserts c {} function d(...e) {} class F { g; abstract h(): void; constructor(@I() j = k) {} }", "type": "ts", "selectors": ["*", "[body=null]", "[body=undefined]", "[typeAnnotation=null]", "[typeAnnotation=undefined]", "[value=null]", "[value=undefined]", "AssignmentPattern"]}
+{"code": "a;", "type": "ts", "selectors": ["[start=0]", "[start=undefined]", "[end=undefined]", "[range.0=0]", "[range.1=1]", "[range.1=2]", "[range.2=undefined]"]}
+{"code": "a;", "type": "module", "selectors": ["[start=0]", "[start=undefined]", "[end=1]", "[end=undefined]", "[range.1=2]", "[loc.start.line=1]"]}
+{"code": "import { a } from \"b\"; export { a }; export { a as c };", "type": "module", "selectors": [".local", ".imported", ".exported", "Identifier:first-child", "*"]}
+{"code": "a;\r\nb;\n c;\r d;  e;", "type": "module", "selectors": ["[loc.start.line=2]", "[loc.start.line=3]", "[loc.start.line=4]", "[loc.start.line=5]", "[loc.start.column=0]", "[loc.start.column=1]", "[loc.end.column=2]"]}
+{"code": "/a[/]/g; 1n; \"0x10\"; \"0B11\"; \"0o17\"; \"5\"; \" 7 \"; \"inf\"; \"1e1\"; \"-Infinity\"; \"0xg\"; \"\"; true; null; 12; \"a\\nb\"; \"a\\\"b\"; \"\\\\\";", "type": "module", "selectors": ["[value=type(bigint)]", "[value=type(object)]", "[value='/a[/]/g']", "[value='1']", "[value=1]", "[value>5]", "[value<=15]", "[value<4]", "[value>=16]", "[value='a\\nb']", "[value='a\\\"b']", "[value='\\\\']", "[value=/[/]/]", "[value=/^.$/]", "[value.0=/a/]", "[value.length=1]", "[value.length=undefined]", "[value.0=5]", "[regex.flags=g]", "[regex.length=undefined]", "[value>'5']", "[value<'a']", "[bigint>0]"]}
+{"code": "f(a, 1, function () {}, b, () => {});", "type": "module", "selectors": ["!Identifier ~ Literal, ThisExpression", "!Identifier ~ Literal", "!Identifier ~ :function", "!Identifier + :function", "!Literal ~ :matches(Identifier, :function)", "!:function ~ Identifier", "!Identifier ~ :not(Literal)", "CallExpression > !Identifier"]}
+{"code": "a;", "type": "module", "selectors": ["Identifier >"]}
+{"code": "a;", "type": "module", "selectors": [":not()"]}
+{"code": "a;", "type": "module", "selectors": ["Identifier, "]}
+{"code": "a;", "type": "module", "selectors": ["[name=//]"]}
+{"code": "a;", "type": "module", "selectors": ["[name='a]"]}
+{"code": "a;", "type": "module", "selectors": ["[name='a\\"]}
+{"code": "a;", "type": "module", "selectors": ["[name=/a]"]}
+{"code": "a;", "type": "module", "selectors": ["!"]}
+{"code": "a;", "type": "module", "selectors": ["Identifier !"]}
+{"code": "a;", "type": "module", "selectors": ["[value=/a/gg]"]}
+{"code": "a;", "type": "module", "selectors": ["[value=/[/]"]}
+{"code": "with (a) b;", "type": "script", "selectors": ["*"]}

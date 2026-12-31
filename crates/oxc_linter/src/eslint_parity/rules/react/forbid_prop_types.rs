@@ -86,7 +86,14 @@ impl Rule for ForbidPropTypes {
             react_name: None,
             is_foreign: false,
         };
-        for node in react.nodes() {
+        for node in react.nodes_of([
+            Kind::ImportDeclaration,
+            Kind::PropertyDefinition,
+            Kind::MemberExpression,
+            Kind::MethodDefinition,
+            Kind::CallExpression,
+            Kind::ObjectExpression,
+        ]) {
             match node.kind() {
                 Kind::ImportDeclaration => checker.visit_import(node),
                 Kind::PropertyDefinition if checker.is_checked(node) => {

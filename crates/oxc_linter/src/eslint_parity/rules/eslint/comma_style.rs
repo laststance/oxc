@@ -85,21 +85,17 @@ declare_oxc_lint!(
 
 /// The items of a list. `None` is a hole in an array.
 struct List {
-    /// What ESTree calls the node, which `exceptions` refers to.
-    node_type: &'static str,
-    /// Whether the node is excluded unless the options say otherwise.
-    skipped_by_default: bool,
     is_array: bool,
     items: Vec<Option<Span>>,
 }
 
 impl List {
-    fn new(node_type: &'static str, skipped: bool, items: Vec<Option<Span>>) -> Self {
-        Self { node_type, skipped_by_default: skipped, is_array: false, items }
+    fn new(items: Vec<Option<Span>>) -> Self {
+        Self { is_array: false, items }
     }
 
-    fn array(node_type: &'static str, skipped: bool, items: Vec<Option<Span>>) -> Self {
-        Self { node_type, skipped_by_default: skipped, is_array: true, items }
+    fn array(items: Vec<Option<Span>>) -> Self {
+        Self { is_array: true, items }
     }
 }
 
@@ -110,18 +106,42 @@ impl Rule for CommaStyle {
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
-        let Some(list) = list_of(node) else { return };
+        // What ESTree calls the node, and whether it is excluded unless the options say otherwise
+        let (node_type, is_skipped) = match node.kind() {
+            AstKind::VariableDeclaration(_) => ("VariableDeclaration", false),
+            AstKind::ObjectExpression(_) => ("ObjectExpression", false),
+            AstKind::ArrayExpression(_) => ("ArrayExpression", false),
+            AstKind::ObjectPattern(_) | AstKind::ObjectAssignmentTarget(_) => {
+                ("ObjectPattern", true)
+            }
+            AstKind::ArrayPattern(_) | AstKind::ArrayAssignmentTarget(_) => ("ArrayPattern", true),
+            AstKind::Function(function) => match function.r#type {
+                FunctionType::FunctionDeclaration => ("FunctionDeclaration", true),
+                FunctionType::FunctionExpression => ("FunctionExpression", true),
+                // ESTree has other names for functions without a body
+                _ => return,
+            },
+            AstKind::ArrowFunctionExpression(_) => ("ArrowFunctionExpression", true),
+            AstKind::CallExpression(_) => ("CallExpression", true),
+            AstKind::NewExpression(_) => ("NewExpression", true),
+            AstKind::ImportDeclaration(_) => ("ImportDeclaration", true),
+            _ => return,
+        };
         let Config(_, options) = &*self.0;
         let is_skipped = options
             .as_ref()
-            .and_then(|options| options.exceptions.get(list.node_type).copied())
-            .unwrap_or(list.skipped_by_default);
-        if is_skipped || (list.items.len() < 2 && !list.is_array) {
+            .and_then(|options| options.exceptions.get(node_type).copied())
+            .unwrap_or(is_skipped);
+        if is_skipped {
+            return;
+        }
+        let Some(list) = list_of(node) else { return };
+        if list.items.len() < 2 && !list.is_array {
             return;
         }
         let mut span = node.kind().span();
         // ESTree counts a type annotation as part of a pattern
-        if list.node_type == "ArrayPattern" {
+        if node_type == "ArrayPattern" {
             span.end = estree_span(ctx, node).end;
         }
         self.check(&list, span, ctx);
@@ -231,41 +251,27 @@ fn remove_first_line_break(text: &str) -> String {
 fn list_of(node: &AstNode) -> Option<List> {
     let spans = |spans: &mut dyn Iterator<Item = Span>| spans.map(Some).collect::<Vec<_>>();
     Some(match node.kind() {
-        AstKind::VariableDeclaration(declaration) => List::new(
-            "VariableDeclaration",
-            false,
-            spans(&mut declaration.declarations.iter().map(|declarator| declarator.span)),
-        ),
-        AstKind::ObjectExpression(object) => List::new(
-            "ObjectExpression",
-            false,
-            spans(&mut object.properties.iter().map(GetSpan::span)),
-        ),
-        AstKind::ObjectPattern(pattern) => List::new(
-            "ObjectPattern",
-            true,
-            spans(
-                &mut pattern
-                    .properties
-                    .iter()
-                    .map(|property| property.span)
-                    .chain(pattern.rest.iter().map(|rest| rest.span)),
-            ),
-        ),
-        AstKind::ObjectAssignmentTarget(target) => List::new(
-            "ObjectPattern",
-            true,
-            spans(
-                &mut target
-                    .properties
-                    .iter()
-                    .map(GetSpan::span)
-                    .chain(target.rest.iter().map(|rest| rest.span)),
-            ),
-        ),
+        AstKind::VariableDeclaration(declaration) => {
+            List::new(spans(&mut declaration.declarations.iter().map(|declarator| declarator.span)))
+        }
+        AstKind::ObjectExpression(object) => {
+            List::new(spans(&mut object.properties.iter().map(GetSpan::span)))
+        }
+        AstKind::ObjectPattern(pattern) => List::new(spans(
+            &mut pattern
+                .properties
+                .iter()
+                .map(|property| property.span)
+                .chain(pattern.rest.iter().map(|rest| rest.span)),
+        )),
+        AstKind::ObjectAssignmentTarget(target) => List::new(spans(
+            &mut target
+                .properties
+                .iter()
+                .map(GetSpan::span)
+                .chain(target.rest.iter().map(|rest| rest.span)),
+        )),
         AstKind::ArrayExpression(array) => List::array(
-            "ArrayExpression",
-            false,
             array
                 .elements
                 .iter()
@@ -279,8 +285,6 @@ fn list_of(node: &AstNode) -> Option<List> {
                 .collect(),
         ),
         AstKind::ArrayPattern(pattern) => List::array(
-            "ArrayPattern",
-            true,
             pattern
                 .elements
                 .iter()
@@ -292,8 +296,6 @@ fn list_of(node: &AstNode) -> Option<List> {
                 .collect(),
         ),
         AstKind::ArrayAssignmentTarget(target) => List::array(
-            "ArrayPattern",
-            true,
             target
                 .elements
                 .iter()
@@ -305,31 +307,21 @@ fn list_of(node: &AstNode) -> Option<List> {
                 .collect(),
         ),
         AstKind::Function(function) => {
-            let node_type = match function.r#type {
-                FunctionType::FunctionDeclaration => "FunctionDeclaration",
-                FunctionType::FunctionExpression => "FunctionExpression",
-                // ESTree has other names for functions without a body
-                _ => return None,
-            };
             let this = function.this_param.as_ref().map(|this| this.span);
-            List::new(node_type, true, parameter_spans(&function.params, this).map(Some).collect())
+            List::new(parameter_spans(&function.params, this).map(Some).collect())
         }
-        AstKind::ArrowFunctionExpression(arrow) => List::new(
-            "ArrowFunctionExpression",
-            true,
-            parameter_spans(&arrow.params, None).map(Some).collect(),
-        ),
+        AstKind::ArrowFunctionExpression(arrow) => {
+            List::new(parameter_spans(&arrow.params, None).map(Some).collect())
+        }
         AstKind::CallExpression(call) => {
-            List::new("CallExpression", true, spans(&mut call.arguments.iter().map(argument_span)))
+            List::new(spans(&mut call.arguments.iter().map(argument_span)))
         }
         AstKind::NewExpression(call) => {
-            List::new("NewExpression", true, spans(&mut call.arguments.iter().map(argument_span)))
+            List::new(spans(&mut call.arguments.iter().map(argument_span)))
         }
-        AstKind::ImportDeclaration(declaration) => List::new(
-            "ImportDeclaration",
-            true,
-            spans(&mut declaration.specifiers.iter().flatten().map(GetSpan::span)),
-        ),
+        AstKind::ImportDeclaration(declaration) => {
+            List::new(spans(&mut declaration.specifiers.iter().flatten().map(GetSpan::span)))
+        }
         _ => return None,
     })
 }

@@ -108,6 +108,17 @@ impl Rule for NoCondAssign {
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
+        if !matches!(
+            node.kind(),
+            AstKind::AssignmentExpression(_)
+                | AstKind::IfStatement(_)
+                | AstKind::WhileStatement(_)
+                | AstKind::DoWhileStatement(_)
+                | AstKind::ForStatement(_)
+                | AstKind::ConditionalExpression(_)
+        ) {
+            return;
+        }
         if self.0 == Mode::Always {
             if matches!(node.kind(), AstKind::AssignmentExpression(_)) {
                 check_ancestors(node, ctx);

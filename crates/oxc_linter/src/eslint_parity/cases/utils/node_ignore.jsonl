@@ -9,3 +9,7 @@
 {"input":{"patterns":["a\\ ","b   ","c\\","\\#d","\\!e","#f"," ",""],"paths":["a ","a","b","c","#d","!e","#f"]},"want":"1010110\n"}
 {"input":{"patterns":["a*b","c?d","***","e**f"],"paths":["ab","axxb","a/b","cxd","exf","e/x/f"]},"want":"111111\n"}
 {"input":{"patterns":["﻿ ","﻿﻿a","","﻿b"],"paths":["a","b","x",""]},"want":"0101\n"}
+{"input":{"patterns":["[!a]\\*\\ /A","[*"],"paths":["aa /A","[","[x.js","?/{a}/b/ab","*/c\\ /A","b/!a/\\/a"]},"want":"000000\n"}
+{"input":{"patterns":["\\\\\\ "],"paths":["{a}/\\ ","b/{a}/{a}/ ","-/c/(","1/{a}","\\ "]},"want":"10001\n"}
+{"input":{"patterns":["c","**c*{","c","b/c+/[\\]"],"paths":["a.b/{a}/a.b ","cx","b/c+/c","$/$/abcbc{","c"," /x.js/[a]"]},"want":"001110\n"}
+{"input":{"patterns":["[a-a]"],"paths":["a"]},"want":"1\n"}

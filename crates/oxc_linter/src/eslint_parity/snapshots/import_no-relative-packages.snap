@@ -3,6 +3,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 1:17-1:25 Relative import from another package is not allowed. Use `eslint-plugin-import/tests/files/bar` instead of `../bar`
 1:17-1:35 Relative import from another package is not allowed. Use `package-named` instead of `../package-named`
+1:8-1:31 Relative import from another package is not allowed. Use `own-two/lib/a` instead of `../packages/two/lib/a`
 1:17-1:34 Relative import from another package is not allowed. Use `package-named` instead of `./package-named`
 1:28-1:45 Relative import from another package is not allowed. Use `package-named` instead of `./package-named`
 1:121-1:139 Relative import from another package is not allowed. Use `@scope/package-named` instead of `./package-scoped`

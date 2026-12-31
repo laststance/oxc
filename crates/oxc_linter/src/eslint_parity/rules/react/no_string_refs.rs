@@ -127,7 +127,7 @@ impl Rule for NoStringRefs {
             return;
         }
         let react = ctx.react();
-        for node in react.nodes().filter(|node| node.is(Kind::MemberExpression)) {
+        for node in react.nodes_of([Kind::MemberExpression]) {
             if members.contains(&node.span())
                 && (react.parent_es6_component(node).is_some()
                     || react.parent_es5_component(node).is_some())

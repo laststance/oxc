@@ -108,6 +108,9 @@ fn steps_around<'a>(name: NodeId, ctx: &LintContext<'a>) -> Vec<Step<'a>> {
                 if matches!(rest.argument, BindingPattern::AssignmentPattern(_))
                     && matches!(nodes.parent_kind(node.id()), AstKind::ArrayPattern(_)) =>
             {
+                if let Some(default) = steps.last_mut() {
+                    default.span = rest.span;
+                }
                 continue;
             }
             AstKind::VariableDeclarator(_) => StepKind::Declarator,

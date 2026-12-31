@@ -27,6 +27,16 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:11-1:25 A `require()` style import is forbidden.
 1:15-1:30 A `require()` style import is forbidden.
 1:13-1:38 A `require()` style import is forbidden.
+1:1-1:11 A `require()` style import is forbidden.
+1:13-1:26 A `require()` style import is forbidden.
+1:28-1:40 A `require()` style import is forbidden.
+1:42-1:58 A `require()` style import is forbidden.
+1:60-1:77 A `require()` style import is forbidden.
+1:93-1:106 A `require()` style import is forbidden.
+1:108-1:119 A `require()` style import is forbidden.
+1:121-1:130 A `require()` style import is forbidden.
+1:132-1:149 A `require()` style import is forbidden.
+1:151-1:168 A `require()` style import is forbidden.
 1:11-1:27 A `require()` style import is forbidden.
 3:10-3:25 A `require()` style import is forbidden.
 1:1-1:15 A `require()` style import is forbidden.

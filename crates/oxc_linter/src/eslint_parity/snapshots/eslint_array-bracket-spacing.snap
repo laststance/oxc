@@ -61,9 +61,13 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:13-1:14 A space is required before ']'.
 1:5-1:6 A space is required after '['.
 1:9-1:10 A space is required before ']'.
+1:6-1:7 There should be no space after '['.
+1:8-1:9 There should be no space before ']'.
 1:12-1:13 There should be no space after '['.
 1:11-1:12 A space is required after '['.
 1:29-1:30 A space is required before ']'.
+1:1-1:2 A space is required after '['.
+1:3-1:4 A space is required before ']'.
 1:5-1:6 A space is required after '['.
 1:12-1:13 A space is required before ']'.
 1:17-1:18 There should be no space before ']'.

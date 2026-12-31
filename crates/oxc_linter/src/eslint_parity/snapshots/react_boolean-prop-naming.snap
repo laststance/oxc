@@ -84,6 +84,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 6:28-6:53 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
 3:11-3:27 Prop name `enabled` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
 3:11-3:27 Prop name `enabled` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
+3:56-3:75 mutuallyExclusiveTrueProps
 6:11-6:36 Prop name `showScore` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`
 4:23-4:38 Prop name `something` doesn’t match rule `^is[A-Z]([A-Za-z0-9]?)+`
 1:24-1:39 Prop name `enabled` doesn’t match rule `^(is|has)[A-Z]([A-Za-z0-9]?)+`

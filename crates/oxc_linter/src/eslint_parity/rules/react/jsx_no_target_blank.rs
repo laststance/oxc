@@ -102,6 +102,14 @@ fn find_last<'b, 'a>(
     })
 }
 
+/// Whether a spread stands behind an attribute, or anywhere without one.
+fn has_spread_after(attributes: &[JSXAttributeItem], index: Option<usize>) -> bool {
+    attributes
+        .iter()
+        .skip(index.unwrap_or(0))
+        .any(|item| matches!(item, JSXAttributeItem::SpreadAttribute(_)))
+}
+
 fn is_named(attribute: &JSXAttribute, name: &str) -> bool {
     matches!(&attribute.name, JSXAttributeName::Identifier(identifier) if identifier.name == name)
 }
@@ -150,8 +158,6 @@ type Rel = Option<String>;
 /// What the check of one tag reads.
 struct Tag<'b, 'a> {
     attributes: &'b [JSXAttributeItem<'a>],
-    /// Index of the last spread.
-    spread: Option<usize>,
     semantic: &'b Semantic<'a>,
 }
 
@@ -169,9 +175,8 @@ impl<'a> Tag<'_, 'a> {
             )
         });
         // A spread after the last link may hold one
-        let index = link.map(|(index, _)| index);
         is_external_link
-            || (warn_on_spread && self.spread.is_some_and(|spread| index < Some(spread)))
+            || (warn_on_spread && has_spread_after(self.attributes, link.map(|(index, _)| index)))
     }
 
     /// `hasDynamicLink`.
@@ -247,7 +252,7 @@ impl<'a> Tag<'_, 'a> {
         else {
             return false;
         };
-        if warn_on_spread && self.spread.is_some_and(|spread| index < spread) {
+        if warn_on_spread && has_spread_after(self.attributes, Some(index)) {
             return false;
         }
         let target = find_last(self.attributes, |attribute| is_named(attribute, "target"));
@@ -285,16 +290,14 @@ impl Rule for JsxNoTargetBlank {
         let warn_on_spread = config.warn_on_spread_attributes;
         let allow_referrer = config.allow_referrer;
         let target = find_last(attributes, |attribute| is_named(attribute, "target"));
-        let spread = attributes
-            .iter()
-            .rposition(|item| matches!(item, JSXAttributeItem::SpreadAttribute(_)));
+        let has_spread = has_spread_after(attributes, None);
         let target_index = target.map(|(index, _)| index);
         // Whether the tag can open a new window at all
         let may_open = || {
             may_be_blank(target.map(|(_, attribute)| attribute), ctx.semantic())
-                || (warn_on_spread && spread.is_some())
+                || (warn_on_spread && has_spread)
         };
-        let tag = Tag { attributes, spread, semantic: ctx.semantic() };
+        let tag = Tag { attributes, semantic: ctx.semantic() };
         let message = if allow_referrer {
             "Using target=\"_blank\" without rel=\"noreferrer\" or rel=\"noopener\" (the former implies the latter and is preferred due to wider support) is a security risk: see https://mathiasbynens.github.io/rel-noopener/#recommendations"
         } else {
@@ -324,7 +327,7 @@ impl Rule for JsxNoTargetBlank {
                 let diagnostic = OxcDiagnostic::warn(message).with_label(element.span);
                 // A spread may override what the fix writes
                 let spread_wins =
-                    spread.is_some_and(|spread| target_index < Some(spread) || rel.is_none());
+                    has_spread_after(attributes, target_index) || (rel.is_none() && has_spread);
                 if spread_wins {
                     ctx.diagnostic(diagnostic);
                 } else if let Some(rel) = rel {
@@ -343,10 +346,7 @@ impl Rule for JsxNoTargetBlank {
                                 .expression
                                 .as_expression()
                                 .map(Expression::without_parentheses)
-                                .filter(|expression| {
-                                    expression.is_literal()
-                                        && !matches!(expression, Expression::TemplateLiteral(_))
-                                });
+                                .filter(|expression| expression.is_literal());
                             match literal {
                                 Some(Expression::StringLiteral(literal)) => {
                                     let text = with_noreferrer(&js_text(literal.value));

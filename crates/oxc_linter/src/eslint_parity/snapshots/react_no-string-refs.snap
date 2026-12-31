@@ -19,8 +19,19 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:29-4:38 Using this.refs is deprecated.
 4:27-4:36 Using this.refs is deprecated.
 7:25-7:46 Using string literals in ref attributes is deprecated.
+4:25-4:38 Using string literals in ref attributes is deprecated.
+10:41-10:50 Using this.refs is deprecated.
+10:54-10:64 Using this.refs is deprecated.
+10:80-10:89 Using this.refs is deprecated.
+10:163-10:174 Using this.refs is deprecated.
+1:48-1:58 Using this.refs is deprecated.
 7:25-7:46 Using string literals in ref attributes is deprecated.
+1:48-1:58 Using this.refs is deprecated.
+1:62-1:72 Using this.refs is deprecated.
+1:92-1:102 Using this.refs is deprecated.
+1:107-1:118 Using this.refs is deprecated.
 4:25-4:36 Using string literals in ref attributes is deprecated.
+1:41-1:51 Using this.refs is deprecated.
 7:25-7:46 Using string literals in ref attributes is deprecated.
 7:25-7:46 Using string literals in ref attributes is deprecated.
 4:29-4:38 Using this.refs is deprecated.

@@ -381,9 +381,7 @@ impl<'c, 'a> EffectAnalysis<'c, 'a> {
             AstKind::Function(function) if def.kind == DefinitionKind::FunctionName => {
                 Some(function.body.as_ref()?.node_id())
             }
-            AstKind::Class(class) if def.kind == DefinitionKind::ClassName => {
-                Some(class.body.node_id())
-            }
+            AstKind::Class(class) => Some(class.body.node_id()),
             AstKind::CatchClause(clause) => Some(clause.body.node_id()),
             _ => None,
         }
@@ -823,16 +821,11 @@ impl<'c, 'a> EffectAnalysis<'c, 'a> {
         let node = self.get_read_expression(reference);
         let mut span = self.nodes.kind(node).span();
         // A name includes its type annotation in ESTree
-        if let AstKind::BindingIdentifier(_) = self.nodes.kind(node) {
-            let annotation = match self.nodes.parent_kind(node) {
-                AstKind::VariableDeclarator(declarator) => &declarator.type_annotation,
-                AstKind::FormalParameter(parameter) => &parameter.type_annotation,
-                AstKind::CatchParameter(parameter) => &parameter.type_annotation,
-                _ => &None,
-            };
-            if let Some(annotation) = annotation {
-                span.end = annotation.span.end;
-            }
+        if let AstKind::BindingIdentifier(_) = self.nodes.kind(node)
+            && let AstKind::VariableDeclarator(declarator) = self.nodes.parent_kind(node)
+            && let Some(annotation) = &declarator.type_annotation
+        {
+            span.end = annotation.span.end;
         }
         format_expression(self.ctx.source_range(span))
     }
@@ -1057,11 +1050,7 @@ impl<'c, 'a> EffectAnalysis<'c, 'a> {
             return Some(argument);
         }
         let AstKind::IdentifierReference(_) = kind else { return None };
-        let def = self.defs(self.get_ref(argument)?).first()?;
-        if def.kind == DefinitionKind::FunctionName {
-            return Some(def.node);
-        }
-        self.get_function_node(def)
+        self.get_function_node(self.defs(self.get_ref(argument)?).first()?)
     }
 
     /// `getFunctionNode`: the function that a definition holds.

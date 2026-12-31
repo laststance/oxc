@@ -23,6 +23,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:19 Cannot use import declarations in modules that export using CommonJS (module.exports = 'foo' or exports.bar = 'hi')
 1:1-1:19 Cannot use import declarations in modules that export using CommonJS (module.exports = 'foo' or exports.bar = 'hi')
 1:1-1:19 Cannot use import declarations in modules that export using CommonJS (module.exports = 'foo' or exports.bar = 'hi')
+1:1-1:19 Cannot use import declarations in modules that export using CommonJS (module.exports = 'foo' or exports.bar = 'hi')
 1:1-1:12 Cannot use import declarations in modules that export using CommonJS (module.exports = 'foo' or exports.bar = 'hi')
 1:1-1:19 Cannot use import declarations in modules that export using CommonJS (module.exports = 'foo' or exports.bar = 'hi')
 1:1-1:19 Cannot use import declarations in modules that export using CommonJS (module.exports = 'foo' or exports.bar = 'hi')

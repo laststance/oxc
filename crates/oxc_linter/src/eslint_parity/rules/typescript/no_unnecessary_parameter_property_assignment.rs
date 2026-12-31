@@ -169,13 +169,6 @@ fn check_constructor<'a>(
     class: &mut Class<'a>,
     ctx: &LintContext<'a>,
 ) {
-    let is_in_constructor = ctx.nodes().ancestors(node).any(|ancestor| {
-        matches!(ancestor.kind(), AstKind::Function(function) if function.body.is_some())
-            && is_constructor(estree_nodes::parent(ancestor.id(), ctx).kind())
-    });
-    if !is_in_constructor {
-        return;
-    }
     let Some(mut function) = parent_function(node, ctx) else { return };
     if is_arrow_in_call(function, ctx) {
         let Some(outer) = parent_function(estree_nodes::parent(function, ctx).id(), ctx) else {
