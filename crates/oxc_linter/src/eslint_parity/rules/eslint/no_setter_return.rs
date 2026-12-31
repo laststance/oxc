@@ -10,8 +10,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        ast_utils::get_static_property_name,
-        eslint_a::is_property_descriptor,
+        ast_utils::{get_static_property_name, is_property_descriptor},
         estree_nodes::{is_expression, is_function, parent},
     },
     rule::Rule,

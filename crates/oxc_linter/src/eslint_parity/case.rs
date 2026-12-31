@@ -400,8 +400,9 @@ fn build_config(case: &Case) -> Result<(Config, ExternalPluginStore), Outcome> {
     });
     for name in &case.also {
         config["rules"][name] = json!("error");
+        // The name of a plugin can hold a slash too, as in `@next/next/no-img-element`
         if let (Some((plugin, _)), Some(plugins)) =
-            (name.split_once('/'), config["plugins"].as_array_mut())
+            (name.rsplit_once('/'), config["plugins"].as_array_mut())
         {
             plugins.push(json!(plugin));
         }
@@ -938,6 +939,10 @@ struct RecordedCase {
 /// # Panics
 /// Panics if the file is missing or not valid.
 pub fn check_recorded_cases(file: &Path, alias: Option<&str>) -> Result<String, String> {
+    // A file of `cases/utils/` holds cases of a port, which the tests run like the ones of rules
+    if file.parent().is_some_and(|folder| folder.ends_with("cases/utils")) {
+        return super::port_cases::check_port_cases(file).map(|()| String::new());
+    }
     let content = std::fs::read_to_string(file)
         .unwrap_or_else(|error| panic!("no recorded cases at {}: {error}", file.display()));
     let mut differences = String::new();
@@ -1022,31 +1027,4 @@ fn is_same(expected: &[Report], actual: &[Report]) -> bool {
             }
             *want == got
         })
-}
-
-/// Evaluates what a program passes to `use(…)`, for `static-value.mjs` and the test of its cases.
-///
-/// @returns The text that `describe` gives, or `none` without a static value.
-///
-/// # Panics
-/// Panics if the program does not parse or has no such call.
-pub fn describe_static_value(code: &str) -> String {
-    let allocator = Allocator::default();
-    let parsed = Source::from_str(code, SourceType::ts().with_module(true), &allocator).parse();
-    let program = allocator.alloc(parsed.program);
-    let semantic = SemanticBuilder::new_linter().build(program).semantic;
-    let record = Arc::new(ModuleRecord::default());
-    let host = ContextSubHost::new(semantic, record, 0, ContextSubHostOptions::default());
-    let host =
-        ContextHost::new("file.ts", vec![host], &allocator, LintOptions::default(), Arc::default());
-    let rule = find_rule("eslint", "no-debugger", true).expect("the rule exists");
-    let ctx = Rc::new(host).spawn(rule, AllowWarnDeny::Warn);
-    let argument = ctx.nodes().iter().find_map(|node| match node.kind() {
-        AstKind::CallExpression(call) if call.callee.is_specific_id("use") => {
-            call.arguments.first()?.as_expression()
-        }
-        _ => None,
-    });
-    static_value(argument.expect("the program calls `use`"), &ctx)
-        .map_or_else(|| "none".to_string(), |value| value.describe())
 }

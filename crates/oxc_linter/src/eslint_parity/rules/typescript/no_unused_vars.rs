@@ -21,18 +21,18 @@ use crate::{
     eslint_parity::{
         source_code::is_whitespace,
         utils::{
-            ecma_regex::EcmaRegex,
+            comments::exported_names,
+            estree_nodes,
+            redeclarations::name_in_comment,
+            rule_options::NamePattern,
             scope_manager::{
                 DefinitionKind, Reference, ScopeKind, ScopeManager, Variable, VariableIndex,
                 global_directive,
             },
-            typescript_b::{
-                estree_parent, is_definition_file, is_in_type_predicate, is_in_type_query,
+            typescript::{
+                is_definition_file, is_in_type_predicate, is_in_type_query, is_type_import,
             },
-            typescript_extends_b::{
-                has_rest_sibling, is_inside_blocks, is_type_import, is_used_variable,
-                name_in_comment, regex_text,
-            },
+            used_variables::{has_rest_sibling, is_inside_blocks, is_used_variable},
         },
     },
     rule::Rule,
@@ -46,30 +46,15 @@ struct Config {
     vars_local: bool,
     args: Args,
     caught_errors_none: bool,
-    vars_ignore: Option<Pattern>,
-    args_ignore: Option<Pattern>,
-    caught_errors_ignore: Option<Pattern>,
-    destructured_array_ignore: Option<Pattern>,
+    vars_ignore: Option<NamePattern>,
+    args_ignore: Option<NamePattern>,
+    caught_errors_ignore: Option<NamePattern>,
+    destructured_array_ignore: Option<NamePattern>,
     remove_imports: bool,
     ignore_class_with_static_init_block: bool,
     ignore_rest_siblings: bool,
     ignore_using_declarations: bool,
     report_used_ignore_pattern: bool,
-}
-
-/// A pattern of an option, with the text it has in a message.
-#[derive(Debug, Clone)]
-struct Pattern {
-    regex: EcmaRegex,
-    text: String,
-}
-
-impl Pattern {
-    /// An empty pattern counts as missing, as the original tests for a truthy value.
-    fn new(pattern: Option<&String>) -> Result<Option<Self>, String> {
-        let Some(pattern) = pattern.filter(|pattern| !pattern.is_empty()) else { return Ok(None) };
-        Ok(Some(Self { regex: EcmaRegex::new(pattern, "u")?, text: regex_text(pattern) }))
-    }
 }
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Deserialize, JsonSchema)]
@@ -199,7 +184,7 @@ impl Rule for NoUnusedVars {
             None => Settings::default(),
         };
         let pattern = |pattern: &Option<String>| {
-            Pattern::new(pattern.as_ref()).map_err(serde::de::Error::custom)
+            NamePattern::new(pattern.as_ref()).map_err(serde::de::Error::custom)
         };
         Ok(Self(Box::new(Config {
             vars_local: settings.vars == Some(Vars::Local),
@@ -305,14 +290,14 @@ impl Check<'_, '_> {
             return false;
         }
         let name = variable.name;
-        let is_ignored = |pattern: &Option<Pattern>| {
+        let is_ignored = |pattern: &Option<NamePattern>| {
             pattern.as_ref().is_some_and(|pattern| pattern.regex.is_match(name))
         };
         let in_array = is_in_array_pattern(variable.identifiers.first().map(|id| id.node), ctx)
             || variable.references.iter().any(|reference| {
                 let node = self.manager.references[*reference].identifier.node;
                 matches!(
-                    estree_parent(node, ctx).kind(),
+                    estree_nodes::parent(node, ctx).kind(),
                     AstKind::ArrayPattern(_) | AstKind::ArrayAssignmentTarget(_)
                 )
             });
@@ -860,17 +845,8 @@ fn marked_variables<'a>(
         }
     }
     // `/* exported a, b */` in a script
-    for comment in ctx.comments().iter().filter(|comment| comment.is_block()) {
-        let text = ctx.source_range(comment.content_span()).trim_start_matches(is_whitespace);
-        let Some(list) = text.strip_prefix("exported") else { continue };
-        if !list.starts_with(is_whitespace) {
-            continue;
-        }
-        let list = list.split_once(" --").map_or(list, |(list, _)| list);
-        for name in list.split(|char: char| is_whitespace(char) || char == ',') {
-            let name = name.split_once(':').map_or(name, |(name, _)| name);
-            marked.extend(manager.variable_in(ScopeManager::GLOBAL, name));
-        }
+    for name in exported_names(ctx) {
+        marked.extend(manager.variable_in(ScopeManager::GLOBAL, name));
     }
     mark_ambient(manager, ctx, &mut marked);
     // `react/jsx-uses-react` and its kind

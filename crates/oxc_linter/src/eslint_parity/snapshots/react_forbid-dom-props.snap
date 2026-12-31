@@ -1,0 +1,44 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:17-3:30 Avoid using the accept attribute on <form>
+1:4-1:17 Prop "__proto__" is forbidden on DOM Nodes
+3:16-3:31 Prop "className" is forbidden on DOM Nodes
+4:18-4:33 Avoid using otherProp
+4:25-4:33 Prop "id" is forbidden on DOM Nodes
+3:16-3:31 Please use class instead of ClassName
+5:19-5:37 Please use class instead of ClassName
+6:18-6:33 Avoid using otherProp
+1:4-1:10 Prop "id" is forbidden on DOM Nodes
+5:25-5:33 Prop "id" is forbidden on DOM Nodes
+3:16-3:31 Please use class instead of ClassName
+3:16-3:31 Please use class instead of ClassName
+3:16-3:31 Prop "className" is forbidden on DOM Nodes
+4:18-4:33 Avoid using otherProp
+3:16-3:24 Prop "id" is forbidden on DOM Nodes
+3:16-3:31 Please use class instead of ClassName
+3:16-3:24 Prop "id" is forbidden on DOM Nodes
+3:16-3:31 Please use class instead of ClassName
+5:19-5:37 Please use class instead of ClassName
+6:18-6:33 Avoid using otherProp
+4:25-4:33 Prop "id" is forbidden on DOM Nodes
+3:16-3:31 Please use class instead of ClassName
+4:18-4:33 Avoid using otherProp
+3:17-3:30 Avoid using the accept attribute on <form>
+3:16-3:31 Please use class instead of ClassName
+4:18-4:33 Avoid using otherProp
+3:16-3:31 Please use class instead of ClassName
+5:19-5:37 Please use class instead of ClassName
+6:18-6:33 Avoid using otherProp
+5:25-5:33 Prop "id" is forbidden on DOM Nodes
+4:25-4:33 Prop "id" is forbidden on DOM Nodes
+1:6-1:12 Prop "id" is forbidden on DOM Nodes
+3:16-3:31 Please use class instead of ClassName
+4:18-4:33 Avoid using otherProp
+3:17-3:30 Avoid using the accept attribute on <form>
+1:6-1:12 No id function toString() { [native code] }
+3:16-3:31 Prop "className" is forbidden on DOM Nodes
+4:18-4:33 Avoid using otherProp
+3:16-3:24 Prop "id" is forbidden on DOM Nodes
+1:4-1:10 Prop "id" is forbidden on DOM Nodes
+5:25-5:33 Prop "id" is forbidden on DOM Nodes

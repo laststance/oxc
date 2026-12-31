@@ -325,6 +325,14 @@ pub struct ParseOptions {
     ///
     /// Default: `false`
     pub build_module_record: bool,
+
+    /// Read on behind a flag of a regular expression that is unknown or given twice.
+    ///
+    /// The error is still reported. The parser of typescript-eslint leaves such a flag to `tsc`, so
+    /// `oxlint` sets this for `eslintParity`.
+    ///
+    /// Default: `false`
+    pub recover_from_regular_expression_flags: bool,
 }
 
 impl Default for ParseOptions {
@@ -337,6 +345,7 @@ impl Default for ParseOptions {
             allow_v8_intrinsics: false,
             enable_ident_hashes: true,
             build_module_record: false,
+            recover_from_regular_expression_flags: false,
         }
     }
 }

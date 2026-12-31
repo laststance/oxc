@@ -12,7 +12,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         eslint_tokens::is_parenthesised,
-        estree_nodes::{is_expression, is_function, parent},
+        estree_nodes::{is_expression, is_function, parent, test_of},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -59,18 +59,6 @@ declare_oxc_lint!(
     version = "1.100.0",
     short_description = "Disallow assignment operators in conditional expressions.",
 );
-
-/// The test of a conditional statement or expression.
-fn test_of(kind: AstKind<'_>) -> Option<&Expression<'_>> {
-    match kind {
-        AstKind::IfStatement(statement) => Some(&statement.test),
-        AstKind::WhileStatement(statement) => Some(&statement.test),
-        AstKind::DoWhileStatement(statement) => Some(&statement.test),
-        AstKind::ForStatement(statement) => statement.test.as_ref(),
-        AstKind::ConditionalExpression(expression) => Some(&expression.test),
-        _ => None,
-    }
-}
 
 /// How the message names the statement around the assignment.
 fn describe(kind: AstKind) -> &'static str {

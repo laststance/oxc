@@ -14,8 +14,8 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
+        ast_utils::{is_global_reference, skip_chain_to_member, static_member_name},
         ecma_regex::{EcmaRegex, deserialize_pattern},
-        eslint_a::{is_global_reference, skip_chain_to_member, static_member_name},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -118,20 +118,17 @@ fn callee_name(callee: &Expression) -> Option<String> {
 
 /// Whether the expression is a built-in object, also as a property of `window` or `globalThis`.
 fn is_global_built_in(expression: &Expression, name: &str, ctx: &LintContext) -> bool {
-    let is_global = |id: &oxc_ast::ast::IdentifierReference| {
-        is_global_reference(ctx.scope_manager(), &id.name, id.node_id())
-    };
     if let Some(member) = skip_chain_to_member(expression) {
         let Expression::Identifier(object) = member.object().without_parentheses() else {
             return false;
         };
         return static_member_name(member).is_some_and(|property| property == name)
             && matches!(object.name.as_str(), "global" | "globalThis" | "self" | "window")
-            && is_global(object);
+            && is_global_reference(object, ctx);
     }
     matches!(
         expression.without_parentheses(),
-        Expression::Identifier(id) if id.name == name && is_global(id)
+        Expression::Identifier(id) if id.name == name && is_global_reference(id, ctx)
     )
 }
 

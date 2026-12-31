@@ -15,9 +15,7 @@ use oxc_syntax::operator::BinaryOperator;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_a::{
-        is_global_reference, skip_chain_to_member, static_member_name,
-    },
+    eslint_parity::utils::ast_utils::{is_global_name, skip_chain_to_member, static_member_name},
     fixer::RuleFixer,
     rule::{DefaultRuleConfig, Rule},
 };
@@ -79,7 +77,7 @@ fn is_nan<'a>(expression: &Expression<'a>, ctx: &LintContext<'a>) -> bool {
         expression = last.without_parentheses();
     }
     if let Expression::Identifier(id) = expression {
-        return id.name == "NaN" && is_global_reference(ctx.scope_manager(), "NaN", id.node_id());
+        return id.name == "NaN" && is_global_name("NaN", id.node_id(), ctx);
     }
     let Some(member) = skip_chain_to_member(expression) else { return false };
     let Expression::Identifier(object) = member.object().without_parentheses() else {
@@ -87,7 +85,7 @@ fn is_nan<'a>(expression: &Expression<'a>, ctx: &LintContext<'a>) -> bool {
     };
     object.name == "Number"
         && static_member_name(member).is_some_and(|name| name == "NaN")
-        && is_global_reference(ctx.scope_manager(), "Number", object.node_id())
+        && is_global_name("Number", object.node_id(), ctx)
 }
 
 fn is_sequence(expression: &Expression) -> bool {

@@ -26,6 +26,8 @@ pub struct EcmaRegex {
     is_stateful: bool,
     /// The flag `y`. A match has to start where the search starts.
     is_sticky: bool,
+    /// The pattern names half of an emoji, which `regress` cannot look for in UTF-8 text.
+    names_half: bool,
     source: String,
 }
 
@@ -42,6 +44,9 @@ impl EcmaRegex {
             .parse()
             .map_err(|error| invalid(&error))?;
 
+        let mut halves = Halves(false);
+        halves.visit_pattern(&parsed);
+        let names_half = halves.0;
         let is_unicode = flags.contains(['u', 'v']);
         let mut ignores_case = false;
         let regex = if is_unicode {
@@ -63,6 +68,7 @@ impl EcmaRegex {
             ignores_case,
             is_stateful: flags.contains(['g', 'y']),
             is_sticky: flags.contains('y'),
+            names_half,
             source,
         })
     }
@@ -75,7 +81,8 @@ impl EcmaRegex {
     /// Byte range of the first match, for originals that cut it out with `text.replace(regex, "")`.
     pub fn find(&self, text: &str) -> Option<Range<usize>> {
         let has_astral = || text.bytes().any(|byte| byte >= 0xF0);
-        if !self.ignores_case && !self.is_sticky && (self.is_unicode || !has_astral()) {
+        let is_plain = !self.ignores_case && !self.is_sticky && !self.names_half;
+        if is_plain && (self.is_unicode || !has_astral()) {
             return self.regex.find(text).map(|found| found.range());
         }
         let found = self.find_units(text.encode_utf16().collect(), 0)?;
@@ -144,6 +151,15 @@ impl EcmaRegex {
 impl fmt::Debug for EcmaRegex {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.source)
+    }
+}
+
+/// Whether a character of the pattern is half a surrogate pair.
+struct Halves(bool);
+
+impl Visit<'_> for Halves {
+    fn visit_character(&mut self, it: &Character) {
+        self.0 |= (0xD800..0xE000).contains(&it.value);
     }
 }
 
@@ -216,9 +232,17 @@ fn other_case(value: u32) -> Option<u16> {
 
 impl<'a> Visit<'a> for Rewriter {
     fn visit_character(&mut self, it: &Character) {
+        // `\c` without a letter is a backslash and a `c`. A `C` in its place would be an escape
+        if it.value == u32::from('\\') && it.span.size() == 1 {
+            self.edits.push((it.span, vec![u16::from(b'\\'); 2]));
+            return;
+        }
         let unit = match it.kind {
             // `\u{1F600}` is a `u` and some more characters
-            CharacterKind::Identifier if it.value == u32::from('u') => Some(u16::from(b'u')),
+            CharacterKind::Identifier if it.value == u32::from('u') => {
+                let is_canonical = self.ignores_case && !self.is_in_class;
+                Some(u16::from(if is_canonical { b'U' } else { b'u' }))
+            }
             // Two escapes for the halves of an emoji stay two characters
             CharacterKind::UnicodeEscape if (0xD800..0xE000).contains(&it.value) => {
                 u16::try_from(it.value).ok()
@@ -272,4 +296,9 @@ where
         return Ok(None);
     }
     EcmaRegex::new(&pattern, "u").map(Some).map_err(serde::de::Error::custom)
+}
+
+#[test]
+fn test() {
+    crate::eslint_parity::port_cases::test("ecma_regex");
 }

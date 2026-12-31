@@ -13,7 +13,10 @@ use oxc_syntax::operator::{AssignmentOperator, BinaryOperator, LogicalOperator, 
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::eslint_b::{is_constant, is_constant_boolean_call, is_global_reference},
+    eslint_parity::utils::{
+        ast_utils::is_global_reference,
+        constant_expressions::{is_constant, is_constant_boolean_call},
+    },
     rule::{DefaultRuleConfig, Rule},
 };
 

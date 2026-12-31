@@ -6,7 +6,10 @@ use oxc_span::GetSpan;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::nextjs::{element_name, imports_before, specifiers},
+    eslint_parity::utils::{
+        estree_nodes::specifiers_of,
+        nextjs::{element_name, imports_before},
+    },
     rule::Rule,
 };
 
@@ -58,7 +61,9 @@ impl Rule for NoTitleInDocumentHead {
         let has_document_head =
             imports_before(ctx.nodes().program(), element.span.start).iter().any(|import| {
                 import.source.value == "next/document"
-                    && specifiers(import).iter().any(|specifier| specifier.local().name == "Head")
+                    && specifiers_of(import)
+                        .iter()
+                        .any(|specifier| specifier.local().name == "Head")
             });
         if has_document_head {
             ctx.diagnostic(

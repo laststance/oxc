@@ -13,8 +13,7 @@ use oxc_span::GetSpan;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        ast_utils::static_string_value,
-        eslint_b::static_member_name,
+        ast_utils::{static_member_name, static_string_value},
         estree_nodes::{is_argument, parent},
         scope_manager::ScopeManager,
     },

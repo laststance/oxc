@@ -19,8 +19,9 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         ast_utils::static_string_value,
+        estree_nodes,
         scope_manager::{ReferenceIndex, ScopeIndex, ScopeManager, VariableIndex},
-        typescript_b::{estree_parent, is_assignee},
+        typescript::is_assignee,
     },
     rule::Rule,
 };
@@ -128,7 +129,7 @@ impl Rule for PreferForOf {
             for reference in &manager.variables[variable].references {
                 let identifier = manager.references[*reference].identifier;
                 if search.body.contains_inclusive(identifier.span) {
-                    let member = estree_parent(identifier.node, ctx).span();
+                    let member = estree_nodes::parent(identifier.node, ctx).span();
                     fix.push(fixer.replace(member, name.clone()));
                 }
             }
@@ -219,7 +220,7 @@ impl<'a> Search<'_, 'a> {
             if !self.body.contains_inclusive(identifier.span) {
                 return true;
             }
-            let parent = estree_parent(identifier.node, self.ctx);
+            let parent = estree_nodes::parent(identifier.node, self.ctx);
             let AstKind::ComputedMemberExpression(member) = parent.kind() else { return false };
             let object = member.object.without_parentheses();
             !matches!(object, Expression::ThisExpression(_))
@@ -266,7 +267,7 @@ impl<'a> Search<'_, 'a> {
                     || self.can_replace_element(
                         loop_scope,
                         kind,
-                        estree_parent(identifier.node, self.ctx),
+                        estree_nodes::parent(identifier.node, self.ctx),
                         &chain,
                         &array_references,
                     ))
@@ -333,7 +334,7 @@ impl<'a> Search<'_, 'a> {
         roots.iter().any(|root| {
             let mut current = *root;
             loop {
-                let parent = estree_parent(current, self.ctx);
+                let parent = estree_nodes::parent(current, self.ctx);
                 if !is_chain_parent(parent.kind(), self.ctx.nodes().get_node(current).span()) {
                     return false;
                 }
@@ -553,7 +554,7 @@ fn is_chain_parent(parent: AstKind, child: Span) -> bool {
 /// Whether the member is called, also through assertions and `?.`.
 fn is_called(node: NodeId, ctx: &LintContext) -> bool {
     let span = ctx.nodes().get_node(node).span();
-    let parent = estree_parent(node, ctx);
+    let parent = estree_nodes::parent(node, ctx);
     match parent.kind() {
         AstKind::ChainExpression(_)
         | AstKind::TSAsExpression(_)

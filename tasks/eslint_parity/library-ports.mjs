@@ -1,0 +1,162 @@
+/**
+ * Compares the ports of libraries in `utils/` with the libraries, and writes their committed cases.
+ *
+ * `node library-ports.mjs [port...] [--cases 5000] [--seed 1]` compares on generated inputs. CI runs
+ * it with a new seed. `--write` puts the cases of the ports into `cases/utils/<port>.jsonl`: the ones
+ * that the file has, and the ones of `library-ports/<port>.kept.jsonl`. A port without any starts
+ * with the first seeds of its library.
+ *
+ * `--kill` runs after `mutants.mjs`, like `kill-mutants.mjs` does for rules. It adds inputs that
+ * catch the missed mutants of the port files, as few and as short as it can.
+ */
+import { spawn } from "node:child_process";
+import { appendFileSync, existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { availableParallelism } from "node:os";
+import { basename, join } from "node:path";
+import { parseArgs } from "node:util";
+import { makeRandom } from "./library-ports/shared/random.mjs";
+
+const ROOT = import.meta.dirname;
+const PARITY = join(ROOT, "../../crates/oxc_linter/src/eslint_parity");
+const BINARY = join(ROOT, "../../target/debug/eslint_parity_ports");
+const MUTANT_BINARY = join(ROOT, "out/mutants/bin/eslint_parity_ports");
+
+export const portNames = () => readdirSync(join(ROOT, "library-ports")).filter((file) => file.endsWith(".mjs")).map((file) => basename(file, ".mjs"));
+const load = (port) => import(`./library-ports/${port}.mjs`);
+const casesFile = (port) => join(PARITY, "cases/utils", `${port}.jsonl`);
+const readCases = (port) => (existsSync(casesFile(port)) ? readFileSync(casesFile(port), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)) : []);
+const keyOf = (input) => JSON.stringify(input);
+
+/**
+ * Asks the port about every input.
+ *
+ * A mutant can hang or abort. Then the answers end before the inputs do.
+ */
+const ask = (binary, port, inputs, mutant, timeout) => new Promise((done) => {
+  const child = spawn(binary, [], { env: { ...process.env, ESLINT_PARITY_MUTANT: String(mutant), RAYON_NUM_THREADS: "1" }, stdio: ["pipe", "pipe", "ignore"] });
+  let text = "";
+  child.stdout.on("data", (data) => (text += data));
+  const timer = setTimeout(() => child.kill("SIGKILL"), timeout);
+  child.on("close", () => {
+    clearTimeout(timer);
+    done(text.split("\n").slice(0, -1).map((line) => JSON.parse(line)));
+  });
+  // The process can end before it read all of it
+  child.stdin.on("error", () => {});
+  child.stdin.end(inputs.map((input) => JSON.stringify({ port, input })).join("\n"));
+});
+
+/** Generated inputs and the seeds of the library, each with the answer of the library. */
+async function candidates(port, count, seed, withSeeds) {
+  const library = await load(port);
+  const random = makeRandom(seed);
+  const seen = new Set();
+  const found = [];
+  for (const input of [...(withSeeds ? library.seeds() : []), ...Array.from({ length: count }, () => library.generate(random))]) {
+    const key = keyOf(input);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const want = library.want(input);
+    if (want !== undefined) found.push({ input, want });
+  }
+  return found;
+}
+
+/** The first line that differs, with the lines before it. */
+function firstDifference(want, got) {
+  const [wantLines, gotLines] = [want.split("\n"), got.split("\n")];
+  const at = wantLines.findIndex((line, index) => line !== gotLines[index]);
+  const from = at < 0 ? wantLines.length : at;
+  return `${wantLines.slice(Math.max(0, from - 3), from).map((line) => `    ${line}`).join("\n")}\n  want ${wantLines[from]}\n  got  ${gotLines[from]}`;
+}
+
+/** @returns How many inputs differ. */
+export async function compare(port, count, seed, show = 5) {
+  const cases = [...(await candidates(port, count, seed, true)), ...readCases(port)];
+  const answers = await ask(BINARY, port, cases.map(({ input }) => input), 0, 600_000);
+  if (answers.length !== cases.length) throw new Error(`${port}: ${cases.length} inputs, ${answers.length} answers`);
+  // Both parsers have to refuse a program for it to be equal
+  const refused = cases.filter((_, index) => answers[index] === "parse error").length;
+  const different = cases.map((entry, index) => ({ ...entry, got: answers[index] })).filter(({ want, got }) => got !== "parse error" && want !== got);
+  different.sort((a, b) => keyOf(a.input).length - keyOf(b.input).length);
+  for (const { input, want, got } of different.slice(0, show)) console.log(`--- ${JSON.stringify(input)}\n${firstDifference(want, got)}`);
+  console.log(`${port}: compared ${cases.length - refused}, refused by the port's parser ${refused}, differences ${different.length}`);
+  return different.length;
+}
+
+/** Writes the cases of a port again, with the answers that its library gives now. */
+export async function write(port) {
+  const library = await load(port);
+  const kept = join(ROOT, "library-ports", `${port}.kept.jsonl`);
+  const inputs = [...readCases(port).map(({ input }) => input), ...(existsSync(kept) ? readFileSync(kept, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)) : [])];
+  if (inputs.length === 0) inputs.push(...library.seeds().slice(0, 20));
+  const unique = [...new Map(inputs.map((input) => [keyOf(input), input])).values()];
+  const lines = unique.flatMap((input) => {
+    const want = library.want(input);
+    return want === undefined ? [] : [`${JSON.stringify({ input, want })}\n`];
+  });
+  writeFileSync(casesFile(port), lines.join(""));
+  console.log(`${port}: ${lines.length} cases`);
+}
+
+/** Adds cases that catch the missed mutants of one port file. */
+export async function kill(port, mutants, { count, seed, jobs }) {
+  const all = await candidates(port, count, seed, true);
+  const start = Date.now();
+  const baseline = await ask(MUTANT_BINARY, port, all.map(({ input }) => input), 0, 600_000);
+  const timeout = 10_000 + (Date.now() - start) * 5;
+  // Only an input that the port gets right can catch a mutant. The short ones make the small cases.
+  const usable = all.filter((entry, index) => baseline[index] === entry.want).sort((a, b) => keyOf(a.input).length + a.want.length - keyOf(b.input).length - b.want.length);
+  const catches = new Map();
+  const queue = [...mutants];
+  await Promise.all(Array.from({ length: jobs }, async () => {
+    for (let mutant = queue.shift(); mutant; mutant = queue.shift()) {
+      const answers = await ask(MUTANT_BINARY, port, usable.map(({ input }) => input), mutant.id, timeout);
+      const found = usable.flatMap(({ want }, index) => (index < answers.length && answers[index] !== want ? [index] : []));
+      // A hang or an abort leaves the next input without an answer
+      if (answers.length < usable.length) found.push(answers.length);
+      if (found.length > 0) catches.set(mutant.id, new Set(found));
+    }
+  }));
+  const caught = new Set();
+  const picked = [];
+  // Characters that a case adds to the file
+  const size = (index) => keyOf(usable[index].input).length + usable[index].want.length;
+  while (true) {
+    const gains = new Map();
+    for (const [id, found] of catches) if (!caught.has(id)) for (const index of found) gains.set(index, (gains.get(index) ?? 0) + 1);
+    if (gains.size === 0) break;
+    // The input that catches the most for its size keeps the file small
+    const worth = ([index, gain]) => gain / (200 + size(index));
+    const [best] = [...gains].sort((a, b) => worth(b) - worth(a) || a[0] - b[0])[0];
+    picked.push(usable[best]);
+    for (const [id, found] of catches) if (found.has(best)) caught.add(id);
+  }
+  const known = new Set(readCases(port).map(({ input }) => keyOf(input)));
+  const added = picked.filter(({ input }) => !known.has(keyOf(input)));
+  appendFileSync(casesFile(port), added.map((entry) => `${JSON.stringify(entry)}\n`).join(""));
+  console.log(`${port}: missed ${mutants.length}, caught by ${added.length} new cases ${caught.size}, left ${mutants.length - caught.size}`);
+  return mutants.filter(({ id }) => !caught.has(id));
+}
+
+/** The port that a mutated file belongs to, if it has one. */
+export const portOf = (file) => portNames().find((port) => file.endsWith(`/utils/${port}.rs`));
+
+if (process.argv[1] === import.meta.filename) {
+  const { values: flags, positionals } = parseArgs({
+    allowPositionals: true,
+    options: { cases: { type: "string", default: "5000" }, seed: { type: "string", default: "1" }, jobs: { type: "string" }, write: { type: "boolean" }, kill: { type: "boolean" } },
+  });
+  const ports = positionals.length > 0 ? positionals : portNames();
+  const jobs = Number(flags.jobs ?? Math.ceil(availableParallelism() / 2));
+  let failed = false;
+  for (const port of ports) {
+    if (flags.write) await write(port);
+    else if (flags.kill) {
+      const missed = JSON.parse(readFileSync(join(ROOT, "out/mutants.json"), "utf8")).filter(({ state, why, file }) => state === "missed" && !why && portOf(file) === port);
+      const left = await kill(port, missed, { count: Number(flags.cases), seed: Number(flags.seed), jobs });
+      for (const { at, mutant } of left) console.log(`LEFT ${at} ${mutant}`);
+    } else failed = (await compare(port, Number(flags.cases), Number(flags.seed))) > 0 || failed;
+  }
+  process.exit(failed ? 1 : 0);
+}
