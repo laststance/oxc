@@ -16,7 +16,7 @@ use crate::{
     eslint_parity::{
         source_code::SourceCode,
         utils::{
-            estree_nodes,
+            estree_nodes::{self, specifiers_of},
             js_text::js_text,
             scope_manager::{DefinitionKind, Reference, ScopeManager, language_option},
         },
@@ -85,11 +85,6 @@ struct SourceImports<'a, 'c> {
 
 /// An edit of a fix, which `merge_fixes` puts together with the others.
 type Edit = (Span, String);
-
-/// Specifiers of an import, none for `import "a"`.
-fn specifiers_of<'a, 'c>(node: &'c ImportDeclaration<'a>) -> &'c [ImportDeclarationSpecifier<'a>] {
-    node.specifiers.as_ref().map_or(&[], |specifiers| specifiers.as_slice())
-}
 
 /// Whether a specifier stands inside the braces.
 fn is_named(specifier: &ImportDeclarationSpecifier) -> bool {

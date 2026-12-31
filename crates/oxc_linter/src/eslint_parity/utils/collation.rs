@@ -331,11 +331,6 @@ fn weights(text: &str) -> impl Iterator<Item = Weight<'_>> {
     })
 }
 
-/// Compares two strings as JavaScript's `<` does, by UTF-16 units.
-pub fn compare_code_units(a: &str, b: &str) -> Ordering {
-    a.encode_utf16().cmp(b.encode_utf16())
-}
-
 /// Compares like `new Intl.Collator('en', { numeric: true, sensitivity: 'base' }).compare`.
 ///
 /// Rules that sort by name call it. It follows the Unicode collation order for ASCII, the Latin

@@ -11,7 +11,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::collation::{compare_base_numeric, compare_code_units},
+    eslint_parity::utils::{collation::compare_base_numeric, js_text::compare_text},
     fixer::{RuleFix, RuleFixer},
     rule::{DefaultRuleConfig, Rule},
 };
@@ -221,9 +221,9 @@ impl SortTypeConstituents {
     /// Order of two types of one group, which `run` sorts by.
     fn compare_texts(&self, a: &str, b: &str) -> Ordering {
         if self.0.case_sensitive {
-            return compare_code_units(a, b);
+            return compare_text(a, b);
         }
-        compare_base_numeric(a, b).then_with(|| compare_code_units(a, b))
+        compare_base_numeric(a, b).then_with(|| compare_text(a, b))
     }
 }
 

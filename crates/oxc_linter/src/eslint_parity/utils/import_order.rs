@@ -16,12 +16,16 @@ use oxc_parser::Token;
 use oxc_semantic::NodeId;
 use oxc_span::{GetSpan, Span};
 
-use crate::{context::LintContext, eslint_parity::SourceCode};
+use crate::{
+    context::LintContext,
+    eslint_parity::{SourceCode, utils::estree_nodes::statements_of},
+};
 
 use super::{
     ecma_regex::EcmaRegex,
-    import::{Original, compare_text, sort_like_v8, trim},
+    import::{Original, sort_like_v8, trim},
     import_comments::{end_of_line_with_comments, end_with_comments, start_of_line_with_comments},
+    js_text::compare_text,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -287,18 +291,6 @@ fn is_movable_import(statement: &Statement) -> bool {
     }
 }
 
-/// Statements of the block that directly holds a node.
-fn siblings<'c, 'a>(ctx: &'c LintContext<'a>, node: NodeId) -> &'c [Statement<'a>] {
-    match ctx.nodes().parent_kind(node) {
-        AstKind::Program(program) => &program.body,
-        AstKind::TSModuleBlock(block) => &block.body,
-        AstKind::BlockStatement(block) => &block.body,
-        AstKind::FunctionBody(body) => &body.statements,
-        AstKind::StaticBlock(block) => &block.body,
-        _ => &[],
-    }
-}
-
 /// A piece of the file that a fix replaces.
 struct Edit {
     start: u32,
@@ -473,7 +465,7 @@ impl Reporter<'_, '_> {
 
     /// Whether only imports lie between two of them, or only exports between two exports.
     fn can_reorder(&self, first: &Entry, second: &Entry, category: Category) -> bool {
-        let body = siblings(self.ctx, first.root_id);
+        let body = statements_of(self.ctx.nodes().parent_kind(first.root_id)).unwrap_or_default();
         if self.original == Original::ImportX && self.force_fix {
             let is_import = |entry: &Entry| {
                 matches!(self.ctx.nodes().kind(entry.root_id), AstKind::ImportDeclaration(_))
@@ -504,7 +496,7 @@ impl Reporter<'_, '_> {
 
     /// Whether the code around a block of imports would become one statement without them.
     fn joins_statements(&self, entry: &Entry) -> bool {
-        let body = siblings(self.ctx, entry.root_id);
+        let body = statements_of(self.ctx.nodes().parent_kind(entry.root_id)).unwrap_or_default();
         let Some(index) = body.iter().position(|it| it.span() == entry.root) else { return false };
         let is_import =
             |statement: &Statement| matches!(statement, Statement::ImportDeclaration(_));

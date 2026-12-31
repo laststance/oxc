@@ -26,7 +26,7 @@ use super::{
     ast_utils::static_string_value,
     automatic_semicolons::{can_go_on_after, ends_statement, is_start_of_expression_statement},
     ecma_regex::EcmaRegex,
-    estree_nodes::{is_expression, nodes_at, statements_of},
+    estree_nodes::{chain_element_kind, is_expression, nodes_at, statements_of},
     member_names::static_member_value,
     static_value::{Value, static_value, static_value_without_names, to_string},
     ts_api_utils::{
@@ -90,13 +90,7 @@ pub fn is_parenthesized(node: NodeId, ctx: &LintContext<'_>) -> bool {
 /// An expression with the parts of an optional chain, without the `ChainExpression` around it.
 pub fn skip_chain_expression<'a>(expression: &'a Expression<'a>) -> AstKind<'a> {
     match unparenthesized(expression) {
-        Expression::ChainExpression(chain) => match &chain.expression {
-            ChainElement::CallExpression(it) => AstKind::CallExpression(it),
-            ChainElement::TSNonNullExpression(it) => AstKind::TSNonNullExpression(it),
-            ChainElement::ComputedMemberExpression(it) => AstKind::ComputedMemberExpression(it),
-            ChainElement::StaticMemberExpression(it) => AstKind::StaticMemberExpression(it),
-            ChainElement::PrivateFieldExpression(it) => AstKind::PrivateFieldExpression(it),
-        },
+        Expression::ChainExpression(chain) => chain_element_kind(&chain.expression),
         expression => AstKind::from_expression(expression),
     }
 }
@@ -1377,4 +1371,15 @@ fn is_in(node: NodeId, ctx: &LintContext, is_wanted: impl Fn(AstKind) -> bool) -
         .ancestor_kinds(node)
         .find(|kind| !matches!(kind, AstKind::TSQualifiedName(_)))
         .is_some_and(is_wanted)
+}
+
+/// Whether a type is the `const` of `as const`.
+pub fn is_const_type(annotation: &TSType) -> bool {
+    matches!(
+        annotation.without_parenthesized(),
+        TSType::TSTypeReference(reference) if matches!(
+            &reference.type_name,
+            TSTypeName::IdentifierReference(name) if name.name == "const"
+        )
+    )
 }

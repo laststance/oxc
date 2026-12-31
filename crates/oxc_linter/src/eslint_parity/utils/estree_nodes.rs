@@ -8,8 +8,9 @@ use std::borrow::Cow;
 use oxc_ast::{
     AstKind,
     ast::{
-        AccessorProperty, Argument, BindingPattern, Expression, FormalParameters, FunctionType,
-        JSXAttributeName, MemberExpression, PropertyKey, Statement, TSTypeAnnotation,
+        AccessorProperty, Argument, BindingPattern, ChainElement, Expression, FormalParameters,
+        FunctionType, ImportDeclaration, ImportDeclarationSpecifier, JSXAttributeName,
+        MemberExpression, PropertyKey, Statement, TSTypeAnnotation,
     },
 };
 use oxc_parser::Kind;
@@ -534,4 +535,22 @@ pub fn is_optional_accessor(property: &AccessorProperty, ctx: &LintContext) -> b
             return rest.starts_with('?');
         }
     }
+}
+
+/// The node inside of a `ChainExpression`.
+pub fn chain_element_kind<'a>(element: &'a ChainElement<'a>) -> AstKind<'a> {
+    match element {
+        ChainElement::CallExpression(it) => AstKind::CallExpression(it),
+        ChainElement::TSNonNullExpression(it) => AstKind::TSNonNullExpression(it),
+        ChainElement::ComputedMemberExpression(it) => AstKind::ComputedMemberExpression(it),
+        ChainElement::StaticMemberExpression(it) => AstKind::StaticMemberExpression(it),
+        ChainElement::PrivateFieldExpression(it) => AstKind::PrivateFieldExpression(it),
+    }
+}
+
+/// Specifiers of an import, which are none in `import "a"`.
+pub fn specifiers_of<'n, 'a>(
+    import: &'n ImportDeclaration<'a>,
+) -> &'n [ImportDeclarationSpecifier<'a>] {
+    import.specifiers.as_ref().map_or(&[], |specifiers| specifiers.as_slice())
 }

@@ -3,7 +3,7 @@ use serde::Deserialize;
 
 use oxc_ast::{
     AstKind,
-    ast::{ChainElement, Expression, TSType, TSTypeName},
+    ast::{ChainElement, Expression, TSType},
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
@@ -13,7 +13,7 @@ use oxc_syntax::operator::{AssignmentOperator, BinaryOperator, LogicalOperator};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::estree_nodes,
+    eslint_parity::utils::{estree_nodes, typescript::is_const_type},
     fixer::{RuleFix, RuleFixer},
     rule::{DefaultRuleConfig, Rule},
 };
@@ -242,17 +242,6 @@ fn parent_precedence(node: &AstNode, ctx: &LintContext) -> Precedence {
     }
 }
 
-/// Whether a type is the `const` of `as const`.
-fn is_const(node: &TSType) -> bool {
-    matches!(
-        node,
-        TSType::TSTypeReference(reference) if matches!(
-            &reference.type_name,
-            TSTypeName::IdentifierReference(name) if name.name == "const"
-        )
-    )
-}
-
 /// Text of an expression with the closest pair of parentheses around it, if there is one.
 fn text_with_parentheses<'a>(expression: &Expression<'a>, ctx: &LintContext<'a>) -> &'a str {
     let mut expression = expression;
@@ -352,7 +341,7 @@ impl ConsistentTypeAssertions {
     ) {
         let cast = ctx.source_range(annotation.span());
         let message = match self.0.assertion_style {
-            Style::Never if is_const(annotation) => return,
+            Style::Never if is_const_type(annotation) => return,
             Style::Never => "Do not use any type assertions.".to_string(),
             Style::As => format!("Use 'as {cast}' instead of '<{cast}>'."),
             Style::AngleBracket => format!("Use '<{cast}>' instead of 'as {cast}'."),
@@ -403,7 +392,7 @@ impl ConsistentTypeAssertions {
         if allowed == Literals::Allow
             || allowed == Literals::AllowAsParameter && is_parameter(node, ctx)
             || matches!(annotation, TSType::TSAnyKeyword(_) | TSType::TSUnknownKeyword(_))
-            || is_const(annotation)
+            || is_const_type(annotation)
         {
             return;
         }

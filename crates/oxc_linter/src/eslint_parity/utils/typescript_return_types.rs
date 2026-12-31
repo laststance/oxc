@@ -5,12 +5,12 @@ use oxc_ast::{
     AstKind,
     ast::{
         AssignmentTarget, Expression, MethodDefinitionKind, ObjectMethodKind,
-        PropertyDefinitionType, Statement, TSType, TSTypeName,
+        PropertyDefinitionType, Statement,
     },
 };
 use oxc_semantic::{AstNode, NodeId};
 
-use super::estree_nodes;
+use super::{estree_nodes, typescript::is_const_type};
 use crate::context::LintContext;
 
 /// Arguments of all `return` statements of a body, which may hide in blocks and loops.
@@ -103,13 +103,7 @@ pub fn is_const_assertion(expression: &Expression) -> bool {
         Expression::TSTypeAssertion(assertion) => &assertion.type_annotation,
         _ => return false,
     };
-    matches!(
-        annotation.without_parenthesized(),
-        TSType::TSTypeReference(reference) if matches!(
-            &reference.type_name,
-            TSTypeName::IdentifierReference(name) if name.name == "const"
-        )
-    )
+    is_const_type(annotation)
 }
 
 /// Whether the node around gives a function its type, typescript-eslint's `isTypedParent`.

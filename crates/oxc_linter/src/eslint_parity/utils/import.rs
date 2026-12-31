@@ -241,11 +241,6 @@ pub fn declared_scope_of_tag(ctx: &LintContext<'_>, name: &str, node: NodeId) ->
     None
 }
 
-/// Compares two texts the way `<` does in JavaScript, by UTF-16 units.
-pub fn compare_text(a: &str, b: &str) -> Ordering {
-    if a.is_ascii() || b.is_ascii() { a.cmp(b) } else { a.encode_utf16().cmp(b.encode_utf16()) }
-}
-
 /// `String.prototype.localeCompare` for ASCII, in the order that Node.js uses for English.
 ///
 /// It looks at the letters first, and at capital letters only if all else is the same. Other
