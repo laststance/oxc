@@ -393,6 +393,8 @@ export async function lintWithOriginal(name, testCase) {
     return { fatal: "a file of a language that Oxlint does not lint" };
   }
   const { rules, plugin } = await load(name);
+  // The plugin keeps the version that it finds for `version: "detect"` as long as the process runs
+  if (name === "eslint-plugin-react") createRequire(import.meta.url)("eslint-plugin-react/lib/util/version").resetDetectedVersion();
   const { language } = testCase;
   const typescript = isTypeScript(testCase);
   const babel = /babel|hermes/.test(language.parser ?? "");

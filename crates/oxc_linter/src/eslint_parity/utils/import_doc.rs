@@ -1,7 +1,8 @@
 //! Tags of doc comments, as the import plugins read them.
 //!
 //! `eslint-plugin-import` uses the npm package `doctrine`, `eslint-plugin-import-x` uses
-//! `comment-parser`. Only `no-deprecated` and `namespace` need them.
+//! `comment-parser`. Only `no-deprecated` and `namespace` need them. The React rules read `@extends`
+//! with `doctrine` too.
 
 use cow_utils::CowUtils;
 
@@ -20,9 +21,16 @@ pub struct DocTag {
 /// @param `text` - What is between `/*` and `*/`.
 pub fn tags_of(text: &str, original: Original) -> Vec<DocTag> {
     match original {
-        Original::Import => Doctrine::new(text).tags(),
+        Original::Import => doctrine_tags(text),
         Original::ImportX => comment_parser_tags(text),
     }
+}
+
+/// `doctrine.parse(text, { unwrap: true }).tags`. Only tags such as `@extends` have a name here.
+///
+/// @param `text` - What is between `/*` and `*/`.
+pub fn doctrine_tags(text: &str) -> Vec<DocTag> {
+    Doctrine::new(text).tags()
 }
 
 /// Reads `Deprecated: use b` in the TomDoc style, which looks at all comments as one text.
@@ -134,7 +142,7 @@ impl Doctrine {
             "augments" | "constructor" | "class" | "extends" | "member" | "module" | "var"
             | "namespace" => {
                 self.skip_type(end);
-                self.name_path(end);
+                tag.name = self.name_path(end).unwrap_or_default();
                 self.is_at_end(end)
             }
             "typedef" => {
@@ -256,16 +264,19 @@ impl Doctrine {
         has_type || !self.text(self.index, end).starts_with('[')
     }
 
-    /// Skips a name such as `module:a/b.c`.
-    fn name_path(&mut self, end: usize) -> Option<()> {
+    /// Reads a name such as `module:a/b.c`.
+    fn name_path(&mut self, end: usize) -> Option<String> {
         while self.index < end && self.char().is_some_and(is_space) {
             self.index += 1;
         }
         if self.index >= end || self.char() == Some('[') {
             return None;
         }
+        let start = self.index;
         self.identifier(end);
-        if self.char() == Some(':') {
+        let has_prefix =
+            matches!(self.text(start, self.index).as_str(), "module" | "external" | "event");
+        if has_prefix && self.char() == Some(':') {
             self.index += 1;
             self.identifier(end);
         }
@@ -276,7 +287,7 @@ impl Doctrine {
             self.index += 1;
             self.identifier(end);
         }
-        Some(())
+        Some(self.text(start, self.index))
     }
 
     fn identifier(&mut self, end: usize) {
