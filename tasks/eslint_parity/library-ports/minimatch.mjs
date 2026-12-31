@@ -10,13 +10,33 @@ import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
 const version3 = require("minimatch");
-const { Minimatch: Version11 } = createRequire(require.resolve("eslint/package.json"))("minimatch");
+const { Minimatch: Version11, braceExpand } = createRequire(require.resolve("eslint/package.json"))("minimatch");
 
-export function want({ version, pattern, options = {}, paths }) {
+export function want(input) {
+  try {
+    return answer(input);
+  } catch (error) {
+    // Version 3 reads past the end of some patterns with `**`
+    if (error instanceof TypeError) return undefined;
+    throw error;
+  }
+}
+
+function answer({ version, pattern, options = {}, paths }) {
   const matcher = version === 3 ? new version3.Minimatch(pattern, options) : new Version11(pattern, options);
+  // `[^]` also matches `/`, so `makeRe` with a repeated list can backtrack for hours under the port
+  if (/[+*]\(/.test(pattern) && /\[[!^]\]/.test(pattern)) return undefined;
+  // Thousands of patterns from braces test nothing new, and take minutes in a debug build
+  if ((matcher.globSet?.length ?? 0) > 200) return undefined;
   const lines = [`negate ${Boolean(matcher.negate)}`];
+  if (version === 11) lines.push(`braces ${JSON.stringify(braceExpand(pattern))}`);
   // Version 11 expands the braces of a comment or an empty pattern later, if at all
-  if (!matcher.comment && !matcher.empty) lines.push(`globs ${JSON.stringify(matcher.globSet)}`);
+  if (!matcher.comment && !matcher.empty) {
+    // Version 11 leaves a long range of numbers as it is in `globSet`, and expands it while it
+    // matches. The port expands it at once
+    const globs = version === 11 ? [...new Set(braceExpand(matcher.pattern, matcher.options))] : matcher.globSet;
+    lines.push(`globs ${JSON.stringify(globs)}`);
+  }
   lines.push(`match ${paths.map((path) => Number(matcher.match(path))).join("")}`);
   if (version === 3) {
     const regex = matcher.makeRe();
@@ -91,8 +111,57 @@ function pathFor(random, pattern) {
   return path;
 }
 
+/** Braces, lists and sequences, whole and broken. */
+function braces(random, depth) {
+  const { pick, chance, some } = random;
+  const text = () => pick(["a", "b", "z", "A", "0", "1", "2", "9", "01", "-1", "+1", "10", "", " ", "$", ",", ".", "..", "\\{", "\\}", "\\,", "\\.", "\\\\", "\\a", "\\", "/", "*", "\n", "{}", "x"]);
+  const part = () => some(3, () => (depth > 0 && chance(30) ? braces(random, depth - 1) : text())).join("");
+  if (chance(8)) return pick(["{", "}", ",", "..", "$", "{}", "},", "{,", "..}"]);
+  const inside = pick([
+    () => some(4, part, 1).join(","),
+    () => some(3, () => pick([text, part])(), 2).join(".."),
+    () => `${pick(["1", "01", "-3", "+2", "a", "Z", "z", "A", "0", "10", "008", "x1"])}..${pick(["3", "03", "5", "-1", "c", "a", "A", "z", "12", "+4", "", "b2"])}${chance(30) ? `..${pick(["1", "2", "-2", "0", "+1", "x", ""])}` : ""}`,
+    part,
+    () => `${part()}${pick(["{", "}", ",", "..", "},{", "}..{"])}${part()}`,
+  ])();
+  const open = chance(8) ? "${" : "{";
+  return `${chance(40) ? text() : ""}${open}${inside}${chance(92) ? "}" : ""}${chance(40) ? text() : ""}`;
+}
+
+/** Classes and extglobs, whole and broken. */
+function classes(random) {
+  const { pick, some } = random;
+  const item = () => pick(["[", "]", "[!", "[^", "-", "[.]", "[a]", "z-a", "[:alpha:]]", "a", "b", "z", "0", "\\", "\\]", "\\-", "[:alpha:]", "[:digit:]", "[:", ":]", "[=a=]", "[.a.]", "(", ")", "|", "*", "?", "+", "@", "!", ".", "/", "{", "}", ",", "^", "$", " ", "é", "👍"]);
+  return some(9, item, 1).join("");
+}
+
 export function generate(random) {
   const { chance, some, pick } = random;
+  if (chance(25)) {
+    const pattern = some(3, () => braces(random, 3), 1).join("");
+    const paths = [...new Set(Array.from({ length: 3 }, () => pathFor(random, pattern)))];
+    return { version: pick([3, 11]), pattern, paths };
+  }
+  if (chance(15)) {
+    const pattern = classes(random);
+    const paths = [...new Set(Array.from({ length: 6 }, () => (chance(50) ? pathFor(random, pattern) : some(3, () => pick(["a", "b", "z", "0", "-", "]", "[", "!", "^", ".", "\\", "(", "|", "é", "👍", " ", ":"]), 1).join(""))))];
+    return { version: pick([3, 11]), pattern, ...(chance(15) && { options: { dot: true } }), paths };
+  }
+  if (chance(8)) {
+    // Several `**` with a few names between them, and paths that repeat the names
+    const name = () => pick(["a", "b", "c", "a", "b"]);
+    const pattern = some(4, () => [pick(["**", "**", ""]), some(2, name, 1).join("/")].filter(Boolean).join("/"), 2).join("/") + pick(["", "/**", "/**/a", "/*"]);
+    const paths = [...new Set(Array.from({ length: 8 }, () => some(10, () => pick(["a", "b", "c", "a", "b", "x", "", ".x"]), 2).join("/")))];
+    return { version: 3, pattern, paths };
+  }
+  if (chance(12)) {
+    // `**` between names that start with dots
+    const name = () => pick(["a", "b", ".a", ".", "..", "", "x.js", "c"]);
+    const pattern = some(5, () => pick(["**", "**", "*", "a", "b", ".a", ".*", "..", ".", "c", "?"]), 1).join("/");
+    const paths = [...new Set(Array.from({ length: 8 }, () => some(5, name, 1).join("/")))];
+    const options = { ...(chance(30) && { dot: true }), ...(chance(15) && { matchBase: true }) };
+    return { version: pick([3, 11]), pattern, ...(Object.keys(options).length > 0 && { options }), paths };
+  }
   let pattern = some(chance(55) ? 2 : 4, () => segment(random), 1).join(chance(5) ? "//" : "/");
   if (chance(10)) pattern = pick(["!", "!!", "#", "/", "./", " ", "../"]) + pattern;
   if (chance(5)) pattern += pick(["/", " ", "/**", "/.."]);

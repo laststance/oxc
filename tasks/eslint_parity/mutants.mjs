@@ -3,7 +3,9 @@
  * cases of the rule notice each change.
  *
  * Usage: node mutants.mjs [--file <part of a path>]... [--in-diff <diff file>] [--jobs <n>]
- *   [--checkout <folder>] [--shard <k>/<n>]
+ *   [--checkout <folder>] [--shard <k>/<n>] [--build-only]
+ *
+ * `--build-only` stops behind the build, for `library-ports.mjs --screen`.
  *
  * The mutants are the ones that `cargo mutants --list` names. It would build the linter again for each
  * of them, which takes days for all rules. `eslint_parity_mutate` puts them into one build instead.
@@ -26,7 +28,7 @@ const OUT = join(import.meta.dirname, "out/mutants");
 const { values: flags } = parseArgs({
   options: {
     file: { type: "string", multiple: true }, "in-diff": { type: "string" }, jobs: { type: "string" },
-    checkout: { type: "string" }, shard: { type: "string" },
+    checkout: { type: "string" }, shard: { type: "string" }, "build-only": { type: "boolean" },
   },
 });
 /** Next to the other worktrees, also when this runs in one of them. */
@@ -261,6 +263,7 @@ const originals = new Map([...new Set(mutants.map(({ file }) => file)), `${PARIT
 // The build changes the sources, so this reads them first
 const caseFiles = findCaseFiles();
 const { unviable, left } = build(mutants);
+if (flags["build-only"]) process.exit(0);
 const states = new Map([...unviable].map((id) => [id, "unviable"]));
 const reached = await findReached([...new Set(mutants.flatMap(caseFiles))]);
 const queue = mutants.map((_, index) => index + 1).filter((id) => !unviable.has(id) && !left.has(id));
