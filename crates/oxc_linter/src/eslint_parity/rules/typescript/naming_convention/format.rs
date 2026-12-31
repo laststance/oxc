@@ -38,7 +38,7 @@ impl Format {
     pub fn is_match(self, name: &str) -> bool {
         let Some(first) = name.chars().next() else { return true };
         // JavaScript cannot change the case of half an emoji, so such a start fits both cases
-        let is_emoji = first > '\u{ffff}';
+        let is_emoji = first.len_utf16() == 2;
         let starts_upper = is_emoji || first.to_uppercase().eq([first]);
         let starts_lower = is_emoji || first.to_lowercase().eq([first]);
         match self {

@@ -10,7 +10,10 @@ use oxc_macros::declare_oxc_lint;
 use oxc_parser::Kind;
 use oxc_span::{GetSpan, Span};
 use oxc_type_aware::{
-    ast::{Kind as TsKind, Symbol, SymbolFlags, is_type_only_import_or_export_declaration},
+    ast::{
+        Kind as TsKind, Symbol, SymbolFlags, is_external_module,
+        is_type_only_import_or_export_declaration,
+    },
     checker::Checker,
     core::P,
 };
@@ -208,8 +211,12 @@ fn exports_only_types(source: &StringLiteral<'_>, ctx: &LintContext<'_>) -> bool
     let node = types.ts_node(AstKind::StringLiteral(source));
     let mut checker = types.checker();
     let Some(module) = checker.get_symbol_at_location_exported(node) else { return false };
-    // The original looks for a file, so it does not know `declare module 'name'`
-    if module.value_declaration().is_none_or(|it| it.kind() != TsKind::SourceFile) {
+    // The original looks for a file with `import` or `export` in it. That is neither
+    // `declare module 'name'` nor a JSON file
+    let is_file = module.value_declaration().is_some_and(|it| {
+        it.kind() == TsKind::SourceFile && is_external_module(it.as_source_file_p())
+    });
+    if !is_file {
         return false;
     }
     let ty = checker.get_type_of_symbol(module);
@@ -245,7 +252,7 @@ fn insert_type<'a>(
 ) -> RuleFix {
     let source = ctx.source_code();
     let fixer = fixer.for_multifix();
-    let mut fix = fixer.new_fix_with_capacity(specifiers.len() + 1);
+    let mut fix = fixer.new_fix_with_capacity(specifiers.len());
     if let Some(export) = source.first_token(span) {
         fix.push(fixer.insert_text_after_range(Span::new(export.start(), export.end()), " type"));
     }

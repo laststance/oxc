@@ -64,7 +64,6 @@ pub struct NamingConvention(Box<Conventions>);
 
 #[derive(Debug, Clone)]
 pub struct Conventions {
-    config: Config,
     /// Rules for each entry of [`Selector::SINGLE`].
     rules: Vec<Vec<Rule>>,
     /// Whether some options ask for the modifier `unused`, which takes a look at the whole file.
@@ -72,13 +71,12 @@ pub struct Conventions {
 }
 
 impl Conventions {
-    fn new(config: Config) -> Result<Self, String> {
+    fn new(config: &Config) -> Result<Self, String> {
         let mut rules = vec![];
         for convention in &config.0 {
             rules.extend(options::normalize(convention)?);
         }
         Ok(Self {
-            config,
             needs_unused: rules.iter().any(Rule::needs_unused),
             rules: Selector::SINGLE
                 .iter()
@@ -97,7 +95,7 @@ impl NamingConvention {
 
 impl Default for NamingConvention {
     fn default() -> Self {
-        let conventions = Conventions::new(Config::default());
+        let conventions = Conventions::new(&Config::default());
         Self(Box::new(conventions.expect("the default options are valid")))
     }
 }
@@ -139,7 +137,7 @@ impl LintRule for NamingConvention {
         if value.as_array().is_none_or(Vec::is_empty) {
             return Ok(Self::default());
         }
-        Conventions::new(serde_json::from_value(value)?)
+        Conventions::new(&serde_json::from_value(value)?)
             .map(|conventions| Self(Box::new(conventions)))
             .map_err(serde_json::Error::custom)
     }
@@ -190,12 +188,9 @@ impl<'a> Check<'_, 'a> {
             }
             AstKind::ImportSpecifier(it) => {
                 // Only `import { default as Name }` picks a name of its own
-                let is_default = match &it.imported {
-                    ModuleExportName::IdentifierName(name) => name.name == "default",
-                    ModuleExportName::IdentifierReference(name) => name.name == "default",
-                    ModuleExportName::StringLiteral(_) => true,
-                };
-                if is_default {
+                let is_plain = matches!(&it.imported,
+                    ModuleExportName::IdentifierName(name) if name.name != "default");
+                if !is_plain {
                     let modifiers = Modifiers::default().with(M::Default);
                     self.check(Selector::Import, AstKind::BindingIdentifier(&it.local), modifiers);
                 }

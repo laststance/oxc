@@ -61,16 +61,11 @@ impl Rule for PreferReturnThisType {
         let AstKind::Class(class) = node.kind() else { return };
         let Some(name) = &class.id else { return };
         for member in &class.body.body {
+            // An abstract member has no function with a body
             let function = match member {
-                ClassElement::MethodDefinition(it) if !it.r#type.is_abstract() => {
-                    Some(FunctionNode::Function(&it.value))
-                }
-                ClassElement::PropertyDefinition(it) if !it.r#type.is_abstract() => {
-                    function_of(it.value.as_ref())
-                }
-                ClassElement::AccessorProperty(it) if !it.r#type.is_abstract() => {
-                    function_of(it.value.as_ref())
-                }
+                ClassElement::MethodDefinition(it) => Some(FunctionNode::Function(&it.value)),
+                ClassElement::PropertyDefinition(it) => function_of(it.value.as_ref()),
+                ClassElement::AccessorProperty(it) => function_of(it.value.as_ref()),
                 _ => None,
             };
             let Some(function) = function else { continue };
@@ -128,10 +123,12 @@ fn returns_only_this<'a>(
     };
     let types = ctx.types();
     let class_type = types.type_at(AstKind::Class(class));
-    if !class_type.object_flags().intersects(ObjectFlags::ClassOrInterface) {
-        return false;
-    }
-    let this_type = class_type.as_interface_type().this_type();
+    // The type of a class expression is its constructor, which has no type for `this`
+    let this_type = class_type
+        .object_flags()
+        .intersects(ObjectFlags::ClassOrInterface)
+        .then(|| class_type.as_interface_type().this_type())
+        .flatten();
     let mut has_this = false;
     for expression in returned {
         // Elsewhere, `this` can be something else than an instance of the class
