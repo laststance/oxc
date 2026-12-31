@@ -97,13 +97,12 @@ jobs:
         run: pnpm install --ignore-scripts --frozen-lockfile
       - run: cargo build -p eslint_parity
       - run: node tasks/eslint_parity/compare.mjs --check
-      - name: Compare the ports of libraries on new inputs
-        run: node tasks/eslint_parity/library-ports.mjs --cases 10000 --seed ${{ github.run_number }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: runner
           path: |
             target/debug/eslint_parity
+            target/debug/eslint_parity_ports
             target/debug/eslint_parity_property
           retention-days: 3
       - name: Pick the rules for the property tests
@@ -161,6 +160,25 @@ jobs:
           tar -xzf parity-data.tgz
           mkdir -p target/debug && mv eslint_parity target/debug/ && chmod +x target/debug/eslint_parity
           node tasks/eslint_parity/metamorphic.mjs
+
+  library-ports:
+    name: Compare the ports of libraries
+    needs: compare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
+        with:
+          ref: ${{ env.CHECK_REF }}
+      - uses: oxc-project/setup-node@f46a72f95efdc55273fcd042d61c84e723b2892c # v1.4.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: "{parity-data,runner}"
+          merge-multiple: true
+      - name: 10,000 new inputs per port
+        run: |
+          tar -xzf parity-data.tgz
+          mkdir -p target/debug && mv eslint_parity_ports target/debug/ && chmod +x target/debug/eslint_parity_ports
+          node tasks/eslint_parity/library-ports.mjs --cases 10000 --seed ${{ github.run_number }}
 
   mutants-in-diff:
     name: Mutation tests of changed rules
@@ -295,7 +313,7 @@ jobs:
   passed:
     name: All checks passed
     if: always()
-    needs: [test, results-of-originals, compare, property, metamorphic, mutants-in-diff]
+    needs: [test, results-of-originals, compare, property, metamorphic, library-ports, mutants-in-diff]
     runs-on: ubuntu-latest
     steps:
       - name: Fail if any check failed
