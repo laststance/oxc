@@ -12,13 +12,16 @@ use schemars::JsonSchema;
 use serde::Deserialize;
 use serde_json::{Map, Value};
 
-use oxc_allocator::Allocator;
+use oxc_allocator::{Allocator, ReplaceWith};
 use oxc_ast::{
     AstKind, AstType,
     ast::{
-        BindingPattern, Declaration, ExportDefaultDeclarationKind, Expression, Function, Statement,
+        BindingPattern, CallExpression, ComputedMemberExpression, Declaration,
+        ExportDefaultDeclarationKind, Expression, Function, PropertyKey, Statement,
+        StaticMemberExpression,
     },
 };
+use oxc_ast_visit::{VisitMut, walk_mut};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_parser::{ParseOptions, Source};
 use oxc_react_compiler::{
@@ -27,10 +30,11 @@ use oxc_react_compiler::{
     source_may_contain_hook_call,
 };
 use oxc_semantic::SemanticBuilder;
-use oxc_span::Span;
+use oxc_span::{GetSpan, Span};
 
 use crate::{
     context::LintContext,
+    eslint_parity::source_code::is_line_break,
     eslint_parity::utils::{
         react_compiler_printer::Printer,
         scope_manager::{Definition, DefinitionKind, ScopeKind},
@@ -140,6 +144,12 @@ fn may_compile(ctx: &LintContext<'_>, options: &CompilerOptions) -> bool {
             .into_iter()
             .any(|kind| ctx.nodes().contains(kind))
         || source_may_contain_hook_call(ctx.source_text())
+        // The search in the text does not find `(useName)()`
+        || ctx.nodes().contains(AstType::ParenthesizedExpression)
+            && ctx.nodes().iter().any(|node| {
+                matches!(node.kind(), AstKind::CallExpression(call)
+                    if matches!(call.callee, Expression::ParenthesizedExpression(_)))
+            })
 }
 
 /// Compiles a text without nodes for parentheses, which the parsers of the original do not have
@@ -150,8 +160,9 @@ pub fn lint_text(
     options: &CompilerOptions,
 ) -> Vec<LintDiagnostic> {
     let allocator = Allocator::default();
-    let parsed = Source::from_str(text, *ctx.source_type(), &allocator)
+    let mut parsed = Source::from_str(text, *ctx.source_type(), &allocator)
         .parse_with_options(ParseOptions { preserve_parens: false, ..ParseOptions::default() });
+    JoinedChains.visit_program(&mut parsed.program);
     // The compiler reads the nodes and scopes, and none of what else a rule can ask for
     let semantic = SemanticBuilder::new_linter()
         .with_cfg(false)
@@ -163,12 +174,58 @@ pub fn lint_text(
         .diagnostics
 }
 
+/// Reads `(a?.b)?.c` as `a?.b?.c`, because the parsers of the original build the same tree for both.
+///
+/// `lint_text` runs it on its own copy of the program.
+struct JoinedChains;
+
+impl<'a> VisitMut<'a> for JoinedChains {
+    fn visit_call_expression(&mut self, call: &mut CallExpression<'a>) {
+        if call.optional {
+            join_chain(&mut call.callee);
+        }
+        walk_mut::walk_call_expression(self, call);
+    }
+
+    fn visit_static_member_expression(&mut self, member: &mut StaticMemberExpression<'a>) {
+        if member.optional {
+            join_chain(&mut member.object);
+        }
+        walk_mut::walk_static_member_expression(self, member);
+    }
+
+    fn visit_computed_member_expression(&mut self, member: &mut ComputedMemberExpression<'a>) {
+        if member.optional {
+            join_chain(&mut member.object);
+        }
+        walk_mut::walk_computed_member_expression(self, member);
+    }
+}
+
+fn join_chain(expression: &mut Expression<'_>) {
+    expression.replace_with(|expression| match expression {
+        Expression::ChainExpression(chain) => chain.unbox().expression.into(),
+        expression => expression,
+    });
+}
+
 /// Whether the parser of the original refuses the file. It then compiles nothing and reports nothing.
 fn is_refused(ctx: &LintContext<'_>) -> bool {
     let is_typescript = is_typescript_file(ctx);
     let has_wrong_syntax = ctx.nodes().iter().any(|node| match node.kind() {
         // Hermes knows the types of Flow, and Flow has neither of these
         AstKind::TSNonNullExpression(_) | AstKind::TSSatisfiesExpression(_) => !is_typescript,
+        // `{ 1n: 2 }`
+        AstKind::BigIntLiteral(literal) if !is_typescript => {
+            let key = match ctx.nodes().parent_kind(node.id()) {
+                AstKind::ObjectProperty(it) => &it.key,
+                AstKind::BindingProperty(it) => &it.key,
+                AstKind::PropertyDefinition(it) => &it.key,
+                AstKind::MethodDefinition(it) => &it.key,
+                _ => return false,
+            };
+            matches!(key, PropertyKey::StaticBigIntLiteral(key) if key.span == literal.span)
+        }
         _ if !is_typescript => false,
         // `function App({ name }?: Props) {}`
         AstKind::FormalParameter(parameter) => {
@@ -177,6 +234,12 @@ fn is_refused(ctx: &LintContext<'_>) -> bool {
         // `<p id={} />`
         AstKind::JSXEmptyExpression(_) => {
             matches!(ctx.nodes().ancestor_kinds(node.id()).nth(1), Some(AstKind::JSXAttribute(_)))
+        }
+        // `()` and `=>` in two lines
+        AstKind::ArrowFunctionExpression(it) => {
+            let end = it.return_type.as_ref().map_or(it.params.span.end, |it| it.span.end);
+            let between = ctx.source_range(Span::new(end, it.body.span().start));
+            between.split("=>").next().is_some_and(|text| text.contains(is_line_break))
         }
         // `delete name` in strict mode
         AstKind::UnaryExpression(it) => {
