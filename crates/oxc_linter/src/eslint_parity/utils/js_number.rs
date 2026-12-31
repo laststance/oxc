@@ -30,9 +30,29 @@ pub fn parse_int(string: &str, mut radix: i32) -> f64 {
     if end == 0 {
         return f64::NAN;
     }
+    let digits = &string[..end];
+    if radix != 10 && !radix.is_power_of_two() {
+        return sign * add_up_digits(digits.trim_start_matches('0'), radix);
+    }
     // Through a `BigInt`, because adding up digits rounds more than once
-    let number = BigInt::parse_bytes(&string.as_bytes()[..end], radix).unwrap_or_default();
+    let number = BigInt::parse_bytes(digits.as_bytes(), radix).unwrap_or_default();
     sign * number.to_string().parse::<f64>().unwrap_or(f64::NAN)
+}
+
+/// The value of digits, as V8 adds them up: in parts below 32 bits, with a rounding after each part.
+#[expect(clippy::suboptimal_flops, reason = "V8 rounds after each step")]
+fn add_up_digits(digits: &str, radix: u32) -> f64 {
+    let mut number = 0.0;
+    let (mut part, mut scale) = (0, 1);
+    for digit in digits.chars().filter_map(|char| char.to_digit(radix)) {
+        if scale * radix > u32::MAX / 36 {
+            number = number * f64::from(scale) + f64::from(part);
+            (part, scale) = (0, 1);
+        }
+        part = part * radix + digit;
+        scale *= radix;
+    }
+    number * f64::from(scale) + f64::from(part)
 }
 
 /// `parseFloat`.
@@ -56,10 +76,6 @@ pub fn format_number(method: &str, number: f64, argument: &Value) -> Evaluation<
     if method == "toString" {
         return match if is_missing { 10 } else { places } {
             10 => Ok(number.to_js_string()),
-            // V8 fills up the digits that such a number is not exact enough for in its own way
-            2..=36 if (9_007_199_254_740_992.0..f64::INFINITY).contains(&number.abs()) => {
-                Err(Stop::Unknown)
-            }
             radix @ 2..=36 => Ok(in_radix(number, u32::try_from(radix).unwrap_or(10))),
             _ => Err(Stop::Throws),
         };
@@ -285,6 +301,11 @@ fn in_radix(number: f64, radix: u32) -> String {
         }
     }
     let mut reversed = String::new();
+    // Zeros stand for the digits that such a number is not exact enough for
+    while whole / base >= 9_007_199_254_740_992.0 {
+        whole /= base;
+        reversed.push('0');
+    }
     loop {
         let rest = whole % base;
         #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "below 36")]
@@ -301,4 +322,9 @@ fn in_radix(number: f64, radix: u32) -> String {
         text.extend(places.into_iter().map(digit));
     }
     text
+}
+
+#[test]
+fn test() {
+    crate::eslint_parity::port_cases::test("js_number");
 }

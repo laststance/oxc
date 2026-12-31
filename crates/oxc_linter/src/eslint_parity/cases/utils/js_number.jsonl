@@ -1,0 +1,20 @@
+{"input":{"text":""},"want":"NaN NaN\n"}
+{"input":{"text":" "},"want":"NaN NaN\n"}
+{"input":{"text":"0"},"want":"0 0\n"}
+{"input":{"text":"-0"},"want":"-0 -0\n"}
+{"input":{"text":"+0"},"want":"0 0\n"}
+{"input":{"text":"12"},"want":"12 12\n"}
+{"input":{"text":"-12"},"want":"-12 -12\n"}
+{"input":{"text":"+12"},"want":"12 12\n"}
+{"input":{"text":"+-12"},"want":"NaN NaN\n"}
+{"input":{"text":"--1"},"want":"NaN NaN\n"}
+{"input":{"text":"12px"},"want":"12 12\n"}
+{"input":{"text":"0x1F"},"want":"31 0\n"}
+{"input":{"text":"0X1f"},"want":"31 0\n"}
+{"input":{"text":"-0x1F"},"want":"-31 -0\n"}
+{"input":{"text":"0x"},"want":"NaN 0\n"}
+{"input":{"text":"0xg"},"want":"NaN 0\n"}
+{"input":{"text":"0b11"},"want":"0 0\n"}
+{"input":{"text":"1.5"},"want":"1 1.5\n"}
+{"input":{"text":"-1.5e3"},"want":"-1 -1500\n"}
+{"input":{"text":"1e"},"want":"1 1\n"}

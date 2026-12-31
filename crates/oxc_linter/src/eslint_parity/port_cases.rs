@@ -17,6 +17,7 @@ mod import_file;
 mod import_groups;
 mod is_glob;
 mod js_date;
+mod js_number;
 mod js_text;
 mod minimatch;
 mod natural_compare;
@@ -72,6 +73,7 @@ pub fn describe(port: &str, input: &Value) -> String {
         "import_groups" => import_groups::describe(input),
         "is_glob" => is_glob::describe(input),
         "js_date" => js_date::describe(input),
+        "js_number" => js_number::describe(input),
         "js_text" => js_text::describe(input),
         "minimatch" => minimatch::describe(input),
         "natural_compare" => natural_compare::describe(input),
