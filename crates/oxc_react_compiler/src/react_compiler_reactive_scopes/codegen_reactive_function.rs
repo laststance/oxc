@@ -4085,6 +4085,24 @@ fn ox_codegen_object_expression<'a: 'ir, 'ir>(
                         ));
                     }
                     ObjectPropertyType::Method => {
+                        // The published compiler throws for `{ [a.b]() {} }`, and the function then
+                        // loses its other errors too
+                        if cx.env.config.follow_published_compiler
+                            && key.is_expression()
+                            && !matches!(
+                                key,
+                                oxc::PropertyKey::Identifier(_)
+                                    | oxc::PropertyKey::StringLiteral(_)
+                                    | oxc::PropertyKey::NumericLiteral(_)
+                                    | oxc::PropertyKey::BigIntLiteral(_)
+                            )
+                        {
+                            return Err(diagnostics::unsupported_in_published_compiler(
+                                diagnostics::ErrorCategory::Invariant,
+                                "Expected the key of a method to be a name or a literal",
+                                None,
+                            ));
+                        }
                         let Some(&method_fn_id) = cx.object_methods.get(&obj_prop.place.identifier)
                         else {
                             return Err(diagnostics::invariant_expected_object_method_instruction(
