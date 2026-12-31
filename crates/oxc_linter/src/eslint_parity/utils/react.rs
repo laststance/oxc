@@ -550,7 +550,8 @@ pub struct ReactFile<'a> {
     depends_on_time: Cell<bool>,
 }
 
-const EXIT: u32 = 1 << 31;
+/// The bit of a step that says that the walk leaves the node. The other bits hold the node.
+const EXIT: u32 = 0x8000_0000;
 
 impl<'a> ReactFile<'a> {
     /// Walks the file the way `Components.detect` does.

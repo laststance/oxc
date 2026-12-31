@@ -4,8 +4,8 @@ use oxc_macros::declare_oxc_lint;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        react::{Kind, Node, PropWrapper},
-        react_prop_types::{exact_prop_wrappers, is_exact_prop_wrapper_function},
+        react::{Kind, Node},
+        react_prop_types::{exact_prop_wrappers, is_in_prop_wrappers},
     },
     rule::Rule,
 };
@@ -57,7 +57,7 @@ declare_oxc_lint!(
 impl Rule for PreferExactProps {
     fn run_once(&self, ctx: &LintContext) {
         let react = ctx.react();
-        let wrappers: Vec<&PropWrapper> = exact_prop_wrappers(react).collect();
+        let wrappers = exact_prop_wrappers(react);
         if wrappers.is_empty() {
             return;
         }
@@ -75,9 +75,9 @@ impl Rule for PreferExactProps {
             format!("Component propTypes should be exact by using {one_of}{}.", names.join(", "));
         let is_not_exact = |node: Node| match node.kind() {
             Kind::ObjectExpression => node.count("properties") > 0,
-            Kind::CallExpression => !node
-                .get("callee")
-                .is_some_and(|callee| is_exact_prop_wrapper_function(react, callee.text())),
+            Kind::CallExpression => !node.get("callee").is_some_and(|callee| {
+                is_in_prop_wrappers(wrappers.iter().copied(), Some(callee.text()))
+            }),
             _ => false,
         };
         for node in react.nodes().filter(|node| {

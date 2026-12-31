@@ -622,6 +622,7 @@ impl Rule for NoInvalidHtmlAttribute {
         }
         match node.kind() {
             AstKind::JSXOpeningElement(element) => {
+                // Oxc has another node for a name with a capital, which is no HTML element
                 let JSXElementName::Identifier(name) = &element.name else { return };
                 let name = name.name.as_str();
                 if HTML_ELEMENTS.binary_search(&name).is_err() {
