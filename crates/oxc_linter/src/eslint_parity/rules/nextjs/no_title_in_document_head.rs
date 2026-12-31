@@ -58,13 +58,10 @@ impl Rule for NoTitleInDocumentHead {
         }) else {
             return;
         };
-        let has_document_head =
-            imports_before(ctx.nodes().program(), element.span.start).iter().any(|import| {
-                import.source.value == "next/document"
-                    && specifiers_of(import)
-                        .iter()
-                        .any(|specifier| specifier.local().name == "Head")
-            });
+        let has_document_head = imports_before(ctx, element.span.start).any(|import| {
+            import.source.value == "next/document"
+                && specifiers_of(import).iter().any(|specifier| specifier.local().name == "Head")
+        });
         if has_document_head {
             ctx.diagnostic(
                 OxcDiagnostic::warn(

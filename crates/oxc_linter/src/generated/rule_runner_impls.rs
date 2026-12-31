@@ -9515,9 +9515,8 @@ impl RuleRunner
 }
 
 impl RuleRunner for crate::eslint_parity::rules::nextjs::inline_script_id::InlineScriptId {
-    const NODE_TYPES: Option<&AstTypesBitset> =
-        Some(&AstTypesBitset::from_types(&[AstType::JSXElement]));
-    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
+    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::RunOnce;
 }
 
 impl RuleRunner for crate::eslint_parity::rules::nextjs::next_script_for_ga::NextScriptForGa {
