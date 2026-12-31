@@ -107,6 +107,19 @@ function restoreTypedFile(filename, parserOptions) {
   replaced = { filename, parserOptions };
 }
 
+/**
+ * What Oxlint reports where a rule refuses a project with an error that starts with its own name.
+ *
+ * ESLint stops there and prints the text. Oxlint goes on, and the rule reports the text at the start of each file.
+ * `lintWithOriginal` and `compare-targets.mjs` call it for each throw, so they compare the text.
+ *
+ * @returns The report, or `undefined` for any other throw.
+ */
+export function reportOfThrow(rule, error) {
+  const [message] = error.message.split("\n");
+  return message.startsWith(`${rule} `) ? { message, line: 1, column: 1, endLine: 1, endColumn: 1 } : undefined;
+}
+
 /** TypeScript errors about something that is "referenced directly or indirectly" in itself. */
 const CIRCULAR = new Set([2310, 2313, 2456, 2502, 2506, 2615, 7022, 7023, 7024]);
 
@@ -467,11 +480,9 @@ export async function lintWithOriginal(name, testCase) {
     const verify = () => new Linter({ cwd: base }).verify(testCase.code, configs, { filename });
     messages = testCase.mockedFile === undefined ? verify() : withMockedFile(testCase.mockedFile, verify);
   } catch (error) {
+    const report = reportOfThrow(testCase.rule, error);
     const crash = error.message.split("\n")[0];
-    // A rule can refuse a project with an error that starts with its own name. ESLint stops there and
-    // prints it, and the port reports the same text at the start of the file.
-    if (crash.startsWith(`${testCase.rule} `)) return { reports: [{ message: crash, line: 1, column: 1, endLine: 1, endColumn: 1 }] };
-    return { crash, ...(crash.startsWith('Key "rules":') && { refused: true }) };
+    return report ? { reports: [report] } : { crash, ...(crash.startsWith('Key "rules":') && { refused: true }) };
   }
   const fatal = messages.find((message) => message.fatal);
   // Some tests hold TypeScript but name no parser. Oxc reads both, so the original should too.
