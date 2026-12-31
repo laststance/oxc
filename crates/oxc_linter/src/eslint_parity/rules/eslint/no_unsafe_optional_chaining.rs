@@ -140,6 +140,30 @@ impl Rule for NoUnsafeOptionalChaining {
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
+        if !matches!(
+            node.kind(),
+            AstKind::AssignmentExpression(_)
+                | AstKind::AssignmentTargetWithDefault(_)
+                | AstKind::AssignmentPattern(_)
+                | AstKind::FormalParameter(_)
+                | AstKind::VariableDeclarator(_)
+                | AstKind::Class(_)
+                | AstKind::CallExpression(_)
+                | AstKind::NewExpression(_)
+                | AstKind::StaticMemberExpression(_)
+                | AstKind::ComputedMemberExpression(_)
+                | AstKind::PrivateFieldExpression(_)
+                | AstKind::TaggedTemplateExpression(_)
+                | AstKind::ForOfStatement(_)
+                | AstKind::SpreadElement(_)
+                | AstKind::YieldExpression(_)
+                | AstKind::BinaryExpression(_)
+                | AstKind::PrivateInExpression(_)
+                | AstKind::WithStatement(_)
+                | AstKind::UnaryExpression(_)
+        ) {
+            return;
+        }
         if let Some(value) = required_value(node, ctx) {
             check(value, UNSAFE_USAGE, ctx);
         }

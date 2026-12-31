@@ -1,3 +1,4 @@
+use oxc_ast::AstKind;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 
@@ -40,6 +41,14 @@ declare_oxc_lint!(
 
 impl Rule for NoIterator {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
+        if !matches!(
+            node.kind(),
+            AstKind::StaticMemberExpression(_)
+                | AstKind::ComputedMemberExpression(_)
+                | AstKind::TSQualifiedName(_)
+        ) {
+            return;
+        }
         if member_node_name(node).as_deref() != Some("__iterator__") {
             return;
         }

@@ -1,3 +1,4 @@
+use oxc_ast::AstKind;
 use oxc_macros::declare_oxc_lint;
 
 use crate::{
@@ -38,6 +39,9 @@ declare_oxc_lint!(
 
 impl Rule for DefaultParamLast {
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
+        if !matches!(node.kind(), AstKind::Function(_) | AstKind::ArrowFunctionExpression(_)) {
+            return;
+        }
         check_default_param_last(node, ctx);
     }
 }

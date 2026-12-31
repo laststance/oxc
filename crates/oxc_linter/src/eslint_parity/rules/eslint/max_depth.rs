@@ -115,6 +115,20 @@ impl Rule for MaxDepth {
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
+        if !matches!(
+            node.kind(),
+            AstKind::IfStatement(_)
+                | AstKind::DoWhileStatement(_)
+                | AstKind::TryStatement(_)
+                | AstKind::ForStatement(_)
+                | AstKind::ForInStatement(_)
+                | AstKind::ForOfStatement(_)
+                | AstKind::WithStatement(_)
+                | AstKind::WhileStatement(_)
+                | AstKind::SwitchStatement(_)
+        ) {
+            return;
+        }
         let Some(length) = keyword_length(node.kind()) else { return };
         let max = match &*self.0 {
             Config::Number(max) => Some(*max),

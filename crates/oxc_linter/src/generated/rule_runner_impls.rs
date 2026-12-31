@@ -6039,7 +6039,7 @@ impl RuleRunner for crate::eslint_parity::rules::browser_security::no_unencrypte
 }
 
 impl RuleRunner for crate::eslint_parity::rules::browser_security::no_unescaped_url_parameter::NoUnescapedUrlParameter {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[AstType::BinaryExpression, AstType::TemplateLiteral]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -6149,14 +6149,23 @@ impl RuleRunner
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::accessor_pairs::AccessorPairs {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::ClassBody,
+        AstType::ObjectExpression,
+        AstType::TSInterfaceBody,
+        AstType::TSTypeLiteral,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
 impl RuleRunner
     for crate::eslint_parity::rules::eslint::array_bracket_newline::ArrayBracketNewline
 {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::ArrayAssignmentTarget,
+        AstType::ArrayExpression,
+        AstType::ArrayPattern,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -6214,7 +6223,12 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::block_scoped_var::Block
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::block_spacing::BlockSpacing {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::BlockStatement,
+        AstType::FunctionBody,
+        AstType::StaticBlock,
+        AstType::SwitchStatement,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -6255,7 +6269,21 @@ impl RuleRunner
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::comma_dangle::CommaDangle {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::ArrayAssignmentTarget,
+        AstType::ArrayExpression,
+        AstType::ArrayPattern,
+        AstType::ArrowFunctionExpression,
+        AstType::CallExpression,
+        AstType::ExportFromDeclaration,
+        AstType::ExportNamedDeclaration,
+        AstType::Function,
+        AstType::ImportDeclaration,
+        AstType::NewExpression,
+        AstType::ObjectAssignmentTarget,
+        AstType::ObjectExpression,
+        AstType::ObjectPattern,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -6265,7 +6293,20 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::comma_spacing::CommaSpa
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::comma_style::CommaStyle {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::ArrayAssignmentTarget,
+        AstType::ArrayExpression,
+        AstType::ArrayPattern,
+        AstType::ArrowFunctionExpression,
+        AstType::CallExpression,
+        AstType::Function,
+        AstType::ImportDeclaration,
+        AstType::NewExpression,
+        AstType::ObjectAssignmentTarget,
+        AstType::ObjectExpression,
+        AstType::ObjectPattern,
+        AstType::VariableDeclaration,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -6277,7 +6318,15 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::complexity::Complexity 
 impl RuleRunner
     for crate::eslint_parity::rules::eslint::computed_property_spacing::ComputedPropertySpacing
 {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::AssignmentTargetPropertyProperty,
+        AstType::BindingProperty,
+        AstType::ComputedMemberExpression,
+        AstType::MethodDefinition,
+        AstType::ObjectMethodProperty,
+        AstType::ObjectProperty,
+        AstType::PropertyDefinition,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -6321,12 +6370,17 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::default_case_last::Defa
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::default_param_last::DefaultParamLast {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::ArrowFunctionExpression, AstType::Function]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::dot_location::DotLocation {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::PrivateFieldExpression,
+        AstType::StaticMemberExpression,
+        AstType::TSQualifiedName,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -6393,7 +6447,13 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::function_call_argument_
 impl RuleRunner
     for crate::eslint_parity::rules::eslint::function_paren_newline::FunctionParenNewline
 {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::ArrowFunctionExpression,
+        AstType::CallExpression,
+        AstType::Function,
+        AstType::ImportExpression,
+        AstType::NewExpression,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -6418,7 +6478,12 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::global_require::GlobalR
 impl RuleRunner
     for crate::eslint_parity::rules::eslint::grouped_accessor_pairs::GroupedAccessorPairs
 {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::ClassBody,
+        AstType::ObjectExpression,
+        AstType::TSInterfaceBody,
+        AstType::TSTypeLiteral,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -6483,7 +6548,13 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::jsx_quotes::JsxQuotes {
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::key_spacing::KeySpacing {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::AssignmentTargetPropertyProperty,
+        AstType::BindingProperty,
+        AstType::ObjectExpression,
+        AstType::ObjectMethodProperty,
+        AstType::ObjectProperty,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -6539,7 +6610,17 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::max_classes_per_file::M
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::max_depth::MaxDepth {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::DoWhileStatement,
+        AstType::ForInStatement,
+        AstType::ForOfStatement,
+        AstType::ForStatement,
+        AstType::IfStatement,
+        AstType::SwitchStatement,
+        AstType::TryStatement,
+        AstType::WhileStatement,
+        AstType::WithStatement,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -6561,12 +6642,17 @@ impl RuleRunner
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::max_nested_callbacks::MaxNestedCallbacks {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::ArrowFunctionExpression, AstType::Function]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::max_params::MaxParams {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::ArrowFunctionExpression,
+        AstType::Function,
+        AstType::TSFunctionType,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -6596,7 +6682,8 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::multiline_ternary::Mult
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::new_cap::NewCap {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::CallExpression, AstType::NewExpression]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -6648,7 +6735,11 @@ impl RuleRunner
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::no_await_in_loop::NoAwaitInLoop {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::AwaitExpression,
+        AstType::ForOfStatement,
+        AstType::VariableDeclaration,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -6690,7 +6781,8 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::no_catch_shadow::NoCatc
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::no_class_assign::NoClassAssign {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::Class]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -6701,7 +6793,14 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::no_compare_neg_zero::No
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::no_cond_assign::NoCondAssign {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::AssignmentExpression,
+        AstType::ConditionalExpression,
+        AstType::DoWhileStatement,
+        AstType::ForStatement,
+        AstType::IfStatement,
+        AstType::WhileStatement,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -6830,7 +6929,8 @@ impl RuleRunner
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::no_empty_function::NoEmptyFunction {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::ArrowFunctionExpression, AstType::Function]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -6919,7 +7019,8 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::no_floating_decimal::No
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::no_func_assign::NoFuncAssign {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::Function]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -6983,7 +7084,11 @@ impl RuleRunner
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::no_iterator::NoIterator {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::ComputedMemberExpression,
+        AstType::StaticMemberExpression,
+        AstType::TSQualifiedName,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -7020,7 +7125,8 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::no_loop_func::NoLoopFun
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::no_magic_numbers::NoMagicNumbers {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::BigIntLiteral, AstType::NumericLiteral]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -7030,7 +7136,11 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::no_misleading_character
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::no_mixed_operators::NoMixedOperators {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::BinaryExpression,
+        AstType::LogicalExpression,
+        AstType::PrivateInExpression,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -7192,7 +7302,14 @@ impl RuleRunner
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::no_proto::NoProto {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::AssignmentTargetPropertyIdentifier,
+        AstType::AssignmentTargetPropertyProperty,
+        AstType::BindingProperty,
+        AstType::ComputedMemberExpression,
+        AstType::StaticMemberExpression,
+        AstType::TSQualifiedName,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -7241,7 +7358,12 @@ impl RuleRunner
 impl RuleRunner
     for crate::eslint_parity::rules::eslint::no_restricted_imports::NoRestrictedImports
 {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::ExportAllDeclaration,
+        AstType::ExportFromDeclaration,
+        AstType::ImportDeclaration,
+        AstType::TSImportEqualsDeclaration,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -7256,7 +7378,14 @@ impl RuleRunner
 impl RuleRunner
     for crate::eslint_parity::rules::eslint::no_restricted_properties::NoRestrictedProperties
 {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::ComputedMemberExpression,
+        AstType::ObjectAssignmentTarget,
+        AstType::ObjectPattern,
+        AstType::PrivateFieldExpression,
+        AstType::StaticMemberExpression,
+        AstType::TSQualifiedName,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -7457,7 +7586,27 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::no_unsafe_negation::NoU
 impl RuleRunner
     for crate::eslint_parity::rules::eslint::no_unsafe_optional_chaining::NoUnsafeOptionalChaining
 {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::AssignmentExpression,
+        AstType::AssignmentPattern,
+        AstType::AssignmentTargetWithDefault,
+        AstType::BinaryExpression,
+        AstType::CallExpression,
+        AstType::Class,
+        AstType::ComputedMemberExpression,
+        AstType::ForOfStatement,
+        AstType::FormalParameter,
+        AstType::NewExpression,
+        AstType::PrivateFieldExpression,
+        AstType::PrivateInExpression,
+        AstType::SpreadElement,
+        AstType::StaticMemberExpression,
+        AstType::TaggedTemplateExpression,
+        AstType::UnaryExpression,
+        AstType::VariableDeclarator,
+        AstType::WithStatement,
+        AstType::YieldExpression,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -7520,7 +7669,14 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::no_useless_catch::NoUse
 impl RuleRunner
     for crate::eslint_parity::rules::eslint::no_useless_computed_key::NoUselessComputedKey
 {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::AssignmentTargetPropertyProperty,
+        AstType::BindingProperty,
+        AstType::MethodDefinition,
+        AstType::ObjectMethodProperty,
+        AstType::ObjectProperty,
+        AstType::PropertyDefinition,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -7539,7 +7695,11 @@ impl RuleRunner
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::no_useless_escape::NoUselessEscape {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::RegExpLiteral,
+        AstType::StringLiteral,
+        AstType::TemplateElement,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -7576,7 +7736,7 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::no_warning_comments::No
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::no_whitespace_before_property::NoWhitespaceBeforeProperty {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[AstType::ComputedMemberExpression, AstType::PrivateFieldExpression, AstType::StaticMemberExpression, AstType::TSQualifiedName]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -7587,12 +7747,19 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::no_with::NoWith {
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::nonblock_statement_body_position::NonblockStatementBodyPosition {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[AstType::DoWhileStatement, AstType::ForInStatement, AstType::ForOfStatement, AstType::ForStatement, AstType::IfStatement, AstType::WhileStatement]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::object_curly_newline::ObjectCurlyNewline {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::ExportFromDeclaration,
+        AstType::ExportNamedDeclaration,
+        AstType::ImportDeclaration,
+        AstType::ObjectAssignmentTarget,
+        AstType::ObjectExpression,
+        AstType::ObjectPattern,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -7651,7 +7818,13 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::operator_linebreak::Ope
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::padded_blocks::PaddedBlocks {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::BlockStatement,
+        AstType::ClassBody,
+        AstType::FunctionBody,
+        AstType::StaticBlock,
+        AstType::SwitchStatement,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -7721,7 +7894,8 @@ impl RuleRunner
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::prefer_reflect::PreferReflect {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::CallExpression, AstType::UnaryExpression]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -7758,7 +7932,13 @@ impl RuleRunner
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::quote_props::QuoteProps {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::AssignmentTargetPropertyProperty,
+        AstType::BindingProperty,
+        AstType::ObjectExpression,
+        AstType::ObjectMethodProperty,
+        AstType::ObjectProperty,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -7782,7 +7962,8 @@ impl RuleRunner
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::require_await::RequireAwait {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::ArrowFunctionExpression, AstType::Function]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -7877,14 +8058,20 @@ impl RuleRunner for crate::eslint_parity::rules::eslint::sort_vars::SortVars {
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint::space_before_blocks::SpaceBeforeBlocks {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::BlockStatement,
+        AstType::ClassBody,
+        AstType::FunctionBody,
+        AstType::SwitchStatement,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
 impl RuleRunner
     for crate::eslint_parity::rules::eslint::space_before_function_paren::SpaceBeforeFunctionParen
 {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::ArrowFunctionExpression, AstType::Function]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -8182,14 +8369,15 @@ impl RuleRunner
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint_react::naming_convention_context_name::NamingConventionContextName {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[AstType::CallExpression]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
 impl RuleRunner
     for crate::eslint_parity::rules::eslint_react::naming_convention_id_name::NamingConventionIdName
 {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::CallExpression]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -8204,7 +8392,8 @@ impl RuleRunner for crate::eslint_parity::rules::eslint_react::no_access_state_i
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint_react::no_array_index_key::NoArrayIndexKey {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::CallExpression, AstType::JSXAttribute]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -8352,7 +8541,8 @@ impl RuleRunner for crate::eslint_parity::rules::eslint_react::no_missing_contex
 }
 
 impl RuleRunner for crate::eslint_parity::rules::eslint_react::no_missing_key::NoMissingKey {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::ArrayExpression, AstType::CallExpression]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -8456,7 +8646,14 @@ impl RuleRunner for crate::eslint_parity::rules::eslint_react::refs::Refs {
 impl RuleRunner
     for crate::eslint_parity::rules::eslint_react::rsc_function_definition::RscFunctionDefinition
 {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::ArrowFunctionExpression,
+        AstType::ExportDeclaration,
+        AstType::ExportDefaultDeclaration,
+        AstType::ExportNamedDeclaration,
+        AstType::Function,
+        AstType::Program,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -8581,7 +8778,8 @@ impl RuleRunner for crate::eslint_parity::rules::import::default::Default {
 impl RuleRunner
     for crate::eslint_parity::rules::import::dynamic_import_chunkname::DynamicImportChunkname
 {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::CallExpression, AstType::ImportExpression]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -8850,7 +9048,8 @@ impl RuleRunner for crate::eslint_parity::rules::import_x::default::Default {
 impl RuleRunner
     for crate::eslint_parity::rules::import_x::dynamic_import_chunkname::DynamicImportChunkname
 {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::CallExpression, AstType::ImportExpression]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -10004,7 +10203,12 @@ impl RuleRunner
 impl RuleRunner
     for crate::eslint_parity::rules::react::jsx_sort_default_props::JsxSortDefaultProps
 {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::ComputedMemberExpression,
+        AstType::PrivateFieldExpression,
+        AstType::PropertyDefinition,
+        AstType::StaticMemberExpression,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -10023,7 +10227,10 @@ impl RuleRunner
 }
 
 impl RuleRunner for crate::eslint_parity::rules::react::jsx_tag_spacing::JsxTagSpacing {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::JSXClosingElement,
+        AstType::JSXOpeningElement,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -10039,7 +10246,15 @@ impl RuleRunner for crate::eslint_parity::rules::react::jsx_uses_vars::JsxUsesVa
 }
 
 impl RuleRunner for crate::eslint_parity::rules::react::jsx_wrap_multilines::JsxWrapMultilines {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::ArrowFunctionExpression,
+        AstType::AssignmentExpression,
+        AstType::ConditionalExpression,
+        AstType::JSXAttribute,
+        AstType::LogicalExpression,
+        AstType::ReturnStatement,
+        AstType::VariableDeclarator,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -10130,7 +10345,8 @@ impl RuleRunner for crate::eslint_parity::rules::react::no_find_dom_node::NoFind
 impl RuleRunner
     for crate::eslint_parity::rules::react::no_invalid_html_attribute::NoInvalidHtmlAttribute
 {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::CallExpression, AstType::JSXOpeningElement]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -10634,7 +10850,7 @@ impl RuleRunner for crate::eslint_parity::rules::typescript::consistent_generic_
 }
 
 impl RuleRunner for crate::eslint_parity::rules::typescript::consistent_indexed_object_style::ConsistentIndexedObjectStyle {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[AstType::TSInterfaceDeclaration, AstType::TSMappedType, AstType::TSTypeLiteral, AstType::TSTypeReference]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -10673,7 +10889,8 @@ impl RuleRunner
 }
 
 impl RuleRunner for crate::eslint_parity::rules::typescript::default_param_last::DefaultParamLast {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::ArrowFunctionExpression, AstType::Function]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -10686,12 +10903,12 @@ impl RuleRunner for crate::eslint_parity::rules::typescript::dot_notation::DotNo
 }
 
 impl RuleRunner for crate::eslint_parity::rules::typescript::explicit_function_return_type::ExplicitFunctionReturnType {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[AstType::ArrowFunctionExpression, AstType::Function]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
 impl RuleRunner for crate::eslint_parity::rules::typescript::explicit_member_accessibility::ExplicitMemberAccessibility {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[AstType::AccessorProperty, AstType::FormalParameter, AstType::MethodDefinition, AstType::PropertyDefinition]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -10707,12 +10924,20 @@ impl RuleRunner for crate::eslint_parity::rules::typescript::init_declarations::
 }
 
 impl RuleRunner for crate::eslint_parity::rules::typescript::max_params::MaxParams {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::ArrowFunctionExpression,
+        AstType::Function,
+        AstType::TSFunctionType,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
 impl RuleRunner for crate::eslint_parity::rules::typescript::member_ordering::MemberOrdering {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::Class,
+        AstType::TSInterfaceDeclaration,
+        AstType::TSTypeLiteral,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -10756,7 +10981,7 @@ impl RuleRunner for crate::eslint_parity::rules::typescript::no_confusing_non_nu
 }
 
 impl RuleRunner for crate::eslint_parity::rules::typescript::no_confusing_void_expression::NoConfusingVoidExpression {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[AstType::AwaitExpression, AstType::CallExpression, AstType::TaggedTemplateExpression]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -10793,7 +11018,8 @@ impl RuleRunner for crate::eslint_parity::rules::typescript::no_dynamic_delete::
 }
 
 impl RuleRunner for crate::eslint_parity::rules::typescript::no_empty_function::NoEmptyFunction {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::ArrowFunctionExpression, AstType::Function]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -10897,7 +11123,8 @@ impl RuleRunner for crate::eslint_parity::rules::typescript::no_loop_func::NoLoo
 }
 
 impl RuleRunner for crate::eslint_parity::rules::typescript::no_magic_numbers::NoMagicNumbers {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> =
+        Some(&AstTypesBitset::from_types(&[AstType::BigIntLiteral, AstType::NumericLiteral]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -10986,14 +11213,36 @@ impl RuleRunner for crate::eslint_parity::rules::typescript::no_require_imports:
 impl RuleRunner
     for crate::eslint_parity::rules::typescript::no_restricted_imports::NoRestrictedImports
 {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::ExportAllDeclaration,
+        AstType::ExportFromDeclaration,
+        AstType::ImportDeclaration,
+        AstType::TSImportEqualsDeclaration,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
 impl RuleRunner
     for crate::eslint_parity::rules::typescript::no_restricted_types::NoRestrictedTypes
 {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::TSBigIntKeyword,
+        AstType::TSBooleanKeyword,
+        AstType::TSClassImplements,
+        AstType::TSInterfaceHeritage,
+        AstType::TSNeverKeyword,
+        AstType::TSNullKeyword,
+        AstType::TSNumberKeyword,
+        AstType::TSObjectKeyword,
+        AstType::TSStringKeyword,
+        AstType::TSSymbolKeyword,
+        AstType::TSTupleType,
+        AstType::TSTypeLiteral,
+        AstType::TSTypeReference,
+        AstType::TSUndefinedKeyword,
+        AstType::TSUnknownKeyword,
+        AstType::TSVoidKeyword,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -11003,7 +11252,10 @@ impl RuleRunner for crate::eslint_parity::rules::typescript::no_shadow::NoShadow
 }
 
 impl RuleRunner for crate::eslint_parity::rules::typescript::no_this_alias::NoThisAlias {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::AssignmentExpression,
+        AstType::VariableDeclarator,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -11099,7 +11351,7 @@ impl RuleRunner for crate::eslint_parity::rules::typescript::no_unsafe_class_ins
 }
 
 impl RuleRunner for crate::eslint_parity::rules::typescript::no_unsafe_declaration_merging::NoUnsafeDeclarationMerging {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[AstType::Class, AstType::TSInterfaceDeclaration]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
@@ -11482,12 +11734,29 @@ impl RuleRunner
 }
 
 impl RuleRunner for crate::eslint_parity::rules::typescript::typedef::Typedef {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::ArrayAssignmentTarget,
+        AstType::ArrayPattern,
+        AstType::ArrowFunctionExpression,
+        AstType::Function,
+        AstType::ObjectAssignmentTarget,
+        AstType::ObjectPattern,
+        AstType::PropertyDefinition,
+        AstType::TSPropertySignature,
+        AstType::VariableDeclarator,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 
 impl RuleRunner for crate::eslint_parity::rules::typescript::unbound_method::UnboundMethod {
-    const NODE_TYPES: Option<&AstTypesBitset> = None;
+    const NODE_TYPES: Option<&AstTypesBitset> = Some(&AstTypesBitset::from_types(&[
+        AstType::ComputedMemberExpression,
+        AstType::ObjectAssignmentTarget,
+        AstType::ObjectPattern,
+        AstType::StaticMemberExpression,
+        AstType::Super,
+        AstType::ThisExpression,
+    ]));
     const RUN_FUNCTIONS: RuleRunFunctionsImplemented = RuleRunFunctionsImplemented::Run;
 }
 

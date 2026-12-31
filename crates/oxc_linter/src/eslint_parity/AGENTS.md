@@ -96,7 +96,7 @@ The tree and names:
 - `context.cwd` and `process.cwd()` are `ctx.cwd()`, never `std::env::current_dir()`. An editor starts one process for several projects.
 - With `eslintParity`, rules also run on TypeScript that only `tsc` refuses, such as `class A { foo() {} foo() {} }`. `accepted_errors.rs` lists those errors, and `node tasks/eslint_parity/early-errors.mjs` compares the list with the original.
 
-Speed counts. The goal is 100 times ESLint. Match on the node type first and leave early. Never build something for the whole file per node. These views are built once per file for all rules: `ctx.source_code()`, `ctx.scope_manager()`, `ctx.estree_json()` (ESTree, for `utils/esquery.rs`), and `ctx.react()` (components of `eslint-plugin-react`).
+Speed counts. The goal is 100 times ESLint. Match on the node type first and leave early. `cargo lintgen` reads the node types from the start of `run` and only calls the rule for those. If the rule has `NODE_TYPES: None` in `src/generated/rule_runner_impls.rs`, it runs on every node, so begin with `if !matches!(node.kind(), AstKind::A(_) | AstKind::B(_)) { return; }`. Never build something for the whole file per node. These views are built once per file for all rules: `ctx.source_code()`, `ctx.scope_manager()`, `ctx.estree_json()` (ESTree, for `utils/esquery.rs`), and `ctx.react()` (components of `eslint-plugin-react`).
 
 Look for a helper before you write one. The first lines of each file in `utils/` say what it has:
 

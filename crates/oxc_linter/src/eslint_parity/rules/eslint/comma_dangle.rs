@@ -130,6 +130,24 @@ impl Rule for CommaDangle {
     }
 
     fn run<'a>(&self, node: &AstNode<'a>, ctx: &LintContext<'a>) {
+        if !matches!(
+            node.kind(),
+            AstKind::ObjectExpression(_)
+                | AstKind::ObjectPattern(_)
+                | AstKind::ObjectAssignmentTarget(_)
+                | AstKind::ArrayExpression(_)
+                | AstKind::ArrayPattern(_)
+                | AstKind::ArrayAssignmentTarget(_)
+                | AstKind::ImportDeclaration(_)
+                | AstKind::ExportNamedDeclaration(_)
+                | AstKind::ExportFromDeclaration(_)
+                | AstKind::Function(_)
+                | AstKind::ArrowFunctionExpression(_)
+                | AstKind::CallExpression(_)
+                | AstKind::NewExpression(_)
+        ) {
+            return;
+        }
         let Some((list, last_item)) = last_item(node) else { return };
         let value = self.value_of(list, ctx);
         if value == Value::Ignore {
