@@ -54,7 +54,7 @@ function prepareCheckout() {
 }
 
 function listMutants() {
-  const files = [`${PARITY}/rules/**`, `${PARITY}/utils/**`, `${PARITY}/source_code.rs`].flatMap((glob) => ["-f", glob]);
+  const files = [`${PARITY}/rules/**`, `${PARITY}/utils/**`, `${PARITY}/source_code.rs`, `${PARITY}/accepted_errors.rs`].flatMap((glob) => ["-f", glob]);
   const list = JSON.parse(run(cargo, ["mutants", "-p", "oxc_linter", ...files, "--list", "--json", ...(flags["in-diff"] ? ["--in-diff", resolve(flags["in-diff"])] : [])], { cwd: checkout }) || "[]");
   const [shard, shards] = (flags.shard ?? "0/1").split("/").map(Number);
   return list.filter(({ file }) => !flags.file || flags.file.some((part) => file.includes(part))).filter((_, index) => index % shards === shard);
@@ -147,9 +147,11 @@ function findCaseFiles() {
   return (file) => {
     const inside = file.slice(PARITY.length + 1);
     if (inside.startsWith("rules/")) return [casesOf(inside)].filter(Boolean);
-    // A port in a folder has its cases under the name of the folder
-    const own = join(checkout, PARITY, "cases", `${inside.replace(/(\/mod)?\.rs$/, "")}.jsonl`);
-    const found = inside.startsWith("utils/") && existsSync(own) ? [own] : [];
+    // A port in a folder has its cases under the name of the folder. Those of `accepted_errors.rs`,
+    // which is no port, lie with the ones of ports
+    const name = inside === "accepted_errors.rs" ? "utils/accepted_errors" : inside.replace(/(\/mod)?\.rs$/, "");
+    const own = join(checkout, PARITY, "cases", `${name}.jsonl`);
+    const found = name.startsWith("utils/") && existsSync(own) ? [own] : [];
     let level = [inside];
     const visited = new Set(level);
     while (level.length > 0) {

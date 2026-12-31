@@ -562,3 +562,8 @@ impl<'a> Visit<'a> for RefusedConstruct<'_> {
         }
     }
 }
+
+#[test]
+fn test() {
+    crate::eslint_parity::port_cases::test("accepted_errors");
+}
