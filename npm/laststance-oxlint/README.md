@@ -63,6 +63,10 @@ The option also makes `eslint-disable` comments hide exactly what they hide in E
 
 Some rules cannot match in every case. The [rule search](https://laststance.github.io/oxc/?parity=not-supported) lists them, each with the smallest program that differs and the cause.
 
+## Prettier as a rule
+
+Do not run `--fix` with `prettier/prettier` and other rules about layout, such as `indent`, `semi` or `quotes`. They change the same code in different ways, and two such fixes in one run can break it. ESLint has the same problem. [`eslint-config-prettier`](https://github.com/prettier/eslint-config-prettier) lists the rules to turn off.
+
 ## Rules that read types
 
 Set both options. The type checker is inside the package, so there is nothing else to install:
@@ -92,7 +96,7 @@ Median of 10 runs on an Apple M4 Max with 16 cores. Both linters got the same fi
 
 ## Versions
 
-A release follows the `oxlint` release with the same major and minor version. The patch number is the upstream patch times 100, plus our own revision. `1.100.3` is our third revision of `oxlint` 1.100.0. `oxlint --version` prints the upstream version.
+A release follows the `oxlint` release with the same major and minor version. The patch number is the upstream patch times 100, plus our own revision, which starts at 0. So the first release for `oxlint` 1.100.0 is `1.100.0`, and our revision 3 of it is `1.100.3`. `oxlint --version` prints the upstream version.
 
 ## License
 
