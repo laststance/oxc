@@ -8,6 +8,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 8:11-8:39 The @storybook/addon-esentials is not installed in project/. Did you forget to install it or is your package.json in a different location?
 7:11-7:36 The addon-withut-the-prefix is not installed in project/. Did you forget to install it or is your package.json in a different location?
 8:11-8:39 The @storybook/addon-esentials is not installed in project/. Did you forget to install it or is your package.json in a different location?
+1:27-1:42 The missing-addon is not installed in project/package.json. Did you forget to install it or is your package.json in a different location?
+1:27-1:42 The missing-addon is not installed in project/other/package.json. Did you forget to install it or is your package.json in a different location?
+1:27-1:42 The missing-addon is not installed in project/../package.json. Did you forget to install it or is your package.json in a different location?
 7:11-7:43 The @storybook/not-installed-addon is not installed in project/. Did you forget to install it or is your package.json in a different location?
 7:11-7:36 The addon-withut-the-prefix is not installed in project/. Did you forget to install it or is your package.json in a different location?
 8:11-8:39 The @storybook/addon-esentials is not installed in project/. Did you forget to install it or is your package.json in a different location?
@@ -15,3 +18,5 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 8:11-8:39 The @storybook/addon-esentials is not installed in project/. Did you forget to install it or is your package.json in a different location?
 7:11-7:36 The addon-withut-the-prefix is not installed in project/. Did you forget to install it or is your package.json in a different location?
 8:11-8:39 The @storybook/addon-esentials is not installed in project/. Did you forget to install it or is your package.json in a different location?
+1:27-1:33 The a-:b is not installed in project/. Did you forget to install it or is your package.json in a different location?
+1:42-1:47 The é:y is not installed in project/. Did you forget to install it or is your package.json in a different location?
