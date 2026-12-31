@@ -355,8 +355,8 @@ pub fn get_operator_precedence_for_node(node: AstKind<'_>) -> OperatorPrecedence
             }
         }
         AstKind::ChainExpression(it) => match &it.expression {
-            ChainElement::CallExpression(_) => P::LeftHandSide,
             ChainElement::TSNonNullExpression(_) => P::Unary,
+            // No rule can tell a call in a chain from a member
             _ => P::Member,
         },
         AstKind::CallExpression(_) => P::LeftHandSide,
