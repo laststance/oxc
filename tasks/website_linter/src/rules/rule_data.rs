@@ -5,6 +5,7 @@
 
 use oxc_linter::{
     LintPlugins, Oxlintrc,
+    eslint_parity::reads_types,
     rules::{ESLINT_PARITY_RULES, RULES, RuleEnum},
 };
 use schemars::{SchemaGenerator, r#gen::SchemaSettings, schema::Schema};
@@ -54,7 +55,7 @@ fn rule_data(
         "docs": rule.documentation(),
         "category": rule.category().to_string(),
         "fix": rule.fix().to_string(),
-        "typeAware": rule.is_tsgolint_rule(),
+        "typeAware": rule.is_tsgolint_rule() || reads_types(rule),
         "recommended": rule.is_recommended(),
         "version": rule.version(),
         "options": options_schema(rule),

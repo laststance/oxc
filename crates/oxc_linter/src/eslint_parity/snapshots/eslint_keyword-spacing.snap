@@ -369,6 +369,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:24-1:25 Unexpected space(s) before "case".
 1:29-1:30 Unexpected space(s) after "case".
 1:16-1:18 Expected space(s) after "if".
+2:21-2:26 Expected space(s) before "yield".
 1:3-1:4 Unexpected space(s) before "var".
 1:7-1:8 Unexpected space(s) after "var".
 1:7-1:8 Unexpected space(s) after "class".

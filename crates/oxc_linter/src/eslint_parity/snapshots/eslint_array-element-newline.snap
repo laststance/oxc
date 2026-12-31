@@ -61,6 +61,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:14-2:1 There should be no linebreak here.
 2:3-3:1 There should be no linebreak here.
 1:8-2:1 There should be no linebreak here.
+1:14-2:1 There should be no linebreak here.
 4:21-4:22 There should be a linebreak after this element.
 1:14-1:29 There should be a linebreak after this element.
 1:14-1:15 There should be a linebreak after this element.

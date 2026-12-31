@@ -7,12 +7,14 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:7-4:25 A 'fetch' must be provided with an 'AbortController' for proper cleanup.
 2:19-2:37 A 'fetch' must be provided with an 'AbortController' for proper cleanup.
 4:5-4:48 A 'fetch' started in effect must be aborted with 'AbortController.abort' in the cleanup function.
+6:5-6:12 A 'fetch' must be provided with an 'AbortController' for proper cleanup.
 3:5-3:23 A 'fetch' must be provided with an 'AbortController' for proper cleanup.
 5:5-5:49 A 'fetch' started in effect must be aborted with 'AbortController.abort' in the cleanup function.
 4:5-4:38 A 'fetch' must be provided with an 'AbortController' for proper cleanup.
 3:5-3:23 A 'fetch' must be provided with an 'AbortController' for proper cleanup.
 5:5-5:49 A 'fetch' started in effect must be aborted with 'AbortController.abort' in the cleanup function.
 4:5-4:63 A 'fetch' started in effect must be aborted with 'AbortController.abort' in the cleanup function.
+9:5-9:35 A 'fetch' started in effect must be aborted with 'AbortController.abort' in the cleanup function.
 5:5-5:35 A 'fetch' started in effect must be aborted with 'AbortController.abort' in the cleanup function.
 5:7-5:50 A 'fetch' started in effect must be aborted with 'AbortController.abort' in the cleanup function.
 3:5-3:30 A 'fetch' must be provided with an 'AbortController' for proper cleanup.
@@ -24,6 +26,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:7-4:30 A 'fetch' must be provided with an 'AbortController' for proper cleanup.
 3:5-3:23 A 'fetch' must be provided with an 'AbortController' for proper cleanup.
 5:5-5:38 A 'fetch' must be provided with an 'AbortController' for proper cleanup.
+9:19-9:37 A 'fetch' must be provided with an 'AbortController' for proper cleanup.
 5:5-5:50 A 'fetch' must be provided with an 'AbortController' for proper cleanup.
 10:5-10:40 A 'fetch' started in effect must be aborted with 'AbortController.abort' in the cleanup function.
 4:5-4:48 A 'fetch' started in effect must be aborted with 'AbortController.abort' in the cleanup function.

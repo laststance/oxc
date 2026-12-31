@@ -3,6 +3,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 1:7-1:8 Operator ':' must be spaced.
 1:12-1:13 Operator '=' must be spaced.
+2:2-2:3 Operator '=' must be spaced.
 1:16-1:18 Operator '||' must be spaced.
 1:2-1:5 Operator '??=' must be spaced.
 1:2-1:3 Operator '?' must be spaced.
@@ -27,6 +28,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:2-1:5 Operator '&&=' must be spaced.
 1:6-1:8 Operator 'in' must be spaced.
 1:6-1:16 Operator 'instanceof' must be spaced.
+2:2-2:3 Operator '=' must be spaced.
 1:15-1:16 Operator '=' must be spaced.
 1:15-1:17 Operator '||' must be spaced.
 1:2-1:3 Operator '?' must be spaced.

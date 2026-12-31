@@ -11,6 +11,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:18-1:49 Storybook indexes stories without running them, so `tags` must be an inline array of string literals (or a top-level `const` in this file holding one). A dynamic value breaks indexing for this file.
 2:29-2:46 Storybook indexes stories without running them, so `title` must be a string literal (or a top-level `const` in this file holding one). A dynamic value breaks indexing for this file.
 1:16-1:33 Storybook indexes stories without running them, so `title` must be a string literal (or a top-level `const` in this file holding one). A dynamic value breaks indexing for this file.
+1:38-1:60 Storybook indexes stories without running them, so `id` must be a string literal. A dynamic value breaks indexing for this file.
 2:18-2:38 Storybook indexes stories without running them, so `tags` must be an inline array of string literals (or a top-level `const` in this file holding one). A dynamic value breaks indexing for this file.
 1:18-1:33 Storybook reads `title` statically, but a later spread can override it at runtime. Move it after the spread so the index matches what renders.
 1:18-1:35 Storybook indexes stories without running them, so `title` must be a string literal (or a top-level `const` in this file holding one). A dynamic value breaks indexing for this file.

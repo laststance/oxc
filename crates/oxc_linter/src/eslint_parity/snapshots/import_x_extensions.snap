@@ -162,8 +162,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:15-1:25 Unexpected use of file extension "js" for "./foo.js"
 1:24-1:39 Missing file extension for "#utils/helper", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
 4:31-4:48 Unexpected use of file extension "jsx" for "./Component.jsx"
-4:31-4:44 Missing file extension for "./Component", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
-7:27-7:44 Missing file extension for "@/configs/chart", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
 1:18-1:53 Missing file extension "svg" for "./extensions-inference/unique?raw"
 1:17-1:40 Unexpected use of file extension "js" for "./index.js?query#hash"
 1:17-1:32 Missing file extension "js" for "./test-module"
@@ -279,8 +277,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:677-1:684 Missing file extension "js" for "./bar"
 1:15-1:25 Unexpected use of file extension "js" for "./foo.js"
 1:29-1:51 Missing file extension for "./typescript-declare", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
-4:31-4:44 Missing file extension for "./Component", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
-7:27-7:44 Missing file extension for "@/configs/chart", but it cannot be determined automatically. Add the extension manually or configure an import resolver.
 1:18-1:49 Missing file extension "svg" for "./extensions-inference/unique"
 1:19-1:35 Unexpected use of file extension "js" for "./fake-file.js"
 1:111-1:133 Missing file extension for "./typescript-declare", but it cannot be determined automatically. Add the extension manually or configure an import resolver.

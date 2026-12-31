@@ -8,7 +8,10 @@
 //! - Upstream has no rule of that name, and the config turns it on by its full name.
 //! - The config sets `options.eslintParity`, which prefers these rules over the upstream ones.
 
-use crate::rules::{ESLINT_PARITY_RULES, RULES, RuleEnum};
+use crate::{
+    rule::RuleFlags,
+    rules::{ESLINT_PARITY_RULES, RULES, RuleEnum},
+};
 
 mod accepted_errors;
 #[cfg(any(test, feature = "eslint_parity_cases"))]
@@ -32,6 +35,14 @@ pub use accepted_errors::is_accepted_by_typescript_eslint;
 pub use disable_comments::DisableComments;
 pub use file_cache::FileCache;
 pub use source_code::SourceCode;
+
+/// Whether a rule reads types from the checker inside the linter.
+///
+/// `RuleEnum::is_tsgolint_rule` only knows the upstream rules, which ask another program for types.
+/// `website_linter` calls this to mark the rule on the site.
+pub fn reads_types(rule: &RuleEnum) -> bool {
+    rule.flags().contains(RuleFlags::NEEDS_TYPES)
+}
 
 /// Finds the rule that a config entry means.
 ///

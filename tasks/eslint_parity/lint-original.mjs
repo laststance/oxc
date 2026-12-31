@@ -280,6 +280,14 @@ function namesAwaitInModule(code, jsx, sourceType = "module") {
 }
 
 /**
+ * Whether a line break stands between `await` and `using`.
+ *
+ * The specification then sees two statements. TypeScript's parser still reads one `await using`
+ * declaration. The property test puts line breaks between tokens and so finds this place.
+ */
+const splitsAwaitUsing = (code) => Array.from(code.matchAll(/\bawait\b((?:\s|\/\*[^]*?\*\/|\/\/[^\n]*)*)\busing\b/g)).some(([, between]) => between.includes("\n"));
+
+/**
  * @param name - npm name of the original plugin.
  * @param testCase - A recorded case, or one made by a property test.
  * @returns Every report in source order, or `fatal` when the original cannot parse the code.
@@ -302,6 +310,9 @@ export async function lintWithOriginal(name, testCase) {
   }
   if (typescript && namesAwaitInModule(testCase.code, jsx, language.sourceType)) {
     return { fatal: "the TypeScript parser of the original reads await as a name in a module" };
+  }
+  if (typescript && splitsAwaitUsing(testCase.code)) {
+    return { fatal: "the TypeScript parser of the original reads one declaration over a line break between await and using" };
   }
   // Before ES2015 `let` is a name, and a line break ends the statement behind it. Oxc has no such
   // setting and reads a declaration.
