@@ -1,3 +1,38 @@
+{"version": 11, "pattern": "[.]a", "paths": [".a", "a"]}
+{"version": 11, "pattern": "[a]b/[.]", "paths": ["ab/.", "a]b/.", "ab/a"]}
+{"version": 11, "pattern": "./x/..", "paths": ["./x/..", "x", "."]}
+{"version": 3, "pattern": "[z-a*]x[b-a?]", "paths": ["[z-a*]x[b-a?]", "[*]x[?]", "x"]}
+{"version": 3, "pattern": "+(!(a))b/*(x|!(a))y/?(!(a|b))*", "paths": ["cb/cy/c", "ab/ay/a", "b/y/"]}
+{"version": 3, "pattern": "+(a\\\\|b", "paths": ["+(a|b", "+(a\\\\|b"]}
+{"version": 3, "pattern": "@(\\\\*|", "paths": ["@(*|", "@(x|"]}
+{"version": 11, "pattern": "[a-[:alpha:]]x[!z-a]y[!a-[:alpha:]]", "paths": ["axby", "xx-ya", "axcy1"]}
+{"version": 11, "pattern": "[!z-a]", "paths": ["a", "-", "]"]}
+{"version": 11, "pattern": "!(a).x", "paths": [".x", "a.x", "b.x"]}
+{"version": 11, "pattern": "!(b).*", "paths": [".js", "b.js", "a.js"]}
+{"version": 11, "pattern": "{{1..{3,4}}}{x{1..{2,3}}}{{a,b}..c}", "paths": ["{1..3}{x1}a", "a"]}
+{"version": 11, "pattern": "{x{1..2}}{x${1..2}}{${1..2}}a", "paths": ["a"]}
+{"version": 11, "pattern": "{{{1..2}}..a}{..{1..2}}{{a..bb}x}{a${b}..}", "paths": ["a"]}
+{"version": 11, "pattern": "{a},\n}b", "paths": ["a"]}
+{"version": 11, "pattern": "{a}..\n}b{c}{d},\n{e}}", "paths": ["a"]}
+{"version": 3, "pattern": "a/**/b/**/c/**/d", "paths": ["a/b/c/d", "a/x/b/y/c/z/d", "a/c/b/d", "a/b/b/c/c/d", "a/b/c/d/", "a/.x/b/c/d"]}
+{"version": 3, "pattern": "**/a/b/**/c/d/**/e/**/f", "paths": ["a/b/c/d/e/f", "x/a/b/y/c/d/z/e/w/f", "a/b/e/c/d/f", "c/d/a/b/e/f", "a/b/c/d/e/f/"]}
+{"version": 3, "pattern": "**/a/**/b/c/**", "paths": ["a/b/c", "a/x/b/c/y", "b/c/a", "a/b/c/", "a/b/x/c"]}
+{"version": 11, "pattern": "[a-[:alpha:]]", "paths": ["a", "x", "-"]}
+{"version": 11, "pattern": "[!z-a]", "paths": ["a", "-", "]"]}
+{"version": 11, "pattern": "{a},\n{1..2}\n}", "paths": ["a"]}
+{"version": 11, "pattern": "{a}{,\n}}{1..2}", "paths": ["a"]}
+{"version": 11, "pattern": "{{{1..2}..a}}{{..{1..2}}}", "paths": ["a"]}
+{"version": 3, "pattern": "+(!(a))", "paths": ["b", "bb", "a", "aa", ""]}
+{"version": 3, "pattern": "*(x|!(a))y", "paths": ["y", "xy", "by", "ay", "bby"]}
+{"version": 3, "pattern": "[z-a*]", "paths": ["[z-axx]", "[z-a*]", "z"]}
+{"version": 3, "pattern": "x[b-a?]", "paths": ["x[b-az]", "x[b-a?]", "x"]}
+{"version": 3, "pattern": "@()", "paths": ["", "a", "@()"]}
+{"version": 3, "pattern": "!()", "paths": ["", "a", "!()"]}
+{"version": 3, "pattern": "*()", "paths": ["", "a", "*()"]}
+{"version": 3, "pattern": "**/a/**/b", "paths": ["a/b", "x/a/b", "a/x/b", "a/b/x", "b/a"]}
+{"version": 11, "pattern": "!(a).x", "paths": [".x", "x.x", "a.x"]}
+{"version": 11, "pattern": "!(a)*", "paths": [".a", "a", "b"], "options": {"dot": true}}
+{"version": 3, "pattern": "[!z?ba\\- [a]", "paths": ["", "z", "c"]}
 {"version":11,"pattern":"a/[X]*.js","options":{"nocase":true},"paths":["a/x.js","a/X.js","A/x.js"]}
 {"version":11,"pattern":"a/[!X]*","options":{"nocase":true},"paths":["a/x","a/y"]}
 {"version":11,"pattern":"A/*.JS","options":{"nocase":true},"paths":["A/a.js","a/a.js"]}

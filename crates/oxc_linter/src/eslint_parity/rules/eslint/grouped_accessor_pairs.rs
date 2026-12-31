@@ -93,13 +93,13 @@ declare_oxc_lint!(
 fn check_accessors<'a>(node: &AstNode<'a>, order: Order, ctx: &LintContext<'a>) {
     for Accessors { getters, setters } in accessors_of(node, ctx) {
         let ([getter], [setter]) = (getters.as_slice(), setters.as_slice()) else { continue };
-        let (former, latter) =
-            if getter.0 < setter.0 { (getter, setter) } else { (setter, getter) };
+        let is_getter_first = getter.0 < setter.0;
+        let (former, latter) = if is_getter_first { (getter, setter) } else { (setter, getter) };
         let is_apart = latter.0 - former.0 > 1;
         let is_wrong_order = match order {
             Order::Any => false,
-            Order::GetBeforeSet => getter.0 > setter.0,
-            Order::SetBeforeGet => getter.0 < setter.0,
+            Order::GetBeforeSet => !is_getter_first,
+            Order::SetBeforeGet => is_getter_first,
         };
         if !is_apart && !is_wrong_order {
             continue;

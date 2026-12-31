@@ -4,6 +4,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:6-1:37 aria-skldjfaria-klajsd: This attribute is an invalid ARIA attribute.
 1:6-1:29 aria-labeledby: This attribute is an invalid ARIA attribute. Did you mean to use aria-labelledby?
 1:6-1:24 aria-erlveanvt: This attribute is an invalid ARIA attribute.
+1:6-1:37 aria-skldjfaria-klajsd: This attribute is an invalid ARIA attribute.
 1:6-1:20 aria-: This attribute is an invalid ARIA attribute.
 1:6-1:37 aria-skldjfaria-klajsd: This attribute is an invalid ARIA attribute.
 1:6-1:29 aria-labeledby: This attribute is an invalid ARIA attribute. Did you mean to use aria-labelledby?

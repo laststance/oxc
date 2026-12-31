@@ -17,7 +17,7 @@ use crate::{
         SourceCode,
         source_code::{is_line_break, is_whitespace},
         utils::{
-            code_path::{CodePathRule, CurrentPath, analyze_code_paths},
+            code_path::{CodePathRule, CurrentPath},
             ecma_regex::{EcmaRegex, deserialize_pattern},
         },
     },
@@ -153,7 +153,7 @@ impl Rule for NoFallthrough {
             return;
         }
         let mut reachability = Reachability::default();
-        analyze_code_paths(ctx.nodes().program(), &mut reachability);
+        ctx.code_paths().tell(&mut reachability);
 
         let source_code = ctx.source_code();
         for statement in switches() {

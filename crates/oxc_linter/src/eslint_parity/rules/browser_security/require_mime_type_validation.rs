@@ -171,7 +171,6 @@ fn enclosing_function(node_id: NodeId, ctx: &LintContext<'_>) -> Span {
             {
                 return child;
             }
-            AstKind::Program(program) => return program.span,
             _ => {}
         }
         child = ancestor.span();

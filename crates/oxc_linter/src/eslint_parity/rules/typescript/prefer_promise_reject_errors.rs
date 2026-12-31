@@ -91,6 +91,7 @@ impl Rule for PreferPromiseRejectErrors {
                 let object = match callee {
                     AstKind::StaticMemberExpression(it) => &it.object,
                     AstKind::ComputedMemberExpression(it) => &it.object,
+                    AstKind::PrivateFieldExpression(it) => &it.object,
                     _ => return,
                 };
                 if get_static_member_access_value_of(callee, ctx).as_deref() != Some("reject") {

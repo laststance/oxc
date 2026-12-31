@@ -25,6 +25,7 @@ use serde_json::{Value, json};
 use oxc_allocator::Allocator;
 use oxc_parser::Source;
 use oxc_span::SourceType;
+use oxc_type_aware::Request;
 
 use super::{find_rule, needs_types, utils::node_path::HAS_CASE_SENSITIVE_FILES};
 use crate::{
@@ -471,7 +472,13 @@ fn describe_all(case: &Case, mut messages: Vec<Message>) -> Outcome {
 /// `tasks/eslint_parity` calls it for the comparison tables, and every parity rule's test calls
 /// it for that rule's recorded cases.
 pub fn lint(case: &Case) -> Outcome {
-    let case = &case.with_real_paths();
+    let mut case = case.with_real_paths();
+    // A rule that reads files finds the ones of the case in a folder on disk
+    let mut folders = ProjectFolders::default();
+    if let Some(project) = case.typed.as_ref().filter(|project| !project.files.is_empty()) {
+        case.cwd = folders.add(project).expect("the temp folder takes new files");
+    }
+    let case = &case;
     let path = case.cwd.join(&case.path);
     let outcome = build_config(case)
         .and_then(|(config, plugins)| lint_syntax(case, &path, config, plugins))
@@ -545,7 +552,12 @@ pub fn lint_files_with_types(
             let paths = files.iter().map(|(path, _)| path.to_string_lossy().to_string());
             let texts =
                 files.iter().map(|(path, code)| (path.to_string_lossy().to_string(), code.clone()));
-            linter.lint(paths.collect(), texts.collect(), cwd, None)?
+            linter.lint(Request {
+                files: paths.collect(),
+                source_overrides: texts.collect(),
+                cwd: cwd.to_string_lossy().into_owned(),
+                ..Request::default()
+            })?
         }
         None => TypeAwareOutput::default(),
     };
@@ -759,6 +771,19 @@ impl ProjectFolders {
         }
         Ok(moved(&project.root.to_string_lossy()).into())
     }
+
+    /// Gives the folder its recorded name again in the messages about one of its files.
+    fn with_recorded_names(&self, path: &Path, mut outcome: Outcome) -> Outcome {
+        if let Outcome::Reports { reports } = &mut outcome
+            && let Some(folder) = self.0.iter().find(|folder| path.starts_with(folder))
+        {
+            for Report { message, .. } in reports {
+                *message =
+                    message.cow_replace(&*folder.to_string_lossy(), PROJECT_ROOT).into_owned();
+            }
+        }
+        outcome
+    }
 }
 
 impl Drop for ProjectFolders {
@@ -901,7 +926,14 @@ fn lint_typed_with(
                 .map(|(path, code)| (path.to_string_lossy().to_string(), code.to_string())),
         );
         let files = paths.iter().map(|(_, path)| path.to_string_lossy().to_string()).collect();
-        linter.lint(files, memory, &cwd, default_lib.map(str::to_string)).map(|output| {
+        let request = Request {
+            files,
+            source_overrides: memory,
+            cwd: cwd.to_string_lossy().into_owned(),
+            default_lib: default_lib.map(str::to_string),
+            ..Request::default()
+        };
+        linter.lint(request).map(|output| {
             let found = output.messages.into_iter().flat_map(|(path, messages)| {
                 without_disabled(messages, directives.get(&path))
                     .into_iter()
@@ -947,7 +979,8 @@ fn lint_typed_with(
                         } else if let Some(fatal) = marked(UNPARSED) {
                             Outcome::Fatal { fatal: fatal.to_string() }
                         } else {
-                            describe_all(&cases[index], messages)
+                            let outcome = describe_all(&cases[index], messages);
+                            project_folders.with_recorded_names(&path, outcome)
                         }
                     }
                     None => Outcome::Reports { reports: vec![] },

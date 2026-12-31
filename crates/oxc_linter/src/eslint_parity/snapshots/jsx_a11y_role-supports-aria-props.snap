@@ -2548,6 +2548,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:40 The attribute aria-errormessage is not supported by the role option.
 1:1-1:37 The attribute aria-pressed is not supported by the role doc-part.
 1:1-1:34 The attribute aria-rowcount is not supported by the role none.
+1:1-1:42 The attribute aria-rowcount is not supported by the role doc-abstract.
 1:1-1:42 The attribute aria-valuetext is not supported by the role doc-preface.
 1:1-1:38 The attribute aria-rowindex is not supported by the role treegrid.
 1:1-1:35 The attribute aria-multiline is not supported by the role menu.

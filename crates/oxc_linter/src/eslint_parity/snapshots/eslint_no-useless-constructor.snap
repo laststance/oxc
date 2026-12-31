@@ -17,10 +17,12 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:3-3:14 Useless constructor.
 1:21-1:32 Useless constructor.
 3:3-3:14 Useless constructor.
+3:3-3:14 Useless constructor.
 3:17-3:28 Useless constructor.
 1:11-1:22 Useless constructor.
 3:3-3:14 Useless constructor.
 1:11-1:24 Useless constructor.
+3:3-3:14 Useless constructor.
 3:3-3:14 Useless constructor.
 3:3-3:14 Useless constructor.
 3:3-3:14 Useless constructor.

@@ -16,7 +16,7 @@ use crate::{
             function_head_span, get_function_name_with_kind, get_static_property_name,
             is_property_descriptor,
         },
-        code_path::{CodePathRule, CurrentPath, analyze_code_paths},
+        code_path::{CodePathRule, CurrentPath},
         estree_nodes::{is_function, parent},
     },
     rule::{DefaultRuleConfig, Rule},
@@ -74,7 +74,7 @@ declare_oxc_lint!(
 /// Whether the node is the function of a getter, which has to return a value.
 fn is_getter<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> bool {
     let has_block = match node {
-        AstKind::Function(function) => function.is_expression() && function.body.is_some(),
+        AstKind::Function(function) => function.body.is_some(),
         AstKind::ArrowFunctionExpression(arrow) => !arrow.body.is_expression(),
         _ => false,
     };
@@ -147,8 +147,7 @@ impl<'a> CodePathRule<'a> for Checker<'_, 'a> {
     }
 
     fn leave_node(&mut self, node: AstKind<'a>, path: &CurrentPath<'_>) {
-        // Only functions in an expression can be getters
-        if !is_function(node) || matches!(node, AstKind::Function(it) if !it.is_expression()) {
+        if !is_function(node) {
             return;
         }
         let Some(function) = self.functions.last() else { return };
@@ -178,7 +177,7 @@ impl Rule for GetterReturn {
             return;
         }
         let mut checker = Checker { allow_implicit: self.0.allow_implicit, functions: vec![], ctx };
-        analyze_code_paths(ctx.nodes().program(), &mut checker);
+        ctx.code_paths().tell(&mut checker);
     }
 }
 

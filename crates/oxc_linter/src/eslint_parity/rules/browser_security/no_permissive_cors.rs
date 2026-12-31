@@ -5,7 +5,7 @@ use rustc_hash::FxHashSet;
 
 use oxc_ast::{
     AstKind,
-    ast::{Argument, BindingPattern, BindingProperty, Expression, ObjectPropertyKind, PropertyKey},
+    ast::{Argument, BindingPattern, Expression, ObjectPropertyKind, PropertyKey},
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
@@ -112,28 +112,22 @@ impl<'a> Value<'a> {
     }
 }
 
-/// The name and value of a property in an object or an object pattern.
-fn object_properties<'a>(kind: AstKind<'a>) -> Vec<(Option<Cow<'a, str>>, Value<'a>)> {
-    let of_binding = |property: &'a BindingProperty<'a>| {
-        (key_name(&property.key), Value::Binding(&property.value))
-    };
-    match kind {
-        AstKind::ObjectExpression(object) => object
-            .properties
-            .iter()
-            .filter_map(|property| match property {
-                ObjectPropertyKind::ObjectProperty(property) => {
-                    Some((key_name(&property.key), Value::Expression(&property.value)))
-                }
-                ObjectPropertyKind::MethodProperty(property) => {
-                    Some((key_name(&property.key), Value::Method))
-                }
-                ObjectPropertyKind::SpreadProperty(_) => None,
-            })
-            .collect(),
-        AstKind::ObjectPattern(pattern) => pattern.properties.iter().map(of_binding).collect(),
-        _ => vec![],
-    }
+/// The first property named `value` in an object.
+///
+/// A pattern has none that matters: all its names stand for one value, which cannot be both the
+/// header and `*`.
+fn value_property<'a>(entry: AstKind<'a>) -> Option<Value<'a>> {
+    let AstKind::ObjectExpression(object) = entry else { return None };
+    object.properties.iter().find_map(|property| {
+        let (key, value) = match property {
+            ObjectPropertyKind::ObjectProperty(property) => {
+                (&property.key, Value::Expression(&property.value))
+            }
+            ObjectPropertyKind::MethodProperty(property) => (&property.key, Value::Method),
+            ObjectPropertyKind::SpreadProperty(_) => return None,
+        };
+        (key_name(key)? == "value").then_some(value)
+    })
 }
 
 /// Reports a header written as an object key, or as a `{ key, value }` entry.
@@ -155,9 +149,7 @@ fn check_property<'a>(
         return;
     }
     let Some(entry) = estree_ancestors(node.id(), ctx).next() else { return };
-    let value_property =
-        object_properties(entry).into_iter().find(|(name, _)| name.as_deref() == Some("value"));
-    if value_property.is_some_and(|(_, value)| value.fold(ctx).is_some_and(|value| value == "*")) {
+    if value_property(entry).and_then(|value| value.fold(ctx)).is_some_and(|value| value == "*") {
         report(entry.span(), ctx);
     }
 }
@@ -168,9 +160,6 @@ impl Rule for NoPermissiveCors {
             AstKind::ObjectProperty(property) => {
                 let value = Value::Expression(&property.value);
                 check_property(node, &property.key, value, property.span, ctx);
-            }
-            AstKind::ObjectMethodProperty(property) => {
-                check_property(node, &property.key, Value::Method, property.span, ctx);
             }
             AstKind::BindingProperty(property) => {
                 let value = Value::Binding(&property.value);

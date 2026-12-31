@@ -79,8 +79,13 @@ impl ImportContext<'_, '_> {
     }
 }
 
-/// Tarjan's algorithm without recursion, so that a long chain of files does not end the program.
-fn strong_components(targets: &[Vec<usize>]) -> Vec<usize> {
+/// Port of the npm package `@rtsao/scc`: Tarjan's algorithm, without recursion, so that a long chain of
+/// files does not end the program.
+///
+/// @param `targets` - For each file the places of the files that it imports.
+///
+/// @returns The number of the group of each file.
+pub fn strong_components(targets: &[Vec<usize>]) -> Vec<usize> {
     const NONE: usize = usize::MAX;
     let mut order = vec![NONE; targets.len()];
     let mut low = vec![0; targets.len()];
@@ -95,7 +100,7 @@ fn strong_components(targets: &[Vec<usize>]) -> Vec<usize> {
         // A file, and how many of its imports are done
         let mut stack = vec![(root, 0)];
         while let Some(&mut (file, ref mut done)) = stack.last_mut() {
-            if *done == 0 && order[file] == NONE {
+            if *done == 0 {
                 order[file] = next;
                 low[file] = next;
                 next += 1;
@@ -126,6 +131,11 @@ fn strong_components(targets: &[Vec<usize>]) -> Vec<usize> {
         }
     }
     group
+}
+
+#[test]
+fn test() {
+    crate::eslint_parity::port_cases::test("import_groups");
 }
 
 #[cfg(test)]

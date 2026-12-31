@@ -164,7 +164,6 @@ impl Rule for JsxClosingBracketLocation {
         let correct = match (expected, last_prop) {
             (_, None) => line(name.start) == line(closing),
             (Some(Location::AfterProps), Some(prop)) => line(prop.end) == line(closing),
-            (None, _) => true,
             _ => column == Some(source_code.column_of(closing)),
         };
         let starts_with_tab = |offset| leading_whitespace(&source_code, offset).starts_with('\t');

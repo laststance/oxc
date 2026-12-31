@@ -27,6 +27,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:16-1:47 Prop key for handleChange must begin with 'when'
 1:16-1:47 Prop key for handleChange must begin with 'when'
 1:16-1:43 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
+1:6-1:18 Handler function for onX prop key must be a camelCase name beginning with 'handle' only
+1:29-1:41 Handler function for onX prop key must be a camelCase name beginning with 'handle' only
 1:16-1:51 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
 1:16-1:56 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
 1:16-1:49 Prop key for handleChange must begin with 'on'
@@ -43,6 +45,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:16-1:40 Prop key for handleChange must begin with 'on'
 1:16-1:45 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
 1:16-1:48 Prop key for handleChange must begin with 'on'
+1:4-1:25 Prop key for c'].handleX must begin with 'on'
 1:16-1:40 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only
 1:16-1:40 Prop key for handleChange must begin with 'on'
 1:16-1:40 Handler function for onChange prop key must be a camelCase name beginning with 'handle' only

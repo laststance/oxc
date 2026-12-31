@@ -6,7 +6,7 @@ use serde_json::Value;
 
 use crate::eslint_parity::{
     source_code::is_whitespace,
-    utils::minimatch::{GlobOptions, Minimatch},
+    utils::minimatch::{GlobOptions, Minimatch, brace_expand},
 };
 
 /// @param `input` - `{"version": 3 | 11, "pattern", "options", "paths": [path]}`.
@@ -36,6 +36,10 @@ pub(super) fn describe(input: &Value) -> String {
         paths.iter().map(|path| if matches(path) { '1' } else { '0' }).collect()
     };
     let mut log = format!("negate {}\n", matcher.negate);
+    if !is_version_3 {
+        let braces = serde_json::to_string(&brace_expand(pattern)).expect("texts are valid JSON");
+        let _ = writeln!(log, "braces {braces}");
+    }
     // A comment and an empty pattern have no `globSet`
     let read = if is_version_3 { pattern.trim_matches(is_whitespace) } else { pattern };
     if !read.is_empty() && (options.nocomment || !read.starts_with('#')) {

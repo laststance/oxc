@@ -46,6 +46,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:47-1:50 No magic number: -60.
 1:12-1:15 No magic number: -4n.
 1:1-1:4 No magic number: 200.
+1:8-1:9 No magic number: 5.
 1:19-1:21 No magic number: 42.
 1:12-1:13 No magic number: 1.
 1:9-1:10 No magic number: 5.

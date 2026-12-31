@@ -58,8 +58,13 @@ What limits Oxlint, from a Time Profiler run on `design-world` (1.06 s, 5.5 s of
 | Regular pass | 5 % | The first 100 ms |
 
 - **The load of the program is a fixed cost.** With `await-thenable` as the only rule, the run still takes 1.4 s of CPU, against 5.4 s with all rules. That is why small projects gain less.
-- **The checkers do not end together.** Each of the 16 threads gets its files up front. The slowest had 402 ms of work, the mean was 273 ms, and only 1 to 4 cores were busy in the last 200 ms.
-- **No rule stands out.** The first rule that asks for a type pays for it. `no-base-to-string` shows up with 34 %, but a run without it saves 0.06 s of CPU, which is noise. Without `no-unsafe-enum-assignment` it saves 0.65 s, the most of the five rules that we left out one by one.
+- **The checkers do not end together.** Each one gets a fixed group of about 24 files that import each other, and a thread takes whole groups. A thread that took single files from another one would be faster, but the reports would change from run to run: a checker keeps the types that it worked out, and types that need each other depend on the first question. More checkers with fewer files do not help much either, because each one works out the types of the packages again.
+- **Some questions are expensive.** In `corelive`, the first question about the types of a package can cost a third of what one thread has to do in all. Nobody can split that.
+- **`no-single-use-hook-file` reads the whole project first**, which takes 1.5 of 32 billion instructions in `corelive`. One checker does it while the others lint, and the rule runs at the end, on the files that it reports.
+- **Calls to the system.** In `laststance.io`, the load takes 65 % of the CPU time, and a third of all CPU time is `open`, `stat` and `read`. We tried to ask the disk less often: 2,500 calls to `stat`, 7,800 to `lstat` and 3,900 to `read` fewer save 1 to 2 % of the CPU time. That was not worth its code.
+- **What `tsrs` offers for speed** did not help here. Declaration files that are read lazily (`enable_lazy_dts`) saved nothing. Results that checkers share (`TSRS_SHARED_RESULTS`) saved 1.5 % of the instructions. We did not check whether the reports then depend on which checker is first.
+- **Each file is parsed twice by Oxc**, once per pass. That is about 5 % of the CPU time. One parse for both would have to keep every syntax tree until the pass with types is there.
+- **No other rule stands out.** The first rule that asks for a type pays for it. `no-base-to-string` shows up with 34 %, but a run without it saves 0.06 s of CPU, which is noise. Without `no-unsafe-enum-assignment` it saves 0.65 s, the most of the five rules that we left out one by one.
 
 ## Output without `eslintParity`
 

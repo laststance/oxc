@@ -98,7 +98,9 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:30-1:49 Function name `c` should not match variable name `c`.
 1:396-1:416 Function name `ee` should not match property name `ee`.
 1:454-1:478 Function name `hh` should not match property name `hh`.
+1:1-1:28 Function name `b` should match property name `exports`.
 1:40-1:64 Function name `bar` should not match property name `bar`.
+1:1-1:27 Function name `b` should match property name `a`.
 1:42-1:66 Function name `baz` should match property name `bar`.
 1:1-1:26 Function name `𐐨` should not match property name `𐐨`.
 1:40-1:64 Function name `foo` should match property name `ᢅ`.
@@ -137,6 +139,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:11-1:35 Function name `x` should not match property name `x`.
 1:12-1:34 Function name `bar` should match property name `foo`.
 1:25-1:49 Function name `foo` should match property name `value`.
+1:1-1:26 Function name `b` should match property name `yield`.
 1:1-1:24 Function name `bar` should match variable name `foo`.
 1:5-1:24 Function name `b` should match variable name `a`.
 1:51-1:70 Function name `e` should match variable name `d`.

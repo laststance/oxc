@@ -9,9 +9,7 @@ use oxc_span::Span;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::{
-        eslint_tokens::is_keyword, import::Original, scope_manager::ecma_version,
-    },
+    eslint_parity::utils::import::Original,
     fixer::{RuleFix, RuleFixer},
     rule::Rule,
 };
@@ -110,14 +108,18 @@ fn takes_something(
     if original == Original::ImportX {
         return import.specifiers.iter().flatten().next().is_some();
     }
-    // This one takes any word for a name, such as one in `with { … }`
     let is_typescript = ctx.source_type().is_typescript();
-    let ecma_version = ecma_version(ctx);
-    tokens.iter().any(|token| {
-        let value = ctx.source_code().value(token);
+    tokens.iter().enumerate().any(|(index, token)| {
+        let is_key = tokens.get(index + 1).is_some_and(|next| next.kind() == Kind::Colon);
+        let is_keyword = if is_key {
+            // This one takes the keys in `with { … }` for names. Only espree calls these keywords there
+            !is_typescript && matches!(token.kind(), Kind::Let | Kind::Static | Kind::Yield)
+        } else {
+            matches!(token.kind(), Kind::Import | Kind::With)
+        };
         token.kind().is_identifier_name()
-            && !is_keyword(token.kind(), is_typescript, ecma_version)
-            && !matches!(value, "from" | "type" | "typeof" | "true" | "false" | "null")
+            && !is_keyword
+            && !matches!(ctx.source_code().value(token), "from" | "type" | "typeof")
     })
 }
 

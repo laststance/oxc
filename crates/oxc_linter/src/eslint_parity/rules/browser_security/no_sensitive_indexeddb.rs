@@ -21,6 +21,7 @@ use crate::{
             BEARER_CREDENTIAL_TERMS, NON_BEARER_SECRET_TERMS, names_secret,
         },
         browser_security_storage::{is_idb_database, is_object_store, key_text},
+        estree_nodes::identifier_name,
         js_text::js_text,
     },
     rule::{DefaultRuleConfig, Rule},
@@ -107,14 +108,16 @@ impl NoSensitiveIndexeddb {
 /// The name that a property of the stored object has.
 fn property_name<'a>(key: &'a PropertyKey<'a>, ctx: &LintContext<'a>) -> Option<Cow<'a, str>> {
     match key {
-        // Any identifier gives its own name, even a computed `[name]`
+        // Any identifier gives its own name, also a computed `[name]` below
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str().into()),
-        PropertyKey::Identifier(identifier) => Some(identifier.name.as_str().into()),
         PropertyKey::StaticStringLiteral(literal) => Some(js_text(literal.value)),
         PropertyKey::StaticNumericLiteral(_)
         | PropertyKey::StaticBigIntLiteral(_)
         | PropertyKey::PrivateIdentifier(_) => None,
-        _ => key_text(key.to_expression(), ctx, true),
+        _ => {
+            let key = key.to_expression();
+            identifier_name(key).map(Cow::Borrowed).or_else(|| key_text(key, ctx, true))
+        }
     }
 }
 

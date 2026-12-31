@@ -6,7 +6,7 @@ use oxc_ast::{
     AstKind, MemberExpressionKind,
     ast::{
         Class, ClassElement, Expression, FunctionType, MethodDefinition, MethodDefinitionKind,
-        MethodDefinitionType, PropertyDefinition, PropertyDefinitionType, PropertyKey, Statement,
+        MethodDefinitionType, PropertyDefinition, PropertyDefinitionType, Statement,
         TSAccessibility,
     },
 };
@@ -14,7 +14,7 @@ use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_parser::Token;
 use oxc_semantic::NodeId;
-use oxc_span::{GetSpan, Span};
+use oxc_span::GetSpan;
 
 use crate::{
     AstNode,
@@ -23,7 +23,7 @@ use crate::{
         estree_nodes,
         member_names::static_member_value,
         static_value::{static_value, to_string},
-        typescript::is_assignee,
+        typescript::{is_assignee, property_key_node},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -48,11 +48,6 @@ fn is_supported_literal(expression: &Expression) -> bool {
         Expression::TaggedTemplateExpression(tagged) => tagged.quasi.quasis.len() == 1,
         expression => expression.is_literal(),
     }
-}
-
-/// The key without the brackets and parentheses of a computed one, like ESTree's `key`.
-fn key_span(key: &PropertyKey) -> Span {
-    key.as_expression().map_or_else(|| key.span(), |key| key.without_parentheses().span())
 }
 
 /// `accessibility static <last> ` in front of the rewritten member.
@@ -140,10 +135,7 @@ impl Rule for ClassLiteralPropertyStyle {
 
 /// Reports a getter that only returns a literal.
 fn check_getter<'a>(class: &'a Class<'a>, method: &'a MethodDefinition<'a>, ctx: &LintContext<'a>) {
-    if method.r#type != MethodDefinitionType::MethodDefinition
-        || method.kind != MethodDefinitionKind::Get
-        || method.r#override
-    {
+    if method.kind != MethodDefinitionKind::Get || method.r#override {
         return;
     }
     let Some(body) = &method.value.body else { return };
@@ -173,12 +165,12 @@ fn check_getter<'a>(class: &'a Class<'a>, method: &'a MethodDefinition<'a>, ctx:
         return;
     }
     let diagnostic = OxcDiagnostic::warn("Literals should be exposed using readonly fields.")
-        .with_label(key_span(&method.key));
+        .with_label(property_key_node(&method.key).span());
     if !method.decorators.is_empty() {
         return ctx.diagnostic(diagnostic);
     }
     ctx.diagnostic_with_suggestion(diagnostic, |fixer| {
-        let key = ctx.source_range(key_span(&method.key));
+        let key = ctx.source_range(property_key_node(&method.key).span());
         let key = if method.key.is_computed() { format!("[{key}]") } else { key.to_string() };
         let before = method.value.return_type.as_ref().map_or(body.span, |ty| ty.span);
         let source_code = ctx.source_code();
@@ -263,9 +255,9 @@ fn check_field<'a>(
         return;
     }
     let diagnostic = OxcDiagnostic::warn("Literals should be exposed using getters.")
-        .with_label(key_span(&property.key));
+        .with_label(property_key_node(&property.key).span());
     ctx.diagnostic_with_suggestion(diagnostic, |fixer| {
-        let key = ctx.source_range(key_span(&property.key));
+        let key = ctx.source_range(property_key_node(&property.key).span());
         let key = if property.key.is_computed() { format!("[{key}]") } else { key.to_string() };
         let value = ctx.source_range(value.without_parentheses().span());
         let modifiers = modifiers(property.accessibility, property.r#static, "get");

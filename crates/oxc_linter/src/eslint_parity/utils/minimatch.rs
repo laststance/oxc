@@ -119,6 +119,11 @@ impl Minimatch {
             pattern = &pattern[1..];
         }
         result.glob_set = expand_braces(pattern, is_version_3);
+        // Version 11 drops the repeats that `braceExpand` gives, version 3 keeps them
+        if !is_version_3 {
+            let mut seen = rustc_hash::FxHashSet::default();
+            result.glob_set.retain(|glob| seen.insert(glob.clone()));
+        }
         for glob in &result.glob_set {
             let mut segments = split_path(glob);
             if !is_version_3 {
@@ -440,10 +445,11 @@ fn parse_version_3(glob: &str, dot: bool) -> Option<Part> {
     if !has_magic {
         return Some(Part::Text(unescape_glob(glob)));
     }
-    // JavaScript would throw here, and the original then uses a pattern that matches nothing
+    // JavaScript would throw here. The original then matches nothing, and forgets the source, so
+    // `makeRe` reads an empty segment
     let regex = EcmaRegex::new(&format!("^{source}$"), "").or_else(|_| {
-        source = "$.".to_string();
-        EcmaRegex::new(&source, "")
+        source.clear();
+        EcmaRegex::new("$.", "")
     });
     regex.ok().map(|regex| Part::Pattern(regex, source))
 }
@@ -639,13 +645,15 @@ fn translate_version_3(glob: &str, dot: bool, is_sub: bool) -> (String, bool) {
     (re, has_magic)
 }
 
-/// Puts a backslash in front of each `|` that has none.
+/// Puts a backslash in front of each `|` that has none. The pairs of backslashes in front of it come
+/// twice, as in the original.
 fn escape_pipes(text: &str) -> String {
     let mut result = String::new();
     let mut slashes = 0;
     for char in text.chars() {
-        if char == '|' && slashes % 2 == 0 {
-            result.push('\\');
+        if char == '|' {
+            let missing = usize::from(slashes % 2 == 0);
+            result.extend(std::iter::repeat_n('\\', slashes / 2 * 2 + missing));
         }
         slashes = if char == '\\' { slashes + 1 } else { 0 };
         result.push(char);
@@ -673,7 +681,6 @@ fn plain_text(glob: &str) -> Option<String> {
         return Some(glob.to_string());
     }
     let mut text = String::new();
-    let mut has_dot_class = false;
     let mut rest = glob;
     while let Some(char) = rest.chars().next() {
         rest = &rest[char.len_utf8()..];
@@ -684,49 +691,12 @@ fn plain_text(glob: &str) -> Option<String> {
                 text.push(escaped.unwrap_or(char));
                 rest = &rest[escaped.map_or(0, char::len_utf8)..];
             }
-            '*' | '?' => return None,
-            '[' => {
-                let Some(end) = simple_class_end(rest) else {
-                    text.push(char);
-                    continue;
-                };
-                let body = &rest[..end];
-                let body = body.strip_prefix('\\').unwrap_or(body);
-                if body.chars().count() != 1 || rest.starts_with(['!', '^']) {
-                    return None;
-                }
-                if body == "." {
-                    // A class never stands for the dot at the start of a name
-                    if text.is_empty() {
-                        return None;
-                    }
-                    has_dot_class = true;
-                }
-                text.push_str(body);
-                rest = &rest[end + 1..];
-            }
+            '*' | '?' | '[' => return None,
             '+' | '@' | '!' if rest.starts_with('(') && rest[1..].contains(')') => return None,
             char => text.push(char),
         }
     }
-    (!has_dot_class || !matches!(text.as_str(), "." | "..")).then_some(text)
-}
-
-/// Finds the `]` of a class whose `[` is in front of the text, without a look at `[:alpha:]`.
-fn simple_class_end(text: &str) -> Option<usize> {
-    let mut is_first = true;
-    let mut chars = text.char_indices().peekable();
-    chars.next_if(|(_, char)| matches!(char, '!' | '^'));
-    while let Some((at, char)) = chars.next() {
-        if char == ']' && !is_first {
-            return Some(at);
-        }
-        is_first = false;
-        if char == '\\' {
-            chars.next();
-        }
-    }
-    None
+    Some(text)
 }
 
 #[derive(Debug, Clone)]
@@ -867,15 +837,11 @@ fn parse_class(text: &str, nocase: bool) -> Option<(EcmaRegex, usize)> {
         is_escaped = false;
         index = next;
         if let Some(start) = range_start.take() {
-            if char > start {
+            // A range from high to low has no characters
+            if char >= start {
                 let _ = write!(ranges, "{}-{}", escape_class(start), escape_class(char));
-            } else if char == start {
-                ranges.push_str(&escape_class(char));
             }
-        } else if text[index..].starts_with("-]") {
-            let _ = write!(ranges, "{}\\-", escape_class(char));
-            index += 1;
-        } else if text[index..].starts_with('-') {
+        } else if text[index..].starts_with('-') && !text[index..].starts_with("-]") {
             range_start = Some(char);
             index += 1;
         } else {
@@ -972,9 +938,9 @@ fn match_without_lists(items: &[Item], name: &str, hides_start: bool) -> bool {
             }
             _ => {
                 let Some((star_item, star_at)) = star else { return false };
+                // The `*` is read again, which remembers the new place
                 let next = star_at + name[star_at..].chars().next().map_or(1, char::len_utf8);
-                star = Some((star_item, next));
-                (item, at) = (star_item + 1, next);
+                (item, at) = (star_item, next);
             }
         }
     }
@@ -1071,7 +1037,7 @@ pub fn brace_expand(pattern: &str) -> Vec<String> {
 }
 
 fn expand_braces(pattern: &str, is_version_3: bool) -> Vec<String> {
-    if !has_braces(pattern) {
+    if !has_braces(pattern, is_version_3) {
         return vec![pattern.to_string()];
     }
     // Escaped characters get a code of their own, so that they do not look like braces
@@ -1106,7 +1072,7 @@ fn expand_braces(pattern: &str, is_version_3: bool) -> Vec<String> {
     } else {
         expand_version_11(&masked, true)
     };
-    let mut expanded: Vec<String> = expanded
+    expanded
         .into_iter()
         .map(|glob| {
             let mut result = String::with_capacity(glob.len());
@@ -1122,19 +1088,18 @@ fn expand_braces(pattern: &str, is_version_3: bool) -> Vec<String> {
             }
             result
         })
-        .collect();
-    if !is_version_3 {
-        let mut seen = rustc_hash::FxHashSet::default();
-        expanded.retain(|glob| seen.insert(glob.clone()));
-    }
-    expanded
+        .collect()
 }
 
-/// `/\{(?:(?!\{).)*\}/`
-fn has_braces(pattern: &str) -> bool {
+/// `/\{(?:(?!\{).)*\}/`, which has the flag `s` in version 11.
+fn has_braces(pattern: &str, is_version_3: bool) -> bool {
     pattern.match_indices('{').any(|(at, _)| {
         let rest = &pattern[at + 1..];
-        rest.find('}').is_some_and(|end| !rest[..end].contains('{'))
+        // Without the flag, `.` does not match a line break
+        let breaks_it = |char| {
+            char == '{' || (is_version_3 && matches!(char, '\n' | '\r' | '\u{2028}' | '\u{2029}'))
+        };
+        rest.find('}').is_some_and(|end| !rest[..end].contains(breaks_it))
     })
 }
 
@@ -1314,11 +1279,10 @@ fn expand_version_11(text: &str, mut is_top: bool) -> Vec<String> {
             (prefix, sequence)
         } else if body.contains(',') {
             let mut parts = comma_parts(body);
-            let is_nested = parts.len() == 1;
-            if is_nested {
+            if parts.len() == 1 {
                 parts = embrace(expand_version_11(&parts[0], false));
             }
-            if !is_nested || parts.len() > 1 {
+            if parts.len() > 1 {
                 parts = parts.iter().flat_map(|part| expand_version_11(part, false)).collect();
             }
             (prefix, parts)
@@ -1390,7 +1354,6 @@ enum Content {
 #[derive(Default)]
 struct Braces {
     start: usize,
-    is_variable: bool,
     has_child: bool,
     has_dots: bool,
     has_sequence: bool,
@@ -1412,17 +1375,15 @@ fn content_of(body: &str) -> Content {
                 if let Some(parent) = open.last_mut() {
                     parent.has_child = true;
                 }
-                let is_variable = at > 0 && bytes[at - 1] == b'$';
-                open.push(Braces { start: at, is_variable, ..Braces::default() });
+                open.push(Braces { start: at, ..Braces::default() });
             }
             b'}' => {
                 let Some(braces) = open.pop() else { continue };
-                let expands = !braces.is_variable
-                    && if braces.has_child {
-                        !braces.has_dots && braces.has_sequence
-                    } else {
-                        braces.has_dots && sequence(&body[braces.start + 1..at], true).is_some()
-                    };
+                let expands = if braces.has_child {
+                    !braces.has_dots && braces.has_sequence
+                } else {
+                    sequence(&body[braces.start + 1..at], true).is_some()
+                };
                 match open.last_mut() {
                     Some(parent) => parent.has_sequence |= expands,
                     None => has_sequence |= expands,

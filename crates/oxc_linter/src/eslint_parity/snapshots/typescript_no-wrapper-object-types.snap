@@ -17,6 +17,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:15-1:21 Prefer using the primitive `number` as a type name, rather than the upper-cased `Number`.
 1:24-1:30 Prefer using the primitive `string` as a type name, rather than the upper-cased `String`.
 1:12-1:18 Prefer using the primitive `object` as a type name, rather than the upper-cased `Object`.
+1:26-1:32 Prefer using the primitive `number` as a type name, rather than the upper-cased `Number`.
 1:12-1:19 Prefer using the primitive `boolean` as a type name, rather than the upper-cased `Boolean`.
 1:12-1:18 Prefer using the primitive `number` as a type name, rather than the upper-cased `Number`.
 1:21-1:27 Prefer using the primitive `symbol` as a type name, rather than the upper-cased `Symbol`.

@@ -174,9 +174,8 @@ fn only_calls_super(constructor: Node) -> bool {
         return false;
     }
     let is_same_name = |one: Option<Node>, other: Option<Node>| {
-        one.zip(other).is_some_and(|(one, other)| {
-            one.is(Kind::Identifier) && other.is(Kind::Identifier) && one.name() == other.name()
-        })
+        one.zip(other)
+            .is_some_and(|(one, other)| one.is(Kind::Identifier) && one.name() == other.name())
     };
     let passes_arguments = call.count("arguments") == 1
         && call.nodes("arguments").all(|argument| {
@@ -187,8 +186,7 @@ fn only_calls_super(constructor: Node) -> bool {
         || (call.count("arguments") == constructor.count("params")
             && constructor.nodes("params").zip(call.nodes("arguments")).all(|(one, other)| {
                 is_same_name(Some(one), Some(other))
-                    || (one.is(Kind::RestElement)
-                        && other.is(Kind::SpreadElement)
+                    || (other.is(Kind::SpreadElement)
                         && is_same_name(one.get("argument"), other.get("argument")))
             }))
 }

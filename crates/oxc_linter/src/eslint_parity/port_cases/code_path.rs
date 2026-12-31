@@ -56,11 +56,11 @@ struct Recorder {
 impl Recorder {
     /// What a walk visits. It leaves out what only every third segment leads to, so that skipping
     /// shows too.
-    fn walked(&mut self, walk: &SegmentWalk) -> String {
+    fn walked(&mut self, walk: &SegmentWalk<'_>) -> String {
         let mut visited = vec![];
         walk.visit(|step| {
             let name = self.name(step.segment);
-            visited.push(format!("{name}<{}", self.list(&step.prev)));
+            visited.push(format!("{name}<{}", self.list(step.prev)));
             self.names[&step.segment] % 3 == 2
         });
         visited.join(" ")
@@ -96,16 +96,6 @@ impl Recorder {
 }
 
 impl<'a> CodePathRule<'a> for Recorder {
-    // The rules of Hooks never ask about loops
-    fn follows_loops(&self) -> bool {
-        !self.is_react
-    }
-
-    // The walk ahead is only for ESLint's analysis, whatever a rule asks
-    fn reads_links(&self) -> bool {
-        true
-    }
-
     fn on_code_path_start(&mut self, node: AstKind<'a>) {
         self.current.push(Vec::new());
         let name = estree_type(node).unwrap_or("?");
@@ -175,7 +165,7 @@ impl<'a> CodePathRule<'a> for Recorder {
         let _ = writeln!(self.log, "-{name}");
     }
 
-    fn on_segment_loop(&mut self, walk: &SegmentWalk) {
+    fn on_segment_loop(&mut self, walk: &SegmentWalk<'_>) {
         let visited = self.walked(walk);
         let _ = writeln!(self.log, "loop {visited}");
     }

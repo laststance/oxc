@@ -1,5 +1,7 @@
 //! What the `react/jsx-*` rules share, much of it ports of `eslint-plugin-react/lib/util`.
 
+use std::borrow::Cow;
+
 use rustc_hash::FxHashMap;
 
 use oxc_ast::ast::{Expression, JSXAttributeName, JSXExpression};
@@ -12,7 +14,10 @@ use crate::{
     eslint_parity::{
         SourceCode,
         source_code::{is_line_break, is_whitespace},
-        utils::scope_manager::{ScopeIndex, ScopeManager, VariableIndex},
+        utils::{
+            js_text::decode_jsx,
+            scope_manager::{ScopeIndex, ScopeManager, VariableIndex},
+        },
     },
 };
 
@@ -29,12 +34,23 @@ pub fn is_same_line(ctx: &LintContext, a: u32, b: u32) -> bool {
 /// [`is_node_first_in_line`] and `jsx-indent` call it.
 ///
 /// @param start - Where the node starts.
-pub fn token_before_in_line<'c>(source_code: &SourceCode<'c>, start: u32) -> Option<&'c Token> {
+pub fn token_before_in_line<'c>(
+    source_code: &SourceCode<'c>,
+    start: u32,
+    ctx: &LintContext,
+) -> Option<&'c Token> {
+    let is_typescript = ctx.source_type().is_typescript();
     let tokens = source_code.tokens();
     let before = &tokens[..tokens.partition_point(|token| token.end() <= start)];
     before.iter().rfind(|token| {
-        token.kind() != Kind::JSXText
-            || !source_code.value(token).rsplit('\n').next().is_some_and(is_blank)
+        if token.kind() != Kind::JSXText {
+            return true;
+        }
+        let raw = source_code.value(token);
+        // A line of `&nbsp;` is blank for `espree`, which decodes the text of its tokens. The
+        // TypeScript parser leaves the text as it is written.
+        let value = if is_typescript { Cow::Borrowed(raw) } else { decode_jsx(raw, true, false) };
+        !value.rsplit('\n').next().is_some_and(is_blank)
     })
 }
 
@@ -43,8 +59,8 @@ pub fn token_before_in_line<'c>(source_code: &SourceCode<'c>, start: u32) -> Opt
 /// Rules that indent or move a node call it.
 ///
 /// @param start - Where the node starts.
-pub fn is_node_first_in_line(source_code: &SourceCode, start: u32) -> bool {
-    token_before_in_line(source_code, start)
+pub fn is_node_first_in_line(source_code: &SourceCode, start: u32, ctx: &LintContext) -> bool {
+    token_before_in_line(source_code, start, ctx)
         .is_none_or(|token| !source_code.is_same_line(token.end(), start))
 }
 

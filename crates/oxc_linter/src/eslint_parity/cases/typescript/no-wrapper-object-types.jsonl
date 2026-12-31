@@ -27,6 +27,7 @@
 {"plugin":"typescript","rule":"no-wrapper-object-types","code":"interface Number {}","options":[],"settings":{},"env":{},"globals":{},"path":"file.ts","cross_module":false,"expected":[]}
 {"plugin":"typescript","rule":"no-wrapper-object-types","code":"let Symbol;","options":[],"settings":{},"env":{},"globals":{},"path":"file.ts","cross_module":false,"expected":[]}
 {"plugin":"typescript","rule":"no-wrapper-object-types","code":"let value: null;","options":[],"settings":{},"env":{},"globals":{},"path":"file.ts","cross_module":false,"expected":[]}
+{"plugin":"typescript","rule":"no-wrapper-object-types","code":"const Number = 1; let y: Number;","options":[],"settings":{},"globals":{},"path":"react.tsx","cross_module":false,"expected":[{"message":"Prefer using the primitive `number` as a type name, rather than the upper-cased `Number`.","line":1,"column":26,"endLine":1,"endColumn":32,"fixed":"const Number = 1; let y: number;"}]}
 {"plugin":"typescript","rule":"no-wrapper-object-types","code":"interface Symbol {}","options":[],"settings":{},"env":{},"globals":{},"path":"file.ts","cross_module":false,"expected":[]}
 {"plugin":"typescript","rule":"no-wrapper-object-types","code":"\ntype Bigint = 0 | 1;\nlet value: Bigint;\n    ","options":[],"settings":{},"env":{},"globals":{},"path":"file.ts","cross_module":false,"expected":[]}
 {"plugin":"typescript","rule":"no-wrapper-object-types","code":"type Symbol = {};","options":[],"settings":{},"env":{},"globals":{},"path":"file.ts","cross_module":false,"expected":[]}

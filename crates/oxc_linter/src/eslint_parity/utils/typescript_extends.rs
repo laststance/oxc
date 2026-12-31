@@ -104,6 +104,7 @@ pub fn is_valid_this<'a>(
 /// method if it is an arrow function.
 fn is_field_value<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) -> bool {
     let value = match estree_nodes::parent(node.id(), ctx).kind() {
+        // An abstract field has no value
         AstKind::PropertyDefinition(property) => property.value.as_ref(),
         AstKind::AccessorProperty(property) => property.value.as_ref(),
         _ => None,
@@ -697,12 +698,13 @@ pub fn report_unused_expression(statement: Span, ctx: &LintContext) {
     );
 }
 
-/// Whether only string statements stand in front of this one in a file or a function body, and it
-/// is one itself.
+/// Whether only string statements stand in front of this one in a file, a function body or a
+/// namespace, and it is one itself.
 fn is_in_directive_prologue(node: &AstNode, ctx: &LintContext) -> bool {
     let statements = match estree_nodes::parent(node.id(), ctx).kind() {
         AstKind::Program(program) => &program.body,
         AstKind::FunctionBody(body) => &body.statements,
+        AstKind::TSModuleBlock(block) => &block.body,
         _ => return false,
     };
     statements

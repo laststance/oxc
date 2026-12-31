@@ -254,3 +254,8 @@ mod test {
         }
     }
 }
+
+#[test]
+fn test() {
+    crate::eslint_parity::port_cases::test("import_default_name");
+}

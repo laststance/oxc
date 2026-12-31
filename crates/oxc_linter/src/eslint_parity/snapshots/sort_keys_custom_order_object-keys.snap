@@ -60,6 +60,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:33-1:37 Expected object keys to be in correct order. 'a' should be before 'b'.
 1:36-1:40 Expected object keys to be in correct order. 'a' should be before 'b'.
 1:24-1:28 Expected object keys to be in correct order. 'a' should be before 'b'.
+1:19-1:23 Expected object keys to be in correct order. 'a' should be before 'b'.
 1:16-1:19 Expected object keys to be in correct order. 'a' should be before 'b'.
 1:31-1:35 Expected object keys to be in correct order. 'a' should be before 'z'.
 1:16-1:28 Expected object keys to be in correct order. 'a' should be before 'b'.

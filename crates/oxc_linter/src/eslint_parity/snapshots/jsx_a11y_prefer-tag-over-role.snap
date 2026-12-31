@@ -24,5 +24,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:26 Use <input type="checkbox"> instead of the "checkbox" role to ensure accessibility across all devices.
 1:1-1:26 Use <input type="checkbox"> instead of the "checkbox" role to ensure accessibility across all devices.
 1:1-1:31 Use <input type="checkbox"> instead of the "checkbox" role to ensure accessibility across all devices.
+1:1-1:25 Use <input type="checkbox"> instead of the "checkbox" role to ensure accessibility across all devices.
 1:1-1:22 Use <header> instead of the "banner" role to ensure accessibility across all devices.
 1:1-1:24 Use <tbody>, <tfoot>, or <thead> instead of the "rowgroup" role to ensure accessibility across all devices.
