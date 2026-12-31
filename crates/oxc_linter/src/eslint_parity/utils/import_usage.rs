@@ -74,7 +74,7 @@ impl ImportContext<'_, '_> {
     fn list_files(&self, patterns: &[String]) -> FxHashSet<String> {
         let mut found = FxHashSet::default();
         let list = Listing { imports: self, dot: false };
-        for pattern in patterns.iter().filter(|pattern| !pattern.is_empty()) {
+        for pattern in patterns {
             match self.original {
                 Original::Import => {
                     // A pattern with a hidden name also finds other hidden files
