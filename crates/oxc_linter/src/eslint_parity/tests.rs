@@ -10,6 +10,7 @@ use super::{
     LINT_THREAD_STACK_SIZE,
     case::{Case, MemoryFileSystem, Outcome, check_recorded_cases, lint, read_config},
     project_runs::write_project,
+    stack_size_within,
 };
 use crate::{
     ConfigStore, FixKind, LintOptions, LintRunner, LintService, LintServiceOptions, Linter,
@@ -202,6 +203,24 @@ fn a_very_long_member_chain_does_not_overflow_the_stack() {
 
     // Assert
     assert_eq!(reports, 0);
+}
+
+/// `ulimit -v 2000000` on 16 cores ended the process before it linted a file, where upstream starts.
+#[test]
+fn stacks_of_all_threads_fit_into_a_limited_address_space() {
+    // Arrange
+    let gigabyte = 1 << 30;
+
+    // Act
+    let sizes = [
+        stack_size_within(usize::MAX, 64),
+        stack_size_within(8 * gigabyte, 16),
+        stack_size_within(2 * gigabyte, 16),
+        stack_size_within(gigabyte, 16),
+    ];
+
+    // Assert
+    assert_eq!(sizes, [64 << 20, 8 << 20, 2 << 20, 2 << 20]);
 }
 
 /// The type checker of the fork asks for an older `unicode-id-start` than upstream. The parser may not get that

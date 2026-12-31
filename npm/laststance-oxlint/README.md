@@ -78,6 +78,8 @@ Set both options. The type checker is inside the package, so there is nothing el
 }
 ```
 
+On Linux, `ulimit -v` must be `unlimited` for these rules. The type checker reserves 32 GB of addresses, but only takes the memory that it needs.
+
 ## Speed
 
 Median of 10 runs on an Apple M4 Max with 16 cores. Both linters got the same files and the same rules with default options, without a cache.
