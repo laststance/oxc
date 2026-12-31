@@ -463,7 +463,7 @@ impl<'c> Analysis<'c> {
         for source in &active {
             let info = self.known_info(*source);
             if info.is_external || info.is_public {
-                let module = self.types.checker().get_symbol_at_location_exported(source.as_node());
+                let module = self.module_of(*source);
                 self.protect_namespace(
                     module,
                     source.as_node(),
@@ -587,6 +587,12 @@ impl<'c> Analysis<'c> {
             symbol = checker.get_aliased_symbol(symbol);
         }
         Some(symbol)
+    }
+
+    /// `checker.getSymbolAtLocation(source)`. Version 7 of TypeScript also answers for a CommonJS file.
+    fn module_of(&self, file: P<SourceFile>) -> Option<P<Symbol>> {
+        file.external_module_indicator()?;
+        self.types.checker().get_symbol_at_location_exported(file.as_node())
     }
 
     fn is_assigned(&self, symbol: Option<P<Symbol>>) -> bool {
@@ -1086,9 +1092,7 @@ impl<'c> Analysis<'c> {
             }
             let file = ast::get_source_file_of_node(call);
             resolved = file.and_then(|file| self.types.resolve_module(text, file.file_name()));
-            module = resolved.and_then(|file| {
-                self.types.checker().get_symbol_at_location_exported(file.as_node())
-            });
+            module = resolved.and_then(|file| self.module_of(file));
             if module.is_none() && !self.is_local(text) {
                 return;
             }
