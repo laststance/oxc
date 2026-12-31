@@ -212,6 +212,21 @@ fn eslint_parity_rule_that_marks_a_variable_silences_no_unused_vars() {
     assert_eq!(count_reports(&used_only_by_itself), 1);
 }
 
+/// JavaScript counts half an emoji as one character. A recorded case cannot hold the message about it,
+/// because Rust has no text with such a half.
+#[test]
+fn eslint_parity_suggestion_removes_one_character_for_half_an_emoji() {
+    // Arrange
+    let code = r#"<a rel="&#55357;" />;"#;
+
+    // Act
+    let outcome = lint(&case("react", "no-invalid-html-attribute", "file.jsx", code));
+
+    // Assert
+    let Outcome::Reports { reports } = outcome else { panic!("{outcome:?}") };
+    assert_eq!(reports[0].suggestions[0].fixed, r##"<a rel="#55357;" />;"##);
+}
+
 /// Writes files to a new folder. The settings of the import plugins keep answers per working folder,
 /// so two folders never share one.
 fn write_project(name: &str, files: &[(&str, &str)]) -> std::path::PathBuf {

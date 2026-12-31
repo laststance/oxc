@@ -33,6 +33,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:11-3:12 The closing bracket must be aligned with the opening tag (expected column 5 on the next line)
 7:45-7:46 The closing bracket must be aligned with the line containing the opening tag (expected column 13)
 4:13-4:14 The closing bracket must be placed after the opening tag
+3:3-3:4 The closing bracket must be aligned with the opening tag (expected column 2)
 4:9-4:10 The closing bracket must be placed after the last prop
 4:11-4:12 The closing bracket must be aligned with the opening tag (expected column 9)
 4:11-4:12 The closing bracket must be placed after the last prop
@@ -118,6 +119,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:7-4:8 The closing bracket must be aligned with the opening tag (expected column 8)
 7:23-7:24 The closing bracket must be aligned with the opening tag (expected column 7)
 4:9-4:10 The closing bracket must be aligned with the line containing the opening tag (expected column 5)
+4:1-4:2 The closing bracket must be aligned with the opening tag (expected column 7)
 5:9-5:10 The closing bracket must be aligned with the line containing the opening tag (expected column 6)
 3:10-3:11 The closing bracket must be aligned with the line containing the opening tag (expected column 5 on the next line)
 5:10-5:11 The closing bracket must be aligned with the last prop (expected column 3)

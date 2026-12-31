@@ -101,7 +101,7 @@ declare_oxc_lint!(
 
 /// A `? :` expression with its three parts, each as ESTree has it, without parentheses.
 struct Conditional {
-    span: Span,
+    start: u32,
     parts: [(Span, u32); 3],
 }
 
@@ -152,7 +152,7 @@ impl<'a> Checker<'_, 'a> {
         let found = self.indent_at(span.start);
         if found == needed
             || (logical_right && found - needed == self.size)
-            || !is_node_first_in_line(&self.source_code, span.start)
+            || !is_node_first_in_line(&self.source_code, span.start, self.ctx)
         {
             return;
         }
@@ -227,7 +227,7 @@ impl<'a> Checker<'_, 'a> {
                         (expression.span(), expression.without_parentheses().span().start)
                     };
                     Some(Conditional {
-                        span: conditional.span,
+                        start: conditional.span.start,
                         parts: [
                             part(&conditional.test),
                             part(&conditional.consequent),
@@ -238,11 +238,10 @@ impl<'a> Checker<'_, 'a> {
                 .collect()
         });
         // Nodes come in source order, so the last one that holds the offset is the innermost
-        let before = conditionals.partition_point(|conditional| conditional.span.start <= offset);
+        let before = conditionals.partition_point(|conditional| conditional.start <= offset);
         conditionals[..before]
             .iter()
             .rev()
-            .filter(|conditional| offset < conditional.span.end)
             .find_map(|conditional| {
                 conditional
                     .parts
@@ -402,10 +401,7 @@ impl Rule for JsxIndent {
                     let parent = checker.parent(node.id());
                     let needed =
                         checker.indent_at(parent.span().start).saturating_add(checker.size);
-                    let logical_right =
-                        matches!(parent.kind(), AstKind::JSXElement(_) | AstKind::JSXFragment(_))
-                            && checker.is_right_of_logical(parent);
-                    checker.check(container.span, needed, logical_right);
+                    checker.check(container.span, needed, checker.is_right_of_logical(parent));
                 }
                 AstKind::JSXAttribute(attribute) if options.check_attributes => {
                     let Some(JSXAttributeValue::ExpressionContainer(value)) = &attribute.value
@@ -413,7 +409,7 @@ impl Rule for JsxIndent {
                         continue;
                     };
                     let brace = value.span.end - 1;
-                    let Some(token) = token_before_in_line(&checker.source_code, brace) else {
+                    let Some(token) = token_before_in_line(&checker.source_code, brace, ctx) else {
                         continue;
                     };
                     let name = attribute.name.span().start;

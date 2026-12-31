@@ -377,19 +377,21 @@ function readsLetAsName(code, { ecmaVersion, sourceType, globalReturn }, jsx) {
 const splitsAwaitUsing = (code) => Array.from(code.matchAll(/\bawait\b((?:\s|\/\*[^]*?\*\/|\/\/[^\n]*)*)\busing\b/g)).some(([, between]) => between.includes("\n"));
 
 /**
- * Turns on other rules of the plugin next to the rule of a case, with their default options.
+ * Turns on other rules next to the rule of a case, with their default options.
  *
- * `lintWithOriginal` calls it for a case with `also`, which only `metamorphic.mjs` makes. A rule
- * that needs types would end the run of a case without a project, so it stays off there.
+ * `lintWithOriginal` calls it for a case with `also`. `metamorphic.mjs` names all other rules of the
+ * plugin there. A recorded case names a rule of ESLint itself. A rule that needs types would end the
+ * run of a case without a project, so it stays off there.
  */
 function otherRules(names, rules, pluginName, isTyped) {
-  const canRun = (rule) => isTyped || !rules[rule].meta?.docs?.requiresTypeChecking;
-  return Object.fromEntries(names.filter(canRun).map((rule) => [pluginName ? `${pluginName}/${rule}` : rule, "error"]));
+  const canRun = (rule) => isTyped || !rules[rule]?.meta?.docs?.requiresTypeChecking;
+  return Object.fromEntries(names.filter(canRun).map((rule) => [pluginName && Object.hasOwn(rules, rule) ? `${pluginName}/${rule}` : rule, "error"]));
 }
 
 /**
  * @param name - npm name of the original plugin.
- * @param testCase - A recorded case, or one made by a property test. `also` names other rules to turn on.
+ * @param testCase - A recorded case, or one made by a property test. `also` names other rules to turn on. The
+ *   reports of the ones of ESLint itself count too, for a rule that only changes what those report.
  * @returns Every report in source order, or `fatal` when the original cannot parse the code.
  */
 export async function lintWithOriginal(name, testCase) {
@@ -484,10 +486,11 @@ export async function lintWithOriginal(name, testCase) {
   // Without this check, a file ESLint never linted would count as clean
   const unlinted = messages.find((message) => message.ruleId === null && /No matching configuration|ignored/.test(message.message));
   if (unlinted) return { crash: unlinted.message.replace(/\/\S+/g, "<path>") };
+  const counted = [ruleId, ...(testCase.also ?? []).filter((rule) => !Object.hasOwn(rules, rule))];
   return {
     reports: messages
       // Problems with the config or a directive comment carry no rule
-      .filter((message) => message.ruleId === ruleId)
+      .filter((message) => counted.includes(message.ruleId))
       .map((message) => ({
         // The full path would name the folder of this checkout. `case.rs` cuts it the same way.
         message: message.message.replaceAll(filename, fileName),

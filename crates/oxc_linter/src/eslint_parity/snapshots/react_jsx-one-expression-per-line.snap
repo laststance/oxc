@@ -144,6 +144,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 5:13-5:22 `Hi people` must be placed on a new line
 5:22-5:31 `button` must be placed on a new line
 3:20-3:29 `input` must be placed on a new line
+1:4-1:9 `b` must be placed on a new line
+1:9-2:3 `  xx` must be placed on a new line
 2:14-3:9 `foo        ` must be placed on a new line
 3:14-3:23 `input` must be placed on a new line
 3:18-3:23 `<></>` must be placed on a new line
@@ -224,6 +226,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 5:16-6:9 ` baz        ` must be placed on a new line
 3:15-3:22 `{"bar"}` must be placed on a new line
 4:9-4:16 `Foo` must be placed on a new line
+2:7-2:12 `c` must be placed on a new line
+4:6-4:11 `c` must be placed on a new line
 2:14-2:21 `{"foo"}` must be placed on a new line
 3:19-3:26 `{"foo"}` must be placed on a new line
 3:18-3:23 `<></>` must be placed on a new line

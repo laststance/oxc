@@ -270,6 +270,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:15-4:6 Missing parentheses around multilines JSX
 2:21-4:6 Missing parentheses around multilines JSX
 4:9-6:6 Missing parentheses around multilines JSX
+1:8-2:5 Missing parentheses around multilines JSX
 2:15-4:9 Missing parentheses around multilines JSX
 2:30-6:14 Missing parentheses around multilines JSX
 3:12-5:9 Parentheses around JSX should be on separate lines
