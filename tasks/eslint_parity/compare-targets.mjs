@@ -10,6 +10,7 @@
  * counts files that use a global which only an assignment in JavaScript declares. `askedBefore` and
  * `unionOrder` count reports of rules with types that differ, although the original agrees if it is asked in
  * another way, see `findExplained`.
+ * `tooLong` counts files that only `eslint-plugin-prettier` leaves out, see `LONGEST_FOR_PRETTIER`.
  * With `--folder <path>` it reads that git folder instead of the copies, as `early-errors.mjs` asks.
  *
  * `clean` counts the files in which the original reports nothing, and `clean differ` the ones of them
@@ -21,7 +22,7 @@
  * git ignores.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
 import { basename, join, relative } from "node:path";
 import { parseArgs } from "node:util";
@@ -32,6 +33,11 @@ import { PLUGIN_NAMES } from "./runner-case.mjs";
 import { filesOf, needsTypes, prefixOf } from "./target-files.mjs";
 
 const ROOT = import.meta.dirname;
+/**
+ * Bytes of a file for `eslint-plugin-prettier`. The time of its text diff grows with the square of the
+ * length: with one file of 3 MB that needs another format, the original did not end in minutes.
+ */
+const LONGEST_FOR_PRETTIER = 1_000_000;
 /** Files per run. All reports of one run have to fit in a string. */
 const BATCH = 250;
 /** Threads of the original with types. Each one holds the whole TypeScript program. */
@@ -320,7 +326,7 @@ async function main() {
   const outside = mkdtempSync(join(realpathSync(tmpdir()), "eslint-parity-targets-"));
   symlinkSync(join(ROOT, "out/targets"), join(outside, "targets"));
   process.on("exit", () => rmSync(outside, { recursive: true, force: true }));
-  const totals = { files: 0, skipped: 0, reports: 0, outside: 0, otherTypes: 0, askedBefore: 0, unionOrder: 0, onlyOneParses: 0, crashes: 0, differences: 0, clean: 0, "clean differ": 0, reported: 0, "reported differ": 0 };
+  const totals = { files: 0, skipped: 0, reports: 0, outside: 0, tooLong: 0, otherTypes: 0, askedBefore: 0, unionOrder: 0, onlyOneParses: 0, crashes: 0, differences: 0, clean: 0, "clean differ": 0, reported: 0, "reported differ": 0 };
   const byRule = {};
   for (const [position, { name: target, private: isPrivate, folder = join(outside, "targets", target) }] of targets.entries()) {
     const { files: all, skipped } = filesOf(folder);
@@ -328,10 +334,13 @@ async function main() {
     const row = { ...Object.fromEntries(Object.keys(totals).map((key) => [key, 0])), files: files.length, skipped };
     const found = [];
     const hasProject = existsSync(join(folder, "tsconfig.json"));
+    const short = files.filter((file) => statSync(file).size <= LONGEST_FOR_PRETTIER);
+    if (packages.some(({ name }) => name === "eslint-plugin-prettier")) row.tooLong = files.length - short.length;
     const runs = packages.filter(({ typed }) => !typed || hasProject).flatMap((entry) => {
+      const listed = entry.name === "eslint-plugin-prettier" ? short : files;
       // One run of the checker for all files. In parts, it would read the project again each time.
-      const size = entry.typed ? files.length : BATCH;
-      return Array.from({ length: Math.ceil(files.length / size) }, (_, batch) => ({ entry, batch: files.slice(batch * size, (batch + 1) * size) }));
+      const size = entry.typed ? listed.length : BATCH;
+      return Array.from({ length: Math.ceil(listed.length / size) }, (_, batch) => ({ entry, batch: listed.slice(batch * size, (batch + 1) * size) }));
     });
     // `process.cwd()` never has a link in it, so rules that use it need the real folder. Only the
     // checker has to see the linked one.
