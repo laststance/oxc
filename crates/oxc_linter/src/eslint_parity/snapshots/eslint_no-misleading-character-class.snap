@@ -106,6 +106,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:11-1:27 Unexpected combined character in character class.
 1:22-1:36 Unexpected combined character in character class.
 1:10-1:13 Unexpected surrogate pair in character class. Use 'u' flag.
+1:44-1:48 Unexpected surrogate pair in character class. Use 'u' flag.
+1:126-1:127 Unexpected surrogate pair in character class. Use 'u' flag.
 1:12-1:16 Unexpected modified Emoji in character class.
 1:38-1:40 Unexpected surrogate pair in character class. Use 'u' flag.
 1:11-1:29 Unexpected national flag in character class.
