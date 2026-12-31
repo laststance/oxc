@@ -245,7 +245,11 @@ impl<'c, 'a> Checker<'c, 'a> {
     /// The identifier to report, if the variable should be `const`.
     fn constant(&self, index: VariableIndex) -> Option<Identifier<'a>> {
         let variable = &self.scopes.variables[index];
-        if variable.scope == ScopeManager::GLOBAL && self.exported.contains(variable.name) {
+        // `eslintUsed`, which a comment or a rule such as `react/jsx-uses-vars` sets
+        if variable.scope == ScopeManager::GLOBAL
+            && (self.exported.contains(variable.name)
+                || self.ctx.is_marked_as_used(variable, u32::MAX))
+        {
             return None;
         }
         let mut writer: Option<&Reference<'a>> = None;
