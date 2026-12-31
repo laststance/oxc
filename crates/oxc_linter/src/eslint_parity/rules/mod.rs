@@ -529,6 +529,7 @@ pub(crate) mod react {
     pub mod destructuring_assignment;
     pub mod display_name;
     pub mod exhaustive_deps;
+    pub mod forbid_component_props;
     pub mod forbid_foreign_prop_types;
     pub mod forbid_prop_types;
     pub mod function_component_definition;
