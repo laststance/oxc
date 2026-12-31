@@ -589,3 +589,28 @@ Identifier <unknown> err$7 is referenced as a context variable, but was previous
      |          ^^^^^^^^^ this is uninitialized
   10 | }
   11 |
+5:3-5:44 Invariant: Expected a variable declaration
+
+Got ExpressionStatement.
+
+  3 |   let s = 0;
+  4 |   for (let i = ++x.a; i < 3; i++) s += i;
+> 5 |   for (const k = x.a--; s < 3; s++) s += k;
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Expected a variable declaration
+  6 |   return <p>{s}{x}</p>;
+  7 | }
+15:3-17:4 Invariant: Expected a variable declaration
+
+Got ExpressionStatement.
+
+  13 |   };
+  14 |   let sum = 0;
+> 15 |   for (let i = counter.a++; i < 3; i++) {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 16 |     sum += i;
+     | ^^^^^^^^^^^^^
+> 17 |   }
+     | ^^^^ Expected a variable declaration
+  18 |   for (let i = 0, j = ++counter.b; i < 2; i++) {
+  19 |     sum += i + j;
+  20 |   }

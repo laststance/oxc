@@ -1198,6 +1198,9 @@ fn lower_reused_operand<'a>(
     capture_identifiers: bool,
 ) -> Result<Place, OxcDiagnostic> {
     let value = lower_expression_to_temporary(builder, expr)?;
+    if builder.environment().config.follow_published_compiler {
+        return Ok(value);
+    }
     let is_literal = matches!(
         expr,
         oxc::Expression::StringLiteral(_)
@@ -4125,37 +4128,65 @@ fn lower_expression<'a>(
                     let lowered = lower_member_expression_for_update(builder, member)?;
                     let previous = lower_value_to_temporary(builder, lowered.value)?;
 
-                    // `++` and `--` convert the operand with ToNumeric and add a one
-                    // of the same type, which `previous + 1` does not do for strings
-                    // and BigInts. Update a local copy instead and store it back.
-                    let local =
-                        bind_temporary(builder, InstructionKind::Let, previous, member_span)?;
-                    let operation = update.operator;
-                    let update_value = lower_value_to_temporary(
-                        builder,
-                        if update.prefix {
-                            InstructionValue::PrefixUpdateLocal {
-                                lvalue: local,
-                                operation,
-                                value: local,
-                                span,
-                            }
-                        } else {
-                            InstructionValue::PostfixUpdateLocal {
-                                lvalue: local,
-                                operation,
-                                value: local,
-                                span,
-                            }
-                        },
-                    )?;
-                    let result =
-                        bind_temporary(builder, InstructionKind::Const, update_value, span)?;
-                    let updated = lower_value_to_temporary(
-                        builder,
-                        InstructionValue::LoadLocal { place: local, span: member_span },
-                    )?;
-                    match lowered.property {
+                    let (updated, result) = if builder
+                        .environment()
+                        .config
+                        .follow_published_compiler
+                    {
+                        let one = lower_value_to_temporary(
+                            builder,
+                            InstructionValue::Primitive {
+                                value: PrimitiveValue::Number(FloatValue::new(1.0)),
+                                span: None,
+                            },
+                        )?;
+                        let updated = lower_value_to_temporary(
+                            builder,
+                            InstructionValue::BinaryExpression {
+                                operator: match update.operator {
+                                    oxc::UpdateOperator::Increment => BinaryOperator::Addition,
+                                    oxc::UpdateOperator::Decrement => BinaryOperator::Subtraction,
+                                },
+                                left: previous,
+                                right: one,
+                                span: member_span,
+                            },
+                        )?;
+                        (updated, (!update.prefix).then_some(previous))
+                    } else {
+                        // `++` and `--` convert the operand with ToNumeric and add a one
+                        // of the same type, which `previous + 1` does not do for strings
+                        // and BigInts. Update a local copy instead and store it back.
+                        let local =
+                            bind_temporary(builder, InstructionKind::Let, previous, member_span)?;
+                        let operation = update.operator;
+                        let update_value = lower_value_to_temporary(
+                            builder,
+                            if update.prefix {
+                                InstructionValue::PrefixUpdateLocal {
+                                    lvalue: local,
+                                    operation,
+                                    value: local,
+                                    span,
+                                }
+                            } else {
+                                InstructionValue::PostfixUpdateLocal {
+                                    lvalue: local,
+                                    operation,
+                                    value: local,
+                                    span,
+                                }
+                            },
+                        )?;
+                        let result =
+                            bind_temporary(builder, InstructionKind::Const, update_value, span)?;
+                        let updated = lower_value_to_temporary(
+                            builder,
+                            InstructionValue::LoadLocal { place: local, span: member_span },
+                        )?;
+                        (updated, Some(result))
+                    };
+                    let stored = match lowered.property {
                         MemberProperty::Literal(property) => lower_value_to_temporary(
                             builder,
                             InstructionValue::PropertyStore {
@@ -4177,7 +4208,7 @@ fn lower_expression<'a>(
                             },
                         )?,
                     };
-                    Ok(InstructionValue::LoadLocal { place: result, span: result.span })
+                    Ok(InstructionValue::LoadLocal { place: result.unwrap_or(stored), span })
                 }
                 Some(SimpleAssignmentTargetRef::Identifier(ident)) => {
                     let symbol = builder.scope().resolve_reference(ident);
@@ -5187,7 +5218,10 @@ fn lower_jsx_element_name<'a>(
         }
         oxc::JSXElementName::IdentifierReference(id) => {
             let symbol = builder.scope().resolve_reference(id);
-            lower_tag_identifier(builder, id.name, id.span, symbol, true)
+            // The published compiler takes `<_x>` and `<Äx>` for the names of HTML elements
+            let is_reference = !builder.environment().config.follow_published_compiler
+                || id.name.as_bytes()[0].is_ascii_uppercase();
+            lower_tag_identifier(builder, id.name, id.span, symbol, is_reference)
         }
         oxc::JSXElementName::ThisExpression(this) => {
             // `<this.Foo />`-style `this` tag lowers as the identifier "this".

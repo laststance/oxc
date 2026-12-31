@@ -176,6 +176,9 @@ impl<'s> LoweringIndexVisitor<'s> {
         // and the type-reference / ObjectMethod-key supplement.
         if binding_scope != innermost
             && is_captured_by_function(self.scope, binding_scope, innermost)
+            // The published `findContextIdentifiers` does not see the names of JSX tags
+            && !(self.scope.follow_published_compiler
+                && self.current_opening_element_span.is_some())
         {
             self.binding_info.entry(symbol_id).or_default().referenced_by_inner_fn = true;
         }
@@ -519,6 +522,12 @@ impl<'a> Visit<'a> for LoweringIndexVisitor<'_> {
         self.current_opening_element_span = Some(it.opening_element.span);
         if let Some(id) = it.opening_element.name.get_identifier() {
             self.visit_identifier_reference(id);
+        } else if self.scope.follow_published_compiler
+            // The published `gatherCapturedContext` also takes `<colgroup>` for a local `colgroup`
+            && let JSXElementName::Identifier(id) = &it.opening_element.name
+            && let Some(symbol_id) = self.scope.find_binding(self.current_scope(), &id.name)
+        {
+            self.record_capture_for_symbol(symbol_id, id.span);
         }
         self.current_opening_element_span = None;
         if let Some(type_args) = &it.opening_element.type_arguments {
