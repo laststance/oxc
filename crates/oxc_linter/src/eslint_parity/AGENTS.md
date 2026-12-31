@@ -59,7 +59,9 @@ Some originals of `@typescript-eslint` and `@eslint-react` call the TypeScript c
 - Compare types with `==`. It asks for the same type object, like `===` in the original. A set of types that decides about the order of reports or names has to keep the order of the original.
 - Put a type into a message with `checker.type_text(ty)`. It writes quotes like TypeScript 6, which the original runs on. The checker follows version 7.
 - To ask the original about one program with types: `node tasks/eslint_parity/add-case.mjs <package> <rule> '<code>' '<options>' --typed`.
-- `cargo test` has no npm packages. The declarations that recorded cases need from `node`, `react` and others are in `case_projects/types/`. If a case only fails there, copy the missing declaration in, and list a new package in `lint_committed_typed` of `case.rs`.
+- `cargo test` has no npm packages. The declarations that recorded cases need from `node`, `react` and others are in `case_projects/types/`, which stands in for `node_modules`. If a case only fails there, copy the missing declaration in.
+- A rule that has to know the whole project computes it once with `ctx.types().project_value(…)`, and every file of the project reads the same result. `rules/laststance_react_next/no_single_use_hook_file/` is the example. A recorded case with `project` brings its own files, and the runner writes them to a temp folder.
+- If only some options need types, let `needs_types` in `eslint_parity/mod.rs` say so, as for `naming-convention`. With the others, the rule runs in the regular pass and works without a `tsconfig.json`. `ctx.types()` panics there.
 - A program where TypeScript 6 and 7 give a node another type can never match. Write it to `not-supported.jsonl`, and name both types in the cause.
 
 ## Ports of libraries

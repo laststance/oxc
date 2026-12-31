@@ -70,6 +70,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:12-2:25 This type annotation is unnecessary because it is the same as the type TypeScript infers from the variable's value.
 3:12-3:20 This type annotation is unnecessary because it is the same as the type TypeScript infers from the variable's value.
 3:14-3:17 This type annotation is unnecessary because it is the same as the type TypeScript infers from the variable's value.
+5:16-5:36 This type annotation is unnecessary because it is the same as the type TypeScript infers from the variable's value.
 5:10-5:18 This type annotation is unnecessary because it is the same as the type TypeScript infers from how the function is used.
 5:14-5:22 This type annotation is unnecessary because it is the same as the type TypeScript infers from the variable's value.
 3:11-3:19 This type annotation is unnecessary because it is the same as the type TypeScript infers from how the function is used.
