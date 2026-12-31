@@ -580,6 +580,7 @@ pub(crate) mod react {
     pub mod no_adjacent_inline_elements;
     pub mod no_array_index_key;
     pub mod no_arrow_function_lifecycle;
+    pub mod no_children_prop;
     pub mod no_deprecated;
     pub mod no_did_mount_set_state;
     pub mod no_did_update_set_state;
