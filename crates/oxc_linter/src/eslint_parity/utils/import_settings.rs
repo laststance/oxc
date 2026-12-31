@@ -147,12 +147,11 @@ impl ImportSettings {
             resolved: HashMap::default(),
             casing: HashMap::default(),
             cache_lifetime: match lifetime {
-                Some(Value::Number(seconds)) => {
-                    Duration::from_secs_f64(seconds.as_f64().unwrap_or_default().max(0.0))
-                }
-                // `∞` and `Infinity`
-                Some(Value::String(_)) => Duration::MAX,
-                _ => Duration::from_secs(30),
+                // `∞` and `Infinity` are no numbers
+                Some(lifetime) => lifetime.as_f64().map_or(Duration::MAX, |seconds| {
+                    Duration::try_from_secs_f64(seconds.max(0.0)).unwrap_or(Duration::MAX)
+                }),
+                None => Duration::from_secs(30),
             },
             is_recorded_case: case.is_some(),
             hides_package_json: case
