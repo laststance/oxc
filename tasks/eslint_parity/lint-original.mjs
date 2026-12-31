@@ -61,6 +61,17 @@ function applyFix(code, { range: [start, end], text }) {
   return (removesBom ? "" : bom) + body.slice(0, Math.max(0, start)) + text + body.slice(Math.max(0, end));
 }
 
+/**
+ * The place of an edit, as a span can name it.
+ *
+ * A few originals go one character past the end of the file, and `import/no-empty-named-blocks` can end before it
+ * starts. JavaScript cuts the text in the same places without that.
+ */
+function placeOf(code, { range: [start, end] }) {
+  const { text } = linesOf(code);
+  return [start, Math.max(start, Math.min(end, text.length))];
+}
+
 /** The text of the last file and where its lines start. A large file can have ten thousand reports. */
 let lines;
 function linesOf(code) {
@@ -541,6 +552,7 @@ export async function lintWithOriginal(name, testCase) {
         ...(message.suggestions?.length && {
           suggestions: message.suggestions.map(({ desc, fix }) => ({ message: desc, fixed: applyFix(testCase.code, fix) })),
         }),
+        ...((message.fix || message.suggestions?.length) && { ranges: [message.fix, ...(message.suggestions ?? []).map(({ fix }) => fix)].filter(Boolean).map((fix) => placeOf(testCase.code, fix)) }),
       })),
   };
 }

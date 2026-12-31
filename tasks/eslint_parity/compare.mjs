@@ -4,8 +4,8 @@
  * `pnpm run compare` calls it for everything. While porting a rule, call
  * `node compare.mjs <package> <rule> --show 5` to see the first differences.
  *
- * A case passes only when message, position, fix result and suggestions are all equal. A rule passes
- * if all of its cases do and no program is known that gives another result. It is `documented` if
+ * A case passes only when message, position, fix result, suggestions and the range of each edit are all
+ * equal. A rule passes if all of its cases do and no program is known that gives another result. It is `documented` if
  * `not-supported.jsonl` has such programs with their cause, and no other case differs. `flow` and
  * `unparsed` count cases that Oxc cannot parse, most of them in syntax that only Babel reads.
  *

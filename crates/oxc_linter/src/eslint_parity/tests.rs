@@ -415,6 +415,43 @@ fn fix_of_a_rule_with_types_changes_the_right_place_after_a_byte_order_mark() {
     std::fs::remove_dir_all(folder).unwrap();
 }
 
+/// `--fix` applies the fixes of all rules in one pass, except the ones that touch another. The first rule
+/// here deletes the end of the statement, which has no text without a `;`. ESLint counts that as a part of
+/// the fix, so it leaves the body alone until the next pass.
+#[test]
+fn fixes_of_two_rules_for_one_type_do_not_run_together() {
+    // Arrange
+    let code = "export type A = /** c */ { [key: string]: number }";
+    let folder = write_project("two-fixes", &[("file.ts", code)]);
+    let config = serde_json::json!({
+        "plugins": ["typescript"],
+        "categories": { "correctness": "off" },
+        "options": { "eslintParity": true },
+        "rules": {
+            "typescript/consistent-type-definitions": "error",
+            "typescript/consistent-indexed-object-style": "error",
+        },
+    });
+    let Ok((config, plugins)) = read_config(&config) else { panic!("the config is valid") };
+    let config = ConfigStore::new(config, FxHashMap::default(), plugins);
+    let linter = Linter::new(LintOptions::default(), config, None).with_fix(FixKind::Fix);
+    let runner = LintRunner::builder(LintServiceOptions::new(folder.clone()), linter)
+        .with_fix_kind(FixKind::Fix)
+        .build()
+        .unwrap();
+    let (sender, _receiver) = std::sync::mpsc::channel();
+    let no_suppressions = Arc::new(DiffManager::new(Arc::default(), false, true, false));
+
+    // Act
+    let file = Arc::from(folder.join("file.ts").as_os_str());
+    runner.lint_files::<false>(&[file], sender, &no_suppressions, None).unwrap();
+
+    // Assert, as one pass of ESLint gives it
+    let fixed = std::fs::read_to_string(folder.join("file.ts")).unwrap();
+    assert_eq!(fixed, "export interface A /** c */ { [key: string]: number }");
+    std::fs::remove_dir_all(folder).unwrap();
+}
+
 /// The type checker is inside the package, so a config with `typeAware` asks for no other one. The one of
 /// upstream is only needed for its own rules.
 #[test]

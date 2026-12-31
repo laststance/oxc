@@ -83,16 +83,14 @@ impl Rule for NoNewNativeNonconstructor {
                         .token_before(last.start())
                         .is_some_and(|token| token.kind() == Kind::LParen)
             });
-        let mut replacement = String::from(if needs_semicolon { ";" } else { "" });
-        replacement.push_str(ctx.source_range(Span::new(after_new.start, span.end)));
-        if !has_call_parentheses {
-            replacement.push_str("()");
-        }
         let fixer = RuleFixer::new(FixKind::Suggestion, ctx);
-        ctx.diagnostic_with_suggestions(
-            diagnostic,
-            [fixer.replace(span, replacement).with_message("Remove `new`.")],
-        );
+        let mut fix = fixer.new_fix_with_capacity(2);
+        let new_and_space = Span::new(span.start, after_new.start);
+        fix.push(fixer.replace(new_and_space, if needs_semicolon { ";" } else { "" }));
+        if !has_call_parentheses {
+            fix.push(fixer.insert_text_after(&span, "()"));
+        }
+        ctx.diagnostic_with_suggestions(diagnostic, [fix.with_message("Remove `new`.")]);
     }
 }
 
