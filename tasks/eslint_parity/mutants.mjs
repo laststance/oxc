@@ -16,6 +16,9 @@
  * It rewrites the sources in `--checkout`, which must be a checkout that nobody works in. Without the
  * flag it uses `../oxc-worktrees/mutants` and creates it. `out/mutants.json` gets every result.
  *
+ * A mutant with the state `same` changes `|` to `^` between flags that share no bit. Both give the same
+ * value, so it counts as equivalent without a line in `equivalent-mutants.jsonl`.
+ *
  * It exits with 1 if a mutant was missed that `equivalent-mutants.jsonl` does not explain.
  */
 import { execFileSync, spawn, spawnSync } from "node:child_process";
@@ -149,6 +152,9 @@ const testMutant = (id, files, timeout, env = {}) => new Promise((done) => {
   });
 });
 
+/** Mutants that change `|` to `^` between constants without a shared bit. `mutate.rs` finds them. */
+const same = new Set();
+
 /**
  * Runs every case file once without a mutant, and notes the mutants whose code it runs.
  *
@@ -174,7 +180,9 @@ async function findReached() {
         console.log(`left out, because it fails without a mutant: ${file}`);
         continue;
       }
-      const ids = existsSync(list) ? readFileSync(list, "utf8").split("\n").filter(Boolean).map(Number) : [];
+      const lines = existsSync(list) ? readFileSync(list, "utf8").split("\n").filter(Boolean) : [];
+      for (const line of lines.filter((text) => text.startsWith("="))) same.add(Number(line.slice(1)));
+      const ids = lines.filter((text) => !text.startsWith("=")).map(Number);
       runs.push({ file, ids, time: Date.now() - start });
     }
     rmSync(list, { force: true });
@@ -251,6 +259,7 @@ function continueRun() {
 const { mutants, names, states, left } = flags.again ? continueRun() : startRun();
 if (flags["build-only"]) process.exit(0);
 const reached = await findReached();
+for (const id of same) states.set(id, "same");
 const queue = mutants.map((_, index) => index + 1).filter((id) => !states.has(id) && !left.has(id));
 let finished = 0;
 const total = queue.length;
@@ -283,5 +292,5 @@ const results = save();
 const count = (state) => results.filter((result) => result.state === state).length;
 const missed = results.filter(({ state, why }) => (state === "missed" || state === "not run") && !why);
 for (const { mutant, at, state } of missed.slice(0, 200)) console.log(`${state.toUpperCase()} ${at} ${mutant}`);
-console.log(`mutants ${results.length}: caught ${count("caught")}, timeout ${count("timeout")}, unviable ${count("unviable")}, equivalent ${results.filter(({ state, why }) => state === "missed" && why).length}, missed ${missed.length}`);
+console.log(`mutants ${results.length}: caught ${count("caught")}, timeout ${count("timeout")}, unviable ${count("unviable")}, equivalent ${count("same") + results.filter(({ state, why }) => state === "missed" && why).length}, missed ${missed.length}`);
 process.exit(missed.length === 0 ? 0 : 1);
