@@ -5,7 +5,11 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 5:11-5:12 Potential leaked value x that might cause unintentionally rendered values or rendering crashes.
 9:14-9:15 Potential leaked value y that might cause unintentionally rendered values or rendering crashes.
 10:14-10:15 Potential leaked value z that might cause unintentionally rendered values or rendering crashes.
+3:27-3:29 Potential leaked value n! that might cause unintentionally rendered values or rendering crashes.
+1:41-1:44 Potential leaked value NaN that might cause unintentionally rendered values or rendering crashes.
 6:14-6:27 Potential leaked value someCondition that might cause unintentionally rendered values or rendering crashes.
+3:28-3:29 Potential leaked value n that might cause unintentionally rendered values or rendering crashes.
+3:28-3:29 Potential leaked value n that might cause unintentionally rendered values or rendering crashes.
 6:78-6:91 Potential leaked value someCondition that might cause unintentionally rendered values or rendering crashes.
 6:14-6:27 Potential leaked value someCondition that might cause unintentionally rendered values or rendering crashes.
 10:13-10:18 Potential leaked value value that might cause unintentionally rendered values or rendering crashes.
@@ -14,6 +18,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:13-2:18 Potential leaked value value that might cause unintentionally rendered values or rendering crashes.
 4:15-4:16 Potential leaked value 0 that might cause unintentionally rendered values or rendering crashes.
 5:15-5:18 Potential leaked value NaN that might cause unintentionally rendered values or rendering crashes.
+3:28-3:29 Potential leaked value n that might cause unintentionally rendered values or rendering crashes.
 4:14-4:15 Potential leaked value 0 that might cause unintentionally rendered values or rendering crashes.
 5:14-5:17 Potential leaked value NaN that might cause unintentionally rendered values or rendering crashes.
 5:11-5:12 Potential leaked value x that might cause unintentionally rendered values or rendering crashes.
@@ -22,4 +27,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 10:14-10:15 Potential leaked value z that might cause unintentionally rendered values or rendering crashes.
 5:14-5:23 Potential leaked value anyString that might cause unintentionally rendered values or rendering crashes.
 6:14-6:27 Potential leaked value someCondition that might cause unintentionally rendered values or rendering crashes.
+3:28-3:29 Potential leaked value n that might cause unintentionally rendered values or rendering crashes.
+3:28-3:39 Potential leaked value n as number that might cause unintentionally rendered values or rendering crashes.
 11:8-11:21 Potential leaked value someCondition that might cause unintentionally rendered values or rendering crashes.

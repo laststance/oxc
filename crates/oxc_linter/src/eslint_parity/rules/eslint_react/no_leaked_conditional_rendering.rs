@@ -4,7 +4,7 @@ use oxc_ast::{AstKind, ast::Expression};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_span::GetSpan;
-use oxc_syntax::operator::{LogicalOperator, UnaryOperator};
+use oxc_syntax::operator::LogicalOperator;
 
 use crate::{
     AstNode,
@@ -88,7 +88,6 @@ impl<'a> Search<'_, 'a> {
         match unparenthesized(node) {
             Expression::TSAsExpression(it) => self.find(&it.expression),
             Expression::TSSatisfiesExpression(it) => self.find(&it.expression),
-            Expression::TSTypeAssertion(it) => self.find(&it.expression),
             Expression::TSNonNullExpression(it) => self.find(&it.expression),
             Expression::TSInstantiationExpression(it) => self.find(&it.expression),
             Expression::LogicalExpression(it) if it.operator == LogicalOperator::And => {
@@ -118,16 +117,10 @@ impl<'a> Search<'_, 'a> {
     }
 
     fn is_safe(&mut self, left: &'a Expression<'a>) -> bool {
-        match left {
-            // Always a boolean
-            Expression::UnaryExpression(it) if it.operator == UnaryOperator::LogicalNot => {
-                return true;
-            }
-            Expression::Identifier(it) if it.name == "NaN" => return false,
-            _ => {}
-        }
-        // The original also stops at the text `'NaN'`
-        if matches!(static_value(left, self.ctx), Some(Value::String(text)) if text == "NaN") {
+        // The original also stops at the text `'NaN'`, and at any variable with this name
+        if matches!(left, Expression::Identifier(it) if it.name == "NaN")
+            || matches!(static_value(left, self.ctx), Some(Value::String(text)) if text == "NaN")
+        {
             return false;
         }
         let ctx = self.ctx;
