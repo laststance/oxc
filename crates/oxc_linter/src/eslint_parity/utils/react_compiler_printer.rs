@@ -500,7 +500,7 @@ impl<'c, 'a> Printer<'c, 'a> {
                 _ => find(&|kind| {
                     starts_here(kind)
                         && match kind {
-                            AstKind::ForOfStatement(_) => source.starts_with("for await"),
+                            AstKind::ForOfStatement(_) => true,
                             AstKind::ObjectMethodProperty(_) => matches!(source, "get" | "set"),
                             AstKind::Class(_) => source.starts_with("class"),
                             _ => false,

@@ -44,6 +44,17 @@ fn build_temporary_place(builder: &mut HirBuilder<'_, '_>, span: Option<Span>) -
     Place { identifier: id, reactive: false, effect: Effect::Unknown, span }
 }
 
+/// The name of a constant in a message. The published compiler prints its own name for it, which ends in
+/// a number if the function has two variables with this name.
+///
+/// Errors about a new value for a `const` call it.
+fn const_name(builder: &HirBuilder<'_, '_>, identifier: IdentifierId, name: Ident<'_>) -> String {
+    let own_name = builder.environment().identifiers[identifier].name.as_ref();
+    own_name
+        .filter(|_| builder.environment().config.follow_published_compiler)
+        .map_or_else(|| name.to_string(), |own_name| own_name.value().to_string())
+}
+
 /// Promote a temporary identifier to a named identifier (for destructuring).
 /// Corresponds to TS `promoteTemporary(identifier)`.
 fn promote_temporary(builder: &mut HirBuilder<'_, '_>, identifier_id: IdentifierId) {
@@ -1358,7 +1369,7 @@ fn lower_identifier_for_assignment<'a>(
                 let declaration_span =
                     symbol.and_then(|symbol_id| builder.declaration_span(symbol_id));
                 builder.record_error(diagnostics::const_reassignment(
-                    name.as_str(),
+                    &const_name(builder, identifier, name),
                     span,
                     declaration_span,
                 ))?;
@@ -4195,13 +4206,13 @@ fn lower_expression<'a>(
                         });
                     }
                     if builder.environment().config.follow_published_compiler
-                        && matches!(binding, VariableBinding::Identifier { binding_kind, .. }
-                            if binding_kind == BindingKind::Const)
+                        && let VariableBinding::Identifier { identifier, binding_kind } = binding
+                        && binding_kind == BindingKind::Const
                     {
                         let declaration =
                             symbol.and_then(|symbol_id| builder.declaration_span(symbol_id));
                         builder.record_error(diagnostics::const_reassignment(
-                            ident.name.as_str(),
+                            &const_name(builder, identifier, ident.name),
                             ident_span,
                             declaration,
                         ))?;
@@ -4492,7 +4503,7 @@ fn lower_assignment_expression<'a>(
                     VariableBinding::Identifier { identifier, binding_kind } => {
                         if binding_kind == BindingKind::Const {
                             builder.record_error(diagnostics::const_reassignment(
-                                ident.name.as_str(),
+                                &const_name(builder, identifier, ident.name),
                                 ident_span,
                                 symbol.and_then(|symbol_id| builder.declaration_span(symbol_id)),
                             ))?;

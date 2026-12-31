@@ -45,6 +45,22 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
   18 |
 
 
+5:3-7:4 Todo: (BuildHIR::lowerStatement) Handle for-await loops
+
+react.tsx:5:3
+   3 | async function Component({items}) {
+   4 |   const x = [];
+>  5 |   for  await (const item of items) {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>  6 |     x.push(item);
+     | ^^^^^^^^^^^^^^^^^
+>  7 |   }
+     | ^^^^ (BuildHIR::lowerStatement) Handle for-await loops
+   8 |   return x;
+   9 | }
+  10 |
+
+
 3:3-9:4 Todo: (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
 
 react.tsx:3:3

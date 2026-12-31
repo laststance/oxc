@@ -2789,6 +2789,15 @@ fn ox_codegen_base_instruction_value<'a: 'ir, 'ir>(
         }
         InstructionValue::MethodCall { property, args, .. } => {
             let member_expr = ox_codegen_place_to_expression(cx, property)?;
+            // `list["push"]?.(1)`
+            if cx.env.config.follow_published_compiler
+                && matches!(member_expr, oxc::Expression::SequenceExpression(_))
+            {
+                return Err(diagnostics::invalid_method_call_property(
+                    "SequenceExpression",
+                    iv.span().copied(),
+                ));
+            }
             if !ox_is_member_like(&member_expr) {
                 return Err(diagnostics::invalid_method_call_property(
                     ox_expression_type_name(&member_expr),

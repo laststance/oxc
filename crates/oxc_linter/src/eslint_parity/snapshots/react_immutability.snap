@@ -1,6 +1,20 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+1:24-1:25 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+react.tsx:1:24
+> 1 | function f(x) { delete x.a; void x; "use strict"; } function A(p) { p.b = 1; return <a />; }
+    |                        ^ value cannot be modified
+1:69-1:70 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+react.tsx:1:69
+> 1 | function f(x) { delete x.a; void x; "use strict"; } function A(p) { p.b = 1; return <a />; }
+    |                                                                     ^ value cannot be modified
 16:3-16:8 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -29,6 +43,18 @@ Modifying component props or hook arguments is not allowed. Consider using a loc
 
 > 1 | function C([foo, ...rest]) { foo = 1; rest += 2; return <a b={() => foo + rest} />; }
     |                              ^^^ `foo` cannot be modified
+1:24-1:25 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+> 1 | function f(x) { delete x.a; void x; "use strict"; } function A(p) { p.b = 1; return <a />; }
+    |                        ^ value cannot be modified
+1:69-1:70 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+> 1 | function f(x) { delete x.a; void x; "use strict"; } function A(p) { p.b = 1; return <a />; }
+    |                                                                     ^ value cannot be modified
 8:6-8:7 Error: This value cannot be modified
 
 Modifying a value used previously in JSX is not allowed. Consider moving the modification before the JSX.
@@ -40,6 +66,13 @@ Modifying a value used previously in JSX is not allowed. Consider moving the mod
    9 |
   10 |   /* c */return <div>{_}</div>/** @x */;
   11 | }
+1:17-1:18 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+react.tsx:1:17
+> 1 | function A(p) { p.b = 1; const x = { a: 2n }; return <a />; }
+    |                 ^ value cannot be modified
 7:49-7:55 Error: Cannot reassign variable after render completes
 
 Reassigning `cached` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
@@ -329,6 +362,12 @@ Modifying a variable defined outside a component or hook is not allowed. Conside
   13 |     return <Item item={item} value={rand} />;
   14 |   };
   15 |   return <ItemList renderItem={renderItem} />;
+1:45-1:46 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+> 1 | function f(x) { delete x; } function A(p) { p.b = 1; return <a />; }
+    |                                             ^ value cannot be modified
 1:49-1:52 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -437,6 +476,13 @@ Modifying component props or hook arguments is not allowed. Consider using a loc
 
 > 1 | function C(props) { for (let {x} of props.a) { x = 1; foo(() => x); } return 1; }
     |                                                ^ `x` cannot be modified
+1:31-1:32 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+a.tsx:1:31
+> 1 | { let eval; } function A(p) { p.b = 1; return <a />; }
+    |                               ^ value cannot be modified
 7:11-7:16 Error: This value cannot be modified
 
 Modifying a value returned from 'useState()', which should not be modified directly. Use the setter function to update instead.
@@ -537,6 +583,12 @@ This argument is a function which may reassign or mutate `local` after render, w
    8 |   };
    9 |
   10 |   const onMount = newValue => {
+1:47-1:48 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+> 1 | export {}; const x = eval(1); function A(p) { p.b = 1; return <a />; }
+    |                                               ^ value cannot be modified
 3:10-5:4 Error: Cannot modify local variables after render completes
 
 This argument is a function which may reassign or mutate `x` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
@@ -1133,6 +1185,13 @@ react.tsx:1:47
 > 1 | function A() { useEffect(() => { f(x) }, []); const x: number = 1; return <p /> }
     |                                               ^^^^^^^^^^^^^^^^^^^^ `x` is declared here
   2 |
+1:47-1:48 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+a.tsx:1:47
+> 1 | export {}; const x = eval(1); function A(p) { p.b = 1; return <a />; }
+    |                                               ^ value cannot be modified
 6:3-6:8 Error: This value cannot be modified
 
 Modifying a value returned from 'useState()', which should not be modified directly. Use the setter function to update instead.
@@ -1171,6 +1230,12 @@ react.tsx:1:77
 > 1 | function A() { try { const x = useMemo(() => { let y = 1; const g = () => { y = 2 }; return <a b={g} /> }, []); return x } catch { return null } }
     |                                                                             ^ This modifies `y`
   2 |
+1:17-1:18 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+> 1 | function A(p) { p.b = 1; const x = { a: 2n }; return <a />; }
+    |                 ^ value cannot be modified
 3:3-3:4 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -1227,6 +1292,12 @@ react.tsx:15:3
   18 | }
   19 |
   20 | // The same code with the helper declared before the callback.
+1:42-1:43 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+> 1 | export {}; { let eval; } function A(p) { p.b = 1; return <a />; }
+    |                                          ^ value cannot be modified
 4:5-4:6 Error: This value cannot be modified
 
 Modifying a variable defined outside a component or hook is not allowed. Consider using an effect.
@@ -1238,6 +1309,13 @@ Modifying a variable defined outside a component or hook is not allowed. Conside
   5 |   };
   6 |   const indirectMutateProps = () => {
   7 |     mutatePhiThatCouldBeProps();
+1:17-1:18 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+react.tsx:1:17
+> 1 | function A(p) { p.b = 1; const x = { 1n: 2 }; return <a />; }
+    |                 ^ value cannot be modified
 1:26-1:87 Error: Cannot modify local variables after render completes
 
 This argument is a function which may reassign or mutate `y` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
@@ -1394,6 +1472,12 @@ This argument is a function which may reassign or mutate `local` after render, w
   7 |   };
   8 |
   9 |   const onClick = newValue => {
+1:56-1:57 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+> 1 | export const f = (x) => { delete x; }; function A(p) { p.b = 1; return <a />; }
+    |                                                        ^ value cannot be modified
 1:26-1:104 Error: Cannot modify local variables after render completes
 
 This argument is a function which may reassign or mutate `y` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
@@ -1437,6 +1521,13 @@ Modifying a value used previously in JSX is not allowed. Consider moving the mod
   6 |   return x;
   7 | }
   8 |
+1:45-1:46 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+react.tsx:1:45
+> 1 | function f(x) { delete x; } function A(p) { p.b = 1; return <a />; }
+    |                                             ^ value cannot be modified
 1:58-1:61 Error: Cannot reassign variable after render completes
 
 Reassigning `foo` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
@@ -1565,6 +1656,12 @@ Modifying a value used previously in JSX is not allowed. Consider moving the mod
   19 |     items.push(
   20 |       <Stringify key={i} onClick={() => data.get(i)} shouldInvokeFns={true} />
   21 |     );
+1:36-1:37 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+> 1 | export {}; eval++; function A(p) { p.b = 1; return <a />; }
+    |                                    ^ value cannot be modified
 1:47-1:127 Error: Cannot modify local variables after render completes
 
 This argument is a function which may reassign or mutate `y` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
@@ -1693,6 +1790,12 @@ Modifying component props or hook arguments is not allowed. Consider using a loc
 
 > 1 | function C({foo}) { foo = 1; return <a b={() => foo} />; }
     |                     ^^^ `foo` cannot be modified
+1:31-1:32 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+> 1 | { let eval; } function A(p) { p.b = 1; return <a />; }
+    |                               ^ value cannot be modified
 4:10-4:13 Error: This value cannot be modified
 
 Modifying a variable defined outside a component or hook is not allowed. Consider using an effect.
