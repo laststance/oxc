@@ -185,6 +185,12 @@ impl EstreeTree {
     /// Child nodes in source order. Plain objects do not count.
     pub fn children(&self, node: EstreeId) -> Vec<EstreeId> {
         let mut children = vec![];
+        self.sorted_children_into(node, &mut children);
+        children
+    }
+
+    /// `children` in a list of the caller, which has to be empty.
+    fn sorted_children_into(&self, node: EstreeId, children: &mut Vec<EstreeId>) {
         for (_, value) in self.fields(node) {
             let values = match value {
                 Value::Node(_) => std::slice::from_ref(value),
@@ -196,17 +202,20 @@ impl EstreeTree {
             }));
         }
         children.sort_by_key(|child| self.span(*child).start);
-        children
     }
 
     /// Visits all nodes in depth-first order.
     pub fn walk(&self, mut visit: impl FnMut(Visit)) {
         let mut stack = vec![Visit::Enter(self.root)];
+        // One list for the children of every node, so that no node allocates its own
+        let mut children = vec![];
         while let Some(event) = stack.pop() {
             visit(event);
             if let Visit::Enter(node) = event {
                 stack.push(Visit::Exit(node));
-                stack.extend(self.children(node).into_iter().rev().map(Visit::Enter));
+                children.clear();
+                self.sorted_children_into(node, &mut children);
+                stack.extend(children.iter().rev().map(|child| Visit::Enter(*child)));
             }
         }
     }
