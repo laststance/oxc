@@ -21,6 +21,7 @@ use crate::{
     eslint_parity::{
         source_code::is_whitespace,
         utils::{
+            comments::exported_names,
             ecma_regex::EcmaRegex,
             scope_manager::{
                 DefinitionKind, Reference, ScopeKind, ScopeManager, Variable, VariableIndex,
@@ -860,17 +861,8 @@ fn marked_variables<'a>(
         }
     }
     // `/* exported a, b */` in a script
-    for comment in ctx.comments().iter().filter(|comment| comment.is_block()) {
-        let text = ctx.source_range(comment.content_span()).trim_start_matches(is_whitespace);
-        let Some(list) = text.strip_prefix("exported") else { continue };
-        if !list.starts_with(is_whitespace) {
-            continue;
-        }
-        let list = list.split_once(" --").map_or(list, |(list, _)| list);
-        for name in list.split(|char: char| is_whitespace(char) || char == ',') {
-            let name = name.split_once(':').map_or(name, |(name, _)| name);
-            marked.extend(manager.variable_in(ScopeManager::GLOBAL, name));
-        }
+    for name in exported_names(ctx) {
+        marked.extend(manager.variable_in(ScopeManager::GLOBAL, name));
     }
     mark_ambient(manager, ctx, &mut marked);
     // `react/jsx-uses-react` and its kind

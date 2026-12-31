@@ -249,6 +249,25 @@ fn react_counts_as_used_only_in_files_with_jsx() {
     }
 }
 
+/// Expected results are what ESLint reports. Other files can assign a global of a script, and ESLint
+/// takes a marked one for such a global.
+#[test]
+fn marked_global_of_a_script_may_stay_let_in_prefer_const() {
+    // Arrange
+    let count = |script: bool, code: &str, also: Vec<String>| {
+        count_reports(&Case { script, also, ..case("eslint", "prefer-const", "file.jsx", code) })
+    };
+    let jsx_rules = || vec!["react/jsx-uses-react".to_string(), "react/jsx-uses-vars".to_string()];
+    let global = "let App = load(); render(<App />);";
+    let in_block = "{ let App = load(); render(<App />); }";
+
+    // Act, Assert
+    assert_eq!(count(true, global, vec![]), 1);
+    assert_eq!(count(true, global, jsx_rules()), 0);
+    assert_eq!(count(true, in_block, jsx_rules()), 1);
+    assert_eq!(count(false, global, jsx_rules()), 1);
+}
+
 /// ESLint skips an assignment that it reaches after another rule marked the variable as used.
 #[test]
 fn marked_variable_excuses_only_later_assignments_in_no_useless_assignment() {
