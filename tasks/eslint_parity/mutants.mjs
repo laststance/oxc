@@ -194,14 +194,39 @@ function findCaseFiles() {
   };
 }
 
-const testMutant = (id, files, timeout) => new Promise((done) => {
-  const child = spawn(join(OUT, "bin/eslint_parity_mutant_cases"), files, { env: { ...process.env, ESLINT_PARITY_MUTANT: String(id), RAYON_NUM_THREADS: "1" }, stdio: "ignore" });
+const testMutant = (id, files, timeout, env = {}) => new Promise((done) => {
+  const child = spawn(join(OUT, "bin/eslint_parity_mutant_cases"), files, { env: { ...process.env, ESLINT_PARITY_MUTANT: String(id), RAYON_NUM_THREADS: "1", ...env }, stdio: "ignore" });
   const timer = setTimeout(() => child.kill("SIGKILL"), timeout);
   child.on("exit", (code, signal) => {
     clearTimeout(timer);
     done(code === 0 ? "missed" : signal === "SIGKILL" ? "timeout" : "caught");
   });
 });
+
+/**
+ * Runs each case file once without a mutant, and notes the mutants whose code it runs.
+ *
+ * The other case files cannot notice them. A helper can serve a hundred rules, so this saves most of the
+ * time.
+ *
+ * @returns The numbers of the mutants and the time of the run in milliseconds, by case file.
+ */
+async function findReached(files) {
+  const found = new Map();
+  const queue = [...files.entries()];
+  await Promise.all(Array.from({ length: jobs }, async () => {
+    for (let entry = queue.shift(); entry; entry = queue.shift()) {
+      const [index, file] = entry;
+      const list = join(OUT, `reached-${index}.txt`);
+      const start = Date.now();
+      if (await testMutant(0, [file], 1e9, { ESLINT_PARITY_REACHED: list }) !== "missed") throw new Error(`the recorded cases in ${file} fail without a mutant`);
+      const ids = existsSync(list) ? readFileSync(list, "utf8").split("\n").filter(Boolean).map(Number) : [];
+      rmSync(list, { force: true });
+      found.set(file, { ids: new Set(ids), time: Date.now() - start });
+    }
+  }));
+  return found;
+}
 
 /** Runs `cargo mutants` for the mutants that one build cannot hold. */
 function runCargoMutants(mutants) {
@@ -237,25 +262,15 @@ const originals = new Map([...new Set(mutants.map(({ file }) => file)), `${PARIT
 const caseFiles = findCaseFiles();
 const { unviable, left } = build(mutants);
 const states = new Map([...unviable].map((id) => [id, "unviable"]));
-/** How long the cases may take, from a run without a mutant. A mutant can make a loop endless. */
-const timeouts = new Map();
-const timeoutOf = (cases) => {
-  if (!timeouts.has(cases)) {
-    const start = Date.now();
-    timeouts.set(cases, testMutant(0, cases, 1e9).then((state) => {
-      if (state !== "missed") throw new Error(`these recorded cases fail without a mutant:\n${cases.join("\n")}`);
-      return 10_000 + (Date.now() - start) * 10;
-    }));
-  }
-  return timeouts.get(cases);
-};
+const reached = await findReached([...new Set(mutants.flatMap(caseFiles))]);
 const queue = mutants.map((_, index) => index + 1).filter((id) => !unviable.has(id) && !left.has(id));
 let finished = 0;
 const total = queue.length;
 await Promise.all(Array.from({ length: jobs }, async () => {
   for (let id = queue.shift(); id; id = queue.shift()) {
-    const cases = caseFiles(mutants[id - 1]);
-    states.set(id, await testMutant(id, cases, await timeoutOf(cases)));
+    const files = caseFiles(mutants[id - 1]).filter((path) => reached.get(path).ids.has(id));
+    const time = files.reduce((sum, path) => sum + reached.get(path).time, 0);
+    states.set(id, files.length === 0 ? "missed" : await testMutant(id, files, 10_000 + time * 10));
     if (++finished % 1000 === 0) console.log(`${finished} of ${total}`);
   }
 }));

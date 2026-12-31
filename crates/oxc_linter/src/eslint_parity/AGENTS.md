@@ -72,6 +72,7 @@ A difference can also come from the harness in `tasks/eslint_parity/` or `case.r
 
 ## Writing the rule
 
+- Oxlint lints files in several threads. What a rule keeps for the next file has to be right for every file, so put all that the answer depends on into the key: the folder that asks, the parser, the settings. After a change to such a cache: `cargo build -p oxlint && node tasks/eslint_parity/same-every-run.mjs`. Originals often get this wrong. We give the answer that a file gets when it is linted first.
 The declaration:
 
 - `RuleEnum` stays at 16 bytes, so a rule struct has at most 8. Put options into `Box<Config>`.
