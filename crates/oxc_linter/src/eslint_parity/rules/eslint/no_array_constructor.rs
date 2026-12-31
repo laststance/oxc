@@ -86,8 +86,8 @@ impl Rule for NoArrayConstructor {
         let source_code = ctx.source_code();
         let inside = array_constructor_arguments(span, callee.span().end, ctx);
         let arguments_text = inside.map_or("", |inside| ctx.source_range(inside));
-        // Comments between the start and the `(`, or the end of the callee without one
-        let comments_end = inside.map_or(span.end, |inside| inside.start - 1);
+        // Comments up to the `(`, or to the end of the callee without one
+        let comments_end = inside.map_or(span.end, |inside| inside.start);
         let has_comments = source_code.comments_exist_between(span.start, comments_end);
         let spreads = arguments
             .iter()

@@ -146,6 +146,7 @@
 {"plugin":"eslint","rule":"comma-spacing","code":"var a = 1 ,b = 2;","options":[{"before":true,"after":false}],"settings":{},"env":{},"globals":{},"path":"test.mjs","cross_module":false,"expected":[]}
 {"plugin":"eslint","rule":"comma-spacing","code":"var a = 1, b = 2;","options":[],"settings":{},"env":{},"globals":{},"path":"test.mjs","cross_module":false,"expected":[]}
 {"plugin":"eslint","rule":"comma-spacing","code":"var arr = [,];","options":[{"before":false,"after":false}],"settings":{},"env":{},"globals":{},"path":"test.mjs","cross_module":false,"expected":[]}
+{"plugin":"eslint","rule":"comma-spacing","code":"[...a, /* c */ , b];","options":[],"settings":{},"globals":{},"path":"test.mjs","cross_module":false,"expected":[]}
 {"plugin":"eslint","rule":"comma-spacing","code":"var arr = [ , , ];","options":[{"before":true,"after":false}],"settings":{},"env":{},"globals":{},"path":"test.mjs","cross_module":false,"expected":[]}
 {"plugin":"eslint","rule":"comma-spacing","code":"{x: 'var x,y,z'}","options":[],"settings":{},"env":{},"globals":{},"path":"test.mjs","cross_module":false,"expected":[]}
 {"plugin":"eslint","rule":"comma-spacing","code":"var [a, , b] = [1, 2, 3];","options":[],"settings":{"languageOptions":{"ecmaVersion":6}},"env":{},"globals":{},"path":"test.mjs","cross_module":false,"expected":[]}
