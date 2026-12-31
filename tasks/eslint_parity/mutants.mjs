@@ -35,6 +35,8 @@ const checkout = resolve(flags.checkout ?? join(mainCheckout(), "../oxc-worktree
 const jobs = Number(flags.jobs ?? Math.ceil(availableParallelism() / 2));
 const cargoPath = join(homedir(), ".cargo/bin/cargo");
 const cargo = existsSync(cargoPath) ? cargoPath : "cargo";
+/** One mutant in a shared helper runs the cases of many rules, so the time to optimize pays off. */
+const buildEnv = { ...process.env, CARGO_PROFILE_DEV_OPT_LEVEL: "1", CARGO_PROFILE_TEST_OPT_LEVEL: "1" };
 const run = (command, args, options = {}) => execFileSync(command, args, { encoding: "utf8", maxBuffer: 1 << 30, stdio: ["ignore", "pipe", "inherit"], ...options });
 
 /** Copies the sources of this checkout, so a run also covers what is not committed yet. */
@@ -91,7 +93,7 @@ function build(mutants) {
     writeFileSync(skip, JSON.stringify([...unviable, ...left]));
     for (const [file, text] of sources) writeFileSync(join(checkout, file), text);
     console.log(run(join(ROOT, "target/debug/eslint_parity_mutate"), [list, skip, checkout, pieces]).trim());
-    const compiled = spawnSync(cargo, ["build", "-p", "eslint_parity", "--message-format", "json"], { cwd: checkout, encoding: "utf8", maxBuffer: 1 << 30 });
+    const compiled = spawnSync(cargo, ["build", "-p", "eslint_parity", "--message-format", "json"], { cwd: checkout, env: buildEnv, encoding: "utf8", maxBuffer: 1 << 30 });
     if (compiled.status === 0) break;
     const { files: places } = JSON.parse(readFileSync(pieces, "utf8"));
     const before = unviable.size + left.size;
@@ -173,7 +175,7 @@ function runCargoMutants(mutants) {
     const exact = wanted.map((name) => `^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`);
     spawnSync(cargo, ["mutants", "-p", "oxc_linter", "--test-package", "eslint_parity", "-f", file, ...exact.flatMap((name) => ["--re", name]), "--in-place", "--baseline=skip", "--timeout", "120", "-o", folder, "--", "--test", "recorded_cases"], {
       cwd: checkout, stdio: "ignore",
-      env: { ...process.env, ...(cases.length === 1 && { ESLINT_PARITY_RULE: cases[0].split("/cases/")[1].replace(/\.jsonl$/, "") }) },
+      env: { ...buildEnv, ...(cases.length === 1 && { ESLINT_PARITY_RULE: cases[0].split("/cases/")[1].replace(/\.jsonl$/, "") }) },
     });
     for (const state of ["caught", "missed", "unviable", "timeout"]) {
       const list = join(folder, "mutants.out", `${state}.txt`);
