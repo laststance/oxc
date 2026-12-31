@@ -31,6 +31,8 @@ const ROOT = join(import.meta.dirname, "../..");
 const PARITY = "crates/oxc_linter/src/eslint_parity";
 /** Finds the types for the rules. The switch of all mutants is in here, see `mutate.rs`. */
 const TYPES = "crates/oxc_type_aware/src";
+/** Runs the rules with types on a file, and is no part of upstream either. */
+const TYPED_PASS = "crates/oxc_linter/src/type_aware.rs";
 const OUT = join(import.meta.dirname, "out/mutants");
 const { values: flags } = parseArgs({
   options: {
@@ -68,7 +70,7 @@ function prepareCheckout() {
 }
 
 function listMutants() {
-  const files = [`${TYPES}/**`, `${PARITY}/rules/**`, `${PARITY}/utils/**`, `${PARITY}/source_code.rs`, `${PARITY}/disable_comments.rs`, `${PARITY}/accepted_errors.rs`].flatMap((glob) => ["-f", glob]);
+  const files = [`${TYPES}/**`, TYPED_PASS, `${PARITY}/rules/**`, `${PARITY}/utils/**`, `${PARITY}/source_code.rs`, `${PARITY}/disable_comments.rs`, `${PARITY}/accepted_errors.rs`].flatMap((glob) => ["-f", glob]);
   const list = JSON.parse(run(cargo, ["mutants", "-p", "oxc_linter", "-p", "oxc_type_aware", ...files, "--list", "--json", ...(flags["in-diff"] ? ["--in-diff", resolve(flags["in-diff"])] : [])], { cwd: checkout }) || "[]");
   const [shard, shards] = (flags.shard ?? "0/1").split("/").map(Number);
   return list.filter(({ file }) => !flags.file || flags.file.some((part) => file.includes(part))).filter((_, index) => index % shards === shard);
