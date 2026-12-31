@@ -1,0 +1,789 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+4:12-4:21 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+  2 |   let counter = 2;
+  3 |   const fn = () => {
+> 4 |     return counter++;
+    |            ^^^^^^^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+  5 |   };
+  6 |
+  7 |   return fn();
+
+
+1:13-1:16 Todo: Support destructuring of context variables
+
+> 1 | function C({foo}) { foo = 1; return <a b={() => foo} />; }
+    |             ^^^
+1:13-1:16 Todo: Support destructuring of context variables
+
+> 1 | function C({foo}) { foo = 1; return <a b={() => foo} />; }
+    |             ^^^
+8:3-15:4 Todo: Support non-trivial for..of inits
+
+   6 |   // NOTE: `item` is a context variable because it's reassigned and also referenced
+   7 |   // within a closure, the `onClick` handler of each item
+>  8 |   for (let item of props.data) {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>  9 |     item = item ?? {}; // reassignment to force a context variable
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 10 |     items.push(
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 11 |       <div key={item.id} onClick={() => data.set(item)}>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 12 |         {item.id}
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 13 |       </div>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 14 |     );
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 15 |   }
+     | ^^^^ Support non-trivial for..of inits
+  16 |   return <div>{items}</div>;
+  17 | }
+  18 |
+
+
+1:27-1:28 Todo: Support destructuring of context variables
+
+> 1 | function C(p) { for (let [q] in p.y) { q = 1; f(() => q) } return 1; }
+    |                           ^
+1:27-1:28 Todo: Support destructuring of context variables
+
+> 1 | function C(p) { for (let [q] in p.y) { q = 1; f(() => q) } return 1; }
+    |                           ^
+3:3-5:4 Todo: (BuildHIR::lowerStatement) Handle for-await loops
+
+  1 | async function Component({items}) {
+  2 |   const x = [];
+> 3 |   for await (const item of items) {
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 4 |     x.push(item);
+    | ^^^^^^^^^^^^^^^^^
+> 5 |   }
+    | ^^^^ (BuildHIR::lowerStatement) Handle for-await loops
+  6 |   return x;
+  7 | }
+  8 |
+
+
+3:3-3:25 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
+
+Identifier x$1 is undefined.
+
+  1 | import {identity} from 'shared-runtime';
+  2 | function useInvalid() {
+> 3 |   const x = identity(x);
+    |   ^^^^^^^^^^^^^^^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
+  4 |   return x;
+  5 | }
+  6 |
+
+
+1:17-1:59 Todo: Support non-trivial for..in inits
+
+> 1 | function C(p) { for (let x in p.a) { f(() => { x = 1 }); } return 1; }
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Support non-trivial for..in inits
+
+
+1:15-1:23 Todo: Support local variables named `fbt`
+
+Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
+
+react.tsx:1:15
+> 1 | function useX(fbt: any) { return () => fbt; }
+    |               ^^^^^^^^ Support local variables named `fbt`
+
+
+1:15-1:23 Todo: Support local variables named `fbt`
+
+Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
+
+react.tsx:1:15
+> 1 | function useX(fbt: any) { return () => fbt; }
+    |               ^^^^^^^^ Support local variables named `fbt`
+
+
+1:15-1:23 Todo: Support local variables named `fbt`
+
+Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
+
+react.tsx:1:15
+> 1 | function useX(fbt: any) { return () => fbt; }
+    |               ^^^^^^^^ Support local variables named `fbt`
+
+
+6:3-15:4 Todo: (BuildHIR::lowerStatement) Handle TryStatement without a catch clause
+
+   4 | function Component(props) {
+   5 |   let el;
+>  6 |   try {
+     |   ^^^^^
+>  7 |     let value;
+     | ^^^^^^^^^^^^^^
+>  8 |     try {
+     | ^^^^^^^^^^^^^^
+>  9 |       value = identity(props.foo);
+     | ^^^^^^^^^^^^^^
+> 10 |     } catch {
+     | ^^^^^^^^^^^^^^
+> 11 |       el = <div value={value} />;
+     | ^^^^^^^^^^^^^^
+> 12 |     }
+     | ^^^^^^^^^^^^^^
+> 13 |   } finally {
+     | ^^^^^^^^^^^^^^
+> 14 |     console.log(el);
+     | ^^^^^^^^^^^^^^
+> 15 |   }
+     | ^^^^ (BuildHIR::lowerStatement) Handle TryStatement without a catch clause
+  16 |   return el;
+  17 | }
+  18 |
+
+
+4:5-6:6 Todo: (BuildHIR::lowerExpression) Handle set functions in ObjectExpression
+
+  2 |   let value;
+  3 |   const object = {
+> 4 |     set value(v) {
+    |     ^^^^^^^^^^^^^^
+> 5 |       value = v;
+    | ^^^^^^^^^^^^^^^^
+> 6 |     },
+    | ^^^^^^ (BuildHIR::lowerExpression) Handle set functions in ObjectExpression
+  7 |   };
+  8 |   object.value = props.value;
+  9 |   return <div>{value}</div>;
+
+
+1:58-1:61 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+> 1 | function useX() { 'use no memo'; let n = 0; return () => n++; }
+    |                                                          ^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+
+1:27-1:56 Todo: (BuildHIR::lowerExpression) Handle ClassExpression expressions
+
+> 1 | function C(p) { const F = class G { m() { return G; } }; p.a = 1; return <F />; }
+    |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ (BuildHIR::lowerExpression) Handle ClassExpression expressions
+
+
+11:10-11:14 Todo: (BuildHIR::lowerExpression) Support UpdateExpression where argument is a global
+
+import-as-local.tsx:11:10
+   9 | function uniqueId() {
+  10 |   'use no memo';
+> 11 |   return id++;
+     |          ^^^^ (BuildHIR::lowerExpression) Support UpdateExpression where argument is a global
+  12 | }
+  13 |
+  14 | export function useCustomHook(src: string): void {
+
+
+2:1-2:37 Todo: Bailing out due to blocklisted import
+
+Import from module DangerousImport.
+
+error.validate-blocklisted-imports.ts:2:1
+  1 | // @validateBlocklistedImports:["DangerousImport"]
+> 2 | import {foo} from 'DangerousImport';
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Bailing out due to blocklisted import
+  3 | import {useIdentity} from 'shared-runtime';
+  4 |
+  5 | function useHook() {
+
+
+4:3-4:16 Todo: (BuildHIR::lowerExpression) Support UpdateExpression where argument is a global
+
+  2 |
+  3 | function NoHooks() {
+> 4 |   renderCount++;
+    |   ^^^^^^^^^^^^^ (BuildHIR::lowerExpression) Support UpdateExpression where argument is a global
+  5 |   return <div />;
+  6 | }
+  7 |
+
+
+1:44-1:49 Todo: [PruneHoistedContexts] Rewrite hoisted function references
+
+> 1 | function C(p) { function thunk(a) { return thunk(a); } return <a b={thunk} />; }
+    |                                            ^^^^^ [PruneHoistedContexts] Rewrite hoisted function references
+
+
+3:5-5:6 Todo: (BuildHIR::lowerExpression) Handle get functions in ObjectExpression
+
+  1 | function Component({value}) {
+  2 |   const object = {
+> 3 |     get value() {
+    |     ^^^^^^^^^^^^^
+> 4 |       return value;
+    | ^^^^^^^^^^^^^^^^^^^
+> 5 |     },
+    | ^^^^^^ (BuildHIR::lowerExpression) Handle get functions in ObjectExpression
+  6 |   };
+  7 |   return <div>{object.value}</div>;
+  8 | }
+
+
+1:21-1:68 Todo: Support non-trivial for..of inits
+
+> 1 | function C(props) { for (let x of props.a) { x = 1; foo(() => x); } return 1; }
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Support non-trivial for..of inits
+
+
+3:21-3:24 Todo: Support destructuring of context variables
+
+  1 | import {Stringify} from 'shared-runtime';
+  2 |
+> 3 | function Component({foo}) {
+    |                     ^^^
+  4 |   let bar = foo.bar;
+  5 |   return (
+  6 |     <Stringify
+3:21-3:24 Todo: Support destructuring of context variables
+
+  1 | import {Stringify} from 'shared-runtime';
+  2 |
+> 3 | function Component({foo}) {
+    |                     ^^^
+  4 |   let bar = foo.bar;
+  5 |   return (
+  6 |     <Stringify
+1:23-1:33 Todo: (BuildHIR::lowerStatement) Handle var kinds in VariableDeclaration
+
+> 1 | function useHook(p) { var p = 1; a && useHook1(); }
+    |                       ^^^^^^^^^^ (BuildHIR::lowerStatement) Handle var kinds in VariableDeclaration
+
+
+3:3-5:4 Todo: Support functions with unreachable code that may contain hoisted declarations
+
+  1 | function Component() {
+  2 |   return get2();
+> 3 |   function get2() {
+    |   ^^^^^^^^^^^^^^^^^
+> 4 |     return 2;
+    | ^^^^^^^^^^^^^
+> 5 |   }
+    | ^^^^ Support functions with unreachable code that may contain hoisted declarations
+  6 | }
+  7 |
+
+
+1:32-1:33 Todo: Support functions with unreachable code that may contain hoisted declarations
+
+> 1 | function C(p) { try { } catch (e) { g(() => e); } return 1; }
+    |                                ^ Support functions with unreachable code that may contain hoisted declarations
+
+
+1:13-1:16 Todo: Support destructuring of context variables
+
+> 1 | function C({foo}) { return <a b={() => { foo = 1; }} />; }
+    |             ^^^
+5:25-5:39 Todo: Support spread syntax for hook arguments
+
+  3 | function Component() {
+  4 |   const items = makeArray(0, 1, 2, null, 4, false, 6);
+> 5 |   return useIdentity(...items.values());
+    |                         ^^^^^^^^^^^^^^ Support spread syntax for hook arguments
+  6 | }
+  7 |
+  8 | export const FIXTURE_ENTRYPOINT = {
+
+
+4:3-8:4 Todo: (BuildHIR::lowerStatement) Handle TryStatement without a catch clause
+
+   2 | function Component(props) {
+   3 |   let el;
+>  4 |   try {
+     |   ^^^^^
+>  5 |     el = <div />;
+     | ^^^^^^^^^^^^^^^^^
+>  6 |   } finally {
+     | ^^^^^^^^^^^^^^^^^
+>  7 |     console.log(el);
+     | ^^^^^^^^^^^^^^^^^
+>  8 |   }
+     | ^^^^ (BuildHIR::lowerStatement) Handle TryStatement without a catch clause
+   9 |   return el;
+  10 | }
+  11 |
+
+
+1:13-1:16 Todo: Support destructuring of context variables
+
+> 1 | function C({foo, a: {bar}}) { const g = () => { bar = 1; foo = 2; foo++; }; return <a b={g} c={foo} />; }
+    |             ^^^
+1:13-1:16 Todo: Support destructuring of context variables
+
+> 1 | function C({foo, a: {bar}}) { const g = () => { bar = 1; foo = 2; foo++; }; return <a b={g} c={foo} />; }
+    |             ^^^
+1:22-1:25 Todo: Support destructuring of context variables
+
+> 1 | function C({foo, a: {bar}}) { const g = () => { bar = 1; foo = 2; foo++; }; return <a b={g} c={foo} />; }
+    |                      ^^^
+1:67-1:72 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+> 1 | function C({foo, a: {bar}}) { const g = () => { bar = 1; foo = 2; foo++; }; return <a b={g} c={foo} />; }
+    |                                                                   ^^^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+
+12:18-12:21 Todo: [PruneHoistedContexts] Rewrite hoisted function references
+
+error.todo-functiondecl-hoisting.tsx:12:18
+  10 |  */
+  11 | function Foo({value}) {
+> 12 |   const result = bar();
+     |                  ^^^ [PruneHoistedContexts] Rewrite hoisted function references
+  13 |   function bar() {
+  14 |     return {value};
+  15 |   }
+
+
+9:3-9:27 Todo: (BuildHIR::lowerStatement) Handle var kinds in VariableDeclaration
+
+   7 | function Component(props) {
+   8 |   // Error: var declaration (Todo from BuildHIR)
+>  9 |   var items = props.items;
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^ (BuildHIR::lowerStatement) Handle var kinds in VariableDeclaration
+  10 |
+  11 |   // Error: mutating frozen props (detected during inference)
+  12 |   props.items = [];
+
+
+1:21-1:69 Todo: Support non-trivial for..in inits
+
+> 1 | function C(props) { for (let x in props.a) { foo(() => { x = 1 }); } return 1; }
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Support non-trivial for..in inits
+
+
+1:23-1:31 Todo: (BuildHIR::lowerStatement) Support ThrowStatement inside of try/catch
+
+> 1 | function C(p) { try { throw 1; } catch (e) { g(() => e); } return 1; }
+    |                       ^^^^^^^^ (BuildHIR::lowerStatement) Support ThrowStatement inside of try/catch
+
+
+1:25-1:28 Todo: Support local variables named `fbt`
+
+Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
+
+> 1 | function useX() { const fbt = 1; return fbt + fbt; }
+    |                         ^^^ Support local variables named `fbt`
+
+
+1:25-1:28 Todo: Support local variables named `fbt`
+
+Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
+
+> 1 | function useX() { const fbt = 1; return fbt + fbt; }
+    |                         ^^^ Support local variables named `fbt`
+
+
+1:25-1:28 Todo: Support local variables named `fbt`
+
+Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
+
+> 1 | function useX() { const fbt = 1; return fbt + fbt; }
+    |                         ^^^ Support local variables named `fbt`
+
+
+1:17-1:58 Todo: Support non-trivial for..of inits
+
+> 1 | function C(p) { for (let x of p.a) { x = 1; f(() => x); } return 1; }
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Support non-trivial for..of inits
+
+
+4:5-4:14 Todo: (BuildHIR::lowerStatement) Support ThrowStatement inside of try/catch
+
+  2 |   let x;
+  3 |   try {
+> 4 |     throw [];
+    |     ^^^^^^^^^ (BuildHIR::lowerStatement) Support ThrowStatement inside of try/catch
+  5 |   } catch (e) {
+  6 |     x.push(e);
+  7 |   }
+
+
+1:27-1:28 Todo: Support destructuring of context variables
+
+> 1 | function C(p) { for (let {x} of p.a) { x = 1; f(() => x); } return 1; }
+    |                           ^
+1:27-1:28 Todo: Support destructuring of context variables
+
+> 1 | function C(p) { for (let {x} of p.a) { x = 1; f(() => x); } return 1; }
+    |                           ^
+8:3-15:4 Todo: Support non-trivial for..in inits
+
+   6 |   // NOTE: `item` is a context variable because it's reassigned and also referenced
+   7 |   // within a closure, the `onClick` handler of each item
+>  8 |   for (let key in props.data) {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>  9 |     key = key ?? null; // no-op reassignment to force a context variable
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 10 |     items.push(
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 11 |       <div key={key} onClick={() => data.set(key)}>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 12 |         {key}
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 13 |       </div>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 14 |     );
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 15 |   }
+     | ^^^^ Support non-trivial for..in inits
+  16 |   return <div>{items}</div>;
+  17 | }
+  18 |
+
+
+1:31-1:32 Todo: Support destructuring of context variables
+
+> 1 | function C(props) { for (let {x} of props.a) { x = 1; foo(() => x); } return 1; }
+    |                               ^
+1:31-1:32 Todo: Support destructuring of context variables
+
+> 1 | function C(props) { for (let {x} of props.a) { x = 1; foo(() => x); } return 1; }
+    |                               ^
+1:13-1:16 Todo: Support destructuring of context variables
+
+> 1 | function C([foo, ...rest]) { foo = 1; rest += 2; return <a b={() => foo + rest} />; }
+    |             ^^^
+1:13-1:16 Todo: Support destructuring of context variables
+
+> 1 | function C([foo, ...rest]) { foo = 1; rest += 2; return <a b={() => foo + rest} />; }
+    |             ^^^
+1:18-1:25 Todo: Support destructuring of context variables
+
+> 1 | function C([foo, ...rest]) { foo = 1; rest += 2; return <a b={() => foo + rest} />; }
+    |                  ^^^^^^^
+1:18-1:25 Todo: Support destructuring of context variables
+
+> 1 | function C([foo, ...rest]) { foo = 1; rest += 2; return <a b={() => foo + rest} />; }
+    |                  ^^^^^^^
+1:18-1:25 Todo: Support destructuring of context variables
+
+> 1 | function C([foo, ...rest]) { foo = 1; rest += 2; return <a b={() => foo + rest} />; }
+    |                  ^^^^^^^
+1:18-1:25 Todo: Support destructuring of context variables
+
+> 1 | function C([foo, ...rest]) { foo = 1; rest += 2; return <a b={() => foo + rest} />; }
+    |                  ^^^^^^^
+13:12-13:15 Todo: [PruneHoistedContexts] Rewrite hoisted function references
+
+error.todo-valid-functiondecl-hoisting.tsx:13:12
+  11 |
+  12 |   function foo() {
+> 13 |     return bar();
+     |            ^^^ [PruneHoistedContexts] Rewrite hoisted function references
+  14 |   }
+  15 |   function bar() {
+  16 |     return 42;
+
+
+12:3-12:25 Todo: (BuildHIR::lowerStatement) Handle var kinds in VariableDeclaration
+
+  10 |
+  11 |   // Error: var declaration (Todo from BuildHIR)
+> 12 |   var items = [1, 2, 3];
+     |   ^^^^^^^^^^^^^^^^^^^^^^ (BuildHIR::lowerStatement) Handle var kinds in VariableDeclaration
+  13 |
+  14 |   // Error: reading ref during render
+  15 |   const value = ref.current;
+
+
+1:39-1:42 Todo: (BuildHIR::lowerExpression) Support UpdateExpression where argument is a global
+
+> 1 | const C = () => {  return <a b={() => n++} />; }
+    |                                       ^^^ (BuildHIR::lowerExpression) Support UpdateExpression where argument is a global
+
+
+18:20-18:23 Todo: Support local variables named `fbt`
+
+Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
+
+  16 |
+  17 | function Foo(props) {
+> 18 |   const getText1 = fbt =>
+     |                    ^^^ Support local variables named `fbt`
+  19 |     fbt(
+  20 |       `Hello, ${fbt.param('(key) name', identity(props.name))}!`,
+  21 |       '(description) Greeting'
+
+
+18:20-18:23 Todo: Support local variables named `fbt`
+
+Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
+
+  16 |
+  17 | function Foo(props) {
+> 18 |   const getText1 = fbt =>
+     |                    ^^^ Support local variables named `fbt`
+  19 |     fbt(
+  20 |       `Hello, ${fbt.param('(key) name', identity(props.name))}!`,
+  21 |       '(description) Greeting'
+
+
+18:20-18:23 Todo: Support local variables named `fbt`
+
+Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
+
+  16 |
+  17 | function Foo(props) {
+> 18 |   const getText1 = fbt =>
+     |                    ^^^ Support local variables named `fbt`
+  19 |     fbt(
+  20 |       `Hello, ${fbt.param('(key) name', identity(props.name))}!`,
+  21 |       '(description) Greeting'
+
+
+24:20-24:23 Todo: Support local variables named `fbt`
+
+Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
+
+  22 |     );
+  23 |
+> 24 |   const getText2 = fbt =>
+     |                    ^^^ Support local variables named `fbt`
+  25 |     fbt(
+  26 |       `Goodbye, ${fbt.param('(key) name', identity(props.name))}!`,
+  27 |       '(description) Greeting2'
+
+
+1:36-1:77 Todo: Support non-trivial for..of inits
+
+> 1 | function C(p) { const cb = () => { for (let x of p.a) { x = 1; f(() => x); } }; return <a b={cb} />; }
+    |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Support non-trivial for..of inits
+
+
+1:32-1:35 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+> 1 | const C = ({n}) => <a b={() => n++} />;
+    |                                ^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+
+1:31-1:56 Todo: Support non-trivial for..of inits
+
+> 1 | function C(p) { const a = {}; for (a.b of p.x) { f(a) } return a; }
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^ Support non-trivial for..of inits
+
+
+9:3-13:4 Todo: (BuildHIR::lowerStatement) Handle TryStatement without a catch clause
+
+   7 | function Component(props) {
+   8 |   // Error: try/finally (Todo from BuildHIR)
+>  9 |   try {
+     |   ^^^^^
+> 10 |     doWork();
+     | ^^^^^^^^^^^^^
+> 11 |   } finally {
+     | ^^^^^^^^^^^^^
+> 12 |     doCleanup();
+     | ^^^^^^^^^^^^^
+> 13 |   }
+     | ^^^^ (BuildHIR::lowerStatement) Handle TryStatement without a catch clause
+  14 |
+  15 |   // Error: mutating frozen props
+  16 |   props.value = 1;
+
+
+1:50-1:53 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+> 1 | function C(props) { let c = 0; const f = () => { c++; }; return <a b={f} />; }
+    |                                                  ^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+
+1:15-1:18 Todo: Support local variables named `fbt`
+
+Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
+
+> 1 | function useX(fbt) { return () => fbt; }
+    |               ^^^ Support local variables named `fbt`
+
+
+1:15-1:18 Todo: Support local variables named `fbt`
+
+Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
+
+> 1 | function useX(fbt) { return () => fbt; }
+    |               ^^^ Support local variables named `fbt`
+
+
+1:15-1:18 Todo: Support local variables named `fbt`
+
+Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
+
+> 1 | function useX(fbt) { return () => fbt; }
+    |               ^^^ Support local variables named `fbt`
+
+
+1:32-1:35 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+> 1 | function C(props) { let c = 0; c++; ++c; c--; const f = () => c; return <a b={f} />; }
+    |                                ^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+
+1:37-1:40 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+> 1 | function C(props) { let c = 0; c++; ++c; c--; const f = () => c; return <a b={f} />; }
+    |                                     ^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+
+1:42-1:45 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+> 1 | function C(props) { let c = 0; c++; ++c; c--; const f = () => c; return <a b={f} />; }
+    |                                          ^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+
+1:49-1:52 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+> 1 | const C = () => { let n = 0; return <a b={() => n++} />; }
+    |                                                 ^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+
+1:16-1:26 Todo: (BuildHIR::lowerStatement) Handle var kinds in VariableDeclaration
+
+> 1 | function C() { var x = 1; { var y = 2; } const f = () => { x = 2; y = 3; }; f(); return x + y; }
+    |                ^^^^^^^^^^ (BuildHIR::lowerStatement) Handle var kinds in VariableDeclaration
+
+
+1:29-1:39 Todo: (BuildHIR::lowerStatement) Handle var kinds in VariableDeclaration
+
+> 1 | function C() { var x = 1; { var y = 2; } const f = () => { x = 2; y = 3; }; f(); return x + y; }
+    |                             ^^^^^^^^^^ (BuildHIR::lowerStatement) Handle var kinds in VariableDeclaration
+
+
+1:30-1:39 Todo: (BuildHIR::lowerStatement) Support ThrowStatement inside of try/catch
+
+> 1 | function C(p) { try { if (p) throw []; } catch (e) { p?.push(e); } return p; }
+    |                              ^^^^^^^^^ (BuildHIR::lowerStatement) Support ThrowStatement inside of try/catch
+
+
+6:12-6:21 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+  4 |   let counter = 2;
+  5 |   const fn = () => {
+> 6 |     return counter++;
+    |            ^^^^^^^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+  7 |   };
+  8 |
+  9 |   return fn();
+
+
+12:3-16:4 Todo: (BuildHIR::lowerStatement) Handle TryStatement without a catch clause
+
+  10 |
+  11 |   // Error: try/finally (Todo from BuildHIR)
+> 12 |   try {
+     |   ^^^^^
+> 13 |     doSomething();
+     | ^^^^^^^^^^^^^^^^^^
+> 14 |   } finally {
+     | ^^^^^^^^^^^^^^^^^^
+> 15 |     cleanup();
+     | ^^^^^^^^^^^^^^^^^^
+> 16 |   }
+     | ^^^^ (BuildHIR::lowerStatement) Handle TryStatement without a catch clause
+  17 |
+  18 |   // Error: reading ref during render
+  19 |   const value = ref.current;
+
+
+3:7-5:4 Todo: (BuildHIR::node.lowerReorderableExpression) Expression type `ArrowFunctionExpression` cannot be safely reordered
+
+  1 | function Component(
+  2 |   x,
+> 3 |   y = () => {
+    |       ^^^^^^^
+> 4 |     return x;
+    | ^^^^^^^^^^^^^
+> 5 |   }
+    | ^^^^ (BuildHIR::node.lowerReorderableExpression) Expression type `ArrowFunctionExpression` cannot be safely reordered
+  6 | ) {
+  7 |   return y();
+  8 | }
+
+
+6:8-6:16 Todo: Support duplicate fbt tags
+
+Support `<fbt>` tags with multiple `<fbt:enum>` values.
+
+  4 |   return (
+  5 |     <fbt desc="Description">
+> 6 |       <fbt:enum enum-range={['avalue1', 'avalue1']} value={a} />{' '}
+    |        ^^^^^^^^ Multiple `<fbt:enum>` tags found
+  7 |       <fbt:enum enum-range={['bvalue1', 'bvalue2']} value={b} />
+  8 |     </fbt>
+  9 |   );
+
+   5 |     <fbt desc="Description">
+   6 |       <fbt:enum enum-range={['avalue1', 'avalue1']} value={a} />{' '}
+>  7 |       <fbt:enum enum-range={['bvalue1', 'bvalue2']} value={b} />
+     |        ^^^^^^^^ Multiple `<fbt:enum>` tags found
+   8 |     </fbt>
+   9 |   );
+  10 | }
+1:28-1:37 Todo: (BuildHIR::lowerStatement) Support ThrowStatement inside of try/catch
+
+> 1 | function C(p) { try { f(); throw []; } catch (e) { p?.push(e); } return p; }
+    |                            ^^^^^^^^^ (BuildHIR::lowerStatement) Support ThrowStatement inside of try/catch
+
+
+1:23-1:32 Todo: (BuildHIR::lowerStatement) Support ThrowStatement inside of try/catch
+
+> 1 | function C(p) { try { throw []; } catch (e) { f(e); } return p; }
+    |                       ^^^^^^^^^ (BuildHIR::lowerStatement) Support ThrowStatement inside of try/catch
+
+
+6:12-6:21 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+  4 |   let counter = 2;
+  5 |   const fn = () => {
+> 6 |     return counter++;
+    |            ^^^^^^^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+  7 |   };
+  8 |
+  9 |   return fn();
+
+
+13:3-17:4 Todo: (BuildHIR::lowerStatement) Handle TryStatement without a catch clause
+
+  11 |
+  12 |   // Error: try/finally (Todo from BuildHIR)
+> 13 |   try {
+     |   ^^^^^
+> 14 |     doWork();
+     | ^^^^^^^^^^^^^
+> 15 |   } finally {
+     | ^^^^^^^^^^^^^
+> 16 |     cleanup();
+     | ^^^^^^^^^^^^^
+> 17 |   }
+     | ^^^^ (BuildHIR::lowerStatement) Handle TryStatement without a catch clause
+  18 |
+  19 |   // Error: reading ref during render
+  20 |   const value = ref.current;
+
+
+29:8-29:18 Todo: Support duplicate fbt tags
+
+Support `<fbt>` tags with multiple `<fbt:plural>` values.
+
+error.todo-multiple-fbt-plural.tsx:29:8
+  27 |   return (
+  28 |     <fbt desc="Test fbt description">
+> 29 |       <fbt:plural count={rewrites} name="number of rewrites" showCount="yes">
+     |        ^^^^^^^^^^ Multiple `<fbt:plural>` tags found
+  30 |         rewrite
+  31 |       </fbt:plural>
+  32 |       to Rust ·
+
+error.todo-multiple-fbt-plural.tsx:33:8
+  31 |       </fbt:plural>
+  32 |       to Rust ·
+> 33 |       <fbt:plural count={months} name="number of months" showCount="yes">
+     |        ^^^^^^^^^^ Multiple `<fbt:plural>` tags found
+  34 |         month
+  35 |       </fbt:plural>
+  36 |       traveling

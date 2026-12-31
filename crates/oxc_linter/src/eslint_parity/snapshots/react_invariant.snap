@@ -1,0 +1,195 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:3-5:4 Invariant: Unexpected empty block with `goto` terminal
+
+Block bb5 is empty.
+
+  1 | function Component(props) {
+  2 |   let i = 0;
+> 3 |   for (let x = 0; useHook(x) < 10; useHook(i), x++) {
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 4 |     i += useHook(x);
+    | ^^^^^^^^^^^^^^^^^^^^
+> 5 |   }
+    | ^^^^ Unexpected empty block with `goto` terminal
+  6 |   return i;
+  7 | }
+  8 |
+1:27-1:45 Invariant: Expected an optional value to resolve to a call expression or member expression
+
+Got a `SequenceExpression`.
+
+> 1 | function C(p) { const x = useMemo?.(foo, []); return x; }
+    |                           ^^^^^^^^^^^^^^^^^^ Expected an optional value to resolve to a call expression or member expression
+1:41-1:48 Invariant: Unexpected StartMemoize in codegenInstructionValue
+
+> 1 | function C(p) { const x = useCallback?.(() => 1, []); useCallback?.(() => 2, []); return <a b={x} />; }
+    |                                         ^^^^^^^ Unexpected StartMemoize in codegenInstructionValue
+1:55-1:58 Invariant: <fbt> tags should be module-level imports
+
+> 1 | function useX() { const fbt = require('fbt'); return <fbt desc="a">b</fbt>; }
+    |                                                       ^^^ <fbt> tags should be module-level imports
+1:28-1:57 Invariant: Destructure should never be Reassign as it would be an Object/ArrayPattern
+
+> 1 | function C(props) { let z; for (z in props.a) { foo(z) } return z; }
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Destructure should never be Reassign as it would be an Object/ArrayPattern
+1:28-1:60 Invariant: Unexpected empty block with `goto` terminal
+
+Block bb5 is empty.
+
+> 1 | function C(p) { let i = 0; for (; i < 3; useA(), useB()) {} for (;;i++, useB()) { break } return i; }
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unexpected empty block with `goto` terminal
+3:17-3:18 Invariant: Const declaration cannot be referenced as an expression
+
+  1 | function Component(props) {
+  2 |   let y;
+> 3 |   props.cond ? (y = useFoo) : null;
+    |                 ^ this is Const
+  4 |   
+  5 | }
+  6 |
+1:37-1:44 Invariant: Unexpected StartMemoize in codegenInstructionValue
+
+> 1 | function C(p) { const x = useMemo?.(() => 1, []); return <a b={x} />; }
+    |                                     ^^^^^^^ Unexpected StartMemoize in codegenInstructionValue
+3:11-3:14 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> Foo$0.
+
+  1 | // @compilationMode:"infer"
+  2 | function Component() {
+> 3 |   return <Foo />;
+    |           ^^^ this is uninitialized
+  4 |
+  5 |   // This is unreachable from a control-flow perspective, but it gets hoisted
+  6 |   function Foo() {}
+1:24-1:47 Invariant: Unexpected Reassign variable in for..of collection
+
+> 1 | function C(p) { let z; for (z of p.a) { f(z) } return z; }
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^ Unexpected Reassign variable in for..of collection
+1:24-1:49 Invariant: Unexpected Reassign variable in for..of collection
+
+> 1 | function C(p) { let a; for ({a} of p.x) { f(a) } return a; }
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^ Unexpected Reassign variable in for..of collection
+1:27-1:34 Invariant: Unexpected StartMemoize in codegenInstructionValue
+
+> 1 | function C(p) { useMemo?.(() => 1, []); return 1; }
+    |                           ^^^^^^^ Unexpected StartMemoize in codegenInstructionValue
+10:10-10:19 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> hasErrors_0$15:TFunction.
+
+   8 |     return hasErrors;
+   9 |   }
+> 10 |   return hasErrors();
+     |          ^^^^^^^^^ this is uninitialized
+  11 | }
+  12 |
+1:20-1:41 Invariant: Expected a variable declaration
+
+Got ExpressionStatement.
+
+> 1 | function C(p) { x: for (;;) { break x; } if (p) debugger; return <a b={import.meta.env} c={import('x')} />; }
+    |                    ^^^^^^^^^^^^^^^^^^^^^ Expected a variable declaration
+1:22-1:23 Invariant: Expected a StoreLocal or Destructure to be assigned to the collection
+
+Found StoreGlobal.
+
+> 1 | function C(p) { for (z of p.x) { f(z) } return 1; }
+    |                      ^ Expected a StoreLocal or Destructure to be assigned to the collection
+1:24-1:53 Invariant: Unexpected Reassign variable in for..of collection
+
+> 1 | function C(p) { let z; for (z of p.a) { f(() => z) } return z; }
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unexpected Reassign variable in for..of collection
+9:10-9:11 Invariant: Expected consistent kind for destructuring
+
+Other places were `Reassign` but 'mutate? #t8$46[7:9]{reactive}' is const.
+
+   7 |
+   8 |   if (data) {
+>  9 |     ({a, b} = data);
+     |          ^ Expected consistent kind for destructuring
+  10 |   }
+  11 |
+  12 |   const foo = useFoo(a);
+1:24-1:47 Invariant: Destructure should never be Reassign as it would be an Object/ArrayPattern
+
+> 1 | function C(p) { let z; for (z in p.a) { f(z) } return z; }
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^ Destructure should never be Reassign as it would be an Object/ArrayPattern
+1:24-1:49 Invariant: Destructure should never be Reassign as it would be an Object/ArrayPattern
+
+> 1 | function C(p) { let a; for ([a] in p.x) { f(a) } return a; }
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^ Destructure should never be Reassign as it would be an Object/ArrayPattern
+1:97-1:120 Invariant: Unexpected Reassign variable in for..of collection
+
+> 1 | function C(p) { const [s, set] = useState(0); useEffect(() => { set(1); }, []); p.a = 1; let z; for (z of p.a) { f(z) } return <a b={z} />; }
+    |                                                                                                 ^^^^^^^^^^^^^^^^^^^^^^^ Unexpected Reassign variable in for..of collection
+1:17-1:60 Invariant: Unexpected empty block with `goto` terminal
+
+Block bb5 is empty.
+
+> 1 | function C(p) { for (let i = 0; i < 1; (f(), i++)) { f(); } return 1; }
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unexpected empty block with `goto` terminal
+1:28-1:57 Invariant: Unexpected Reassign variable in for..of collection
+
+> 1 | function C(props) { let z; for (z of props.a) { foo(z) } return z; }
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unexpected Reassign variable in for..of collection
+4:11-4:14 Invariant: <fbt> tags should be module-level imports
+
+  2 |   const fbt = require('fbt');
+  3 |
+> 4 |   return <fbt desc="Description">{'Text'}</fbt>;
+    |           ^^^ <fbt> tags should be module-level imports
+  5 | }
+  6 |
+1:43-1:50 Invariant: Unexpected StartMemoize in codegenInstructionValue
+
+> 1 | function C(p) { const x = React.useMemo?.(() => 1, []); return x; }
+    |                                           ^^^^^^^ Unexpected StartMemoize in codegenInstructionValue
+1:17-1:64 Invariant: Unexpected empty block with `goto` terminal
+
+Block bb5 is empty.
+
+> 1 | function C(p) { for (let i = 0; i < 1; p.useA(i), i++) { f(); } return 1; }
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unexpected empty block with `goto` terminal
+1:24-1:49 Invariant: Unexpected Reassign variable in for..of collection
+
+> 1 | function C(p) { let a; for ([a] of p.x) { f(a) } return a; }
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^ Unexpected Reassign variable in for..of collection
+1:17-1:62 Invariant: Unexpected empty block with `goto` terminal
+
+Block bb5 is empty.
+
+> 1 | function C(p) { for (let i = 0; i < 1; useA(i), i++) { f(); } return 1; }
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unexpected empty block with `goto` terminal
+5:10-5:11 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> x$8.
+
+  3 |   const {[computedKey]: x} = props.val;
+  4 |
+> 5 |   return x;
+    |          ^ this is uninitialized
+  6 | }
+  7 |
+1:17-1:62 Invariant: Unexpected empty block with `goto` terminal
+
+Block bb5 is empty.
+
+> 1 | function C(p) { for (let i = 0; i < 1; i++, useA(i)) { f(); } return 1; }
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unexpected empty block with `goto` terminal
+1:101-1:108 Invariant: Unexpected StartMemoize in codegenInstructionValue
+
+> 1 | function C(p) { const [s, set] = useState(0); useEffect(() => { set(1); }, []); const x = useMemo?.(() => 1, []); p.a = 1; return <a b={x} />; }
+    |                                                                                                     ^^^^^^^ Unexpected StartMemoize in codegenInstructionValue
+9:10-9:19 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> hasErrors_0$15:TFunction.
+
+   7 |     return hasErrors;
+   8 |   }
+>  9 |   return hasErrors();
+     |          ^^^^^^^^^ this is uninitialized
+  10 | }
+  11 |

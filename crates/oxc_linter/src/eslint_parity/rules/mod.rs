@@ -523,13 +523,25 @@ pub(crate) mod nextjs {
 }
 pub(crate) mod react {
     pub mod boolean_prop_naming;
+    pub mod capitalized_calls;
+    pub mod component_hook_factories;
+    pub mod config;
     pub mod default_props_match_prop_types;
     pub mod destructuring_assignment;
     pub mod display_name;
+    pub mod error_boundaries;
     pub mod exhaustive_deps;
+    pub mod exhaustive_effect_dependencies;
+    pub mod fbt;
     pub mod forbid_foreign_prop_types;
     pub mod forbid_prop_types;
     pub mod function_component_definition;
+    pub mod gating;
+    pub mod globals;
+    pub mod hooks;
+    pub mod immutability;
+    pub mod incompatible_library;
+    pub mod invariant;
     pub mod jsx_boolean_value;
     pub mod jsx_child_element_spacing;
     pub mod jsx_closing_bracket_location;
@@ -568,9 +580,12 @@ pub(crate) mod react {
     pub mod jsx_uses_react;
     pub mod jsx_uses_vars;
     pub mod jsx_wrap_multilines;
+    pub mod memo_dependencies;
+    pub mod memoized_effect_dependencies;
     pub mod no_access_state_in_setstate;
     pub mod no_arrow_function_lifecycle;
     pub mod no_deprecated;
+    pub mod no_deriving_state_in_effects;
     pub mod no_did_mount_set_state;
     pub mod no_did_update_set_state;
     pub mod no_direct_mutation_state;
@@ -589,15 +604,27 @@ pub(crate) mod react {
     pub mod prefer_exact_props;
     pub mod prefer_read_only_props;
     pub mod prefer_stateless_function;
+    pub mod preserve_manual_memoization;
     pub mod prop_types;
+    pub mod purity;
+    pub mod refs;
     pub mod require_default_props;
     pub mod require_optimization;
     pub mod require_render_return;
+    pub mod rule_suppression;
     pub mod rules_of_hooks;
+    pub mod set_state_in_effect;
+    pub mod set_state_in_render;
     pub mod sort_comp;
     pub mod sort_default_props;
     pub mod sort_prop_types;
+    pub mod static_components;
     pub mod static_property_placement;
+    pub mod syntax;
+    pub mod todo;
+    pub mod unsupported_syntax;
+    pub mod use_memo;
+    pub mod void_use_memo;
 }
 pub(crate) mod react_you_might_not_need_an_effect {
     pub mod no_adjust_state_on_prop_change;
