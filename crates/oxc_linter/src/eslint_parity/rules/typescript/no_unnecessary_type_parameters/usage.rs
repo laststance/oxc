@@ -385,7 +385,12 @@ impl Collector<'_> {
             if polarity.is_output()
                 && !has_getter
                 && !is_symbol_flag_set(property, SymbolFlags::Method)
-                && !is_property_readonly_in_type(&mut self.types.checker(), object, property.name())
+                && !is_property_readonly_in_type(
+                    &mut self.types.checker(),
+                    self.types.program,
+                    object,
+                    property.name(),
+                )
             {
                 self.visit(ty, false, polarity.of_parameter(), false);
             }
