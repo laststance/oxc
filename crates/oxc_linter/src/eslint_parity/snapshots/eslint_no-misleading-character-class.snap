@@ -1,0 +1,165 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:11-1:13 Unexpected surrogate pair in character class. Use 'u' flag.
+1:13-1:15 Unexpected surrogate pair in character class. Use 'u' flag.
+1:22-1:26 Unexpected national flag in character class.
+1:11-1:13 Unexpected surrogate pair in character class. Use 'u' flag.
+1:13-1:15 Unexpected surrogate pair in character class. Use 'u' flag.
+1:17-1:29 Unexpected surrogate pair in character class. Use 'u' flag.
+2:2-2:4 Unexpected combined character in character class.
+1:10-1:13 Unexpected combined character in character class.
+1:11-1:35 Unexpected modified Emoji in character class.
+1:10-1:13 Unexpected surrogate pair in character class. Use 'u' flag.
+1:22-1:40 Unexpected combined character in character class.
+1:22-1:36 Unexpected combined character in character class.
+1:22-1:30 Unexpected joined character sequence in character class.
+1:35-1:43 Unexpected joined character sequence in character class.
+1:3-1:6 Unexpected combined character in character class.
+1:11-1:23 Unexpected surrogate pair in character class. Use 'u' flag.
+1:11-1:23 Unexpected combined character in character class.
+1:24-1:38 Unexpected surrogate pair in character class. Use 'u' flag.
+1:11-1:13 Unexpected surrogate pair in character class. Use 'u' flag.
+1:22-1:27 Unexpected joined character sequence in character class.
+1:18-1:32 Unexpected surrogate pair in character class. Use 'u' flag.
+1:22-1:24 Unexpected surrogate pair in character class. Use 'u' flag.
+1:14-1:22 Unexpected combined character in character class.
+1:24-1:32 Unexpected combined character in character class.
+1:3-1:6 Unexpected combined character in character class.
+4:26-4:36 Unexpected combined character in character class.
+1:22-1:50 Unexpected modified Emoji in character class.
+1:22-1:24 Unexpected surrogate pair in character class. Use 'u' flag.
+1:24-1:26 Unexpected surrogate pair in character class. Use 'u' flag.
+1:22-1:24 Unexpected surrogate pair in character class. Use 'u' flag.
+1:3-1:5 Unexpected combined character in character class.
+1:26-1:28 Unexpected surrogate pair in character class. Use 'u' flag.
+1:11-1:19 Unexpected joined character sequence in character class.
+1:24-1:32 Unexpected joined character sequence in character class.
+4:29-4:37 Unexpected combined character in character class.
+1:22-1:24 Unexpected surrogate pair in character class. Use 'u' flag.
+1:24-1:26 Unexpected surrogate pair in character class. Use 'u' flag.
+1:11-1:23 Unexpected combined character in character class.
+1:27-1:29 Unexpected surrogate pair in character class. Use 'u' flag.
+1:28-1:42 Unexpected surrogate pair in character class. Use 'u' flag.
+1:33-1:35 Unexpected combined character in character class.
+1:33-1:81 Unexpected joined character sequence in character class.
+1:24-1:38 Unexpected surrogate pair in character class. Use 'u' flag.
+1:40-1:47 Unexpected combined character in character class.
+4:26-4:35 Unexpected combined character in character class.
+1:11-1:13 Unexpected combined character in character class.
+1:11-1:13 Unexpected combined character in character class.
+1:22-1:27 Unexpected joined character sequence in character class.
+1:29-1:34 Unexpected joined character sequence in character class.
+1:11-1:19 Unexpected joined character sequence in character class.
+1:19-1:24 Unexpected joined character sequence in character class.
+1:11-1:59 Unexpected joined character sequence in character class.
+1:3-1:17 Unexpected surrogate pair in character class.
+1:17-1:29 Unexpected surrogate pair in character class. Use 'u' flag.
+1:11-1:23 Unexpected combined character in character class.
+1:22-1:24 Unexpected combined character in character class.
+1:22-1:24 Unexpected surrogate pair in character class. Use 'u' flag.
+1:24-1:26 Unexpected surrogate pair in character class. Use 'u' flag.
+1:10-1:14 Unexpected surrogate pair in character class. Use 'u' flag.
+1:22-1:24 Unexpected surrogate pair in character class. Use 'u' flag.
+1:24-1:26 Unexpected surrogate pair in character class. Use 'u' flag.
+1:11-1:16 Unexpected joined character sequence in character class.
+1:22-1:36 Unexpected combined character in character class.
+1:22-1:37 Unexpected combined character in character class.
+1:22-1:24 Unexpected surrogate pair in character class. Use 'u' flag.
+1:11-1:35 Unexpected national flag in character class.
+1:22-1:42 Unexpected modified Emoji in character class.
+1:11-1:23 Unexpected surrogate pair in character class. Use 'u' flag.
+1:11-1:19 Unexpected joined character sequence in character class.
+1:3-1:17 Unexpected surrogate pair in character class.
+1:12-1:31 Unexpected surrogate pair in character class. Use 'u' flag.
+4:26-4:38 Unexpected joined character sequence in character class.
+1:22-1:42 Unexpected national flag in character class.
+1:24-1:26 Unexpected surrogate pair in character class. Use 'u' flag.
+1:26-1:28 Unexpected surrogate pair in character class. Use 'u' flag.
+1:11-1:13 Unexpected surrogate pair in character class. Use 'u' flag.
+1:22-1:30 Unexpected joined character sequence in character class.
+1:30-1:35 Unexpected joined character sequence in character class.
+1:11-1:13 Unexpected combined character in character class.
+1:18-1:20 Unexpected surrogate pair in character class. Use 'u' flag.
+1:22-1:50 Unexpected national flag in character class.
+1:11-1:54 Unexpected joined character sequence in character class.
+4:26-4:35 Unexpected joined character sequence in character class.
+1:22-1:26 Unexpected modified Emoji in character class.
+4:26-4:38 Unexpected combined character in character class.
+1:33-1:35 Unexpected surrogate pair in character class. Use 'u' flag.
+1:35-1:37 Unexpected surrogate pair in character class. Use 'u' flag.
+1:22-1:24 Unexpected combined character in character class.
+1:14-1:22 Unexpected combined character in character class.
+1:33-1:37 Unexpected modified Emoji in character class.
+2:18-2:20 Unexpected combined character in character class.
+1:15-1:17 Unexpected surrogate pair in character class. Use 'u' flag.
+1:11-1:24 Unexpected combined character in character class.
+1:3-1:5 Unexpected combined character in character class.
+1:10-1:13 Unexpected combined character in character class.
+1:15-1:17 Unexpected surrogate pair in character class. Use 'u' flag.
+1:10-1:12 Unexpected surrogate pair in character class. Use 'u' flag.
+4:26-5:5 Unexpected combined character in character class.
+1:22-1:24 Unexpected surrogate pair in character class. Use 'u' flag.
+1:24-1:26 Unexpected surrogate pair in character class. Use 'u' flag.
+1:23-1:25 Unexpected surrogate pair in character class. Use 'u' flag.
+1:11-1:15 Unexpected national flag in character class.
+1:11-1:27 Unexpected combined character in character class.
+1:22-1:36 Unexpected combined character in character class.
+1:10-1:13 Unexpected surrogate pair in character class. Use 'u' flag.
+1:44-1:48 Unexpected surrogate pair in character class. Use 'u' flag.
+1:126-1:127 Unexpected surrogate pair in character class. Use 'u' flag.
+1:12-1:16 Unexpected modified Emoji in character class.
+1:38-1:40 Unexpected surrogate pair in character class. Use 'u' flag.
+1:11-1:29 Unexpected national flag in character class.
+1:10-1:12 Unexpected surrogate pair in character class. Use 'u' flag.
+1:11-1:13 Unexpected surrogate pair in character class. Use 'u' flag.
+1:11-1:13 Unexpected surrogate pair in character class. Use 'u' flag.
+1:11-1:37 Unexpected joined character sequence in character class.
+1:22-1:30 Unexpected joined character sequence in character class.
+1:11-1:13 Unexpected surrogate pair in character class. Use 'u' flag.
+1:11-1:54 Unexpected joined character sequence in character class.
+1:59-1:102 Unexpected joined character sequence in character class.
+1:22-1:36 Unexpected combined character in character class.
+1:13-1:15 Unexpected surrogate pair in character class. Use 'u' flag.
+1:15-1:17 Unexpected surrogate pair in character class. Use 'u' flag.
+1:3-1:19 Unexpected surrogate pair in character class.
+1:3-1:17 Unexpected surrogate pair in character class.
+1:11-1:13 Unexpected combined character in character class.
+1:11-1:23 Unexpected combined character in character class.
+1:11-1:41 Unexpected joined character sequence in character class.
+1:11-1:15 Unexpected modified Emoji in character class.
+1:11-1:24 Unexpected modified Emoji in character class.
+1:11-1:16 Unexpected joined character sequence in character class.
+1:18-1:23 Unexpected joined character sequence in character class.
+2:18-2:20 Unexpected surrogate pair in character class. Use 'u' flag.
+1:22-1:24 Unexpected surrogate pair in character class. Use 'u' flag.
+1:3-1:6 Unexpected surrogate pair in character class. Use 'u' flag.
+1:10-1:12 Unexpected surrogate pair in character class. Use 'u' flag.
+1:11-1:29 Unexpected modified Emoji in character class.
+1:14-1:22 Unexpected combined character in character class.
+1:23-1:25 Unexpected surrogate pair in character class. Use 'u' flag.
+1:25-1:27 Unexpected surrogate pair in character class. Use 'u' flag.
+1:36-1:43 Unexpected surrogate pair in character class. Use 'u' flag.
+1:26-1:28 Unexpected surrogate pair in character class. Use 'u' flag.
+1:11-1:13 Unexpected surrogate pair in character class. Use 'u' flag.
+1:13-1:15 Unexpected surrogate pair in character class. Use 'u' flag.
+1:3-1:11 Unexpected joined character sequence in character class.
+1:18-1:22 Unexpected national flag in character class.
+1:29-1:33 Unexpected modified Emoji in character class.
+1:72-1:74 Unexpected combined character in character class.
+1:88-1:90 Unexpected surrogate pair in character class. Use 'u' flag.
+1:128-1:130 Unexpected surrogate pair in character class. Use 'u' flag.
+4:26-5:9 Unexpected joined character sequence in character class.
+1:23-1:25 Unexpected surrogate pair in character class. Use 'u' flag.
+1:25-1:27 Unexpected surrogate pair in character class. Use 'u' flag.
+1:22-1:24 Unexpected combined character in character class.
+1:22-1:70 Unexpected joined character sequence in character class.
+1:22-1:24 Unexpected combined character in character class.
+1:17-1:29 Unexpected surrogate pair in character class. Use 'u' flag.
+1:27-1:29 Unexpected surrogate pair in character class. Use 'u' flag.
+1:22-1:78 Unexpected joined character sequence in character class.
+1:22-1:24 Unexpected surrogate pair in character class. Use 'u' flag.
+1:24-1:26 Unexpected surrogate pair in character class. Use 'u' flag.
+1:22-1:24 Unexpected surrogate pair in character class. Use 'u' flag.
+1:40-1:42 Unexpected surrogate pair in character class. Use 'u' flag.
+1:38-1:40 Unexpected surrogate pair in character class. Use 'u' flag.

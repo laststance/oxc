@@ -1,0 +1,13 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:18-3:27 Do not delete dynamically computed property keys.
+4:18-4:27 Do not delete dynamically computed property keys.
+3:18-3:26 Do not delete dynamically computed property keys.
+3:18-3:27 Do not delete dynamically computed property keys.
+3:18-3:29 Do not delete dynamically computed property keys.
+3:18-3:28 Do not delete dynamically computed property keys.
+4:18-4:30 Do not delete dynamically computed property keys.
+3:18-3:21 Do not delete dynamically computed property keys.
+4:18-4:22 Do not delete dynamically computed property keys.
+3:18-3:20 Do not delete dynamically computed property keys.

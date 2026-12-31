@@ -54,7 +54,7 @@ for (const [name, { plugin }] of Object.entries(ORIGINALS)) {
     const { cwd, ...rest } = runnerCase;
     // Only a mocked folder and one inside the recorded files are the same on every machine
     if (cwd === MOCK_CWD || cwd.startsWith(`${FILES_ROOT}/`)) rest.cwd = cwd;
-    if (rest.typed) rest.typed.root = copyProject(name, rest.typed.root);
+    if (rest.typed && !rest.typed.files) rest.typed.root = copyProject(name, rest.typed.root);
     if (!written.has(file)) written.set(file, []);
     written.get(file).push({ id: testCase.id, line: JSON.stringify({ ...rest, expected: testCase.expected.reports }) });
   }

@@ -380,11 +380,16 @@ fn number_value(key: &PropertyKey) -> Option<String> {
 fn unquoted_name(key: &PropertyKey) -> Option<String> {
     match key {
         PropertyKey::StaticIdentifier(name) => Some(name.name.to_string()),
+        PropertyKey::PrivateIdentifier(name) => Some(name.name.to_string()),
         _ => number_value(key),
     }
 }
 
 fn quoted_key(key: &PropertyKey) -> Option<String> {
+    // The original writes the `value` of the key, which `#a` in an object literal does not have
+    if matches!(key, PropertyKey::PrivateIdentifier(_)) {
+        return Some("\"undefined\"".to_string());
+    }
     unquoted_name(key).map(|name| format!("\"{name}\""))
 }
 

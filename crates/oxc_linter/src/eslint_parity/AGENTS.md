@@ -22,6 +22,7 @@ Run everything from the repository root. Run cargo as `~/.cargo/bin/cargo` with 
    Half of the programs are read as TypeScript, also for rules whose tests are all JavaScript, because the rule runs there too. Changes add types and `eslint-disable` comments.
    Each difference is printed and saved to `tasks/eslint_parity/counterexamples/`. Fix the rule, then run it again with `--seed 2` and `--seed 3`. Repeat until three new seeds find nothing. If a saved program can never match, take its line out of `counterexamples/` and write it to `not-supported.jsonl` with the cause.
    The property test only reuses options of recorded cases. Try the other option shapes yourself with `node tasks/eslint_parity/add-case.mjs <package> <rule> '<code>' '<options>'`, which asks the original and keeps the case. Look at `meta.schema` and its `default` values, which ESLint fills in.
+   The repository is public, so no committed file may hold a path of your computer. The scripts write `/recorded-files` and `/tasks/eslint_parity/originals` instead, and a test in `tests.rs` checks every file.
 6. Write the fixed cases and the snapshot:
    ```sh
    node tasks/eslint_parity/run-original.mjs <package> --rule <rule>

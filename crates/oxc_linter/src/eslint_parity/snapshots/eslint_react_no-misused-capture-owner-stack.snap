@@ -40,3 +40,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:10-1:27 Don't use named imports of 'captureOwnerStack' in files that are bundled for development and production. Use a namespace import instead.
 2:10-2:27 Don't use named imports of 'captureOwnerStack' in files that are bundled for development and production. Use a namespace import instead.
 4:20-4:48 Don't call 'captureOwnerStack' directly. Use 'if (process.env.NODE_ENV !== "production") {...}' to conditionally access it.
+2:10-2:27 Don't use named imports of 'captureOwnerStack' in files that are bundled for development and production. Use a namespace import instead.
+4:20-4:72 Don't call 'captureOwnerStack' directly. Use 'if (process.env.NODE_ENV !== "production") {...}' to conditionally access it.
+2:10-2:27 Don't use named imports of 'captureOwnerStack' in files that are bundled for development and production. Use a namespace import instead.
+4:20-4:72 Don't call 'captureOwnerStack' directly. Use 'if (process.env.NODE_ENV !== "production") {...}' to conditionally access it.

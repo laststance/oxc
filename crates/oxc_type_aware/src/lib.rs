@@ -8,6 +8,7 @@ mod node_map;
 mod services;
 
 pub use engine::{ConfigError, Request, Visitor, run};
+pub use node_map::start_of;
 pub use services::TypeServices;
 
 pub use tsrs_ast as ast;

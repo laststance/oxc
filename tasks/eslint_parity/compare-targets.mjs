@@ -6,7 +6,8 @@
  *
  * `clean` counts the files in which the original reports nothing, and `clean differ` the ones of them
  * that differ. `reported` and `reported differ` do the same for the other files. `--options` holds
- * the options of each rule, so use it with `--rule`.
+ * the options of each rule, so use it with `--rule`. With `--folder <path>` it reads that git folder
+ * instead of the copies, as `early-errors.mjs` asks.
  *
  * It reads the copies that `clone-targets.mjs` made in `out/targets/`. Some of them are private code,
  * so it prints counts and rule names only. Every difference is in `out/target-differences/`, which
@@ -15,7 +16,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
-import { join, relative } from "node:path";
+import { basename, join, relative } from "node:path";
 import { parseArgs } from "node:util";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { NEEDS_ESLINT_9, realEnd } from "./lint-original.mjs";
@@ -179,11 +180,13 @@ function compareFile(file, folder, want, got) {
 }
 
 async function main() {
-  const { values: only } = parseArgs({ options: { target: { type: "string" }, package: { type: "string" }, rule: { type: "string" }, shard: { type: "string", default: "0/1" }, options: { type: "string", default: "[]" } } });
+  const { values: only } = parseArgs({ options: { target: { type: "string" }, package: { type: "string" }, rule: { type: "string" }, shard: { type: "string", default: "0/1" }, options: { type: "string", default: "[]" }, folder: { type: "string" } } });
   const options = JSON.parse(only.options);
   const [shard, shards] = only.shard.split("/").map(Number);
   const originals = JSON.parse(readFileSync(join(ROOT, "originals.json"), "utf8"));
-  const targets = JSON.parse(readFileSync(join(ROOT, "out/targets.json"), "utf8")).filter(({ name }) => !only.target || name === only.target);
+  const targets = only.folder
+    ? [{ name: basename(only.folder), folder: only.folder }]
+    : JSON.parse(readFileSync(join(ROOT, "out/targets.json"), "utf8")).filter(({ name }) => !only.target || name === only.target);
   mkdirSync(join(ROOT, "out/target-differences"), { recursive: true });
   const packages = [];
   for (const [name, { plugin }] of Object.entries(originals)) {
@@ -195,9 +198,9 @@ async function main() {
 
   const totals = { files: 0, skipped: 0, reports: 0, onlyOneParses: 0, crashes: 0, differences: 0, clean: 0, "clean differ": 0, reported: 0, "reported differ": 0 };
   const byRule = {};
-  for (const [position, { name: target, private: isPrivate }] of targets.entries()) {
+  for (const [position, { name: target, private: isPrivate, folder: copy = join(ROOT, "out/targets", target) }] of targets.entries()) {
     // `process.cwd()` never has a link in it, and a worktree can link to the copies of another one
-    const folder = realpathSync(join(ROOT, "out/targets", target));
+    const folder = realpathSync(copy);
     const { files: all, skipped } = filesOf(folder);
     const files = all.filter((_, index) => index % shards === shard);
     const row = { ...Object.fromEntries(Object.keys(totals).map((key) => [key, 0])), files: files.length, skipped };

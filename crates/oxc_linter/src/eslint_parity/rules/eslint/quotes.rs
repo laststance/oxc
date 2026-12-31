@@ -134,6 +134,10 @@ impl Quotes {
         let Config(style, second) = &*self.0;
         let style = *style;
         let raw = ctx.source_range(span);
+        // Oxc stands an empty string where the source has none, as in `import(T)`
+        if !raw.starts_with(['"', '\'']) {
+            return;
+        }
         let is_surrounded_by = |quote: char| raw.starts_with(quote) && raw.ends_with(quote);
         let avoid_escape = match second {
             Some(Second::Flag(AvoidEscape::AvoidEscape)) => true,

@@ -16,7 +16,7 @@ use crate::{
     context::LintContext,
     eslint_parity::{
         source_code::is_whitespace,
-        utils::react_jsx::{react_version_at_least, variable_in_context},
+        utils::{react::react_version, react_jsx::variable_in_context},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -260,7 +260,7 @@ impl Rule for JsxNoLeakedRender {
                 }
                 // From React 18 on an empty string renders nothing
                 if matches!(left, Expression::StringLiteral(literal) if literal.value.is_empty())
-                    && react_version_at_least(ctx, 18, 0)
+                    && react_version(ctx) >= (18, 0, 0)
                 {
                     return;
                 }

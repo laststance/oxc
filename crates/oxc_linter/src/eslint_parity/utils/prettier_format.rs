@@ -302,12 +302,14 @@ pub fn format(
         Err(error) => {
             let parsed = oxc_formatter::parse_for_format(read());
             // The formatter panics on `<a b={} />`, which has this error
-            let is_empty_attribute =
-                |error: &OxcDiagnostic| error.code.number.as_deref() == Some("17000");
-            let is_accepted = |error: &OxcDiagnostic| {
-                is_accepted_by_typescript_eslint(error) && !is_empty_attribute(error)
-            };
-            if parsed.fatal_error || !parsed.diagnostics.iter().all(is_accepted) {
+            let has_empty_attribute = parsed
+                .diagnostics
+                .iter()
+                .any(|error| error.code.number.as_deref() == Some("17000"));
+            if parsed.fatal_error
+                || has_empty_attribute
+                || !is_accepted_by_typescript_eslint(&parsed.diagnostics, &parsed.program)
+            {
                 return Err(error);
             }
             let program = allocator.alloc(parsed.program);

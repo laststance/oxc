@@ -8,6 +8,7 @@ use oxc_parser::{Kind, Token};
 use oxc_span::{GetSpan, Span};
 
 use crate::eslint_parity::SourceCode;
+use oxc_ast::ast::Statement;
 
 /// Whether `right` starts on the line where `left` ends, `astUtils.isTokenOnSameLine`.
 ///
@@ -233,5 +234,40 @@ impl StarPreset {
             Self::Neither => (false, false),
         };
         Sides { before, after }
+    }
+}
+
+/// Span of a node with all parentheses around it, for `astUtils.getParenthesisedText`.
+///
+/// Fixes call it to copy an expression as the author wrote it. Any parentheses count, also the ones
+/// of a call.
+///
+/// @param span - Span of the node without its own parentheses.
+pub fn parenthesised_span(source_code: &SourceCode<'_>, mut span: Span) -> Span {
+    while let Some(open) = source_code.token_before(span.start)
+        && open.kind() == Kind::LParen
+        && let Some(close) = source_code.token_after(span.end)
+        && close.kind() == Kind::RParen
+    {
+        span = Span::new(open.start(), close.end());
+    }
+    span
+}
+
+/// Whether an `else` behind the statement would belong to an `if` inside of it.
+///
+/// `curly` and `no-lonely-if` call it before they ask to remove the braces of a block.
+pub fn has_unsafe_if(statement: &Statement) -> bool {
+    match statement {
+        Statement::IfStatement(statement) => {
+            statement.alternate.as_ref().is_none_or(|alternate| has_unsafe_if(alternate))
+        }
+        Statement::ForStatement(statement) => has_unsafe_if(&statement.body),
+        Statement::ForInStatement(statement) => has_unsafe_if(&statement.body),
+        Statement::ForOfStatement(statement) => has_unsafe_if(&statement.body),
+        Statement::LabeledStatement(statement) => has_unsafe_if(&statement.body),
+        Statement::WithStatement(statement) => has_unsafe_if(&statement.body),
+        Statement::WhileStatement(statement) => has_unsafe_if(&statement.body),
+        _ => false,
     }
 }

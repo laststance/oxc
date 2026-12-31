@@ -190,18 +190,19 @@ pub fn needs_preceding_semicolon(span: Span, ctx: &LintContext) -> bool {
     }
     let Some(previous) = nodes_at(ctx, &[token.start()])[0] else { return true };
     let around = parent(previous.id(), ctx);
-    let key = match around.kind() {
-        AstKind::PropertyDefinition(property) => Some(property.key.span()),
-        AstKind::AccessorProperty(property) => Some(property.key.span()),
+    // An `abstract` field is another node in ESTree, which the original does not think of
+    let key_of_field = |kind: AstKind| match kind {
+        AstKind::PropertyDefinition(property) if !property.r#type.is_abstract() => {
+            Some(property.key.span())
+        }
+        AstKind::AccessorProperty(property) if !property.r#type.is_abstract() => {
+            Some(property.key.span())
+        }
         _ => None,
     };
     // Class fields without a value end by themselves
-    if key == Some(previous.span())
-        || (text == "]"
-            && matches!(
-                previous.kind(),
-                AstKind::PropertyDefinition(_) | AstKind::AccessorProperty(_)
-            ))
+    if key_of_field(around.kind()) == Some(previous.span())
+        || (text == "]" && key_of_field(previous.kind()).is_some())
     {
         return false;
     }
@@ -555,6 +556,8 @@ fn is_computed_key(key: &PropertyKey) -> bool {
 fn key_identifier_name<'a>(key: &PropertyKey<'a>) -> Option<&'a str> {
     match key {
         PropertyKey::StaticIdentifier(id) => Some(id.name.as_str()),
+        // `{ #a: 1 }` does not compile, but typescript-eslint reads it
+        PropertyKey::PrivateIdentifier(id) => Some(id.name.as_str()),
         key => key.as_expression().and_then(identifier_name),
     }
 }
@@ -727,6 +730,31 @@ fn function_place<'c>(kind: AstKind<'_>) -> NameParent<'c, '_> {
     }
 }
 
+/// [`precedence_of`] for a binary expression that does not exist yet.
+pub fn binary_precedence(operator: BinaryOperator) -> i8 {
+    match operator {
+        BinaryOperator::BitwiseOR => 6,
+        BinaryOperator::BitwiseXOR => 7,
+        BinaryOperator::BitwiseAnd => 8,
+        BinaryOperator::Equality
+        | BinaryOperator::Inequality
+        | BinaryOperator::StrictEquality
+        | BinaryOperator::StrictInequality => 9,
+        BinaryOperator::LessThan
+        | BinaryOperator::LessEqualThan
+        | BinaryOperator::GreaterThan
+        | BinaryOperator::GreaterEqualThan
+        | BinaryOperator::In
+        | BinaryOperator::Instanceof => 10,
+        BinaryOperator::ShiftLeft
+        | BinaryOperator::ShiftRight
+        | BinaryOperator::ShiftRightZeroFill => 11,
+        BinaryOperator::Addition | BinaryOperator::Subtraction => 12,
+        BinaryOperator::Multiplication | BinaryOperator::Division | BinaryOperator::Remainder => 13,
+        BinaryOperator::Exponential => 15,
+    }
+}
+
 /// How tightly an ESTree node binds, `astUtils.getPrecedence`. `-1` for TypeScript nodes.
 ///
 /// Fixes compare it to decide whether they need parentheses.
@@ -741,29 +769,7 @@ pub fn precedence_of(kind: AstKind) -> i8 {
             LogicalOperator::And => 5,
             LogicalOperator::Or | LogicalOperator::Coalesce => 4,
         },
-        AstKind::BinaryExpression(binary) => match binary.operator {
-            BinaryOperator::BitwiseOR => 6,
-            BinaryOperator::BitwiseXOR => 7,
-            BinaryOperator::BitwiseAnd => 8,
-            BinaryOperator::Equality
-            | BinaryOperator::Inequality
-            | BinaryOperator::StrictEquality
-            | BinaryOperator::StrictInequality => 9,
-            BinaryOperator::LessThan
-            | BinaryOperator::LessEqualThan
-            | BinaryOperator::GreaterThan
-            | BinaryOperator::GreaterEqualThan
-            | BinaryOperator::In
-            | BinaryOperator::Instanceof => 10,
-            BinaryOperator::ShiftLeft
-            | BinaryOperator::ShiftRight
-            | BinaryOperator::ShiftRightZeroFill => 11,
-            BinaryOperator::Addition | BinaryOperator::Subtraction => 12,
-            BinaryOperator::Multiplication
-            | BinaryOperator::Division
-            | BinaryOperator::Remainder => 13,
-            BinaryOperator::Exponential => 15,
-        },
+        AstKind::BinaryExpression(binary) => binary_precedence(binary.operator),
         // `#a in b` is a `BinaryExpression` in ESTree
         AstKind::PrivateInExpression(_) => 10,
         AstKind::UnaryExpression(_) | AstKind::AwaitExpression(_) => 16,

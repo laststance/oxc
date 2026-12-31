@@ -10,8 +10,13 @@ use std::{
 };
 
 use rayon::prelude::*;
+use serde_json::{Value, json};
 
+use oxc_allocator::Allocator;
 use oxc_linter::eslint_parity::case::{Case, Outcome, RunsIn, lint, lint_typed, runs_in};
+use oxc_parser::{ParseOptions, Parser};
+use oxc_semantic::SemanticBuilder;
+use oxc_span::SourceType;
 
 /// Typed cases per process. Each case is a TypeScript program of its own, so memory sets the limit.
 const TYPED_BATCH: usize = 256;
@@ -20,6 +25,10 @@ fn main() {
     // A panic is a result to report, not noise to print once per case
     std::panic::set_hook(Box::new(|_| {}));
     let lines: Vec<String> = io::stdin().lock().lines().map_while(Result::ok).collect();
+    if std::env::args().any(|argument| argument == "--parse-errors") {
+        print_parse_errors(&lines);
+        return;
+    }
     let mut results: Vec<String> = lines
         .par_iter()
         .map(|line| {
@@ -62,4 +71,41 @@ fn main() {
     for result in results {
         writeln!(out, "{result}").unwrap();
     }
+}
+
+/// Prints every error of the parser and the semantic check of Oxc for each program.
+///
+/// `early-errors.mjs` starts it with `--parse-errors`, to know which diagnostics a program reaches and
+/// whether the parser stops in the middle of it. A line is `{"path", "code"}`.
+fn print_parse_errors(lines: &[String]) {
+    let mut out = io::BufWriter::new(io::stdout().lock());
+    for line in lines {
+        let program: Value = serde_json::from_str(line).expect("a program per line");
+        let path = program["path"].as_str().expect("a path");
+        let code = program["code"].as_str().expect("code");
+        let guessed = SourceType::from_path(path).expect("a JavaScript or TypeScript path");
+        // Oxlint reads a TypeScript file as a module, as `eslintParity` asks
+        let source_type =
+            if guessed.is_unambiguous() { guessed.with_module(true) } else { guessed };
+        writeln!(out, "{}", errors_of(code, source_type)).unwrap();
+    }
+}
+
+/// The errors of one reading of a program, parsed with the options of the linter.
+fn errors_of(code: &str, source_type: SourceType) -> Value {
+    let allocator = Allocator::default();
+    let options = ParseOptions {
+        parse_regular_expression: true,
+        allow_return_outside_function: true,
+        recover_from_regular_expression_flags: source_type.is_typescript(),
+        ..ParseOptions::default()
+    };
+    let parsed = Parser::new(&allocator, code, source_type).with_options(options).parse();
+    let mut messages: Vec<String> =
+        parsed.diagnostics.iter().map(|error| error.message.to_string()).collect();
+    if !parsed.fatal_error {
+        let semantic = SemanticBuilder::new().with_check_syntax_error(true).build(&parsed.program);
+        messages.extend(semantic.diagnostics.iter().map(|error| error.message.to_string()));
+    }
+    json!({ "stopped": parsed.fatal_error, "messages": messages })
 }

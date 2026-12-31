@@ -1,6 +1,7 @@
 // Auto-generated code, DO NOT EDIT DIRECTLY!
 // To regenerate: `cargo lintgen`
 
+pub mod array_sort;
 pub mod ast_utils;
 pub mod browser_security;
 pub mod browser_security_csp;
@@ -60,11 +61,13 @@ pub mod jsx_a11y_data;
 pub mod language_tags;
 pub mod language_tags_data;
 pub mod laststance_react_next;
+pub mod member_name;
 pub mod minimatch;
 pub mod natural_compare;
 pub mod nextjs;
 pub mod node_ignore;
 pub mod node_path;
+pub mod object_keys;
 pub mod prettier_config;
 pub mod prettier_format;
 pub mod react;
@@ -73,10 +76,14 @@ pub mod react_compiler_lint;
 pub mod react_compiler_printer;
 pub mod react_compiler_version;
 pub mod react_jsx;
-pub mod react_minimatch;
 pub mod react_prop_types;
 pub mod react_you_might_not_need_an_effect;
+pub mod reference_tracker;
+pub mod regexp_groups;
+pub mod regexpp;
+pub mod regexpp_unicode;
 pub mod rules_of_hooks;
+pub mod same_reference;
 pub mod scope_manager;
 pub mod sort_keys_custom_order;
 pub mod static_value;
@@ -93,4 +100,5 @@ pub mod typescript_extends;
 pub mod typescript_extends_b;
 pub mod typescript_function_signature;
 pub mod typescript_wrapping_fixer;
+pub mod unused_variable_removal;
 pub mod variables;

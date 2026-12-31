@@ -19,6 +19,7 @@ use self_cell::self_cell;
 use smallvec::SmallVec;
 
 use oxc_allocator::{Allocator, AllocatorGuard, AllocatorPool, ArenaBox};
+use oxc_ast::ast::Program;
 use oxc_diagnostics::{DiagnosticSender, DiagnosticService, Error, OxcDiagnostic};
 use oxc_parser::{ParseOptions, Source, Token, config::RuntimeParserConfig};
 use oxc_resolver::Resolver;
@@ -1423,7 +1424,9 @@ impl Runtime {
             }
             let mut result =
                 self.process_source_section(path, source, section, check_syntax_errors, is_linted);
+            // typescript-eslint has no second reading: what is no module is a syntax error
             if read_as_module
+                && !guessed.is_typescript()
                 && result.is_err()
                 && let Ok(text) = source.as_str()
             {
@@ -1497,16 +1500,20 @@ impl Runtime {
                 parse_regular_expression: true,
                 allow_return_outside_function: true,
                 build_module_record: true,
+                recover_from_regular_expression_flags: self.linter.eslint_parity()
+                    && section_source.source_type.is_typescript(),
                 ..ParseOptions::default()
             },
             RuntimeParserConfig::new(collect_tokens),
         );
 
         // With `eslintParity`, rules also run on what typescript-eslint can read
-        let accepts = |errors: &[OxcDiagnostic]| {
-            self.linter.accepts_errors(section_source.source_type, errors)
+        let accepts = |errors: &[OxcDiagnostic], program: &Program| {
+            self.linter.accepts_errors(section_source.source_type, errors, program)
         };
-        if !ret.diagnostics.is_empty() && (ret.fatal_error || !accepts(&ret.diagnostics)) {
+        if !ret.diagnostics.is_empty()
+            && (ret.fatal_error || !accepts(&ret.diagnostics, &ret.program))
+        {
             return Err(if ret.is_flow_language { vec![] } else { ret.diagnostics.into() });
         }
 
@@ -1514,11 +1521,11 @@ impl Runtime {
         // so skip the AST nodes and control flow graph, which only rules read.
         let semantic_builder =
             if is_linted { SemanticBuilder::new_linter() } else { SemanticBuilder::new_compiler() };
-        let semantic_ret = semantic_builder
-            .with_check_syntax_error(check_syntax_errors)
-            .build(source.allocator().alloc(ret.program));
+        let program: &Program = source.allocator().alloc(ret.program);
+        let semantic_ret =
+            semantic_builder.with_check_syntax_error(check_syntax_errors).build(program);
 
-        if !semantic_ret.diagnostics.is_empty() && !accepts(&semantic_ret.diagnostics) {
+        if !semantic_ret.diagnostics.is_empty() && !accepts(&semantic_ret.diagnostics, program) {
             return Err(semantic_ret.diagnostics.into());
         }
 

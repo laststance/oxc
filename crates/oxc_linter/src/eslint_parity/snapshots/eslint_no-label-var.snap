@@ -1,0 +1,6 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+1:19-1:42 Found identifier with same name as label.
+1:31-1:54 Found identifier with same name as label.
+1:31-1:54 Found identifier with same name as label.

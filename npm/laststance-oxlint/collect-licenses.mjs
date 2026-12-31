@@ -83,7 +83,7 @@ const WITHOUT_FILE = {
  * original brings along, because version 3 and 11 of `minimatch` have different licenses.
  */
 const PORTS = [
-  "@eslint-community/eslint-utils", "brace-expansion", "comment-parser", "damerau-levenshtein", "doctrine", "eslint-scope", "esquery", "fast-diff",
+  "@eslint-community/eslint-utils", "@eslint-community/regexpp", "@rtsao/scc", "brace-expansion", "comment-parser", "damerau-levenshtein", "doctrine", "eslint-scope", "esquery", "fast-diff",
   "ignore", "is-glob", "minimatch", "eslint/node_modules/minimatch", "natural-compare", "prettier", "prettier-linter-helpers",
 ];
 

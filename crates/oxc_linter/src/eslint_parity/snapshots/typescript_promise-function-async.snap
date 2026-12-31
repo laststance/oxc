@@ -1,0 +1,44 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+2:43-2:52 Functions that return promises must be async.
+2:1-2:44 Functions that return promises must be async.
+4:3-4:24 Functions that return promises must be async.
+2:58-2:60 Functions that return promises must be async.
+7:3-7:31 Functions that return promises must be async.
+3:3-3:25 Functions that return promises must be async.
+3:3-3:8 Functions that return promises must be async.
+2:57-2:59 Functions that return promises must be async.
+2:1-2:45 Functions that return promises must be async.
+4:3-4:14 Functions that return promises must be async.
+6:57-6:59 Functions that return promises must be async.
+2:1-2:44 Functions that return promises must be async.
+3:1-3:13 Functions that return promises must be async.
+3:3-3:17 Functions that return promises must be async.
+2:44-2:53 Functions that return promises must be async.
+2:1-2:24 Functions that return promises must be async.
+2:1-2:49 Functions that return promises must be async. Consider adding an explicit return type annotation if the function is intended to return a union of promise and non-promise types.
+2:1-2:20 Functions that return promises must be async.
+2:43-2:52 Functions that return promises must be async.
+6:1-6:44 Functions that return promises must be async.
+2:1-2:45 Functions that return promises must be async.
+3:3-3:8 Functions that return promises must be async.
+3:3-3:17 Functions that return promises must be async.
+3:3-3:24 Functions that return promises must be async.
+4:1-4:41 Functions that return promises must be async.
+9:3-9:15 Functions that return promises must be async.
+3:3-3:14 Functions that return promises must be async.
+7:3-7:31 Functions that return promises must be async.
+2:44-2:53 Functions that return promises must be async.
+6:1-6:49 Functions that return promises must be async. Consider adding an explicit return type annotation if the function is intended to return a union of promise and non-promise types.
+4:3-4:18 Functions that return promises must be async.
+2:42-2:44 Functions that return promises must be async.
+4:1-4:35 Functions that return promises must be async.
+4:1-4:39 Functions that return promises must be async.
+3:3-3:39 Functions that return promises must be async.
+4:1-4:15 Functions that return promises must be async. Consider adding an explicit return type annotation if the function is intended to return a union of promise and non-promise types.
+2:43-2:52 Functions that return promises must be async.
+3:3-3:32 Functions that return promises must be async.
+5:3-5:31 Functions that return promises must be async.
+4:30-4:32 Functions that return promises must be async.
+6:57-6:59 Functions that return promises must be async.

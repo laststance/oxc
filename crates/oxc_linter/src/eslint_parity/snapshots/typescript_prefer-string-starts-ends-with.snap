@@ -1,0 +1,73 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:3-3:39 Use 'String#startsWith' method instead.
+3:3-3:26 Use the 'String#endsWith' method instead.
+1:1-1:24 Use the 'String#endsWith' method instead.
+3:3-3:17 Use 'String#startsWith' method instead.
+3:3-3:25 Use 'String#startsWith' method instead.
+3:11-3:32 Use 'String#startsWith' method instead.
+3:3-3:26 Use 'String#startsWith' method instead.
+3:3-3:18 Use 'String#startsWith' method instead.
+3:3-3:39 Use the 'String#endsWith' method instead.
+3:3-3:26 Use 'String#startsWith' method instead.
+3:3-3:38 Use 'String#startsWith' method instead.
+3:3-3:30 Use 'String#startsWith' method instead.
+4:3-4:18 Use 'String#startsWith' method instead.
+3:3-3:22 Use 'String#startsWith' method instead.
+3:3-3:22 Use 'String#startsWith' method instead.
+3:3-3:17 Use 'String#startsWith' method instead.
+3:3-3:51 Use the 'String#endsWith' method instead.
+3:3-3:17 Use 'String#startsWith' method instead.
+3:3-3:26 Use 'String#startsWith' method instead.
+3:3-3:21 Use 'String#startsWith' method instead.
+3:3-3:40 Use the 'String#endsWith' method instead.
+3:3-3:25 Use 'String#startsWith' method instead.
+3:3-3:13 Use 'String#startsWith' method instead.
+4:3-4:26 Use 'String#startsWith' method instead.
+3:3-3:25 Use 'String#startsWith' method instead.
+4:3-4:18 Use 'String#startsWith' method instead.
+3:3-3:26 Use 'String#startsWith' method instead.
+3:3-3:26 Use 'String#startsWith' method instead.
+3:3-3:25 Use 'String#startsWith' method instead.
+3:3-3:28 Use the 'String#endsWith' method instead.
+3:3-3:18 Use 'String#startsWith' method instead.
+3:3-3:18 Use the 'String#endsWith' method instead.
+3:3-3:27 Use 'String#startsWith' method instead.
+3:3-3:18 Use 'String#startsWith' method instead.
+3:3-3:47 Use the 'String#endsWith' method instead.
+3:3-3:14 Use 'String#startsWith' method instead.
+3:3-3:22 Use 'String#startsWith' method instead.
+3:3-3:24 Use the 'String#endsWith' method instead.
+3:3-3:33 Use the 'String#endsWith' method instead.
+3:3-3:48 Use the 'String#endsWith' method instead.
+3:3-3:39 Use the 'String#endsWith' method instead.
+3:3-3:21 Use 'String#startsWith' method instead.
+3:3-3:27 Use 'String#startsWith' method instead.
+3:3-3:16 Use 'String#startsWith' method instead.
+4:3-4:19 Use 'String#startsWith' method instead.
+3:3-3:22 Use 'String#startsWith' method instead.
+3:3-3:14 Use 'String#startsWith' method instead.
+3:11-3:27 Use 'String#startsWith' method instead.
+3:3-3:15 Use 'String#startsWith' method instead.
+1:1-1:22 Use the 'String#endsWith' method instead.
+3:3-3:19 Use 'String#startsWith' method instead.
+3:3-3:15 Use 'String#startsWith' method instead.
+4:3-4:18 Use 'String#startsWith' method instead.
+3:3-3:37 Use the 'String#endsWith' method instead.
+3:3-3:40 Use the 'String#endsWith' method instead.
+3:3-3:18 Use the 'String#endsWith' method instead.
+3:3-3:26 Use 'String#startsWith' method instead.
+3:3-3:18 Use 'String#startsWith' method instead.
+4:3-4:19 Use 'String#startsWith' method instead.
+3:3-3:18 Use 'String#startsWith' method instead.
+4:3-4:19 Use 'String#startsWith' method instead.
+3:3-3:15 Use 'String#startsWith' method instead.
+3:3-3:17 Use the 'String#endsWith' method instead.
+3:3-3:18 Use the 'String#endsWith' method instead.
+3:3-3:18 Use the 'String#endsWith' method instead.
+3:3-3:23 Use 'String#startsWith' method instead.
+3:3-3:53 Use the 'String#endsWith' method instead.
+3:3-3:24 Use the 'String#endsWith' method instead.
+3:3-3:21 Use 'String#startsWith' method instead.
+3:3-3:20 Use 'String#startsWith' method instead.

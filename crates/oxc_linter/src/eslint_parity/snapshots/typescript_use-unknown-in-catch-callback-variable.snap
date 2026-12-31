@@ -1,0 +1,32 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+2:26-2:38 Prefer the safe `: unknown` for a `catch` callback variable.
+2:26-2:30 Prefer the safe `: unknown` for a `catch` callback variable.
+2:52-2:68 Prefer the safe `: unknown` for a `catch` callback variable. The thrown error may not be iterable.
+2:29-2:35 Prefer the safe `: unknown` for a `catch` callback variable.
+3:4-3:10 Prefer the safe `: unknown` for a `catch` callback variable.
+2:25-2:28 Prefer the safe `: unknown` for a `catch` callback variable.
+3:51-3:54 Prefer the safe `: unknown` for a `then` rejection callback variable.
+3:63-3:66 Prefer the safe `: unknown` for a `then` rejection callback variable.
+2:26-2:47 Prefer the safe `: unknown` for a `catch` callback variable.
+2:26-2:33 Prefer the safe `: unknown` for a `catch` callback variable.
+2:25-2:28 Prefer the safe `: unknown` for a `catch` callback variable.
+2:48-2:59 Prefer the safe `: unknown` for a `catch` callback variable.
+4:3-4:8 Prefer the safe `: unknown` for a `then` rejection callback variable.
+3:28-3:40 Prefer the safe `: unknown` for a `catch` callback variable.
+7:49-7:52 Prefer the safe `: unknown` for a `catch` callback variable.
+2:57-2:67 Prefer the safe `: unknown` for a `catch` callback variable. The thrown error may be nullable, or may not have the expected shape.
+2:48-2:50 Prefer the safe `: unknown` for a `catch` callback variable. The thrown error may be nullable, or may not have the expected shape.
+3:4-3:58 Prefer the safe `: unknown` for a `catch` callback variable.
+2:35-2:46 Prefer the safe `: unknown` for a `catch` callback variable.
+2:26-2:45 Prefer the safe `: unknown` for a `catch` callback variable.
+2:26-2:33 Prefer the safe `: unknown` for a `catch` callback variable.
+2:26-2:27 Prefer the safe `: unknown` for a `catch` callback variable.
+2:26-2:36 Prefer the safe `: unknown` for a `catch` callback variable.
+6:56-6:59 Prefer the safe `: unknown` for a `catch` callback variable.
+7:22-7:25 Prefer the safe `: unknown` for a `catch` callback variable.
+2:25-2:34 Prefer the safe `: unknown` for a `catch` callback variable.
+2:26-2:70 Prefer the safe `: unknown` for a `catch` callback variable.
+4:5-8:6 Prefer the safe `: unknown` for a `catch` callback variable.
+2:35-2:38 Prefer the safe `: unknown` for a `catch` callback variable.

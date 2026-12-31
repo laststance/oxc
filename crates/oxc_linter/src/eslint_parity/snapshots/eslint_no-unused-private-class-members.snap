@@ -1,0 +1,45 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+3:5-3:18 '#unusedMember' is defined but never used.
+3:5-3:18 '#unusedMethod' is defined but never used.
+3:5-3:12 '#unused' is defined but never used.
+2:9-2:22 '#unusedSetter' is defined but never used.
+2:5-2:31 '#unusedInAssignmentPattern' is defined but never used.
+2:5-2:21 '#usedOnlyInWrite' is defined but never used.
+2:5-2:21 '#unusedForOfLoop' is defined but never used.
+6:5-6:18 '#unusedMember' is defined but never used.
+4:5-4:18 '#unusedMember' is defined but never used.
+2:5-2:25 '#usedOnlyInIncrement' is defined but never used.
+2:5-2:13 '#unused1' is defined but never used.
+3:5-3:31 '#unusedMemberInSecondClass' is defined but never used.
+2:5-2:35 '#usedOnlyInTheSecondInnerClass' is defined but never used.
+2:5-2:27 '#unusedInDestructuring' is defined but never used.
+3:5-3:18 '#unusedMember' is defined but never used.
+2:10-2:18 '#unused2' is defined but never used.
+2:5-2:18 '#unusedMethod' is defined but never used.
+2:5-2:24 '#unusedInOuterClass' is defined but never used.
+3:5-3:12 '#unused' is defined but never used.
+2:5-2:18 '#unusedMember' is defined but never used.
+2:5-2:30 '#unusedMemberInFirstClass' is defined but never used.
+2:18-2:31 '#unusedMember' is defined but never used.
+2:5-2:31 '#unusedInAssignmentPattern' is defined but never used.
+2:5-2:21 '#unusedForInLoop' is defined but never used.
+3:5-3:12 '#unused' is defined but never used.
+3:5-3:12 '#unused' is defined but never used.
+2:16-2:29 '#unusedMember' is defined but never used.
+3:5-3:12 '#unused' is defined but never used.
+2:5-2:18 '#unusedMethod' is defined but never used.
+5:5-5:18 '#unusedMember' is defined but never used.
+2:5-2:34 '#firstUnusedMemberInSameClass' is defined but never used.
+3:5-3:35 '#secondUnusedMemberInSameClass' is defined but never used.
+2:5-2:25 '#unusedInRestPattern' is defined but never used.
+2:5-2:30 '#usedOnlyInWriteStatement' is defined but never used.
+5:9-5:24 '#unusedAccessor' is defined but never used.
+20:13-20:43 '#unusedOnlyInSecondNestedClass' is defined but never used.
+2:5-2:18 '#unusedMember' is defined but never used.
+3:5-3:18 '#unusedMember' is defined but never used.
+4:5-4:18 '#unusedMethod' is defined but never used.
+3:5-3:18 '#unusedMethod' is defined but never used.
+3:5-3:18 '#unusedMethod' is defined but never used.
+3:8-3:21 '#unusedMember' is defined but never used.

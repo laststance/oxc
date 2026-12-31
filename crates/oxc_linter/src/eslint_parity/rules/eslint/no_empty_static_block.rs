@@ -1,7 +1,6 @@
 use oxc_ast::AstKind;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_parser::Kind;
 use oxc_span::Span;
 
 use crate::{AstNode, context::LintContext, rule::Rule};
@@ -45,10 +44,12 @@ impl Rule for NoEmptyStaticBlock {
             return;
         }
         let source_code = ctx.source_code();
-        let Some(opening) = source_code.token_after_of(block.span.start, Kind::LCurly) else {
+        let tokens = source_code.tokens_in(block.span);
+        // The original takes the second token for the brace, which is `static` behind a modifier
+        let (Some(opening), Some([brace, _])) = (tokens.get(1), tokens.last_chunk::<2>()) else {
             return;
         };
-        if source_code.comments_exist_between(opening.end(), block.span.end) {
+        if source_code.comments_exist_between(brace.end(), block.span.end) {
             return;
         }
         // Between the braces
