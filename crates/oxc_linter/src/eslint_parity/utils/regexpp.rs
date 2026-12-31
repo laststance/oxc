@@ -1284,14 +1284,11 @@ impl<'s> Validator<'s> {
         if self.eat_property_word(true) {
             let name = self.last_string.as_str();
             if self.is_valid_property("General_Category", name)
-                || (self.ecma_version >= 2018 && BINARY_PROPERTIES.binary_search(&name).is_ok())
+                || self.knows(&BINARY_PROPERTIES, name)
             {
                 return Ok(Some(false));
             }
-            if self.unicode_sets_mode
-                && self.ecma_version >= 2024
-                && PROPERTIES_OF_STRINGS.binary_search(&name).is_ok()
-            {
+            if self.unicode_sets_mode && self.knows(&PROPERTIES_OF_STRINGS, name) {
                 return Ok(Some(true));
             }
             return self.raise("Invalid property name");
@@ -1299,13 +1296,17 @@ impl<'s> Validator<'s> {
         Ok(None)
     }
 
+    /// Whether a list of the version that is read has the name.
+    fn knows(&self, lists: &[(u64, &[&str])], name: &str) -> bool {
+        lists
+            .iter()
+            .any(|(since, names)| self.ecma_version >= *since && names.binary_search(&name).is_ok())
+    }
+
     fn is_valid_property(&self, name: &str, value: &str) -> bool {
-        if self.ecma_version < 2018 {
-            return false;
-        }
         match name {
-            "General_Category" | "gc" => GENERAL_CATEGORIES.binary_search(&value).is_ok(),
-            "Script" | "Script_Extensions" | "sc" | "scx" => SCRIPTS.binary_search(&value).is_ok(),
+            "General_Category" | "gc" => self.knows(&GENERAL_CATEGORIES, value),
+            "Script" | "Script_Extensions" | "sc" | "scx" => self.knows(&SCRIPTS, value),
             _ => false,
         }
     }
