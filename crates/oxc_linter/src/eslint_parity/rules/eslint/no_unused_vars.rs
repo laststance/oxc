@@ -203,6 +203,9 @@ impl<'a> Check<'_, 'a> {
     /// Whether ESTree has the name directly in the parameter list of a function with a body.
     fn is_plain_parameter(&self, name: NodeId) -> bool {
         let nodes = self.ctx.nodes();
+        if matches!(nodes.kind(name), AstKind::TSThisParameter(_)) {
+            return is_function(nodes.parent_kind(name));
+        }
         let around = nodes.parent_node(name);
         matches!(
             around.kind(),
@@ -319,11 +322,7 @@ impl<'a> Check<'_, 'a> {
     }
 
     fn check(&self, index: VariableIndex) {
-        let options = &self.config.options;
         let variable = &self.manager.variables[index];
-        if !options.report_used_ignore_pattern && self.is_marked(variable) {
-            return;
-        }
         // Globals that only a comment declares come later
         let (Some(definition), Some(identifier)) =
             (variable.defs.first(), variable.identifiers.first())
@@ -462,15 +461,13 @@ impl Rule for NoUnusedVars {
                 continue;
             }
             let own_name = match ctx.nodes().kind(scope.block) {
-                AstKind::Class(class) if scope.kind == ScopeKind::Class => {
-                    class.id.as_ref().map(|id| id.node_id.get())
-                }
+                AstKind::Class(class) => class.id.as_ref().map(|id| id.node_id.get()),
                 _ => None,
             };
             for variable in &scope.variables {
                 let name = manager.variables[*variable].identifiers.first().map(|id| id.node);
                 // The class has a variable outside of it too
-                if own_name.is_none() || own_name != name {
+                if own_name != name {
                     check.check(*variable);
                 }
             }

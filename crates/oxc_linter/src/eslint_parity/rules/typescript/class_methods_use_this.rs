@@ -105,9 +105,7 @@ impl Rule for ClassMethodsUseThis {
     }
 
     fn run_once(&self, ctx: &LintContext) {
-        for (function, member) in
-            member_functions_without_this(ctx, self.0.enforce_for_class_fields)
-        {
+        for (function, member) in member_functions_without_this(ctx) {
             if self.is_included(member, ctx) {
                 let name = eslint_utils_function_name(function, ctx);
                 ctx.diagnostic(

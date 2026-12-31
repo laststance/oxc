@@ -56,22 +56,13 @@ fn space_runs(pattern: &[u16]) -> impl Iterator<Item = (usize, usize)> {
             let start = from;
             let length =
                 pattern[start..].iter().take_while(|unit| **unit == u16::from(b' ')).count();
-            if length < 2 {
-                from += 1;
-                continue;
+            from += length.max(1);
+            // The last space can belong to a quantifier
+            let is_repeated = pattern.get(from).is_some_and(|unit| is_quantifier(*unit));
+            let counted = if is_repeated { length.saturating_sub(1) } else { length };
+            if counted >= 2 {
+                return Some((start, counted));
             }
-            let next = start + length;
-            if pattern.get(next).is_none_or(|unit| !is_quantifier(*unit)) {
-                // The match takes the character behind the spaces with it
-                from = next + 1;
-                return Some((start, length));
-            }
-            // The last space belongs to the quantifier
-            if length > 2 {
-                from = next + 1;
-                return Some((start, length - 1));
-            }
-            from = next;
         }
         None
     })
@@ -89,8 +80,9 @@ fn check(pattern: &str, raw: &str, literal: Span, flags: &str, span: Span, ctx: 
     }
     let units = units(pattern);
     let Ok(parsed) = parse_pattern(&units, Mode::of(flags), LATEST_ECMA_VERSION) else { return };
-    let outside_of_classes =
-        |index: usize| parsed.classes.iter().all(|class| index < class.start || class.end <= index);
+    let outside_of_classes = |index: usize| {
+        !parsed.classes.iter().any(|class| (class.start..class.end).contains(&index))
+    };
     let Some((index, length)) = space_runs(&units).find(|(index, _)| outside_of_classes(*index))
     else {
         return;

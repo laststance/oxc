@@ -134,12 +134,8 @@ fn is_last_child<'a>(node: &AstNode<'a>, ctx: &LintContext<'a>) -> bool {
         AstKind::StaticBlock(parent) => ends_list(&parent.body),
         AstKind::SwitchCase(parent) => ends_list(&parent.consequent),
         AstKind::ClassBody(parent) => parent.body.last().is_some_and(|last| last.span() == span),
-        // ESTree lists directives with the statements
-        AstKind::Program(parent) => {
-            ends_list(&parent.body)
-                || (parent.body.is_empty()
-                    && parent.directives.last().is_some_and(|last| last.span == span))
-        }
+        // The end of the file needs no exception, because nothing follows there. ESTree lists
+        // directives with the statements.
         AstKind::FunctionBody(parent) => {
             ends_list(&parent.statements)
                 || (parent.statements.is_empty()

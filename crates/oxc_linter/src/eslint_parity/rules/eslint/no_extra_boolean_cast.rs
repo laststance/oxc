@@ -7,7 +7,7 @@ use oxc_ast::{
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_parser::Kind;
+use oxc_parser::{Kind, Token};
 use oxc_span::{GetSpan, Span};
 use oxc_syntax::operator::{LogicalOperator, UnaryOperator};
 
@@ -178,45 +178,21 @@ fn needs_parentheses(previous: &AstNode, replacement: &Expression, ctx: &LintCon
     }
 }
 
-/// Parentheses around the node that are not part of the syntax around it, such as `if (...)`.
+/// Parentheses around the node that are not the ones of the call around it.
 fn has_own_parentheses(node: &AstNode, ctx: &LintContext) -> bool {
     let source_code = ctx.source_code();
     let span = node.span();
     if !is_parenthesised(&source_code, span) {
         return false;
     }
-    let around = parent(node.id(), ctx);
-    let is_node = |expression: &Expression| expression.without_parentheses().span() == span;
-    // The `(` of the syntax, which does not count
-    let syntax = match around.kind() {
-        AstKind::CallExpression(call) if is_only_argument(&call.arguments, span) => {
-            let end = call.type_arguments.as_ref().map_or(call.callee.span().end, |a| a.span.end);
-            source_code.token_after_of(end, Kind::LParen)
-        }
-        AstKind::NewExpression(call) if is_only_argument(&call.arguments, span) => {
-            let end = call.type_arguments.as_ref().map_or(call.callee.span().end, |a| a.span.end);
-            source_code.token_after_of(end, Kind::LParen)
-        }
-        AstKind::DoWhileStatement(statement) if is_node(&statement.test) => {
-            source_code.token_after_of(statement.body.span().end, Kind::LParen)
-        }
-        AstKind::IfStatement(statement) if is_node(&statement.test) => {
-            source_code.tokens_in(statement.span).get(1)
-        }
-        AstKind::WhileStatement(statement) if is_node(&statement.test) => {
-            source_code.tokens_in(statement.span).get(1)
-        }
-        _ => None,
+    let (callee, type_arguments) = match parent(node.id(), ctx).kind() {
+        AstKind::CallExpression(call) => (&call.callee, &call.type_arguments),
+        AstKind::NewExpression(call) => (&call.callee, &call.type_arguments),
+        _ => return true,
     };
-    let before = source_code.token_before(span.start);
-    syntax.is_none_or(|syntax| before.is_some_and(|before| before.start() != syntax.start()))
-}
-
-fn is_only_argument(arguments: &[Argument], node: Span) -> bool {
-    matches!(
-        arguments,
-        [argument] if argument.as_expression().is_some_and(|a| a.without_parentheses().span() == node)
-    )
+    let end = type_arguments.as_ref().map_or(callee.span().end, |arguments| arguments.span.end);
+    let of_call = source_code.token_after_of(end, Kind::LParen).map(Token::start);
+    source_code.token_before(span.start).map(Token::start) != of_call
 }
 
 /// `replacement` with a space in front if it would join the token before `span`.

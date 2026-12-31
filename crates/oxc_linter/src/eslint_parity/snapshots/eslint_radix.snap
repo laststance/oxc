@@ -10,6 +10,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:100-1:125 Missing radix parameter.
 1:1-1:22 Invalid radix parameter, must be an integer between 2 and 36.
 1:1-1:21 Invalid radix parameter, must be an integer between 2 and 36.
+1:1-1:17 Invalid radix parameter, must be an integer between 2 and 36.
 1:1-1:28 Invalid radix parameter, must be an integer between 2 and 36.
 1:1-1:24 Missing radix parameter.
 1:1-1:20 Missing radix parameter.

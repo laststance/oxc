@@ -82,5 +82,13 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:60-1:61 * import is invalid because only 'c', 'a', and 'b' from 'x/w' are allowed.
 1:1-1:39 'import1/private/foo' import is restricted from being used by a pattern. usage of import1 private modules not allowed.
 1:1-1:39 'import1/private/foo' import is restricted from being used by a pattern.
+1:49-1:67 'a' import is restricted from being used by a pattern.
+1:49-1:67 'a' import is restricted from being used by a pattern.
+1:68-1:86 'A' import is restricted from being used by a pattern.
+1:68-1:86 'A' import is restricted from being used by a pattern.
 1:1-1:36 'import-foo' import is restricted from being used. Please use import-bar instead.
+1:1-1:24 'a' import is restricted from being used by a pattern.
+1:49-1:67 'a' import is restricted from being used by a pattern.
+1:68-1:86 'A' import is restricted from being used by a pattern.
+1:68-1:86 'A' import is restricted from being used by a pattern.
 1:1-1:27 'import1' import is restricted from being used.

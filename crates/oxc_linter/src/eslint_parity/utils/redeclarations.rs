@@ -154,8 +154,5 @@ pub fn name_in_comment(comment: Span, name: &str, ctx: &LintContext) -> Span {
                 .is_none_or(|char| is_before(char) || char == ':')
     });
     #[expect(clippy::cast_possible_truncation, reason = "a comment is under 4 GiB")]
-    match found {
-        Some(at) => Span::sized(comment.start + 2 + at as u32, name.len() as u32),
-        None => Span::sized(comment.start + 2, 1),
-    }
+    Span::sized(comment.start + 2 + found.unwrap_or_default() as u32, name.len() as u32)
 }
