@@ -5,7 +5,7 @@
 
 use cow_utils::CowUtils;
 
-use std::borrow::Cow;
+use std::{borrow::Cow, cmp::Ordering};
 
 use oxc_ast::{
     AstKind,
@@ -145,6 +145,11 @@ fn entity(name: &str, is_typescript: bool) -> Option<Vec<u16>> {
         _ if !is_typescript || (0xD800..0xE000).contains(&code) => Some(vec![code as u16]),
         char => Some(units(&char?.to_string())),
     }
+}
+
+/// Compares two texts the way `<` does in JavaScript, by UTF-16 units.
+pub fn compare_text(a: &str, b: &str) -> Ordering {
+    if a.is_ascii() || b.is_ascii() { a.cmp(b) } else { a.encode_utf16().cmp(b.encode_utf16()) }
 }
 
 #[cfg(test)]

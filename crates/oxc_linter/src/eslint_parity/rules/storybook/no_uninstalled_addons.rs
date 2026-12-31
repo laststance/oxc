@@ -1,4 +1,4 @@
-use std::path::{Component, MAIN_SEPARATOR_STR, Path, PathBuf};
+use std::path::{MAIN_SEPARATOR_STR, Path};
 
 use schemars::JsonSchema;
 use serde::Deserialize;
@@ -15,7 +15,10 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::storybook::{find_property, is_literal, meta_object},
+    eslint_parity::utils::{
+        node_path::resolve_path,
+        storybook::{find_property, is_literal, meta_object},
+    },
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -130,7 +133,7 @@ impl NoUninstalledAddons {
             "" => "./package.json",
             location => location,
         };
-        let path = normalize(&ctx.cwd().join(location));
+        let path = resolve_path(ctx.cwd(), Path::new(location));
         // The original throws here, which stops ESLint with this text
         let Some(installed) = read_file(&path, ctx).and_then(|text| installed_packages(&text))
         else {
@@ -237,21 +240,6 @@ fn read_file(path: &Path, ctx: &LintContext<'_>) -> Option<String> {
         return Some(mocked_file.to_string());
     }
     std::fs::read_to_string(path).ok()
-}
-
-/// Resolves `.` and `..` in the text of a path, as `path.resolve` of Node.js does.
-fn normalize(path: &Path) -> PathBuf {
-    let mut result = PathBuf::new();
-    for component in path.components() {
-        match component {
-            Component::CurDir => {}
-            Component::ParentDir => {
-                result.pop();
-            }
-            component => result.push(component),
-        }
-    }
-    result
 }
 
 /// `path.relative` of Node.js, for two normalized absolute paths.

@@ -3,7 +3,7 @@ use oxc_macros::declare_oxc_lint;
 
 use crate::{
     AstNode, context::LintContext,
-    eslint_parity::utils::typescript_extends_b::check_duplicate_members, rule::Rule,
+    eslint_parity::utils::typescript_extends::check_duplicate_members, rule::Rule,
 };
 
 #[derive(Debug, Default, Clone)]

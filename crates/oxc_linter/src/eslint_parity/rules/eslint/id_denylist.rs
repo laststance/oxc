@@ -9,8 +9,9 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_a::{identifiers_of, is_global_reference, is_import_attribute_key},
+        ast_utils::is_global_name,
         estree_nodes::{is_assigned_member, parent},
+        identifier_names::{identifiers_of, is_import_attribute_key},
     },
     rule::Rule,
 };
@@ -89,8 +90,7 @@ fn should_check<'a>(node: &AstNode<'a>, name: &str, ctx: &LintContext<'a>) -> bo
         }
         _ => {}
     }
-    !matches!(node.kind(), AstKind::IdentifierReference(_))
-        || !is_global_reference(ctx.scope_manager(), name, node.id())
+    !matches!(node.kind(), AstKind::IdentifierReference(_)) || !is_global_name(name, node.id(), ctx)
 }
 
 impl Rule for IdDenylist {

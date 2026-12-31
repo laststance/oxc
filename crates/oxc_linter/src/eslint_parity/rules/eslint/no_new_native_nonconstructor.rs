@@ -8,9 +8,8 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_a::{
-            is_global_reference, is_start_of_expression_statement, needs_preceding_semicolon,
-        },
+        ast_utils::is_global_name,
+        automatic_semicolons::{is_start_of_expression_statement, needs_preceding_semicolon},
         eslint_tokens::is_parenthesised,
     },
     fixer::RuleFixer,
@@ -54,9 +53,7 @@ impl Rule for NoNewNativeNonconstructor {
         let AstKind::NewExpression(expression) = node.kind() else { return };
         let Expression::Identifier(id) = expression.callee.without_parentheses() else { return };
         let name = id.name.as_str();
-        if !matches!(name, "Symbol" | "BigInt")
-            || !is_global_reference(ctx.scope_manager(), name, id.node_id())
-        {
+        if !matches!(name, "Symbol" | "BigInt") || !is_global_name(name, id.node_id(), ctx) {
             return;
         }
         let diagnostic =

@@ -11,8 +11,9 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_a::{NumberOr, function_head_span, limit_of, upper_case_function_name},
+        ast_utils::{function_head_span, upper_case_function_name},
         estree_nodes::is_function,
+        rule_options::{NumberOr, limit_of},
     },
     rule::{Rule, TupleRuleConfig},
 };

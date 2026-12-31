@@ -7,9 +7,7 @@ use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 use oxc_span::{GetSpan, Span};
 
-use crate::{
-    AstNode, context::LintContext, eslint_parity::utils::typescript_b::estree_parent, rule::Rule,
-};
+use crate::{AstNode, context::LintContext, eslint_parity::utils::estree_nodes, rule::Rule};
 
 #[derive(Debug, Default, Clone)]
 pub struct PreferFunctionType;
@@ -124,7 +122,7 @@ fn check_member<'a>(
         "{kind} only has a call signature, you should use a function type instead."
     ))
     .with_label(member);
-    let parent = estree_parent(node.id(), ctx).kind();
+    let parent = estree_nodes::parent(node.id(), ctx).kind();
     if matches!(parent, AstKind::ExportDefaultDeclaration(_)) {
         ctx.diagnostic(diagnostic);
         return;

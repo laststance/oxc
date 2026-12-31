@@ -25,10 +25,11 @@ use crate::{
         SourceCode,
         utils::{
             ecma_regex::EcmaRegex,
+            estree_nodes::specifiers_of,
             import::{Original, compare_locale, is_space, trim},
             import_duplicates::{
                 braces, default_name, has_inline_type, has_names, has_namespace,
-                has_problematic_comments, module_key, remove_statement, specifiers_of,
+                has_problematic_comments, module_key, remove_statement,
             },
             import_edits::Edits,
             import_file::ImportContext,

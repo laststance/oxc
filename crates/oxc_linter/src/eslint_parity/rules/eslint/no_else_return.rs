@@ -14,7 +14,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        eslint_b::is_in_statement_list,
+        ast_utils::is_in_statement_list,
         estree_nodes::is_function,
         scope_manager::{ScopeIndex, ScopeKind},
     },
