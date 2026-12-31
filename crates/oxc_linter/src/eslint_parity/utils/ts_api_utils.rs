@@ -314,8 +314,9 @@ fn is_in_const_context(checker: &mut Checker, program: &Program, node: P<Node>) 
                     .iter()
                     .map(|part| checker.get_properties_of_type(*part))
                     .find(|properties| is_same_order || !properties.is_empty())
-                    .map(|properties| properties.iter().map(|it| it.name().to_string()).collect())
-                    .unwrap_or_default();
+                    .map_or_default(|properties| {
+                        properties.iter().map(|it| it.name().to_string()).collect()
+                    });
                 let mut properties =
                     names.iter().filter_map(|name| checker.get_property_of_type(ty, name));
                 let property = properties.nth(index);
