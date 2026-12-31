@@ -289,9 +289,11 @@ impl<'t> Reader<'t> {
                         let words = self.text[start + 6..path].trim_start_matches(is_space);
                         let name = path - words.len();
                         let end = name + words.find(|char| !is_word(char)).unwrap_or_default();
-                        self.keep(start, end.max(start + 6));
                         if name < end && end + 5 <= path {
+                            self.keep(start, end);
                             self.write(end, " from");
+                        } else {
+                            self.keep(start, start + 6);
                         }
                         return Some(());
                     }
@@ -460,8 +462,6 @@ impl<'t> Reader<'t> {
                         has_value = true;
                         value = Some(self.at);
                         self.write_value(value.take());
-                        self.at += 1;
-                        self.before = Before::Operator;
                     }
                     Some(b',') if self.open.len() == depth => {
                         self.write_value(value);
@@ -539,7 +539,7 @@ impl<'t> Reader<'t> {
     fn skip_blanks(&mut self) -> Option<()> {
         loop {
             let rest = self.rest();
-            if rest.starts_with("//") || (self.at == 0 && rest.starts_with("#!")) {
+            if rest.starts_with("//") {
                 self.at += rest.find(['\n', '\r']).unwrap_or(rest.len());
             } else if rest.starts_with("/*") {
                 self.at += rest[2..].find("*/")? + 4;
@@ -569,10 +569,6 @@ impl<'t> Reader<'t> {
             }
         }
         self.before = Before::Value;
-        // An escaped character can be longer than one byte
-        while !self.text.is_char_boundary(self.at) {
-            self.at += 1;
-        }
         Some(())
     }
 

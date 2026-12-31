@@ -90,9 +90,8 @@ impl Doctrine {
     }
 
     fn tag(&mut self) -> Option<DocTag> {
-        while self.char()? != '@' {
-            self.index += 1;
-        }
+        // Each tag ends in front of the next `@`
+        self.char()?;
         self.index += 1;
         let start = self.index;
         while self.char().is_some_and(|char| char.is_ascii_alphanumeric()) {
@@ -107,11 +106,6 @@ impl Doctrine {
             DocTag { title: title.clone(), name: String::new(), description: String::new() };
         let is_read = match title.cow_to_ascii_lowercase().as_ref() {
             "deprecated" | "since" | "summary" | "todo" | "version" => {
-                tag.description = self.description(end);
-                true
-            }
-            "private" | "protected" | "public" => {
-                self.skip_type(end);
                 tag.description = self.description(end);
                 true
             }
@@ -392,7 +386,6 @@ impl<'t> TypeParser<'t> {
             }
             _ => {
                 let start = self.index;
-                self.index += 1;
                 while let Some(char) = self.peek(0)
                     && !"><(){}[],:*|?!=".contains(char)
                     && !is_space(char)
@@ -413,6 +406,8 @@ impl<'t> TypeParser<'t> {
         Some(())
     }
 
+    /// Reads a number. The package refuses one with a letter right behind it, and so does the parser,
+    /// because no sign stands between the two.
     fn number(&mut self) -> Option<TypeToken> {
         let digits = |parser: &mut Self| {
             let start = parser.index;
@@ -430,17 +425,13 @@ impl<'t> TypeParser<'t> {
                 while self.peek(0).is_some_and(|char| char.is_ascii_hexdigit()) {
                     self.index += 1;
                 }
-                let is_end = !self.peek(0).is_some_and(starts_identifier);
-                return (self.index > start && is_end).then_some(TypeToken::Number);
+                return (self.index > start).then_some(TypeToken::Number);
             }
             if starts_with_zero && matches!(self.peek(0), Some('0'..='9')) {
                 while matches!(self.peek(0), Some('0'..='7')) {
                     self.index += 1;
                 }
-                let is_end = !self
-                    .peek(0)
-                    .is_some_and(|char| starts_identifier(char) || char.is_ascii_digit());
-                return is_end.then_some(TypeToken::Number);
+                return Some(TypeToken::Number);
             }
             digits(self);
         }
@@ -457,7 +448,7 @@ impl<'t> TypeParser<'t> {
                 return None;
             }
         }
-        (!self.peek(0).is_some_and(starts_identifier)).then_some(TypeToken::Number)
+        Some(TypeToken::Number)
     }
 
     /// A type, or several with `|` between them.

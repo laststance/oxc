@@ -160,10 +160,8 @@ pub fn declared_scope_of_tag(ctx: &LintContext<'_>, name: &str, node: NodeId) ->
 /// characters come after the letters.
 pub fn compare_locale(a: &str, b: &str) -> Ordering {
     const SIGNS: &str = " _-,;:!?.'\"()[]{}@*/\\&#%`^+<=>|~$";
-    let rank = |char: char| match SIGNS.find(char) {
-        Some(at) => at,
-        None => SIGNS.len() + char.to_ascii_lowercase() as usize,
-    };
+    // `Ok` comes before `Err`, so each sign comes before all letters
+    let rank = |char: char| SIGNS.find(char).ok_or(char.to_ascii_lowercase());
     // A small letter comes before the same letter as a capital
     let case = |char: char| char.is_ascii_uppercase();
     a.chars()

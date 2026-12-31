@@ -366,13 +366,10 @@ fn resolver_options(options: &Value, defaults: ResolveOptions) -> ResolveOptions
             })
             .collect()
     });
-    let tsconfig = match get("tsconfig") {
-        Some(Value::String(auto)) if auto == "auto" => Some(TsconfigDiscovery::Auto),
-        Some(Value::Object(tsconfig)) => {
-            tsconfig.get("configFile").and_then(Value::as_str).map(manual_tsconfig)
-        }
-        _ => None,
-    };
+    // The text `auto` does nothing, because the originals name a folder and not the file that asks
+    let tsconfig = get("tsconfig")
+        .and_then(|tsconfig| tsconfig.get("configFile")?.as_str())
+        .map(manual_tsconfig);
     ResolveOptions {
         tsconfig: tsconfig.or(defaults.tsconfig),
         alias: alias("alias").unwrap_or(defaults.alias),

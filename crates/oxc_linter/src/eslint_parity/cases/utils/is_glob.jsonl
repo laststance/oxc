@@ -18,3 +18,10 @@
 {"input":{"text":"(?!a)"},"want":"true\n"}
 {"input":{"text":"\\{a,b}"},"want":"false\n"}
 {"input":{"text":"\\(a|b)*"},"want":"true\n"}
+{"input":{"text":"(?:)(|){|)"},"want":"false\n"}
+{"input":{"text":"\\()!("},"want":"true\n"}
+{"input":{"text":"[\\[[a](?:\\"},"want":"false\n"}
+{"input":{"text":"!("},"want":"true\n"}
+{"input":{"text":"\\{{a}"},"want":"false\n"}
+{"input":{"text":"\\!(=)["},"want":"false\n"}
+{"input":{"text":"(|!|)@\\@"},"want":"false\n"}

@@ -15,10 +15,12 @@ use std::{
 
 use serde_json::{Value, json};
 
-use crate::eslint_parity::case::{Outcome, lint};
+use crate::eslint_parity::case::{Case, Outcome, lint};
 
 /// @param `input` - `{"plugin", "rule", "options", "settings", "path", "code", "runs"}`. Each run
-/// holds the files to write in front of it, by path, or `null` to delete one.
+/// holds the files to write in front of it, by path, or `null` to delete one. `earlier` is the path of a
+/// file that gets linted after the first of them, which may not change any answer. `$FOLDER` is the temp
+/// folder.
 ///
 /// # Returns
 /// One line per run, with the place of each report. The texts name the temp folder.
@@ -29,15 +31,23 @@ pub(super) fn describe(input: &Value) -> String {
     let folder = std::env::temp_dir().join(format!("import-file-{}-{number}", process::id()));
     fs::create_dir_all(&folder).unwrap();
     let folder = folder.canonicalize().unwrap();
+    let input = &input.to_string().replace("$FOLDER", folder.to_str().unwrap());
+    let input: Value = serde_json::from_str(input).unwrap();
     let mut case = input.clone();
-    case.as_object_mut().unwrap().remove("runs");
+    for own in ["runs", "earlier"] {
+        case.as_object_mut().unwrap().remove(own);
+    }
     case["cwd"] = json!(folder);
     case["eslint_parity"] = json!(true);
-    let case = serde_json::from_value(case).expect("the input is a case");
+    let case: Case = serde_json::from_value(case).expect("the input is a case");
     let mut log = String::new();
     for (index, files) in input["runs"].as_array().expect("the input has runs").iter().enumerate() {
         for (path, text) in files.as_object().unwrap() {
             write_file(&folder.join(path), text.as_str(), index);
+        }
+        if let Some(path) = input["earlier"].as_str().filter(|_| index == 0) {
+            let code = fs::read_to_string(folder.join(path)).unwrap();
+            lint(&Case { path: path.into(), code, ..case.clone() });
         }
         let Outcome::Reports { reports } = lint(&case) else { panic!("{input} does not lint") };
         let reports = json!(reports);
