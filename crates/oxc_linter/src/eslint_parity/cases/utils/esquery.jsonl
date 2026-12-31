@@ -1,0 +1,1 @@
+{"input":{"code":"var a = b + 1;","type":"script","selectors":["VariableDeclaration > VariableDeclarator","BinaryExpression[operator='+'] Literal:exit",":expression"]},"want":"0 VariableDeclarator@4-13\n2 Identifier@4-5\n2 BinaryExpression@8-13\n2 Identifier@8-9\n2 Literal@12-13\n1 Literal@12-13\n"}

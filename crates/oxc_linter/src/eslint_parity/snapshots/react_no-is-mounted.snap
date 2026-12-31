@@ -1,0 +1,19 @@
+---
+source: crates/oxc_linter/src/eslint_parity/tests.rs
+---
+4:18-4:32 Do not use isMounted
+4:18-4:32 Do not use isMounted
+4:18-4:32 Do not use isMounted
+4:18-4:32 Do not use isMounted
+4:18-4:32 Do not use isMounted
+4:18-4:32 Do not use isMounted
+4:18-4:32 Do not use isMounted
+1:17-1:31 Do not use isMounted
+1:35-1:50 Do not use isMounted
+1:75-1:90 Do not use isMounted
+1:95-1:109 Do not use isMounted
+4:18-4:32 Do not use isMounted
+4:18-4:32 Do not use isMounted
+1:13-1:27 Do not use isMounted
+1:44-1:58 Do not use isMounted
+1:137-1:152 Do not use isMounted

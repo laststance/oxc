@@ -1,0 +1,1 @@
+{"code": "var a = b + 1;", "type": "script", "selectors": ["VariableDeclaration > VariableDeclarator", "BinaryExpression[operator='+'] Literal:exit", ":expression"]}
