@@ -12,9 +12,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         estree_nodes,
-        typescript_extends_b::{
-            MagicNumber, MagicNumberOptions, check_magic_number, outside_unions,
-        },
+        magic_numbers::{MagicNumber, MagicNumberOptions, check_magic_number, outside_unions},
     },
     rule::{DefaultRuleConfig, Rule},
 };

@@ -3,32 +3,36 @@
 //! An extension rule runs the core rule and adds what TypeScript needs. Both the `eslint` and the
 //! `typescript` version of such a rule call the function here.
 
-use rustc_hash::FxHashSet;
-use schemars::JsonSchema;
-use serde::Deserialize;
-
+use crate::{
+    context::LintContext,
+    eslint_parity::utils::{
+        ast_utils::{
+            function_head_span, get_function_name_with_kind, get_static_property_name,
+            is_default_this_binding, upper_case_function_name,
+        },
+        automatic_semicolons::needs_preceding_semicolon,
+        estree_nodes::{self, is_expression, is_function, is_module, is_static_block_directive},
+        scope_manager::{has_strict_mode, language_option},
+    },
+    fixer::{FixKind, RuleFixer},
+};
 use oxc_ast::{
     AstKind,
     ast::{
-        AccessorPropertyType, BindingPattern, FunctionType, MethodDefinitionKind, ObjectMethodKind,
-        PropertyDefinitionType, TSAccessibility, TSType, VariableDeclarator,
+        AccessorPropertyType, Argument, BindingPattern, Class, ClassBody, ClassElement, Expression,
+        ExpressionStatement, FunctionType, MethodDefinition, MethodDefinitionKind,
+        MethodDefinitionType, ObjectMethodKind, PropertyDefinitionType, Statement, TSAccessibility,
+        TSType, VariableDeclarator,
     },
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_parser::Kind;
 use oxc_semantic::{AstNode, NodeId};
 use oxc_span::{GetSpan, Span};
-
-use crate::context::LintContext;
-
-use super::{
-    ast_utils::{
-        function_head_span, get_function_name_with_kind, is_default_this_binding,
-        upper_case_function_name,
-    },
-    estree_nodes::{self, is_expression, is_function, is_module},
-    scope_manager::{has_strict_mode, language_option},
-};
+use oxc_syntax::operator::UnaryOperator;
+use rustc_hash::{FxHashMap, FxHashSet};
+use schemars::JsonSchema;
+use serde::Deserialize;
 
 /// Whether the code of a function or of the file runs in strict mode.
 fn is_strict<'a>(kind: AstKind<'a>, ctx: &LintContext<'a>) -> bool {
@@ -462,4 +466,266 @@ pub fn check_init_declarations<'a>(
             );
         }
     }
+}
+
+/// `no-dupe-class-members`: reports a name that the class body already has.
+///
+/// @param `skip` - Members that the rule never looks at.
+pub fn check_duplicate_members(
+    body: &ClassBody,
+    ctx: &LintContext,
+    skip: impl Fn(&ClassElement) -> bool,
+) {
+    // Per name and `static`: whether a field or method, a getter, and a setter have it
+    let mut names: FxHashMap<(String, bool), [bool; 3]> = FxHashMap::default();
+    for element in &body.body {
+        let (key, is_static, kind) = match element {
+            ClassElement::MethodDefinition(method)
+                if method.r#type == MethodDefinitionType::MethodDefinition
+                    && method.value.body.is_some() =>
+            {
+                let kind = match method.kind {
+                    MethodDefinitionKind::Constructor => continue,
+                    MethodDefinitionKind::Method => 0,
+                    MethodDefinitionKind::Get => 1,
+                    MethodDefinitionKind::Set => 2,
+                };
+                (&method.key, method.r#static, kind)
+            }
+            ClassElement::PropertyDefinition(property)
+                if property.r#type == PropertyDefinitionType::PropertyDefinition =>
+            {
+                (&property.key, property.r#static, 0)
+            }
+            _ => continue,
+        };
+        if skip(element) {
+            continue;
+        }
+        let Some(name) = get_static_property_name(key) else { continue };
+        let state = names.entry((name.clone(), is_static)).or_default();
+        // A getter and a setter of one name belong together
+        let is_duplicate = match kind {
+            1 => state[0] || state[1],
+            2 => state[0] || state[2],
+            _ => state.contains(&true),
+        };
+        state[kind] = true;
+        if is_duplicate {
+            ctx.diagnostic(
+                OxcDiagnostic::warn(format!("Duplicate name '{name}'.")).with_label(key.span()),
+            );
+        }
+    }
+}
+
+/// `no-useless-constructor`: reports a constructor that does what the class does without it.
+///
+/// @param `class` - The class that holds the method.
+pub fn check_useless_constructor<'a>(
+    method: &MethodDefinition<'a>,
+    class: &Class<'a>,
+    ctx: &LintContext<'a>,
+) {
+    let has_super_class = class.heritage.is_some();
+    if method.kind != MethodDefinitionKind::Constructor
+        || method.r#type != MethodDefinitionType::MethodDefinition
+        || match method.accessibility {
+            Some(TSAccessibility::Protected | TSAccessibility::Private) => true,
+            Some(TSAccessibility::Public) => has_super_class,
+            None => false,
+        }
+    {
+        return;
+    }
+    let params = &method.value.params;
+    if params.items.iter().any(|param| !param.decorators.is_empty() || param.has_modifier())
+        || params.rest.as_ref().is_some_and(|rest| !rest.decorators.is_empty())
+    {
+        return;
+    }
+    let Some(body) = &method.value.body else { return };
+    let is_useless = if has_super_class {
+        body.directives.is_empty() && is_redundant_super_call(method, &body.statements)
+    } else {
+        body.directives.is_empty() && body.statements.is_empty()
+    };
+    if !is_useless {
+        return;
+    }
+    let source_code = ctx.source_code();
+    let span = method.span;
+    let paren = source_code.tokens_in(span).iter().find(|token| token.kind() == Kind::LParen);
+    let Some(end) = paren.and_then(|paren| source_code.token_before(paren.start())) else { return };
+    let needs_semicolon = source_code.token_after(span.end).is_some_and(|next| {
+        matches!(next.kind(), Kind::LBrack | Kind::Star)
+            || matches!(source_code.value(next), "in" | "instanceof")
+    }) && needs_preceding_semicolon(span, ctx);
+    let fixer = RuleFixer::new(FixKind::Suggestion, ctx);
+    ctx.diagnostic_with_suggestions(
+        OxcDiagnostic::warn("Useless constructor.").with_label(Span::new(span.start, end.end())),
+        [fixer
+            .replace(span, if needs_semicolon { ";" } else { "" })
+            .with_message("Remove the constructor.")],
+    );
+}
+
+/// ESTree parameters of the constructor, `this` first.
+fn is_redundant_super_call(method: &MethodDefinition, body: &[Statement]) -> bool {
+    let [Statement::ExpressionStatement(statement)] = body else { return false };
+    let Expression::CallExpression(call) = statement.expression.without_parentheses() else {
+        return false;
+    };
+    if !matches!(call.callee.without_parentheses(), Expression::Super(_)) {
+        return false;
+    }
+    let params = &method.value.params;
+    // Each parameter is a plain name, or `...` in front of anything
+    let mut names: Vec<(Option<&str>, bool)> =
+        method.value.this_param.iter().map(|_| (Some("this"), false)).collect();
+    for param in &params.items {
+        match &param.pattern {
+            BindingPattern::BindingIdentifier(id) if param.initializer.is_none() => {
+                names.push((Some(id.name.as_str()), false));
+            }
+            _ => return false,
+        }
+    }
+    if let Some(rest) = &params.rest {
+        let name = match &rest.rest.argument {
+            BindingPattern::BindingIdentifier(id) => Some(id.name.as_str()),
+            _ => None,
+        };
+        names.push((name, true));
+    }
+    let identifier = |expression: &Expression| match expression.without_parentheses() {
+        Expression::Identifier(id) => Some(id.name.to_string()),
+        _ => None,
+    };
+    // `super(...arguments)` passes everything on
+    if let [Argument::SpreadElement(spread)] = call.arguments.as_slice()
+        && identifier(&spread.argument).as_deref() == Some("arguments")
+    {
+        return true;
+    }
+    names.len() == call.arguments.len()
+        && names.iter().zip(&call.arguments).all(|((name, is_rest), argument)| {
+            let argument = match argument {
+                Argument::SpreadElement(spread) if *is_rest => Some(&spread.argument),
+                Argument::SpreadElement(_) => None,
+                _ if *is_rest => None,
+                argument => argument.as_expression(),
+            };
+            name.is_some() && argument.and_then(identifier).as_deref() == *name
+        })
+}
+
+/// Options of the core `no-unused-expressions`.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct UnusedExpressionOptions {
+    pub allow_short_circuit: bool,
+    pub allow_ternary: bool,
+    pub allow_tagged_templates: bool,
+    pub enforce_for_jsx: bool,
+    pub ignore_directives: bool,
+}
+
+impl UnusedExpressionOptions {
+    /// Whether the value of the expression has no use as a statement. The core rule's `Checker`.
+    pub fn is_disallowed(self, expression: &Expression) -> bool {
+        match expression.without_parentheses() {
+            Expression::ArrayExpression(_)
+            | Expression::ArrowFunctionExpression(_)
+            | Expression::BinaryExpression(_)
+            | Expression::PrivateInExpression(_)
+            | Expression::ClassExpression(_)
+            | Expression::FunctionExpression(_)
+            | Expression::Identifier(_)
+            | Expression::BooleanLiteral(_)
+            | Expression::NullLiteral(_)
+            | Expression::NumericLiteral(_)
+            | Expression::BigIntLiteral(_)
+            | Expression::RegExpLiteral(_)
+            | Expression::StringLiteral(_)
+            | Expression::ComputedMemberExpression(_)
+            | Expression::StaticMemberExpression(_)
+            | Expression::PrivateFieldExpression(_)
+            | Expression::ImportMeta(_)
+            | Expression::NewTarget(_)
+            | Expression::ObjectExpression(_)
+            | Expression::SequenceExpression(_)
+            | Expression::TemplateLiteral(_)
+            | Expression::ThisExpression(_) => true,
+            Expression::ChainExpression(chain) => {
+                chain.expression.as_member_expression().is_some()
+                    || matches!(&chain.expression, oxc_ast::ast::ChainElement::TSNonNullExpression(it)
+                        if self.is_disallowed(&it.expression))
+            }
+            Expression::ConditionalExpression(conditional) => {
+                !self.allow_ternary
+                    || self.is_disallowed(&conditional.consequent)
+                    || self.is_disallowed(&conditional.alternate)
+            }
+            Expression::LogicalExpression(logical) => {
+                !self.allow_short_circuit || self.is_disallowed(&logical.right)
+            }
+            Expression::JSXElement(_) | Expression::JSXFragment(_) => self.enforce_for_jsx,
+            Expression::TaggedTemplateExpression(_) => !self.allow_tagged_templates,
+            Expression::UnaryExpression(unary) => {
+                !matches!(unary.operator, UnaryOperator::Void | UnaryOperator::Delete)
+            }
+            Expression::TSAsExpression(it) => self.is_disallowed(&it.expression),
+            Expression::TSTypeAssertion(it) => self.is_disallowed(&it.expression),
+            Expression::TSNonNullExpression(it) => self.is_disallowed(&it.expression),
+            Expression::TSInstantiationExpression(it) => self.is_disallowed(&it.expression),
+            _ => false,
+        }
+    }
+
+    /// Reports the statement if `expression` is of no use there.
+    ///
+    /// @param `expression` - What stands for the statement's expression, which the TypeScript rule
+    /// unwraps first.
+    pub fn check(
+        self,
+        node: &AstNode,
+        statement: &ExpressionStatement,
+        expression: &Expression,
+        ctx: &LintContext,
+    ) {
+        if !self.is_disallowed(expression)
+            || (self.ignore_directives && is_in_directive_prologue(node, ctx))
+            || is_static_block_directive(node.id(), ctx)
+        {
+            return;
+        }
+        report_unused_expression(statement.span, ctx);
+    }
+}
+
+/// The report of both versions of `no-unused-expressions`.
+pub fn report_unused_expression(statement: Span, ctx: &LintContext) {
+    ctx.diagnostic(
+        OxcDiagnostic::warn(
+            "Expected an assignment or function call and instead saw an expression.",
+        )
+        .with_label(statement),
+    );
+}
+
+/// Whether only string statements stand in front of this one in a file or a function body, and it
+/// is one itself.
+fn is_in_directive_prologue(node: &AstNode, ctx: &LintContext) -> bool {
+    let statements = match estree_nodes::parent(node.id(), ctx).kind() {
+        AstKind::Program(program) => &program.body,
+        AstKind::FunctionBody(body) => &body.statements,
+        _ => return false,
+    };
+    statements
+        .iter()
+        .take_while(|statement| {
+            matches!(statement, Statement::ExpressionStatement(it)
+                if matches!(it.expression.without_parentheses(), Expression::StringLiteral(_)))
+        })
+        .any(|statement| statement.span() == node.span())
 }

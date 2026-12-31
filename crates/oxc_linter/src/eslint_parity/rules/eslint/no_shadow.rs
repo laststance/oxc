@@ -13,11 +13,11 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         scope_manager::{DefinitionKind, ScopeIndex, ScopeManager, Variable},
-        typescript::is_type_import,
-        typescript_extends_b::{
+        shadowed_variables::{
             find_outer_variable, is_init_pattern_node, is_on_initializer, is_signature,
             is_value_variable,
         },
+        typescript::is_type_import,
     },
     rule::{DefaultRuleConfig, Rule},
 };

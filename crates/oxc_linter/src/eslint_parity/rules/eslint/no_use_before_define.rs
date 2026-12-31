@@ -14,7 +14,7 @@ use crate::{
         scope_manager::{
             Definition, DefinitionKind, Reference, Scope, ScopeKind, ScopeManager, Variable,
         },
-        typescript_extends_b::is_in_first_value,
+        shadowed_variables::is_in_first_value,
     },
     rule::{DefaultRuleConfig, Rule},
 };
