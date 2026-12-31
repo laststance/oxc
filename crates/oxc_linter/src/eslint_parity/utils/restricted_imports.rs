@@ -286,8 +286,10 @@ impl RestrictedImports {
     pub fn check(&self, used: &ModuleUse, ctx: &LintContext) {
         // Every place that takes a name, in the order the names first appear
         let mut names: Vec<(&str, Vec<&ImportedName>)> = vec![];
+        let mut indices: FxHashMap<&str, usize> = FxHashMap::default();
         for imported in &used.names {
-            match names.iter_mut().find(|(name, _)| *name == imported.name) {
+            let index = *indices.entry(&imported.name).or_insert(names.len());
+            match names.get_mut(index) {
                 Some((_, places)) => places.push(imported),
                 None => names.push((&imported.name, vec![imported])),
             }

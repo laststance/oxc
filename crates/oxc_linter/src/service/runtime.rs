@@ -30,7 +30,7 @@ use oxc_str::CompactStr;
 use crate::{
     DirectivesStore, Fixer, Linter, Message, PossibleFixes, RuleTimingStore,
     context::{ContextSubHost, ContextSubHostOptions},
-    eslint_parity::LINT_THREAD_STACK_SIZE,
+    eslint_parity::lint_thread_stack_size,
     loader::{JavaScriptSource, LINT_PARTIAL_LOADER_EXTENSIONS, PartialLoader},
     module_graph_scc::{ImportGraphGroup, ImportGraphRun, cyclic_components},
     module_record::ModuleRecord,
@@ -466,7 +466,9 @@ impl Runtime {
         // `build_global` will return `Err` in that case, but we can ignore it.
         // That just means the config (and so number of threads) is already locked.
         // https://docs.rs/rayon/1.11.0/rayon/struct.ThreadPoolBuilder.html#method.build_global
-        let _ = rayon::ThreadPoolBuilder::new().stack_size(LINT_THREAD_STACK_SIZE).build_global();
+        let threads = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
+        let stack_size = lint_thread_stack_size(threads);
+        let _ = rayon::ThreadPoolBuilder::new().stack_size(stack_size).build_global();
 
         let thread_count = rayon::current_num_threads();
 

@@ -153,7 +153,7 @@ impl LintCommand {
         RAYON_INIT.get_or_init(|| {
             rayon::ThreadPoolBuilder::new()
                 .num_threads(thread_count)
-                .stack_size(oxc_linter::eslint_parity::LINT_THREAD_STACK_SIZE)
+                .stack_size(oxc_linter::eslint_parity::lint_thread_stack_size(thread_count))
                 .build_global()
                 .unwrap();
         });

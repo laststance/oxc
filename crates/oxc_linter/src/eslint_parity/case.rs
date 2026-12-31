@@ -222,6 +222,13 @@ pub struct Report {
     pub fixed: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub suggestions: Vec<Suggestion>,
+    /// Start and end of the edit of the fix, then of each suggestion, in UTF-16 units.
+    ///
+    /// `--fix` leaves out a fix that touches another one. So an edit that is shorter than the one of the
+    /// original can run together with a fix that ESLint keeps apart from it, and both can break the code. The
+    /// text after the fix does not show that. The committed cases leave this out, `compare.mjs` compares it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub ranges: Vec<(i32, i32)>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -361,7 +368,13 @@ fn describe(case: &Case, positions: &Positions<'_>, message: &Message) -> Report
     let (line, column) = positions.at(message.span.start);
     let (end_line, end_column) = positions.at(message.span.end);
     let (suggestions, automatic) = split_fixes(message);
+    // ESLint counts from behind the byte order mark. A fix that removes the mark starts at -1
+    let mark = i32::from(code.starts_with('\u{feff}'));
+    let offset =
+        |byte: u32| i32::try_from(code[..byte as usize].encode_utf16().count()).unwrap() - mark;
+    let ranges = automatic.iter().take(1).chain(&suggestions);
     Report {
+        ranges: ranges.map(|fix| (offset(fix.span.start), offset(fix.span.end))).collect(),
         message: message
             .error
             .message
@@ -1145,6 +1158,9 @@ fn is_same(expected: &[Report], actual: &[Report]) -> bool {
             let mut got = got.clone();
             if want.end_line == 0 {
                 (got.end_line, got.end_column) = (0, 0);
+            }
+            if want.ranges.is_empty() {
+                got.ranges.clear();
             }
             *want == got
         })

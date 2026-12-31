@@ -426,7 +426,7 @@ fn is_same(expected: &Value, actual: &Value) -> bool {
     };
     expected.len() == actual.len()
         && expected.iter().zip(actual).all(|(want, got)| {
-            ["message", "line", "column", "endLine", "endColumn", "fixed", "suggestions"]
+            ["message", "line", "column", "endLine", "endColumn", "fixed", "suggestions", "ranges"]
                 .iter()
                 .all(|key| {
                     let has_no_end = key.starts_with("end") && want.get(key).is_none();

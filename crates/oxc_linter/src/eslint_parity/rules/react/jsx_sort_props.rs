@@ -1,6 +1,7 @@
-use std::cmp::Ordering;
+use std::{cell::OnceCell, cmp::Ordering};
 
 use cow_utils::CowUtils;
+use rustc_hash::FxHashSet;
 use schemars::JsonSchema;
 use serde::Deserialize;
 use serde_json::Value;
@@ -347,17 +348,19 @@ impl Rule for JsxSortProps {
             })
             .collect();
         // Each prop is reported once for each message
-        let mut reported: Vec<(usize, &str)> = vec![];
+        let mut reported: FxHashSet<(usize, &str)> = FxHashSet::default();
+        // Every report of an element has the same fix, which can move thousands of props
+        let fix = OnceCell::new();
         let mut report = |prop: &Prop, message: &'static str| {
-            if reported.contains(&(prop.index, message)) {
+            if !reported.insert((prop.index, message)) {
                 return;
             }
-            reported.push((prop.index, message));
-            let (span, text) =
-                config.sorted(&element.attributes, reserved.as_deref(), &source_code);
+            let (span, text) = fix.get_or_init(|| {
+                config.sorted(&element.attributes, reserved.as_deref(), &source_code)
+            });
             ctx.diagnostic_with_fix(
                 OxcDiagnostic::warn(message).with_label(prop.name_span),
-                |fixer| fixer.replace(span, text),
+                |fixer| fixer.replace(*span, text.clone()),
             );
         };
 

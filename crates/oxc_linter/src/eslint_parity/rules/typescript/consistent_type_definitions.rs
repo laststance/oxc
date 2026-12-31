@@ -95,10 +95,9 @@ impl Rule for ConsistentTypeDefinitions {
                             .map_or(token.end(), |next| next.start);
                         fix.push(fixer.delete_range(Span::new(token.start(), next)));
                     }
-                    let rest = Span::new(literal.span().end, alias.span.end);
-                    if !rest.is_empty() {
-                        fix.push(fixer.delete_range(rest));
-                    }
+                    // Also without a `;`, because it makes the fix reach over the body. Without that,
+                    // `consistent-indexed-object-style` could change the body in the same pass
+                    fix.push(fixer.delete_range(Span::new(literal.span().end, alias.span.end)));
                     fix.with_message("Use an interface")
                 });
             }
