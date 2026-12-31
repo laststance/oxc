@@ -4,7 +4,6 @@ use serde::Deserialize;
 use oxc_ast::{AstKind, Comment};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
-use oxc_parser::Kind;
 use oxc_span::{GetSpan, Span};
 
 use crate::{
@@ -89,9 +88,6 @@ impl Rule for BlockSpacing {
             _ => tokens.first(),
         };
         let (Some(open), Some(close)) = (open, tokens.last()) else { return };
-        if open.kind() != Kind::LCurly || close.kind() != Kind::RCurly {
-            return;
-        }
         let (open, close) = (open.span(), close.span());
         let (Some(first), Some(last)) = (
             source_code.token_or_comment_after(open.end),

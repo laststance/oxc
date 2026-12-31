@@ -31,6 +31,7 @@ pub struct FileCache<'a> {
     pub(super) line_starts: OnceCell<Vec<u32>>,
     scopes: OnceCell<ScopeManager<'a>>,
     estree_json: OnceCell<String>,
+    estree_tokens_json: OnceCell<String>,
     estree_tree: OnceCell<Rc<EstreeTree>>,
     code_paths: OnceCell<CodePaths<'a>>,
     effects: OnceCell<EffectIndex>,
@@ -76,6 +77,11 @@ impl<'a> FileCache<'a> {
     /// The program as ESTree JSON, which `esquery::EsTree` reads.
     pub fn estree_json(&self, ctx: &LintContext<'a>) -> &str {
         self.estree_json.get_or_init(|| esquery::serialize(ctx.nodes().program()))
+    }
+
+    /// The tokens as ESTree JSON, for selectors that read `Program.tokens`.
+    pub fn estree_tokens_json(&self, ctx: &LintContext<'a>) -> &str {
+        self.estree_tokens_json.get_or_init(|| esquery::serialize_tokens(ctx))
     }
 
     /// The program as ESTree nodes, which `indent` and the React detection walk.

@@ -217,9 +217,8 @@ impl<'a> Checker<'_, 'a> {
                         .as_ref()
                         .is_some_and(|options| is_expression(options, object.id()));
                 }
-                AstKind::ObjectProperty(outer) if is_expression(&outer.value, object.id()) => {
-                    property = around;
-                }
+                // The next round leaves if the object is part of a computed key
+                AstKind::ObjectProperty(_) => property = around,
                 _ => return false,
             }
         }

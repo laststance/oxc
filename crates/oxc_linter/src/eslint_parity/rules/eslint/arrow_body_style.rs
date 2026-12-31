@@ -133,9 +133,7 @@ impl ArrowBodyStyle {
             return;
         }
         let returned = match body.statements.first() {
-            Some(Statement::ReturnStatement(statement)) if body.directives.is_empty() => {
-                Some(statement)
-            }
+            Some(Statement::ReturnStatement(statement)) => Some(statement),
             _ => None,
         };
         if self.requires_object_return()

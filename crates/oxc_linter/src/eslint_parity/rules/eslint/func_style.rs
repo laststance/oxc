@@ -14,7 +14,7 @@ use oxc_span::GetSpan;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::estree_nodes::{is_expression, is_function, parent, statements_of},
+    eslint_parity::utils::estree_nodes::{is_function, parent, statements_of},
     rule::{Rule, TupleRuleConfig},
 };
 
@@ -124,19 +124,6 @@ fn is_overloaded(node: &AstNode, ctx: &LintContext) -> bool {
     }
 }
 
-/// The variable declarator that the function is the value of.
-fn declarator_of<'c, 'a>(node: NodeId, ctx: &'c LintContext<'a>) -> Option<&'c AstNode<'a>> {
-    let around = parent(node, ctx);
-    match around.kind() {
-        AstKind::VariableDeclarator(declarator)
-            if declarator.init.as_ref().is_some_and(|init| is_expression(init, node)) =>
-        {
-            Some(around)
-        }
-        _ => None,
-    }
-}
-
 impl Rule for FuncStyle {
     fn from_configuration(value: serde_json::Value) -> Result<Self, serde_json::Error> {
         serde_json::from_value::<TupleRuleConfig<Config>>(value)
@@ -168,11 +155,7 @@ impl Rule for FuncStyle {
                         );
                     }
                 }
-                AstKind::Function(function)
-                    if function.r#type == FunctionType::FunctionExpression =>
-                {
-                    check_expression(node, declarations, options, ctx);
-                }
+                AstKind::Function(_) => check_expression(node, declarations, options, ctx),
                 AstKind::ArrowFunctionExpression(_)
                     if !options.allow_arrow_functions && !users.contains(&node.id()) =>
                 {
@@ -184,14 +167,14 @@ impl Rule for FuncStyle {
     }
 }
 
-/// Reports the declarator of a function expression that should be a declaration.
+/// Reports the variable declarator that a function is the value of, if it should be a declaration.
 fn check_expression<'a>(
     node: &AstNode<'a>,
     declarations: bool,
     options: &Options,
     ctx: &LintContext<'a>,
 ) {
-    let Some(declarator) = declarator_of(node.id(), ctx) else { return };
+    let declarator = parent(node.id(), ctx);
     let AstKind::VariableDeclarator(variable) = declarator.kind() else { return };
     if options.allow_type_annotation && variable.type_annotation.is_some() {
         return;

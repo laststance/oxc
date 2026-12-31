@@ -146,8 +146,8 @@ fn commas_of_holes(ctx: &LintContext<'_>, source_code: &SourceCode<'_>) -> FxHas
                     .elements
                     .iter()
                     .map(|element| match element {
-                        ArrayExpressionElement::Elision(_) => None,
                         ArrayExpressionElement::SpreadElement(spread) => Some(spread.span),
+                        // A hole is no expression
                         _ => element
                             .as_expression()
                             .map(|expression| expression.without_parentheses().span()),

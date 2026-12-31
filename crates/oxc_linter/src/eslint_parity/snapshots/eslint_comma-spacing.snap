@@ -25,6 +25,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:17-1:18 There should be no space before ','.
 1:13-1:14 A space is required before ','.
 2:3-2:4 There should be no space after ','.
+1:18-1:19 There should be no space before ','.
 1:11-1:12 There should be no space before ','.
 1:11-1:12 A space is required after ','.
 2:6-2:7 A space is required before ','.

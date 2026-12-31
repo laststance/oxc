@@ -3,7 +3,7 @@ use serde::Deserialize;
 
 use oxc_ast::{
     AstKind,
-    ast::{ArrowFunctionBody, Directive, Expression, FunctionBody, FunctionType, Statement},
+    ast::{ArrowFunctionBody, Directive, Expression, FunctionBody, Statement},
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
@@ -95,12 +95,7 @@ impl Rule for LinesAroundDirective {
             AstKind::Program(program) => {
                 self.check(&program.directives, &program.body, true, ctx);
             }
-            AstKind::Function(function)
-                if matches!(
-                    function.r#type,
-                    FunctionType::FunctionDeclaration | FunctionType::FunctionExpression
-                ) =>
-            {
+            AstKind::Function(function) => {
                 if let Some(body) = &function.body {
                     self.check_body(body, ctx);
                 }

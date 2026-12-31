@@ -74,7 +74,7 @@ declare_oxc_lint!(
 /// Whether the node is the function of a getter, which has to return a value.
 fn is_getter<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> bool {
     let has_block = match node {
-        AstKind::Function(function) => function.is_expression() && function.body.is_some(),
+        AstKind::Function(function) => function.body.is_some(),
         AstKind::ArrowFunctionExpression(arrow) => !arrow.body.is_expression(),
         _ => false,
     };
@@ -147,8 +147,7 @@ impl<'a> CodePathRule<'a> for Checker<'_, 'a> {
     }
 
     fn leave_node(&mut self, node: AstKind<'a>, path: &CurrentPath<'_>) {
-        // Only functions in an expression can be getters
-        if !is_function(node) || matches!(node, AstKind::Function(it) if !it.is_expression()) {
+        if !is_function(node) {
             return;
         }
         let Some(function) = self.functions.last() else { return };
