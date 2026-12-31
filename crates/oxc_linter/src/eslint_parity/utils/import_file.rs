@@ -292,7 +292,10 @@ impl ImportSettings {
             manifest.map_or_else(|| self.cwd.clone(), |it| node_path::dirname(&it).to_string())
         };
         let found = self.resolvers.resolve(specifier, file, &base_folder)?;
-        resolved.insert(key, (Instant::now(), found.clone()));
+        // A missing file can appear at any time, and the originals notice it at once
+        if found.is_found() {
+            resolved.insert(key, (Instant::now(), found.clone()));
+        }
         Ok(found)
     }
 
@@ -429,4 +432,9 @@ impl ImportSettings {
         known.insert(key, (Instant::now(), result));
         result
     }
+}
+
+#[test]
+fn test() {
+    crate::eslint_parity::port_cases::test("import_file");
 }

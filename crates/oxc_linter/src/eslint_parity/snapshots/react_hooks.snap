@@ -580,6 +580,13 @@ react.tsx:1:45
   4 |
 
 
+1:69-1:73 Error: Hooks must always be called in a consistent order, and may not be called conditionally. See the Rules of Hooks (https://react.dev/warnings/invalid-hook-call-warning)
+
+react.tsx:1:69
+> 1 | declare function A(x): void; const A = 1; function C(x) { if (x) { (useB)(); } }
+    |                                                                     ^^^^ Hooks must always be called in a consistent order, and may not be called conditionally. See the Rules of Hooks (https://react.dev/warnings/invalid-hook-call-warning)
+
+
 1:29-1:37 Error: Hooks must always be called in a consistent order, and may not be called conditionally. See the Rules of Hooks (https://react.dev/warnings/invalid-hook-call-warning)
 
 a.tsx:1:29

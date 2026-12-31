@@ -116,6 +116,36 @@ pub fn number_index_type(checker: &mut Checker, ty: P<Type>) -> Option<P<Type>> 
     checker.get_number_index_type(ty)
 }
 
+/// `type.getProperties()`, as TypeScript 6 answers it.
+///
+/// The properties of a union are the ones that each part has. TypeScript 6 goes through those that the first part
+/// declares, and version 7 through those of the part with the fewest. So `number | {}` has `toString` in version 6
+/// only, because `{}` has it without declaring it.
+pub fn get_properties(checker: &mut Checker, ty: P<Type>) -> Vec<P<Symbol>> {
+    // Version 6 sorts these in front of all types that code declares, in this order
+    const FIRST: [TypeFlags; 5] = [
+        TypeFlags::String,
+        TypeFlags::Number,
+        TypeFlags::BigInt,
+        TypeFlags::BooleanLiteral,
+        TypeFlags::ESSymbol,
+    ];
+    let parts = union_constituents(&ty);
+    // `null` and `undefined` come before them, and have no properties
+    let is_nullish = |part: &P<Type>| part.flags().intersects(TypeFlags::Nullable);
+    let first = FIRST.iter().find_map(|flag| parts.iter().find(|it| it.flags().intersects(*flag)));
+    match first {
+        Some(first) if parts.len() > 1 && !parts.iter().any(is_nullish) => {
+            let properties = checker.get_properties_of_type(*first);
+            properties
+                .iter()
+                .filter_map(|it| get_property_of_type(checker, ty, it.name()))
+                .collect()
+        }
+        _ => checker.get_properties_of_type(ty).to_vec(),
+    }
+}
+
 /// A property by the name that the checker uses inside, so a symbol such as `[Symbol.iterator]` is
 /// found too.
 pub fn get_property_of_type(checker: &mut Checker, ty: P<Type>, name: &str) -> Option<P<Symbol>> {

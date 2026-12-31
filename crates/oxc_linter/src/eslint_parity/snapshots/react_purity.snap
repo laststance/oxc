@@ -9,6 +9,22 @@ react.tsx:1:22
 > 1 | function A() { try { Date.now(); } catch { } finally { Math.random(); } return <p /> }
     |                      ^^^^^^^^^^ Cannot call impure function
   2 |
+1:44-1:54 Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+react.tsx:1:44
+> 1 | function C(props) { (useFoo)(1); const a = Date.now(); foo(a); }
+    |                                            ^^^^^^^^^^ Cannot call impure function
+  2 |
+1:53-1:63 Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+react.tsx:1:53
+> 1 | function C(props) { (React.useFoo)(null); const a = Date.now(); foo(a); }
+    |                                                     ^^^^^^^^^^ Cannot call impure function
+  2 |
 1:33-1:43 Error: Cannot call impure function during render
 
 `Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
@@ -63,6 +79,22 @@ react.tsx:1:33
 react.tsx:1:50
 > 1 | export default async function Page() { const t = Math.random(); return <p>{t}</p> }
     |                                                  ^^^^^^^^^^^^^ Cannot call impure function
+  2 |
+1:50-1:60 Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+react.tsx:1:50
+> 1 | function C(props) { (React.useFoo)(1); const a = Date.now(); foo(a); }
+    |                                                  ^^^^^^^^^^ Cannot call impure function
+  2 |
+1:47-1:57 Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+react.tsx:1:47
+> 1 | function C(props) { (useFoo)(null); const a = Date.now(); foo(a); }
+    |                                               ^^^^^^^^^^ Cannot call impure function
   2 |
 4:16-4:26 Error: Cannot call impure function during render
 

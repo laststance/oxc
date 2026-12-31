@@ -26,6 +26,8 @@ import { parseArgs } from "node:util";
 
 const ROOT = join(import.meta.dirname, "../..");
 const PARITY = "crates/oxc_linter/src/eslint_parity";
+/** Finds the types for the rules. The switch of all mutants is in here, see `mutate.rs`. */
+const TYPES = "crates/oxc_type_aware/src";
 const OUT = join(import.meta.dirname, "out/mutants");
 const { values: flags } = parseArgs({
   options: {
@@ -60,8 +62,8 @@ function prepareCheckout() {
 }
 
 function listMutants() {
-  const files = [`${PARITY}/rules/**`, `${PARITY}/utils/**`, `${PARITY}/source_code.rs`, `${PARITY}/disable_comments.rs`, `${PARITY}/accepted_errors.rs`].flatMap((glob) => ["-f", glob]);
-  const list = JSON.parse(run(cargo, ["mutants", "-p", "oxc_linter", ...files, "--list", "--json", ...(flags["in-diff"] ? ["--in-diff", resolve(flags["in-diff"])] : [])], { cwd: checkout }) || "[]");
+  const files = [`${TYPES}/**`, `${PARITY}/rules/**`, `${PARITY}/utils/**`, `${PARITY}/source_code.rs`, `${PARITY}/disable_comments.rs`, `${PARITY}/accepted_errors.rs`].flatMap((glob) => ["-f", glob]);
+  const list = JSON.parse(run(cargo, ["mutants", "-p", "oxc_linter", "-p", "oxc_type_aware", ...files, "--list", "--json", ...(flags["in-diff"] ? ["--in-diff", resolve(flags["in-diff"])] : [])], { cwd: checkout }) || "[]");
   const [shard, shards] = (flags.shard ?? "0/1").split("/").map(Number);
   return list.filter(({ file }) => !flags.file || flags.file.some((part) => file.includes(part))).filter((_, index) => index % shards === shard);
 }
@@ -73,7 +75,7 @@ function nameMutants(mutants) {
   return mutants.map(({ file, name, span }) => {
     if (!sources.has(file)) sources.set(file, readFileSync(join(checkout, file), "utf8").split("\n"));
     const what = name.replace(/^\S+:\d+:\d+: /, "");
-    const key = `${file.slice(PARITY.length + 1)}: ${what} | ${sources.get(file)[span.start.line - 1].trim()}`;
+    const key = `${file.replace(`${PARITY}/`, "")}: ${what} | ${sources.get(file)[span.start.line - 1].trim()}`;
     // One line can hold several operators
     const count = (seen.get(key) ?? 0) + 1;
     seen.set(key, count);
@@ -94,7 +96,7 @@ function build(mutants) {
   const unviable = new Set();
   const left = new Set();
   const files = [...new Set(mutants.map(({ file }) => file))];
-  const sources = new Map([...files, `${PARITY}/mod.rs`].map((file) => [file, readFileSync(join(checkout, file), "utf8")]));
+  const sources = new Map([...files, `${TYPES}/lib.rs`].map((file) => [file, readFileSync(join(checkout, file), "utf8")]));
   for (let round = 1; ; round++) {
     writeFileSync(skip, JSON.stringify([...unviable, ...left]));
     for (const [file, text] of sources) writeFileSync(join(checkout, file), text);
@@ -133,8 +135,6 @@ function build(mutants) {
   mkdirSync(join(OUT, "bin"), { recursive: true });
   for (const name of ["eslint_parity_mutant_cases", "eslint_parity_property", "eslint_parity_ports"]) {
     // macOS kills a program that was written over a file that ran before
-    rmSync(join(OUT, "bin", name), { force: true });
-    // macOS kills a program whose file was written over after it ran
     rmSync(join(OUT, "bin", name), { force: true });
     copyFileSync(join(checkout, "target/debug", name), join(OUT, "bin", name));
   }
@@ -208,7 +208,7 @@ function runCargoMutants(ids) {
     const folder = join(OUT, "cargo");
     rmSync(folder, { recursive: true, force: true });
     const exact = wanted.map((id) => `^${mutants[id - 1].name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`);
-    spawnSync(cargo, ["mutants", "-p", "oxc_linter", "--test-package", "eslint_parity", "-f", file, ...exact.flatMap((name) => ["--re", name]), "--in-place", "--baseline=skip", "--timeout", "120", "-o", folder, "--", "--test", "recorded_cases"], {
+    spawnSync(cargo, ["mutants", "-p", "oxc_linter", "-p", "oxc_type_aware", "--test-package", "eslint_parity", "-f", file, ...exact.flatMap((name) => ["--re", name]), "--in-place", "--baseline=skip", "--timeout", "120", "-o", folder, "--", "--test", "recorded_cases"], {
       cwd: checkout, stdio: "ignore",
       env: { ...buildEnv, ...(rules.length === 1 && { ESLINT_PARITY_RULE: rules[0] }) },
     });
@@ -232,11 +232,11 @@ function startRun() {
     process.exit(0);
   }
   const names = nameMutants(mutants);
-  const originals = new Map([...new Set(mutants.map(({ file }) => file)), `${PARITY}/mod.rs`].map((file) => [file, readFileSync(join(checkout, file), "utf8")]));
+  const originals = new Map([...new Set(mutants.map(({ file }) => file)), `${TYPES}/lib.rs`].map((file) => [file, readFileSync(join(checkout, file), "utf8")]));
   const { unviable, left } = build(mutants);
   // `cargo mutants` needs the sources as they were
   for (const [file, text] of originals) writeFileSync(join(checkout, file), text);
-  rmSync(join(checkout, PARITY, "mutant.rs"), { force: true });
+  rmSync(join(checkout, TYPES, "mutant.rs"), { force: true });
   return { mutants, names, states: new Map([...unviable].map((id) => [id, "unviable"])), left };
 }
 
