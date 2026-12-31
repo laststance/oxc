@@ -58,7 +58,7 @@ pub struct PatternOptions {
 impl From<PatternOptions> for GlobOptions {
     fn from(options: PatternOptions) -> Self {
         let PatternOptions { dot, nocomment, nonegate, match_base } = options;
-        Self { dot, nocomment, nonegate, match_base }
+        Self { dot, nocomment, nonegate, match_base, ..Self::default() }
     }
 }
 

@@ -1,0 +1,9 @@
+{"version":11,"pattern":"a/[X]*.js","options":{"nocase":true},"paths":["a/x.js","a/X.js","A/x.js"]}
+{"version":11,"pattern":"a/[!X]*","options":{"nocase":true},"paths":["a/x","a/y"]}
+{"version":11,"pattern":"A/*.JS","options":{"nocase":true},"paths":["A/a.js","a/a.js"]}
+{"version":11,"pattern":"[[:upper:]]?","options":{"nocase":true},"paths":["ab","AB","1b"]}
+{"version":11,"pattern":"x/!(A|b)","options":{"nocase":true},"paths":["x/a","x/B","x/c"]}
+{"version":11,"pattern":"[a]/A","options":{"nocase":true},"paths":["a/A","A/a"]}
+{"version":11,"pattern":"\\a*","options":{"nocase":true},"paths":["a","A"]}
+{"version":11,"pattern":"É*.[jJ]s","options":{"nocase":true},"paths":["é.JS","é.js","e.js"]}
+{"version":11,"pattern":"a*","paths":["a","A","ab"]}

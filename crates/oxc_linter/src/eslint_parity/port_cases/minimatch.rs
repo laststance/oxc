@@ -19,6 +19,7 @@ pub(super) fn describe(input: &Value) -> String {
         nocomment: flag("nocomment"),
         nonegate: flag("nonegate"),
         match_base: flag("matchBase"),
+        nocase: flag("nocase"),
     };
     let matcher = if is_version_3 {
         Minimatch::version_3(pattern, options)

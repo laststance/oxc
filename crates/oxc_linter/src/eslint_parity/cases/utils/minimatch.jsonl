@@ -16,3 +16,12 @@
 {"input":{"version":11,"pattern":"a/","paths":["a","a/","a/b"]},"want":"negate false\nglobs [\"a/\"]\nmatch 010\n"}
 {"input":{"version":3,"pattern":"","paths":["","a"]},"want":"negate false\nmatch 10\nregex -\n"}
 {"input":{"version":11,"pattern":"","paths":["","a"]},"want":"negate false\nmatch 10\n"}
+{"input":{"version":11,"pattern":"a/[X]*.js","options":{"nocase":true},"paths":["a/x.js","a/X.js","A/x.js"]},"want":"negate false\nglobs [\"a/[X]*.js\"]\nmatch 110\n"}
+{"input":{"version":11,"pattern":"a/[!X]*","options":{"nocase":true},"paths":["a/x","a/y"]},"want":"negate false\nglobs [\"a/[!X]*\"]\nmatch 01\n"}
+{"input":{"version":11,"pattern":"A/*.JS","options":{"nocase":true},"paths":["A/a.js","a/a.js"]},"want":"negate false\nglobs [\"A/*.JS\"]\nmatch 10\n"}
+{"input":{"version":11,"pattern":"[[:upper:]]?","options":{"nocase":true},"paths":["ab","AB","1b"]},"want":"negate false\nglobs [\"[[:upper:]]?\"]\nmatch 110\n"}
+{"input":{"version":11,"pattern":"x/!(A|b)","options":{"nocase":true},"paths":["x/a","x/B","x/c"]},"want":"negate false\nglobs [\"x/!(A|b)\"]\nmatch 001\n"}
+{"input":{"version":11,"pattern":"[a]/A","options":{"nocase":true},"paths":["a/A","A/a"]},"want":"negate false\nglobs [\"[a]/A\"]\nmatch 10\n"}
+{"input":{"version":11,"pattern":"\\a*","options":{"nocase":true},"paths":["a","A"]},"want":"negate false\nglobs [\"\\\\a*\"]\nmatch 11\n"}
+{"input":{"version":11,"pattern":"É*.[jJ]s","options":{"nocase":true},"paths":["é.JS","é.js","e.js"]},"want":"negate false\nglobs [\"É*.[jJ]s\"]\nmatch 110\n"}
+{"input":{"version":11,"pattern":"a*","paths":["a","A","ab"]},"want":"negate false\nglobs [\"a*\"]\nmatch 101\n"}
