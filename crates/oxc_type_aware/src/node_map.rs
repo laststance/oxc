@@ -49,6 +49,10 @@ impl NodeMap {
                     )
                 });
             }
+            // The node behind it goes on to the end of `K, { S }`
+            AstKind::ImportDefaultSpecifier(it) => {
+                return self.get_of_kind(it.local.span, Kind::Identifier)?.parent();
+            }
             // A file starts at its first token here, but `Program` can start with blank lines
             AstKind::Program(_) => return Some(self.file.as_node()),
             node => node,
@@ -66,8 +70,7 @@ impl NodeMap {
             .filter(|node| matches(node.kind()))
             .map(|node| (start_of(self.file, node), node))
             .filter(|(start, _)| *start <= span.start)
-            // The first of several equal starts, which is the outer node
-            .reduce(|best, next| if next.0 > best.0 { next } else { best })
+            .max_by_key(|(start, _)| *start)
             .map(|(_, node)| node)
     }
 }
@@ -146,11 +149,6 @@ fn is_made_from(ty: AstType, kind: Kind) -> bool {
         | AstType::AssignmentExpression
         | AstType::SequenceExpression => kind == K::BinaryExpression,
         AstType::ConditionalExpression => kind == K::ConditionalExpression,
-        AstType::AssignmentTargetWithDefault => {
-            matches!(kind, K::BinaryExpression | K::ShorthandPropertyAssignment)
-        }
-        AstType::AssignmentTargetPropertyIdentifier => kind == K::ShorthandPropertyAssignment,
-        AstType::AssignmentTargetPropertyProperty => kind == K::PropertyAssignment,
         AstType::AwaitExpression => kind == K::AwaitExpression,
         AstType::YieldExpression => kind == K::YieldExpression,
         AstType::VariableDeclarator => kind == K::VariableDeclaration,
@@ -176,7 +174,6 @@ fn is_made_from(ty: AstType, kind: Kind) -> bool {
         }
         AstType::PropertyDefinition | AstType::AccessorProperty => kind == K::PropertyDeclaration,
         AstType::ImportSpecifier => kind == K::ImportSpecifier,
-        AstType::ImportDefaultSpecifier => kind == K::ImportClause,
         AstType::ImportNamespaceSpecifier => kind == K::NamespaceImport,
         AstType::ExportSpecifier => kind == K::ExportSpecifier,
         AstType::BooleanLiteral => matches!(kind, K::TrueKeyword | K::FalseKeyword),
@@ -191,7 +188,6 @@ fn is_made_from(ty: AstType, kind: Kind) -> bool {
         }
         AstType::JSXFragment => kind == K::JsxFragment,
         AstType::JSXNamespacedName => kind == K::JsxNamespacedName,
-        AstType::JSXMemberExpression => kind == K::PropertyAccessExpression,
         AstType::JSXExpressionContainer | AstType::JSXSpreadChild => kind == K::JsxExpression,
         AstType::JSXIdentifier => matches!(kind, K::Identifier | K::ThisKeyword),
         AstType::TSEnumDeclaration | AstType::TSEnumBody => kind == K::EnumDeclaration,

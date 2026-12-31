@@ -131,18 +131,17 @@ pub fn get_properties(checker: &mut Checker, ty: P<Type>) -> Vec<P<Symbol>> {
         TypeFlags::ESSymbol,
     ];
     let parts = union_constituents(&ty);
-    // `null` and `undefined` come before them, and have no properties
-    let is_nullish = |part: &P<Type>| part.flags().intersects(TypeFlags::Nullable);
     let first = FIRST.iter().find_map(|flag| parts.iter().find(|it| it.flags().intersects(*flag)));
     match first {
-        Some(first) if parts.len() > 1 && !parts.iter().any(is_nullish) => {
+        // `null` and `undefined` come even before them. Then the union has no property at all
+        Some(first) => {
             let properties = checker.get_properties_of_type(*first);
             properties
                 .iter()
                 .filter_map(|it| get_property_of_type(checker, ty, it.name()))
                 .collect()
         }
-        _ => checker.get_properties_of_type(ty).to_vec(),
+        None => checker.get_properties_of_type(ty).to_vec(),
     }
 }
 
