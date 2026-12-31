@@ -378,6 +378,71 @@ fn restrict_plus_operands_ends_on_a_type_parameter_that_extends_itself() {
     std::fs::remove_dir_all(folder).unwrap();
 }
 
+/// A recorded case lints one file, so it cannot show that a program visits all of its files. typescript-eslint refuses
+/// a file that no `tsconfig.json` holds, so no case can show the options for those either.
+#[test]
+fn strict_boolean_expressions_reads_the_config_of_each_file_and_has_strict_options_without_one() {
+    // Arrange
+    let code = "declare const name: string | undefined;\nif (name) {}\nexport {};\n";
+    let names: Vec<(String, String)> =
+        (0..60).map(|index| (format!("loose/{index}.ts"), format!("strict/{index}.ts"))).collect();
+    let mut files = vec![
+        ("loose/tsconfig.json", r#"{ "compilerOptions": { "strict": false } }"#),
+        ("strict/tsconfig.json", r#"{ "compilerOptions": { "strict": true } }"#),
+        ("without/data.json", r#"{ "name": "a" }"#),
+        ("without/script.js", "export const isOpen = Math.random() > 1;\nif (isOpen) {}\n"),
+        (
+            "without/node_modules/react/jsx-runtime.d.ts",
+            "export namespace JSX { interface Element { key: string } interface IntrinsicElements { p: {} } }",
+        ),
+        // The rule reports `any`, so each name needs a type
+        (
+            "without/view.tsx",
+            "import data from './data.json';
+            import { isOpen } from './script.js';
+            if (data.name && isOpen && Object.groupBy([1], String).a) {}
+            if (<p />) {}",
+        ),
+        ("without/code.ts", code),
+    ];
+    for (loose, strict) in &names {
+        files.extend([(loose.as_str(), code), (strict.as_str(), code)]);
+    }
+    let folder = write_project("config-of-each-file", &files);
+    let config = serde_json::json!({
+        "plugins": ["typescript"],
+        "categories": { "correctness": "off" },
+        "options": { "eslintParity": true },
+        "rules": { "typescript/strict-boolean-expressions": "error" },
+    });
+    let Ok((config, plugins)) = read_config(&config) else { panic!("the config is valid") };
+    let config = ConfigStore::new(config, FxHashMap::default(), plugins);
+    let linter = Linter::new(LintOptions::default(), config, None);
+    let runner = LintRunner::builder(LintServiceOptions::new(folder.clone()), linter)
+        .with_type_aware(true)
+        .build()
+        .unwrap();
+    let (sender, receiver) = std::sync::mpsc::channel();
+    let no_suppressions = Arc::new(DiffManager::new(Arc::default(), false, true, false));
+    let linted: Vec<Arc<std::ffi::OsStr>> = files
+        .iter()
+        .filter(|(name, _)| !name.ends_with(".json") && !name.contains("node_modules"))
+        .map(|(name, _)| Arc::from(folder.join(name).as_os_str()))
+        .collect();
+
+    // Act
+    runner.lint_files::<false>(&linted, sender, &no_suppressions, None).unwrap();
+
+    // Assert
+    let messages: Vec<String> = receiver.iter().flatten().map(|it| it.to_string()).collect();
+    let count = |part: &str| messages.iter().filter(|message| message.contains(part)).count();
+    assert_eq!(count("requires the `strictNullChecks` compiler option"), 60);
+    assert_eq!(count("Unexpected nullable string value"), 61);
+    assert_eq!(count("Unexpected object value"), 1);
+    assert_eq!(messages.len(), 122);
+    std::fs::remove_dir_all(folder).unwrap();
+}
+
 /// Expected results are what ESLint reports with these rules on. The report of a variable that the
 /// code assigns again points at the last assignment, so the place alone does not name the variable.
 #[test]

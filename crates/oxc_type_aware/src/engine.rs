@@ -3,7 +3,8 @@
 //! Adapted from `crates/tsrs_lint/src/engine.rs` of tsrs 7.1.0, licensed under Apache-2.0. Changes:
 //! it calls a visitor instead of running its own rules and writing protocol frames, a thread takes all files
 //! of a checker and not single ones, and it leaves out content mappers, timings, type-check diagnostics and
-//! freeing of leaf files.
+//! freeing of leaf files. It does not look for the project of `a.js` next to `a.ts`, or of a file that only `types`
+//! of a referenced project finds, because typescript-eslint refuses to lint those.
 //!
 //! `find_projects` picks the `tsconfig.json` of a file as the project service of TypeScript does, because
 //! typescript-eslint uses that. How programs share work is the same as in `tsrs-lint`.
@@ -18,10 +19,7 @@ use tsrs_ast::{Diagnostic as TsDiagnostic, SourceFile, SourceFileParseOptions};
 use tsrs_compiler::{CompilerHost, Context, Program, ProgramOptions};
 use tsrs_contentmapper as contentmapper;
 use tsrs_core::tspath;
-use tsrs_core::{
-    CompilerOptions, JsxEmit, ModuleKind, ModuleResolutionKind, P, ScriptTarget, Tristate,
-};
-use tsrs_module::Resolver;
+use tsrs_core::{CompilerOptions, JsxEmit, P, Tristate};
 use tsrs_tsoptions::{
     ExtendedConfigCache, ExtendedConfigCacheEntry, ParseConfigHost, ParsedCommandLine,
 };
@@ -92,7 +90,6 @@ struct Shared {
     // Module resolutions, one cache per set of resolution inputs (`Shared::module_resolution_cache`).
     module_resolutions:
         tsrs_core::collections::SyncMap<String, Arc<tsrs_module::SharedModuleResolutionCache>>,
-    type_directives: Mutex<FxHashMap<String, TypeDirectives>>,
     regions: Mutex<Vec<tsrs_core::arena::Region>>,
 }
 
@@ -337,8 +334,6 @@ fn run_on_large_stack(
     let read_overrides = Arc::clone(&overrides);
     let directory_overrides = Arc::clone(&overrides);
     let entries_overrides = Arc::clone(&overrides);
-    let stat_overrides = Arc::clone(&overrides);
-    let realpath_overrides = Arc::clone(&overrides);
     let read_cache = tsrs_core::collections::SyncMap::<String, Option<String>>::default();
     let fs = wrapvfs::wrap(
         osvfs::fs(),
@@ -389,28 +384,6 @@ fn run_on_large_stack(
                     entries.directories.dedup();
                 }
                 entries
-            })),
-            stat: Some(Box::new(move |path| {
-                stat_overrides.get(path).map_or_else(
-                    || osvfs::fs().stat(path),
-                    |source| {
-                        Some(tsrs_vfs::FileInfo {
-                            name: path.into(),
-                            size: i64::try_from(source.len()).unwrap(),
-                            mode: tsrs_vfs::FileMode::None,
-                            mod_time: None,
-                        })
-                    },
-                )
-            })),
-            realpath: Some(Box::new(move |path| {
-                // An editor or a test can hold a file that is not on the disk. The others have the same
-                // path as without a text in memory, also below a link.
-                if realpath_overrides.contains_key(path) && !osvfs::fs().file_exists(path) {
-                    path.into()
-                } else {
-                    osvfs::fs().realpath(path)
-                }
             })),
             ..Default::default()
         },
@@ -555,19 +528,10 @@ fn run_on_large_stack(
         drop(memory.take());
         let _scope = request_region.enter();
         let config = tsrs_tsoptions::new_parsed_command_line(
+            // Everything else is strict and as new as version 7 of TypeScript has it by default
             P::new(CompilerOptions {
                 allow_js: Tristate::True,
-                module: ModuleKind::ES_NEXT,
-                module_resolution: ModuleResolutionKind::BUNDLER,
-                target: ScriptTarget::ES2022,
                 jsx: JsxEmit::REACT_JSX,
-                allow_importing_ts_extensions: Tristate::True,
-                strict_null_checks: Tristate::True,
-                strict_function_types: Tristate::True,
-                source_map: Tristate::True,
-                es_module_interop: Tristate::True,
-                allow_non_ts_extensions: Tristate::True,
-                resolve_json_module: Tristate::True,
                 ..Default::default()
             }),
             unmatched.clone(),
@@ -701,38 +665,27 @@ fn visit_project(
     visit: FileVisitor<'_>,
 ) -> Linted {
     let regions = RequestRegions::default();
-    let (config, diagnostics) = discovered.map_or_else(
-        || {
-            tsrs_tsoptions::get_parsed_command_line_of_config_file(
-                config_path,
-                None,
-                None,
-                host,
-                Some(&*host.shared),
-            )
-        },
-        |config| (Some(config), Vec::new()),
-    );
-    // A candidate is a file that only might belong to this project
-    let describe = |diagnostics: &[P<TsDiagnostic>]| -> Vec<ConfigError> {
-        let has_direct_files = files.iter().any(|(_, candidate)| !candidate);
-        let diagnostics = diagnostics.iter().filter(|_| has_direct_files);
-        diagnostics.map(|it| describe_error(*it, config_path)).collect()
-    };
-    let config = match config {
-        Some(config) if diagnostics.is_empty() => config,
-        _ if diagnostics.is_empty() => {
-            return Err(format!("couldn't read tsconfig at {config_path}"));
-        }
-        _ => {
-            let candidates = files.iter().filter(|(_, candidate)| *candidate);
-            let unmatched = candidates.map(|(name, _)| name.clone()).collect();
-            return Ok(VisitedProject { errors: describe(&diagnostics), unmatched, memory: None });
-        }
+    // `find_projects` could read it, but another round needs it again
+    let config = discovered.or_else(|| {
+        let shared: &dyn ExtendedConfigCache = &*host.shared;
+        tsrs_tsoptions::get_parsed_command_line_of_config_file(
+            config_path,
+            None,
+            None,
+            host,
+            Some(shared),
+        )
+        .0
+    });
+    let Some(config) = config else {
+        return Err(format!("couldn't read tsconfig at {config_path}"));
     };
     // typescript-eslint goes on after a wrong option or an `extends` that nobody finds, with the
     // options that it could read. The error is still worth a line in the output.
-    let errors = describe(&config.errors);
+    // A candidate is a file that only might belong to this project.
+    let has_direct_files = files.iter().any(|(_, candidate)| !candidate);
+    let errors = config.errors.iter().filter(|_| has_direct_files);
+    let errors = errors.map(|it| describe_error(*it, config_path)).collect();
     let program = create_program(
         config,
         Arc::clone(fs),
@@ -942,10 +895,6 @@ fn create_program(
                 .is_true();
         format!("{sources_for_references} {project_references:?}")
     });
-    // Project references and content mappers can change which files the resolver sees.
-    let reuse_types = config.project_references().is_empty()
-        && config.content_mappers().is_empty()
-        && config.compiler_options().unwrap().types.is_some();
     let shared = Arc::clone(shared);
     options.create_module_resolver = Some(Arc::new(move |mut resolver_options| {
         resolver_options.package_json_cache = Some(package_json_cache);
@@ -953,14 +902,7 @@ fn create_program(
             resolver_options.shared_module_resolution_cache =
                 Some(shared.module_resolution_cache(&resolver_options, references));
         }
-        let mut resolver = tsrs_module::new_resolver(resolver_options);
-        if reuse_types
-            && let Some(directives) =
-                shared.type_directives.lock().unwrap().remove(config.config_name())
-        {
-            resolver.type_ref_directive_resolution_cache = directives.resolutions;
-        }
-        Box::new(resolver)
+        Box::new(tsrs_module::new_resolver(resolver_options))
     }));
     let program = tsrs_compiler::new_program(&Context::default(), options)
         .expect("a program without cancellation is always created");
@@ -972,65 +914,12 @@ fn cores() -> usize {
     std::thread::available_parallelism().map_or(1, std::num::NonZero::get)
 }
 
-struct TypeDirectives {
-    files: FxHashSet<tspath::Path>,
-    resolutions: tsrs_module::TypeRefDirectiveResolutionCache,
-}
-
-struct TypeDirectiveHost<'a> {
-    fs: &'a dyn FS,
-    directory: &'a str,
-}
-
-impl tsrs_module::ResolutionHost for TypeDirectiveHost<'_> {
-    fn fs(&self) -> &dyn FS {
-        self.fs
-    }
-
-    fn get_current_directory(&self) -> &str {
-        self.directory
-    }
-}
-
-// Mirror the file loader's automatic type directives: a name may resolve through typeRoots,
-// a package, or an extensionless path. Only the configured program can confirm membership.
-fn resolve_type_directives(host: &ConfigHost, options: P<CompilerOptions>) -> TypeDirectives {
-    let directory = tspath::get_directory_path(&options.config_file_path);
-    let containing_file =
-        tspath::combine_paths(&directory, &[tsrs_module::INFERRED_TYPES_CONTAINING_FILE]);
-    let resolution_host = TypeDirectiveHost { fs: &*host.fs, directory: &directory };
-    let mut resolver_options = tsrs_module::ResolverOptions::new(&resolution_host, options);
-    resolver_options.package_json_cache =
-        Some(host.shared.package_json_cache(&host.cwd, &*host.fs));
-    let resolver = tsrs_module::new_resolver(resolver_options);
-    let files = tsrs_module::get_automatic_type_directive_names(&options, &directory, &*host.fs)
-        .into_iter()
-        .filter_map(|name| {
-            let (resolved, _) = resolver.resolve_type_reference_directive(
-                &name,
-                &containing_file,
-                ModuleKind::NONE,
-                None,
-            );
-            resolved.is_resolved().then(|| {
-                tspath::to_path(
-                    resolved.resolved_file_name,
-                    &directory,
-                    host.fs.use_case_sensitive_file_names(),
-                )
-            })
-        })
-        .collect();
-    TypeDirectives { files, resolutions: resolver.type_ref_directive_resolution_cache }
-}
-
 /// Lists the projects that a file can belong to, the way the project service of TypeScript picks the
 /// default project of an open file.
 ///
 /// The closest `tsconfig.json` comes first. A project owns each file that its program contains, also one
 /// that only another file imports. A `composite` project and one that is only referenced own nothing but
-/// what `include` and `files` match. After those, an extension-shadowed file and a declaration that
-/// `compilerOptions.types` finds have a last chance.
+/// what `include` and `files` match.
 ///
 /// @returns Paths of `tsconfig.json` files in the order to try. With `true`, only the program knows
 /// whether it contains the file.
@@ -1043,9 +932,6 @@ fn find_projects(
     let mut next = compute_config_file_name(file, false, host);
     let mut visited = FxHashSet::default();
     let file_path = tspath::to_path(file, &host.cwd, host.fs.use_case_sensitive_file_names());
-    let mut shadowed_match: Option<String> = None;
-    let declaration = tspath::is_declaration_file_name(file);
-    let mut type_configs = Vec::new();
     while let Some(config_path) = next {
         let mut queue = VecDeque::from([config_path.clone()]);
         let mut disable_solution_searching = false;
@@ -1076,12 +962,7 @@ fn find_projects(
                         .compiler_options()
                         .is_some_and(|options| options.disable_solution_searching.is_true());
                 }
-                if !config.file_names().is_empty()
-                    && (config
-                        .compiler_options()
-                        .is_none_or(|options| !options.composite.is_true())
-                        || config.possibly_matches_file_name(file))
-                {
+                if !config.file_names().is_empty() {
                     if config.file_names_by_path().contains_key(&file_path) {
                         projects.push_back((path, false));
                         return projects;
@@ -1092,18 +973,6 @@ fn find_projects(
                     if path == config_path && !is_composite {
                         projects.push_back((path.clone(), true));
                     }
-                    if shadowed_match.is_none()
-                        && config.extension_shadowed_file_names_by_path().contains_key(&file_path)
-                    {
-                        shadowed_match = Some(path);
-                    }
-                }
-                if declaration
-                    && !config.file_names().is_empty()
-                    && let Some(options) = config.compiler_options()
-                    && options.types.as_ref().is_some_and(|types| !types.is_empty())
-                {
-                    type_configs.push(options);
                 }
                 queue.extend(config.resolved_project_reference_paths().iter().cloned());
             }
@@ -1112,21 +981,6 @@ fn find_projects(
             break;
         }
         next = compute_config_file_name(&config_path, true, host);
-    }
-    if let Some(path) = shadowed_match {
-        projects.push_back((path, true));
-        return projects;
-    }
-    // Only resolve types for otherwise unmatched declarations, once per config per request.
-    for options in type_configs {
-        let path = &options.config_file_path;
-        let mut cache = host.shared.type_directives.lock().unwrap();
-        let directives =
-            cache.entry(path.clone()).or_insert_with(|| resolve_type_directives(host, options));
-        if directives.files.contains(&file_path) {
-            projects.push_back((path.clone(), true));
-            return projects;
-        }
     }
     projects
 }
