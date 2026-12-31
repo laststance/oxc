@@ -1,3 +1,5 @@
+use std::cell::OnceCell;
+
 use rustc_hash::FxHashSet;
 use schemars::JsonSchema;
 use serde::Deserialize;
@@ -13,8 +15,9 @@ use oxc_span::Span;
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::react_jsx::{
-        fragment_name, pragma, react_version_at_least, variable_in_context,
+    eslint_parity::utils::{
+        react::{Version, fragment_name, pragma, react_version},
+        react_jsx::variable_in_context,
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -66,12 +69,19 @@ struct File<'c, 'a> {
     ctx: &'c LintContext<'a>,
     pragma: &'c str,
     fragment: &'c str,
+    /// Read when the first fragment asks for it.
+    version: OnceCell<Version>,
 }
 
 impl<'a> File<'_, 'a> {
+    /// Whether the React version of the file has `<Fragment>`, which came with 16.2.
+    fn has_fragments(&self) -> bool {
+        *self.version.get_or_init(|| react_version(self.ctx)) >= (16, 2, 0)
+    }
+
     /// Reports any fragment in a React version without them.
     fn is_unsupported(&self, span: Span) -> bool {
-        if react_version_at_least(self.ctx, 16, 2) {
+        if self.has_fragments() {
             return false;
         }
         self.ctx.diagnostic(
@@ -84,7 +94,7 @@ impl<'a> File<'_, 'a> {
     }
 
     fn check_shorthand(&self, fragment: &JSXFragment<'a>) {
-        let Self { ctx, pragma, fragment: name } = self;
+        let Self { ctx, pragma, fragment: name, .. } = self;
         let message = format!("Prefer {pragma}.{name} over fragment shorthand");
         let inside =
             Span::new(fragment.opening_fragment.span.end, fragment.closing_fragment.span.start);
@@ -160,7 +170,7 @@ impl<'a> File<'_, 'a> {
         {
             return;
         }
-        let Self { ctx, pragma, fragment } = self;
+        let Self { ctx, pragma, fragment, .. } = self;
         let message = format!("Prefer fragment shorthand over {pragma}.{fragment}");
         let inside = element
             .closing_element
@@ -179,7 +189,12 @@ impl Rule for JsxFragments {
     }
 
     fn run_once(&self, ctx: &LintContext) {
-        let file = File { ctx, pragma: pragma(ctx), fragment: fragment_name(ctx) };
+        let file = File {
+            ctx,
+            pragma: pragma(ctx),
+            fragment: fragment_name(ctx),
+            version: OnceCell::new(),
+        };
         if self.0 == Mode::Element {
             for node in ctx.nodes() {
                 if let AstKind::JSXFragment(fragment) = node.kind()
@@ -188,7 +203,7 @@ impl Rule for JsxFragments {
                     file.check_shorthand(fragment);
                 }
             }
-        } else if !react_version_at_least(ctx, 16, 2) {
+        } else if !file.has_fragments() {
             for node in ctx.nodes() {
                 if let AstKind::JSXFragment(fragment) = node.kind() {
                     file.is_unsupported(fragment.span);

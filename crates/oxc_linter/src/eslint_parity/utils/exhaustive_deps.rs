@@ -4,7 +4,7 @@
 //! `exhaustive-deps` without a change, and as `unstable-exhaustive-deps` with more options and a few
 //! fixes. All of them call [`check`].
 
-use std::{borrow::Cow, cmp::Ordering};
+use std::borrow::Cow;
 
 use indexmap::IndexMap;
 use rustc_hash::{FxBuildHasher, FxHashMap, FxHashSet};
@@ -28,6 +28,7 @@ use crate::{
                 argument_kind, callee_name, expression_kind, identifier_name, is_function,
                 member_object, parent, text_of, unwrap_expression,
             },
+            react::compare_utf16,
             scope_manager::{
                 Definition, DefinitionKind, ReferenceIndex, ScopeIndex, ScopeKind, ScopeManager,
                 VariableIndex,
@@ -159,11 +160,6 @@ struct Checker<'c, 'a> {
     effect_events: FxHashSet<NodeId>,
     stable_values: FxHashMap<VariableIndex, bool>,
     functions_without_captures: FxHashMap<VariableIndex, bool>,
-}
-
-/// JavaScript sorts by UTF-16 units.
-fn compare(a: &str, b: &str) -> Ordering {
-    a.encode_utf16().cmp(b.encode_utf16())
 }
 
 /// `isEffect`: matches `/Effect($|[^a-z])/`.
@@ -362,7 +358,7 @@ fn describe_dependencies(
         return None;
     }
     let mut names: Vec<_> = dependencies.iter().cloned().collect();
-    names.sort_by(|a, b| compare(a, b));
+    names.sort_by(|a, b| compare_utf16(a, b));
     let names: Vec<_> =
         names.iter().map(|name| format!("'{}'", format_dependency(name, chains))).collect();
     let list = join_english(&names);
@@ -1235,9 +1231,9 @@ impl<'c, 'a> Checker<'c, 'a> {
                 collect_recommendations(dependencies, &[], &external, hook.is_effect).suggested;
         }
         let mut sorted = declared.clone();
-        sorted.sort_by(|a, b| compare(a, b));
+        sorted.sort_by(|a, b| compare_utf16(a, b));
         if declared.join(",") == sorted.join(",") {
-            suggested.sort_by(|a, b| compare(a, b));
+            suggested.sort_by(|a, b| compare_utf16(a, b));
         }
         let chains = &found.chains;
         let hint = self

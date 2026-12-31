@@ -15,7 +15,7 @@ use oxc_span::GetSpan;
 use crate::{
     AstNode,
     context::LintContext,
-    eslint_parity::utils::react_jsx::{is_after_in_utf16, variable_in_context},
+    eslint_parity::utils::{react::compare_utf16, react_jsx::variable_in_context},
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -81,7 +81,7 @@ impl JsxSortDefaultProps {
                 previous = None;
                 continue;
             };
-            if previous.as_ref().is_some_and(|previous| is_after_in_utf16(previous, &name)) {
+            if previous.as_ref().is_some_and(|previous| compare_utf16(previous, &name).is_gt()) {
                 ctx.diagnostic(
                     OxcDiagnostic::warn(
                         "Default prop types declarations should be sorted alphabetically",
