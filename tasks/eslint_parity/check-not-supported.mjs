@@ -4,7 +4,8 @@
  * A line gets out of date when somebody fixes the parser or a helper. The docs would then name a
  * difference that is gone. A line passes if the results differ in at least one language, because it
  * does not say in which one the program was found. A program from the tests of the original also runs
- * with the parser and the files of that test. `parser` and `filename` in a line name what it needs.
+ * with the parser and the files of that test. `parser` and `filename` in a line name what it needs. A rule
+ * that needs types runs in the project of the original's own tests, or in the one in its folder `project`.
  *
  * Usage: node check-not-supported.mjs [--rule <name>]. It exits with 1 if a line is out of date.
  */
@@ -13,7 +14,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { lintWithOriginal } from "./lint-original.mjs";
-import { problems, programKey, runnerEnvironment, toRunnerCase } from "./runner-case.mjs";
+import { problems, programKey, PROJECTS, runnerEnvironment, toRunnerCase } from "./runner-case.mjs";
+import { needsTypes } from "./target-files.mjs";
 
 const ROOT = import.meta.dirname;
 const { values: only } = parseArgs({ options: { rule: { type: "string" } } });
@@ -21,6 +23,12 @@ const originals = JSON.parse(readFileSync(join(ROOT, "originals.json"), "utf8"))
 const lines = readFileSync(join(ROOT, "not-supported.jsonl"), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)).filter(({ rule }) => !only.rule || rule === only.rule);
 
 const LANGUAGES = [undefined, "@typescript-eslint/parser"].flatMap((parser) => ["module", "script", "commonjs"].flatMap((sourceType) => [undefined, 5].map((ecmaVersion) => ({ parser, jsx: true, sourceType, ecmaVersion, globals: {}, env: {}, parserOptions: {} }))));
+
+/** The languages of a rule that crashes without types. One is for `file.ts` and one for `react.tsx`. */
+const typedLanguages = (name, project = "") => [false, true].map((jsx) => ({
+  parser: "@typescript-eslint/parser", jsx, globals: {}, env: {}, typed: true,
+  parserOptions: { projectService: true, tsconfigRootDir: join(ROOT, "originals", name.replace("/", "__"), PROJECTS[name], project) },
+}));
 
 /** The recorded tests of an original by their program. */
 const recorded = new Map();
@@ -34,11 +42,12 @@ const recordedOf = (name) => {
 };
 
 const cases = [];
-for (const [index, { package: name, rule, code, options, parser, filename }] of lines.entries()) {
+for (const [index, { package: name, rule, code, options, parser, filename, project }] of lines.entries()) {
   for (const testCase of recordedOf(name).get(programKey(rule, code, options)) ?? []) {
     cases.push({ index, want: testCase.expected, input: JSON.stringify({ ...toRunnerCase(name, originals[name].plugin, testCase), eslint_parity: true }) });
   }
-  for (const language of parser ? LANGUAGES.map((it) => ({ ...it, parser })) : LANGUAGES) {
+  const untyped = parser ? LANGUAGES.map((it) => ({ ...it, parser })) : LANGUAGES;
+  for (const language of needsTypes(originals[name].plugin, rule) ? typedLanguages(name, project) : untyped) {
     const testCase = { rule, code, options: options ?? [], language, filename, settings: {} };
     let want;
     try {
@@ -52,14 +61,19 @@ for (const [index, { package: name, rule, code, options, parser, filename }] of 
     }
   }
 }
-const output = execFileSync(join(ROOT, "../../target/debug/eslint_parity"), { env: runnerEnvironment(), input: cases.map(({ input }) => `${input}\n`).join(""), maxBuffer: 1 << 30, encoding: "utf8" }).trimEnd().split("\n");
+const run = (args) => execFileSync(join(ROOT, "../../target/debug/eslint_parity"), args, { env: runnerEnvironment(), input: cases.map(({ input }) => `${input}\n`).join(""), maxBuffer: 1 << 30, encoding: "utf8" }).trimEnd().split("\n");
+// The first run reads the library files of TypeScript 6, like the original. The other one reads the files
+// that Oxlint ships, which make a difference of their own
+const outputs = [run([]), run(["--own-library"])];
 const states = lines.map(() => ({ compared: 0, differs: false }));
 for (const [position, { index, want }] of cases.entries()) {
-  const got = JSON.parse(output[position]);
-  states[index].compared++;
-  // Neither linter reports anything about a program that it cannot parse
-  if (!want.reports && !got.reports) continue;
-  if (!want.reports || !got.reports || problems(want.reports, got.reports).length > 0) states[index].differs = true;
+  for (const output of outputs) {
+    const got = JSON.parse(output[position]);
+    states[index].compared++;
+    // Neither linter reports anything about a program that it cannot parse
+    if (!want.reports && !got.reports) continue;
+    if (!want.reports || !got.reports || problems(want.reports, got.reports).length > 0) states[index].differs = true;
+  }
 }
 const outdated = lines.filter((_, index) => !states[index].differs);
 for (const { package: name, rule, code, cause } of outdated) console.log(`${name}/${rule}: equal now\n  ${JSON.stringify(code).slice(0, 160)}\n  ${cause.slice(0, 200)}`);

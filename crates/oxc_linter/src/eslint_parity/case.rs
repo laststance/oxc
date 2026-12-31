@@ -876,9 +876,14 @@ impl Drop for ProjectFolders {
 ///
 /// `tasks/eslint_parity` calls it in batches.
 ///
+/// @param `with_own_library` - Whether to read the library files of `tsrs`, as users get them.
+///
 /// # Panics
 /// Panics if the npm packages in `tasks/eslint_parity` are missing.
-pub fn lint_typed(cases: &[Case]) -> Vec<Outcome> {
+pub fn lint_typed(cases: &[Case], with_own_library: bool) -> Vec<Outcome> {
+    if with_own_library {
+        return lint_typed_with(cases, &[], None);
+    }
     // The original read the library files of its own TypeScript version
     let default_lib = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../tasks/eslint_parity/node_modules/typescript/lib")

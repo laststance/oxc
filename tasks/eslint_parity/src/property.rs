@@ -499,7 +499,7 @@ fn run_typed(
             .unzip();
         let batch: Vec<Case> = answers.iter().map(|answer| answer.case.clone()).collect();
         for ((mut tree, mut answer), mut outcome) in
-            trees.into_iter().zip(answers).zip(lint_typed(&batch))
+            trees.into_iter().zip(answers).zip(lint_typed(&batch, false))
         {
             let Some(is_different) = differs(&answer, &outcome) else { continue };
             compared.fetch_add(1, Ordering::Relaxed);
@@ -515,7 +515,7 @@ fn run_typed(
             while is_shorter && steps < 200 {
                 steps += 1;
                 let next = ask_original(oracle, package, seeds, &tree.current()).and_then(|next| {
-                    let outcome = lint_typed(std::slice::from_ref(&next.case)).pop()?;
+                    let outcome = lint_typed(std::slice::from_ref(&next.case), false).pop()?;
                     let is_different = differs(&next, &outcome)?;
                     (is_different && !oracle.depends_on_typescript_version(&next.original))
                         .then_some((next, outcome))
@@ -578,7 +578,7 @@ fn print_reports(seeds: &[Seed], cases: u32, rng_seed: u64, wanted: Option<usize
     }
     for batch in typed.chunks(TYPED_BATCH) {
         let cases: Vec<Case> = batch.iter().map(|index| programs[*index].clone()).collect();
-        outcomes.extend(batch.iter().copied().zip(lint_typed(&cases)));
+        outcomes.extend(batch.iter().copied().zip(lint_typed(&cases, false)));
     }
     for (index, outcome) in &outcomes {
         print(programs[*index].code.len(), outcome);

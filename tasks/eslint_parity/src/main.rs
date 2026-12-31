@@ -32,6 +32,8 @@ fn main() {
         print_parse_errors(&lines);
         return;
     }
+    // `check-not-supported.mjs` passes it, for a difference that comes from the library files
+    let with_own_library = std::env::args().any(|argument| argument == "--own-library");
     rayon::ThreadPoolBuilder::new().stack_size(LINT_THREAD_STACK_SIZE).build_global().unwrap();
     let mut results: Vec<String> = lines
         .par_iter()
@@ -66,7 +68,7 @@ fn main() {
             .collect();
         for batch in typed.chunks(TYPED_BATCH) {
             let cases: Vec<Case> = batch.iter().map(|(_, case)| case.clone()).collect();
-            for ((index, _), outcome) in batch.iter().zip(lint_typed(&cases)) {
+            for ((index, _), outcome) in batch.iter().zip(lint_typed(&cases, with_own_library)) {
                 results[*index] = serde_json::to_string(&outcome).unwrap();
             }
         }

@@ -236,6 +236,10 @@ impl TypeAwareLinter {
             let is_module = types.file.external_module_indicator().is_some();
             attempts.insert(usize::from(!is_module), guess.with_module(true));
         }
+        if self.linter.eslint_parity() && guess.is_javascript() {
+            // The parser of typescript-eslint also reads types in a `.js` file
+            attempts.push(guess.with_typescript(true));
+        }
         // The regular pass reports the syntax errors
         let Some(sub_host) = attempts
             .into_iter()
