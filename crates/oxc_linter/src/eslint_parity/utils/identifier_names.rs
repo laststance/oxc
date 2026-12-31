@@ -6,7 +6,9 @@ use oxc_ast::{AstKind, ast::*};
 use oxc_semantic::AstNode;
 use oxc_span::{GetSpan, Span};
 
-use super::estree_nodes::{estree_span, identifier_name, is_computed_key, is_expression, parent};
+use super::estree_nodes::{
+    estree_span, identifier_name, is_computed_key, is_expression, is_heritage_member, parent,
+};
 use crate::context::LintContext;
 
 /// An `Identifier` or `PrivateIdentifier` of ESTree.
@@ -200,6 +202,9 @@ pub fn name_places<'c, 'a>(
         AstKind::StaticMemberExpression(_) | AstKind::PrivateFieldExpression(_) => {
             one(NameParent::Member { member: around, is_computed: false })
         }
+        AstKind::TSQualifiedName(_) if is_heritage_member(around, ctx) => {
+            one(NameParent::Member { member: around, is_computed: false })
+        }
         AstKind::ComputedMemberExpression(_) => {
             one(NameParent::Member { member: around, is_computed: true })
         }
@@ -245,7 +250,7 @@ pub fn name_places<'c, 'a>(
                 _ => None,
             };
             one(NameParent::PatternProperty(PatternProperty {
-                is_key: key_span(&property.name) == span && !is_reference,
+                is_key: key_span(&property.name) == span,
                 is_shorthand: false,
                 has_default: matches!(
                     property.binding,
