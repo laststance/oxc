@@ -95,12 +95,15 @@ fn remove_attribute(ctx: &LintContext, fixer: RuleFixer<'_, '_>, attribute: Span
 }
 
 /// The suggestion that moves the value of the attribute between the tags.
+///
+/// @returns `None` for a self-closing tag that ends with `/ >`. The original looks for `/>` and stops ESLint with an
+/// error there.
 fn move_to_content(
     ctx: &LintContext,
     element: &JSXElement,
     attribute: Span,
     children: String,
-) -> RuleFix {
+) -> Option<RuleFix> {
     let fixer = RuleFixer::new(FixKind::Suggestion, ctx).for_multifix();
     let opening = &element.opening_element;
     let mut fix = fixer.new_fix_with_capacity(2);
@@ -110,15 +113,13 @@ fn move_to_content(
     } else {
         // Open the self-closing tag
         let tag = ctx.source_range(opening.name.span());
-        let slash = ctx.source_range(opening.span).rfind("/>").unwrap_or_default();
+        let rest = ctx.source_range(Span::new(attribute.end, opening.span.end));
+        let between = rest[..rest.rfind("/>")?].trim_end_matches(is_whitespace);
         #[expect(clippy::cast_possible_truncation, reason = "files are under 4 GiB")]
-        let slash = opening.span.start + slash as u32;
-        let between = &ctx.source_text()[attribute.end as usize..slash as usize];
-        #[expect(clippy::cast_possible_truncation, reason = "files are under 4 GiB")]
-        let start = attribute.end + between.trim_end_matches(is_whitespace).len() as u32;
+        let start = attribute.end + between.len() as u32;
         fix.push(fixer.replace(Span::new(start, opening.span.end), format!(">{children}</{tag}>")));
     }
-    fix.with_message("Move 'children' to element content.")
+    Some(fix.with_message("Move 'children' to element content."))
 }
 
 impl Rule for JsxNoChildrenProp {
@@ -143,12 +144,12 @@ impl Rule for JsxNoChildrenProp {
                         if spread.span.start > prop.span.start)
                 });
                 let diagnostic = message().with_label(prop.span);
-                match children_text(ctx, prop.value.as_ref()) {
-                    Some(children) if !has_later_spread => ctx.diagnostic_with_suggestions(
-                        diagnostic,
-                        [move_to_content(ctx, element, prop.span, children)],
-                    ),
-                    _ => ctx.diagnostic(diagnostic),
+                let suggestion = children_text(ctx, prop.value.as_ref())
+                    .filter(|_| !has_later_spread)
+                    .and_then(|children| move_to_content(ctx, element, prop.span, children));
+                match suggestion {
+                    Some(fix) => ctx.diagnostic_with_suggestions(diagnostic, [fix]),
+                    None => ctx.diagnostic(diagnostic),
                 }
             }
             _ => {}

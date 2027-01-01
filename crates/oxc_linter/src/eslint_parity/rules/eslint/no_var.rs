@@ -251,9 +251,10 @@ impl Rule for NoVar {
             ctx.diagnostic(diagnostic);
             return;
         }
+        let Span { start, end, .. } = declaration.span;
         let text = ctx.source_range(declaration.span);
-        // Only `declare` can come before the keyword
-        let at = if declaration.declare { text.find("var").unwrap_or(0) } else { 0 };
+        // Only `declare` and comments can come before the keyword
+        let at = ctx.find_next_token_within(start, end, "var").map_or(0, |at| at as usize);
         ctx.diagnostic_with_fix(diagnostic, |fixer| {
             fixer.replace(declaration.span, format!("{}let{}", &text[..at], &text[at + 3..]))
         });

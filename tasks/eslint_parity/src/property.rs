@@ -443,10 +443,21 @@ type Input = (Index, Index, Vec<Change>);
 struct Answer {
     case: Case,
     original: Value,
+    /// The reports, or `null` if the original stopped with an error of its own.
     expected: Value,
 }
 
-/// Asks the original about a program. `None` means that it cannot parse or run it.
+/// What the original reports, or `null` if it stopped with an error of its own.
+///
+/// Nobody knows the right reports then, but the port must not panic.
+///
+/// # Returns
+/// `None` if the original cannot parse the program.
+fn expected_reports(answer: &Value) -> Option<Value> {
+    answer.get("reports").cloned().or_else(|| answer.get("crash").map(|_| Value::Null))
+}
+
+/// Asks the original about a program. `None` means that it cannot parse it.
 fn ask_original(
     oracle: &mut Oracle,
     package: &str,
@@ -455,7 +466,7 @@ fn ask_original(
 ) -> Option<Answer> {
     let (case, original) = build(seeds, *seed, *options, changes);
     let answer = oracle.ask(package, &original);
-    let expected = answer.get("reports")?.clone();
+    let expected = expected_reports(&answer)?;
     let case = match_parser(case, &original, &answer);
     Some(Answer { case, original, expected })
 }
@@ -464,8 +475,10 @@ fn ask_original(
 fn differs(answer: &Answer, outcome: &Outcome) -> Option<bool> {
     match outcome {
         Outcome::Fatal { .. } => None,
+        Outcome::Panic { .. } => Some(true),
+        _ if answer.expected.is_null() => None,
         Outcome::Reports { reports } => Some(!is_same(&answer.expected, &json!(reports))),
-        _ => Some(true),
+        Outcome::Config { .. } => Some(true),
     }
 }
 
@@ -653,19 +666,22 @@ fn main() {
                 let result = runner.run(&input, |(seed, options, changes)| {
                     let (case, original) = build(seeds, seed, options, &changes);
                     let answer = oracle.lock().unwrap().ask(package, &original);
-                    // The original cannot parse or run this program, so there is no truth
-                    let Some(expected) = answer.get("reports") else { return Ok(()) };
+                    // The original cannot parse this program, so there is no truth
+                    let Some(expected) = expected_reports(&answer) else { return Ok(()) };
                     let case = match_parser(case, &original, &answer);
                     let actual = match catch_unwind(AssertUnwindSafe(|| lint(&case))) {
                         Ok(Outcome::Fatal { .. }) => return Ok(()),
                         Ok(outcome) => serde_json::to_value(outcome).unwrap(),
                         Err(_) => json!({ "panic": true }),
                     };
+                    if expected.is_null() && actual.get("panic").is_none() {
+                        return Ok(());
+                    }
                     compared.fetch_add(1, Ordering::Relaxed);
                     if expected.as_array().is_some_and(|reports| !reports.is_empty()) {
                         reported.fetch_add(1, Ordering::Relaxed);
                     }
-                    if is_same(expected, actual.get("reports").unwrap_or(&Value::Null)) {
+                    if is_same(&expected, actual.get("reports").unwrap_or(&Value::Null)) {
                         Ok(())
                     } else {
                         Err(TestCaseError::fail("differs"))

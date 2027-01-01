@@ -406,6 +406,26 @@ fn eslint_parity_suggestion_removes_one_character_for_half_an_emoji() {
     assert_eq!(reports[0].suggestions[0].fixed, r##"<a rel="#55357;" />;"##);
 }
 
+/// The original stops ESLint with an error on these programs, so no recorded case can hold them.
+#[test]
+fn children_prop_is_reported_without_a_suggestion_in_a_tag_that_ends_with_a_split_slash() {
+    for code in [
+        r#"<div inert children="anything"/ >"#,
+        r#"<div children="a" / /* c */ >"#,
+        r#"<div children="/>" / >"#,
+        r#"<div title="/>" children="a" / >"#,
+    ] {
+        // Act
+        let outcome = lint(&case("@eslint-react", "jsx-no-children-prop", "file.jsx", code));
+
+        // Assert
+        let Outcome::Reports { reports } = outcome else { panic!("{code}: {outcome:?}") };
+        assert_eq!(reports.len(), 1, "{code}");
+        assert_eq!(reports[0].message, "Do not pass 'children' as props.", "{code}");
+        assert!(reports[0].suggestions.is_empty(), "{code}");
+    }
+}
+
 /// Recorded cases compare the half itself. In a terminal and in a file, ESLint has U+FFFD for it, because
 /// Node.js writes that.
 #[test]
