@@ -22,3 +22,4 @@
 {"code": "/* global a : writable, b :true, c: off */ a = b; c;", "type": "script"}
 {"code": "function f(a = b) { var b; } function g(c = arguments) {} (d = e) => e;", "type": "script"}
 {"code": "/* global Map: true, Promise : true */\n/* global Map, Promise:, Promise:readonly, */\nMap;\nPromise;", "type": "ts"}
+{"code":"/* global a:writable b, Map :  true  c */ a; b; Map; c;","type":"script"}
