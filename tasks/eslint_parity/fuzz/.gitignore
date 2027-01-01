@@ -3,3 +3,4 @@ artifacts/
 target/
 words.dict
 coverage/
+core-panics.txt
