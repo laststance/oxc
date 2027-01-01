@@ -57,9 +57,13 @@ jobs:
         run: |
           rustup target add armv7-unknown-linux-gnueabihf s390x-unknown-linux-gnu
           cargo check -p oxlint --target armv7-unknown-linux-gnueabihf --target s390x-unknown-linux-gnu
-      - name: Generated rule lists match the source
+      - name: Generated files match the source
         run: |
           cargo lintgen
+          cargo run -p website_linter schema-json
+          pnpm --filter oxlint-app generate-config-types
+          cargo run -p website_linter rule-data > target/rule-data.jsonl
+          node npm/laststance-oxlint/refresh-rule-data.mjs target/rule-data.jsonl
           git diff --exit-code
       - name: Crates of upstream have the versions of upstream
         run: node npm/laststance-oxlint/check-lockfile.mjs
