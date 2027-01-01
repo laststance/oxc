@@ -91,9 +91,6 @@ impl KeptPlaces<'_, '_> {
         let span = nodes.kind(value).span();
         match nodes.parent_kind(node) {
             AstKind::JSXExpressionContainer(_) | AstKind::JSXSpreadAttribute(_) => self.keep(span),
-            AstKind::ExpressionStatement(_) if is_arrow_body(node, self.ctx) => {
-                self.follow_return(span);
-            }
             AstKind::ReturnStatement(_) | AstKind::ArrowFunctionExpression(_) => {
                 self.follow_return(span);
             }
@@ -177,13 +174,6 @@ fn skip_wrappers(node: NodeId, ctx: &LintContext<'_>) -> NodeId {
     node
 }
 
-/// Whether an expression is all that `() => expression` has.
-fn is_arrow_body(node: NodeId, ctx: &LintContext<'_>) -> bool {
-    ctx.nodes().ancestor_kinds(node).find(|kind| is_function(*kind)).is_some_and(
-        |kind| matches!(kind, AstKind::ArrowFunctionExpression(it) if it.get_expression().is_some()),
-    )
-}
-
 /// Name of the hook that a call runs, as `useEffect` of `React.useEffect(f)`.
 pub fn hook_name<'a>(call: &CallExpression<'a>) -> Option<&'a str> {
     let name = match call.callee.get_inner_expression() {
@@ -197,8 +187,11 @@ pub fn hook_name<'a>(call: &CallExpression<'a>) -> Option<&'a str> {
 /// Finds the whole call of a function that the crate marks at its name.
 pub fn call_of(callee: Span, ctx: &LintContext<'_>) -> Option<Span> {
     let is_callee = |expression: &Expression<'_>| {
+        // The crate marks the cast in `(f as T)()`, and the name in `f!()`
+        let is_cast = expression.without_parentheses().span() == callee;
         let expression = expression.get_inner_expression();
-        expression.span() == callee
+        is_cast
+            || expression.span() == callee
             || matches!(expression, Expression::StaticMemberExpression(it) if it.property.span == callee)
             || matches!(expression, Expression::ComputedMemberExpression(it)
                 if it.expression.without_parentheses().span() == callee)
