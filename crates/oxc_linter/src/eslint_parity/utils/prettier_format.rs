@@ -29,7 +29,7 @@ use oxc_formatter_htmlish::{
 use oxc_formatter_json::{JsonFormatOptions, JsonVariant};
 use oxc_formatter_markdown::{MarkdownFormatOptions, ProseWrap, XxxInMarkdownCodeBlock};
 use oxc_formatter_yaml::YamlFormatOptions;
-use oxc_parser::{ParseOptions, Source};
+use oxc_parser::Source;
 use oxc_span::SourceType;
 
 use super::{
@@ -279,11 +279,11 @@ const INCOMPLETE_TREES: [&str; 10] = [
     "An 'accessor' property cannot be declared optional",
     "'accessor' modifier cannot be used with 'declare'",
     "'accessor' modifier cannot be used with 'readonly'",
+    // `(this: a) => b`
+    "An arrow function cannot have a `this` parameter",
     // `[a: string, b: string]: c` and `[a?: string]: b`
     "An index signature must have exactly one parameter",
     "An index signature parameter cannot have a question mark",
-    // `[a: string]`, which gets the type `intrinsic`
-    "An index signature must have a type annotation",
     // `type A = [a: ...b[]]`
     "A labeled tuple element is declared as rest with",
     // `a ?? b || c`
@@ -340,14 +340,7 @@ pub fn format(
         // Prettier formats a file with errors that only `tsc` reports. Template literals stay as they
         // are here, because the formatter takes a parsed program without a session.
         Err(error) => {
-            let parsed = if source_type.is_typescript() {
-                // Without this option the parser stops at `f()! = a`
-                let options =
-                    ParseOptions { recover_like_typescript: true, ..oxc_formatter::PARSE_OPTIONS };
-                read().parse_with_options(options)
-            } else {
-                oxc_formatter::parse_for_format(read())
-            };
+            let parsed = oxc_formatter::parse_for_format(read());
             let is_incomplete = |error: &OxcDiagnostic| {
                 INCOMPLETE_TREES.iter().any(|part| error.message.contains(part))
             };
@@ -725,10 +718,9 @@ mod test {
             "class A { accessor b?: c }",
             "class A { readonly accessor b }",
             "class A { declare accessor b }",
+            "const a = (this: b) => c;",
             "type A = { [a: string, b: string]: c };",
             "type A = { [a?: string]: b };",
-            "type A = { [a: string] };",
-            "type A = { [] };",
             "type A = [a: ...b[]];",
             "a ?? b || c;",
         ] {

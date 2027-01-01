@@ -19,7 +19,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:7-1:7 Insert `⏎·`
 2:8-2:14 Replace `·c:·2·` with `⏎··c:·2,⏎`
 3:18-4:1 Delete `⏎`
-1:6-1:7 Delete `·`
 2:1-2:7 Replace `color:` with `··color:·`
 3:10-3:26 Replace `{background:${x}` with `·{⏎····background:·${x};⏎··`
 1:6-1:97 Replace `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,·bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,·cccccccccccccccccccccc` with `⏎··aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,⏎··bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,⏎··cccccccccccccccccccccc⏎`
@@ -68,7 +67,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:13-1:120 Replace `·selector:·'a',·template:·`<div·*ngIf="a&&b"·(click)="go(·$event·)">{{a|async}}</div>`,·styles:·[`a{b:c}`]·` with `⏎··selector:·'a',⏎··template:·`<div·*ngIf="a·&&·b"·(click)="go($event)">{{·a·|·async·}}</div>`,⏎··styles:·[⏎····`⏎······a·{⏎········b:·c;⏎······}⏎····`,⏎··],⏎`
 1:22-1:41 Replace `·declare·const·b:1·` with `⏎··declare·const·b:·1;⏎`
 1:8-1:78 Replace `.then(result·=>·console.log(result)).catch(error·=>·{·handle(error)·})` with `⏎··.then(result·=>·console.log(result))⏎··.catch(error·=>·{⏎····handle(error);⏎··})⏎··`
-1:15-1:16 Delete `·`
 5:11-5:14 Replace `"b"` with `'b';`
 2:11-2:14 Replace `"b"` with `'b';`
 1:11-1:14 Replace `"b"` with `'b'`

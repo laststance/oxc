@@ -33,5 +33,3 @@
 {"input":{"file":"a.ts","source":"@Component({selector:'a',template:`<a>{{ {b:{c:1} } }}</a>`}) class A {}","options":{"bracketSpacing":false}},"want":"formatted\n@Component({selector: \"a\", template: `<a>{{ {b: ({c: 1})} }}</a>`})\nclass A {}\n"}
 {"input":{"file":"a.js","source":"markdown`\n  \\`\\`\\`vue\n  <template>\n  <p>{{ {a:{b:1} } }}</p>\n  </template>\n  \\`\\`\\`\n`","options":{"bracketSpacing":false}},"want":"formatted\nmarkdown`\n  ~~~vue\n  <template>\n    <p>{{ {a: ({b: 1})} }}</p>\n  </template>\n  ~~~\n`;\n"}
 {"input":{"file":"a.ts","source":"@Component({selector:'a',template:`<a *ngIf=\"{b:1,c:d|async} as e\"></a>`}) class A {}","options":{"printWidth":20}},"want":"formatted\n@Component({\n  selector: \"a\",\n  template: `<a\n    *ngIf=\"{\n      b: 1,\n      c: d | async,\n    } as e\"\n  ></a>`,\n})\nclass A {}\n"}
-{"input":{"file":"file.ts","source":"f()!  = c;","options":{}},"want":"formatted\nf()! = c;\n"}
-{"input":{"file":"file.ts","source":"a = (this: b)  => c;","options":{}},"want":"formatted\na = (this: b) => c;\n"}

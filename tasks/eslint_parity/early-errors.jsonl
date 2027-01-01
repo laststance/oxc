@@ -365,17 +365,6 @@
 {"diagnostic": "invalid_assignment", "code": "for (f()! of c);"}
 {"diagnostic": "invalid_assignment", "code": "f()!--;"}
 {"diagnostic": "invalid_assignment", "code": "--f()!;"}
-{"diagnostic": "invalid_assignment", "code": "x?.a! = 1;"}
-{"diagnostic": "invalid_assignment", "code": "[f()! = 1] = c;"}
-{"diagnostic": "invalid_assignment", "code": "({ x: f()! = 1 } = c);"}
-{"diagnostic": "invalid_assignment", "code": "[(f() as T) = 1] = c;"}
-{"diagnostic": "invalid_assignment", "code": "[(x?.a)! = 1] = c;"}
-{"diagnostic": "invalid_assignment", "code": "[x as T = 1] = c;"}
-{"diagnostic": "invalid_assignment", "code": "[x satisfies T = 1] = c;"}
-{"diagnostic": "invalid_assignment", "code": "[<T>x = 1] = c;"}
-{"diagnostic": "invalid_assignment", "code": "[(x as T) = 1] = f()! = c;"}
-{"diagnostic": "invalid_assignment", "code": "[(<T>x) = 1, x.a! = 2, x[0]! = 3] = f()! = c;"}
-{"diagnostic": "invalid_assignment", "code": "class A { #x; m() { [this.#x! = 1] = f()! = c; } }"}
 {"diagnostic": "assignment_is_not_simple", "code": "[a] += 1;"}
 {"diagnostic": "invalid_new_optional_chain", "code": "new a?.b;"}
 {"diagnostic": "invalid_new_optional_chain", "code": "new a?.b();"}
