@@ -275,6 +275,34 @@ react.tsx:74:17
   75 | }
   76 |
   77 | async function useAsyncNow() {
+1:33-1:43 Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+> 1 | async function A(p) { const t = Date.now(); return <p a={t} />; }
+    |                                 ^^^^^^^^^^ Cannot call impure function
+  2 | function B(p) { const t = Date.now(); return <p a={t} />; }
+2:27-2:37 Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+  1 | async function A(p) { const t = Date.now(); return <p a={t} />; }
+> 2 | function B(p) { const t = Date.now(); return <p a={t} />; }
+    |                           ^^^^^^^^^^ Cannot call impure function
+1:27-1:37 Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+> 1 | function B(p) { const t = Date.now(); return <p a={t} />; }
+    |                           ^^^^^^^^^^ Cannot call impure function
+  2 | async function A(p) { const t = Math.random(); return <p a={t} />; }
+2:33-2:46 Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+  1 | function B(p) { const t = Date.now(); return <p a={t} />; }
+> 2 | async function A(p) { const t = Math.random(); return <p a={t} />; }
+    |                                 ^^^^^^^^^^^^^ Cannot call impure function
 1:58-1:75 Error: Cannot call impure function during render
 
 `performance.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).

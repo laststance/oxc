@@ -63,6 +63,20 @@ react.tsx:43:25
   50 |   return <div>{value}</div>;
   51 | }
   52 |
+1:25-1:39 Error: useMemo() callbacks must return a value
+
+This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.
+
+> 1 | function A(p) { useMemo(() => { f(); }, []); for (k = 0; k < 3; k++) { p(k); } }
+    |                         ^^^^^^^^^^^^^^ useMemo() callbacks must return a value
+  2 | function B(p) { useMemo(() => { f(); }, []); return <p />; }
+2:25-2:39 Error: useMemo() callbacks must return a value
+
+This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.
+
+  1 | function A(p) { useMemo(() => { f(); }, []); for (k = 0; k < 3; k++) { p(k); } }
+> 2 | function B(p) { useMemo(() => { f(); }, []); return <p />; }
+    |                         ^^^^^^^^^^^^^^ useMemo() callbacks must return a value
 5:11-10:4 Error: useMemo() callbacks must return a value
 
 This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.

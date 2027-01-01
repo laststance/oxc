@@ -16,6 +16,8 @@
 //! round, `table` is no ref before `ref={table.bodyRef}`. From there on it is a ref, and from the next read
 //! of a property on, it is the value of a ref. Where a node ends stands for the time when it runs.
 
+use std::iter::repeat_with;
+
 use oxc_ast::{
     AstKind,
     ast::{BindingPattern, Expression, IdentifierReference, JSXAttributeValue},
@@ -27,7 +29,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        react_compiler_places::{argument_value, hook_name},
+        react_compiler_places::argument_value,
         react_compiler_rewrite::{RefState, Rewrites, function_around},
         react_compiler_runs::place_of,
     },
@@ -203,7 +205,7 @@ impl RefObject {
         let references =
             self.names.iter().flat_map(|&name| ctx.scoping().get_resolved_references(name));
         references
-            .filter(|reference| reference.is_read() && !reference.is_type())
+            .filter(|reference| !reference.is_type())
             .filter_map(|reference| self.read_at(reference.node_id(), ctx))
             .collect()
     }
@@ -224,9 +226,7 @@ impl RefObject {
             let parent = nodes.parent_id(value);
             match nodes.kind(parent) {
                 AstKind::StaticMemberExpression(_) => is_member = true,
-                AstKind::ComputedMemberExpression(it)
-                    if it.object.span().contains_inclusive(id.span) =>
-                {
+                AstKind::ComputedMemberExpression(it) => {
                     // `table[name]` gives something else
                     if !matches!(it.expression.without_parentheses(), Expression::StringLiteral(_))
                     {
@@ -304,9 +304,7 @@ fn ref_member<'c, 'a>(
 /// The variable that the chain `table.parts.bodyRef` starts with. `const parts = table.parts` is one step.
 fn root_of(value: &Expression<'_>, ctx: &LintContext<'_>) -> Option<SymbolId> {
     match without_marks(value) {
-        Expression::StaticMemberExpression(member) if !member.optional => {
-            root_of(&member.object, ctx)
-        }
+        Expression::StaticMemberExpression(member) => root_of(&member.object, ctx),
         Expression::Identifier(id) => {
             let symbol = ctx.scoping().get_reference(id.reference_id()).symbol_id()?;
             // The function of a variable that changes has more than one value in it
@@ -414,7 +412,7 @@ impl RepeatedUses {
             errors.iter().filter(|error| use_text(error).is_some()).filter_map(place_of).collect();
         let values = ctx.nodes().iter().filter_map(|node| match node.kind() {
             AstKind::StaticMemberExpression(it) => {
-                (it.property.name == "current" && !it.optional).then_some(it.span)
+                (it.property.name == "current").then_some(it.span)
             }
             AstKind::ComputedMemberExpression(it) => matches!(
                 it.expression.without_parentheses(),
@@ -477,18 +475,7 @@ impl RepeatedUses {
             }
             match kind {
                 AstKind::IdentifierReference(id) => self.source_in(value_of(id, ctx)?, ctx),
-                // The type of `a && ref.current` is not the one of a ref, so a property has no error of its own
-                AstKind::StaticMemberExpression(it) if is_joined(&it.object, ctx) => {
-                    self.source_in(&it.object, ctx)
-                }
-                // The code of the callback counts as code of the component
-                AstKind::CallExpression(call) if hook_name(call) == Some("useMemo") => {
-                    let callback = argument_value(call.arguments.first()?)?;
-                    let Expression::ArrowFunctionExpression(callback) = callback else {
-                        return None;
-                    };
-                    self.source_in(callback.get_expression()?, ctx)
-                }
+                AstKind::StaticMemberExpression(it) => self.source_in(&it.object, ctx),
                 AstKind::ArrayExpression(it) => it
                     .elements
                     .iter()
@@ -498,6 +485,14 @@ impl RepeatedUses {
                     .properties
                     .iter()
                     .find_map(|property| self.source_in(&property.as_property()?.value, ctx)),
+                // The code of the callback counts as code of the component
+                AstKind::CallExpression(call) => {
+                    let callback = argument_value(call.arguments.first()?)?;
+                    let Expression::ArrowFunctionExpression(callback) = callback else {
+                        return None;
+                    };
+                    self.source_in(callback.get_expression()?, ctx)
+                }
                 AstKind::ConditionalExpression(it) => self
                     .source_in(&it.consequent, ctx)
                     .or_else(|| self.source_in(&it.alternate, ctx)),
@@ -514,16 +509,6 @@ impl RepeatedUses {
     }
 }
 
-/// Whether a value is the one of a branch, as in `const a = b ? c : d`.
-fn is_joined(value: &Expression<'_>, ctx: &LintContext<'_>) -> bool {
-    match value.get_inner_expression() {
-        Expression::LogicalExpression(_) | Expression::ConditionalExpression(_) => true,
-        Expression::StaticMemberExpression(it) => is_joined(&it.object, ctx),
-        Expression::Identifier(id) => value_of(id, ctx).is_some_and(|value| is_joined(value, ctx)),
-        _ => false,
-    }
-}
-
 /// Repeats the errors for `ref.current === null` in front of `&&`, `||` and `??`.
 ///
 /// The original looks at such a value three times: when it loads and stores it, and when it goes on.
@@ -537,24 +522,25 @@ pub fn repeat_checks(errors: &mut Vec<LintDiagnostic>, ctx: &LintContext<'_>) {
             _ => false,
         })
     };
-    let repeated: Vec<_> = errors
-        .iter()
-        .filter(|error| use_text(error) == Some(USES[0]))
-        .filter(|error| place_of(error).is_some_and(is_check_on_the_left))
-        .flat_map(|error| [copy(error), copy(error)])
+    // The copies stand next to the error, in front of others that start at the same place
+    *errors = std::mem::take(errors)
+        .into_iter()
+        .flat_map(|error| {
+            let is_repeated = use_text(&error) == Some(USES[0])
+                && place_of(&error).is_some_and(is_check_on_the_left);
+            let copies = if is_repeated { 2 } else { 0 };
+            let mut all: Vec<_> = repeat_with(|| copy(&error)).take(copies).collect();
+            all.push(error);
+            all
+        })
         .collect();
-    errors.extend(repeated);
 }
 
-/// `a === null` and `!a`, alone or with others.
+/// `a === b` and `!a`.
 fn is_check(value: &Expression<'_>) -> bool {
     match value.get_inner_expression() {
-        Expression::BinaryExpression(it) => {
-            it.operator.is_equality()
-                && (it.left.is_null_or_undefined() || it.right.is_null_or_undefined())
-        }
+        Expression::BinaryExpression(it) => it.operator.is_equality(),
         Expression::UnaryExpression(it) => it.operator.is_not(),
-        Expression::LogicalExpression(it) => is_check(&it.left) || is_check(&it.right),
         _ => false,
     }
 }
@@ -566,10 +552,9 @@ fn is_checked(place: Span, ctx: &LintContext<'_>) -> bool {
     ctx.nodes().iter().any(|node| match node.kind() {
         AstKind::BinaryExpression(it) => {
             it.operator.is_equality()
-                && (is_here(&it.left) && it.right.is_null_or_undefined()
-                    || is_here(&it.right) && it.left.is_null_or_undefined())
+                && (is_here(&it.left) || is_here(&it.right))
+                && (it.left.is_null_or_undefined() || it.right.is_null_or_undefined())
         }
-        AstKind::UnaryExpression(it) => it.operator.is_not() && is_here(&it.argument),
         _ => false,
     })
 }

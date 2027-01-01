@@ -171,10 +171,10 @@ The option also makes `eslint-disable` comments hide exactly what they hide in E
 
 <!-- differences:start, written by npm/laststance-oxlint/write-rule-list.mjs -->
 
-47 rules of 983 can differ from ESLint for the code below. To stay close to upstream, this package never changes the core of Oxlint, such as its parser, its formatter and its React Compiler. Where a rule cannot make up for that, the difference stays.
+48 rules of 983 can differ from ESLint for the code below. To stay close to upstream, this package never changes the core of Oxlint, such as its parser, its formatter and its React Compiler. Where a rule cannot make up for that, the difference stays.
 
 <details>
-<summary><code>typescript</code>: 13 rules of <code>@typescript-eslint/eslint-plugin</code></summary>
+<summary><code>typescript</code>: 14 rules of <code>@typescript-eslint/eslint-plugin</code></summary>
 
 - `no-duplicate-type-constituents`
   - Nothing uses `T`, so TypeScript 6 gives `A<number>` and `A<string>` one type. TypeScript 7, which tsrs follows, keeps the arguments of an alias and gives two types. Example: `type A<T> = 1 | 2; type D = A<number> | A<string>;`
@@ -205,6 +205,8 @@ The option also makes `eslint-disable` comments hide exactly what they hide in E
   - The library of TypeScript 7 declares `JSON.parse` with other types than version 6, and the message has them.
 - `strict-boolean-expressions`
   - For `enum E { This = 1 }`, `E & 1` is `never` in TypeScript 6 and `E` in TypeScript 7, which tsrs follows.
+- `switch-exhaustiveness-check`
+  - For `enum E { A = 1 }`, `E & 1` is `never` in TypeScript 6 and `E.A` in TypeScript 7, which tsrs follows.
 - `typedef`
   - Oxc's parser refuses a `this` parameter of an arrow function and has no place for it in its tree, so no rule sees it or its type. typescript-eslint leaves that error to `tsc`, and the original reads a parameter with the name `this`. Example: `const f = (this, a: number) => a;`
 

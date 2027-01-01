@@ -53,3 +53,9 @@ error.useMemo-non-literal-depslist.ts:10:5
   11 |   );
   12 |   return resolvedText;
   13 | }
+1:37-1:50 Error: useMemo() callbacks may not be async or generator functions
+
+useMemo() callbacks are called once and must synchronously return a value.
+
+> 1 | const C = () => { const p = useMemo(async () => n); return <a b={n++} />; };
+    |                                     ^^^^^^^^^^^^^ Async and generator functions are not supported

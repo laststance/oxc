@@ -8,10 +8,7 @@ use rustc_hash::FxHashSet;
 use oxc_allocator::{Allocator, ReplaceWith};
 use oxc_ast::{
     AstKind, AstType,
-    ast::{
-        CallExpression, ComputedMemberExpression, Expression, Function, Program,
-        StaticMemberExpression,
-    },
+    ast::{CallExpression, ComputedMemberExpression, Expression, Program, StaticMemberExpression},
 };
 use oxc_ast_visit::{VisitMut, walk_mut};
 use oxc_diagnostics::OxcDiagnostic;
@@ -21,7 +18,6 @@ use oxc_react_compiler::{
 };
 use oxc_semantic::{Semantic, SemanticBuilder};
 use oxc_span::Span;
-use oxc_syntax::scope::ScopeFlags;
 
 use crate::{
     context::LintContext,
@@ -101,7 +97,7 @@ impl<'c, 'a> Compiler<'c, 'a> {
     fn find_errors(&self, compiled: Compiled, changes: &Rewrites) -> Vec<LintDiagnostic> {
         let ctx = self.ctx;
         let Compiled { mut errors, units } = compiled;
-        self.add_late_changes(changes, &units, &mut errors);
+        self.add_late_changes(changes, &mut errors);
         self.update_refs_and_purity(changes, &units, &mut errors);
         self.place_lost_errors(changes, &units, &mut errors);
         let checks_memo_dependencies =
@@ -118,7 +114,8 @@ impl<'c, 'a> Compiler<'c, 'a> {
                 if is_last {
                     last_error.get_or_insert(error);
                 } else {
-                    errors.push(error);
+                    // It comes before other errors at the same place
+                    errors.insert(0, error);
                 }
             }
             if let Some(error) = last_error.or_else(|| find_unwritable_loop(unit, changes, ctx)) {
@@ -189,13 +186,8 @@ impl<'c, 'a> Compiler<'c, 'a> {
     }
 
     /// Adds the errors for functions from a callback of `useMemo` that change its variables.
-    fn add_late_changes(
-        &self,
-        changes: &Rewrites,
-        units: &[Span],
-        errors: &mut Vec<LintDiagnostic>,
-    ) {
-        let callbacks = find_shared_callbacks(self.ctx, units);
+    fn add_late_changes(&self, changes: &Rewrites, errors: &mut Vec<LintDiagnostic>) {
+        let callbacks = find_shared_callbacks(self.ctx);
         if callbacks.is_empty() {
             return;
         }
@@ -235,7 +227,7 @@ impl<'c, 'a> Compiler<'c, 'a> {
             return;
         }
         let mut changes = changes.clone();
-        comparison.changes(self.ctx, &units, &mut changes);
+        comparison.changes(self.ctx, &mut changes);
         let answers = self.run_crate(&changes, Goal::AllInferred).errors;
         comparison.update(&answers, keeps_lists, errors, self.ctx);
     }
@@ -253,7 +245,7 @@ impl<'c, 'a> Compiler<'c, 'a> {
         let async_units: FxHashSet<Span> = units
             .iter()
             .copied()
-            .filter(|unit| is_async_function(*unit, ctx))
+            .filter(|unit| ctx.source_range(*unit).starts_with("async"))
             .filter(|unit| {
                 let text = ctx.source_range(*unit);
                 ["Date", "Math", "performance"].iter().any(|name| text.contains(name))
@@ -391,9 +383,8 @@ impl<'c, 'a> Compiler<'c, 'a> {
         let emits = goal == Goal::Errors;
         // The parsers of the original build no nodes for parentheses. The compiler handles some of them
         // as unknown syntax
-        let needs_copy = !changes.is_empty()
-            || ctx.nodes().contains(AstType::ParenthesizedExpression)
-            || ctx.nodes().contains(AstType::TSThisParameter);
+        let needs_copy =
+            !changes.is_empty() || ctx.nodes().contains(AstType::ParenthesizedExpression);
         if !needs_copy {
             let program = ctx.nodes().program();
             return find_errors(program, ctx.semantic(), ctx.allocator(), options, emits);
@@ -402,9 +393,7 @@ impl<'c, 'a> Compiler<'c, 'a> {
         let mut parsed = Source::from_str(ctx.source_text(), *ctx.source_type(), &allocator)
             .parse_with_options(ParseOptions { preserve_parens: false, ..ParseOptions::default() });
         JoinedChains.visit_program(&mut parsed.program);
-        if !is_typescript_file(ctx) {
-            NoThisParameters.visit_program(&mut parsed.program);
-        }
+
         changes.apply(&mut parsed.program, &allocator);
         // The compiler reads the nodes and scopes, and none of what else a rule can ask for
         let mut semantic = SemanticBuilder::new_linter()
@@ -443,9 +432,7 @@ fn has_stopped(errors: &[LintDiagnostic], unit: Span) -> bool {
 }
 
 fn is_same(a: &LintDiagnostic, b: &LintDiagnostic) -> bool {
-    a.category == b.category
-        && a.diagnostic.message == b.diagnostic.message
-        && a.diagnostic.labels == b.diagnostic.labels
+    a.diagnostic.message == b.diagnostic.message && a.diagnostic.labels == b.diagnostic.labels
 }
 
 /// Whether the crate knew no place for an error and took the head of the function.
@@ -463,14 +450,6 @@ fn is_at_head(error: &LintDiagnostic, unit: Span, ctx: &LintContext<'_>) -> bool
                 }
                 _ => false,
             }))
-}
-
-fn is_async_function(unit: Span, ctx: &LintContext<'_>) -> bool {
-    ctx.nodes().iter().any(|node| match node.kind() {
-        AstKind::Function(it) => it.span == unit && it.r#async,
-        AstKind::ArrowFunctionExpression(it) => it.span == unit && it.r#async,
-        _ => false,
-    })
 }
 
 /// Compiles a program and keeps the errors.
@@ -559,18 +538,6 @@ impl<'a> VisitMut<'a> for JoinedChains {
             join_chain(&mut member.object);
         }
         walk_mut::walk_computed_member_expression(self, member);
-    }
-}
-
-/// Drops the parameter in `function f(this: T) {}`, as Hermes does.
-///
-/// `Compiler::run_crate` runs it on its own copy of a program that the original reads as Flow.
-struct NoThisParameters;
-
-impl<'a> VisitMut<'a> for NoThisParameters {
-    fn visit_function(&mut self, function: &mut Function<'a>, flags: ScopeFlags) {
-        function.this_param = None;
-        walk_mut::walk_function(self, function, flags);
     }
 }
 

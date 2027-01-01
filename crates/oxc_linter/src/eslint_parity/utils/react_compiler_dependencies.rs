@@ -12,7 +12,7 @@
 
 use oxc_ast::{
     AstKind,
-    ast::{CallExpression, Expression, VariableDeclarationKind},
+    ast::{CallExpression, Expression},
 };
 use oxc_diagnostics::{LabeledSpan, OxcDiagnostic};
 use oxc_react_compiler::{ErrorCategory, LintDiagnostic};
@@ -38,7 +38,18 @@ pub fn dependency_list_of(error: &LintDiagnostic, ctx: &LintContext<'_>) -> Opti
     ) {
         return None;
     }
-    let call = calls_with_callback(ctx).find(|call| is_about(error, call))?;
+    // In `useEffect(f, [useMemo(g, [])])`, a value that `g` lacks also stands in the list of `useEffect`
+    let missing =
+        error.diagnostic.labels.iter().find(|label| {
+            label.label().is_some_and(|text| text.starts_with("Missing dependency `"))
+        });
+    let missing = missing.map(|label| Span::sized(label.offset(), label.len()));
+    let is_in_list = |call: &CallExpression<'_>| {
+        let list = dependency_list(call);
+        missing.is_some_and(|it| list.is_some_and(|list| list.contains_inclusive(it)))
+    };
+    let calls = || calls_with_callback(ctx).filter(|call| is_about(error, call));
+    let call = calls().find(|call| !is_in_list(call)).or_else(|| calls().next())?;
     dependency_list(call)
 }
 
@@ -56,7 +67,7 @@ fn calls_with_callback<'c, 'a>(
     })
 }
 
-/// The function that a hook gets. Hooks do not stand in each other, so one call has an error at most.
+/// The function that a hook gets.
 fn callback_of<'c, 'a>(call: &'c CallExpression<'a>) -> Option<&'c Expression<'a>> {
     argument_value(call.arguments.first()?).filter(|callback| {
         matches!(
@@ -207,7 +218,7 @@ fn known_from(symbol: SymbolId, ctx: &LintContext<'_>) -> Option<KnownFrom> {
                 nodes.parent_kind(statement.id()),
                 AstKind::ForOfStatement(_) | AstKind::ForInStatement(_) | AstKind::ForStatement(_)
             );
-            if is_in_loop || list.kind == VariableDeclarationKind::Var {
+            if is_in_loop {
                 return None;
             }
             if it.init.is_some() {
