@@ -262,6 +262,7 @@ Please report problems with Oxlint itself, the parser, the formatter or the othe
 | [`tasks/eslint_parity`](../tasks/eslint_parity) | Comparisons with the ESLint originals, and [the roadmap](../tasks/eslint_parity/ROADMAP.md) |
 | [`npm/laststance-oxlint`](../npm/laststance-oxlint) | The npm package and its release |
 | [`website/laststance`](../website/laststance) | The rule search |
+| [`.agents/skills/laststance-oxlint`](../.agents/skills/laststance-oxlint/SKILL.md) | How to take in a release, and how to add a plugin |
 
 ## License
 

@@ -45,6 +45,19 @@ test("names the options that the rule of Oxlint does not take, since a config wi
   assert.match(text, /^- `react\/jsx-no-bind`: the rule of Oxlint does not take `ignoreRefs`, `loose` as an option or a value$/m);
 });
 
+test("says so when nobody can tell from the schema which options the rule of Oxlint takes", () => {
+  // Arrange
+  const before = { rules: [BIND] };
+  const now = { oxlintVersion: "1.101.0", rules: [shipped(BIND)] };
+  const schema = { definitions: { DummyRuleMap: { properties: { "react/jsx-no-bind": { $ref: "#/definitions/DummyRule" } } } } };
+
+  // Act
+  const text = nowInOxlint(before, now, schema, () => declaration());
+
+  // Assert
+  assert.match(text, /^- `react\/jsx-no-bind`: the rule of Oxlint has no schema, so compare its options with the ones of ESLint$/m);
+});
+
 test("says when a fix is gone or new", () => {
   // Arrange
   const before = { rules: [BIND, STORIES] };

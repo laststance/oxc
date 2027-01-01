@@ -66,9 +66,12 @@ export function nowInOxlint(before, now, schema, read) {
     const key = [`${plugin}/${name}`, `import/${name}`, name].find((key) => key in options);
     const words = new Set(wordsOf(ours));
     const theirs = new Set(wordsOf(options[key], schema.definitions));
-    const unknown = [...words].filter((word) => !theirs.has(word));
+    // The schema of a few rules takes anything
+    const isOpen = options[key]?.$ref === "#/definitions/DummyRule";
+    const unknown = isOpen ? [] : [...words].filter((word) => !theirs.has(word));
     const [fix, oursFix] = [source.upstream, source.eslintParity].map((path) => fixOf((path && read(path)) ?? ""));
     const facts = [
+      isOpen && ours && "has no schema, so compare its options with the ones of ESLint",
       unknown.length > 0 && `does not take ${quoted(unknown)} as an option or a value`,
       source.upstream && fix !== oursFix && `has ${fix ? `a ${fix}` : "no fix"}, ours has ${oursFix ? `a ${oursFix}` : "none"}`,
     ].filter(Boolean);
@@ -93,7 +96,9 @@ function lastRelease() {
   const git = (...args) => execFileSync("git", args, { cwd: ROOT, encoding: "utf8" });
   const newest = git("ls-remote", "--tags", "--refs", "--sort=-version:refname", "origin", "laststance_oxlint_v*").split("\n")[0];
   const [, tag] = newest.split("refs/tags/");
-  if (tag) git("fetch", "--quiet", "--depth=1", "origin", `refs/tags/${tag}:refs/tags/${tag}`);
+  // With a depth, a clone that has all commits would lose some
+  const depth = git("rev-parse", "--is-shallow-repository").trim() === "true" ? ["--depth=1"] : [];
+  if (tag) git("fetch", "--quiet", ...depth, "origin", `refs/tags/${tag}:refs/tags/${tag}`);
   return tag;
 }
 
