@@ -5,7 +5,7 @@
 
 use oxc_linter::{
     LintPlugins, Oxlintrc,
-    eslint_parity::needs_types,
+    eslint_parity::{find_upstream_rule, needs_types},
     rules::{ESLINT_PARITY_RULES, RULES, RuleEnum},
 };
 use schemars::{SchemaGenerator, r#gen::SchemaSettings, schema::Schema};
@@ -51,6 +51,7 @@ fn rule_data(
         "name": name,
         "pluginOnByDefault": LintPlugins::default().contains(plugin_flag),
         "eslintParity": eslint_parity,
+        "inOxlint": find_upstream_rule(rule.plugin_name(), name).is_some(),
         "description": rule.short_description(),
         "docs": rule.documentation(),
         "category": rule.category().to_string(),

@@ -2,7 +2,7 @@ import { configName, defaultPlugins, type Rule } from "@/features/rules/rule-dat
 
 /** Whether the config has to ask for the version that matches ESLint, because Oxlint has its own. */
 export const needsEslintParity = (rule: Rule) =>
-  rule.source.upstream !== null && rule.source.eslintParity !== null;
+  rule.inOxlint && rule.source.eslintParity !== null;
 
 /** Prints one JSON value on one line, with the spaces a person would write. */
 const inline = (value: unknown) =>
@@ -13,8 +13,8 @@ const inline = (value: unknown) =>
 /**
  * Writes the smallest `.oxlintrc.json` that turns a rule on.
  *
- * The rule page shows it with a copy button. `tests/config-examples.mjs` runs every one of them
- * through the CLI.
+ * The rule page shows it with a copy button. `tasks/eslint_parity/config-names.mjs` turns on every
+ * rule in such a config.
  */
 export function configExample(rule: Rule): string {
   const lines = [`"$schema": "./node_modules/oxlint/configuration_schema.json"`];

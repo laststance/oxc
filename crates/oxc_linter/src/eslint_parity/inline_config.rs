@@ -117,7 +117,9 @@ impl InlineRule {
             return Err(OxcDiagnostic::error(error).with_error_code_scope("eslint"));
         }
         let (plugin, rule) = rules.rules.first().map_or(("eslint", ""), |rule| {
-            (plugin_display_name(&rule.plugin_name), rule.rule_name.as_str())
+            let plugin =
+                if rule.is_core_rule() { "eslint" } else { plugin_display_name(&rule.plugin_name) };
+            (plugin, rule.rule_name.as_str())
         });
         let invalid = |reason: &str| {
             let error =

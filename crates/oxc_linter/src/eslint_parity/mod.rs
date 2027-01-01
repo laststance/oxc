@@ -16,6 +16,7 @@ use crate::{
     fixer::{Message, PossibleFixes},
     rule::RuleFlags,
     rules::{ESLINT_PARITY_RULES, RULES, RuleEnum},
+    utils::is_eslint_rule_adapted_to_typescript,
 };
 
 mod accepted_errors;
@@ -95,6 +96,21 @@ pub fn find_rule(
     }
 }
 
+/// Finds the upstream rule that runs for a name in a config without `eslintParity`.
+///
+/// Upstream reads some names as a rule of another plugin. A name without any is one that only this
+/// fork has. `website_linter rule-data` calls this for the list of added rules.
+pub fn find_upstream_rule(plugin_name: &str, rule_name: &str) -> Option<&'static RuleEnum> {
+    let plugin_name = match plugin_name {
+        // A core rule has no plugin in a config, and then the first rule of that name runs
+        "eslint" => return RULES.iter().find(|rule| rule.name() == rule_name),
+        "import-x" => "import",
+        "typescript" if is_eslint_rule_adapted_to_typescript(rule_name) => "eslint",
+        name => name,
+    };
+    RULES.iter().find(|rule| rule.name() == rule_name && rule.plugin_name() == plugin_name)
+}
+
 /// Finds the rule that `import-x/<rule>` means.
 ///
 /// `eslint-plugin-import` and `eslint-plugin-import-x` report different things under the same
@@ -103,8 +119,7 @@ pub fn find_rule(
 /// config.
 pub fn find_import_x_rule(rule_name: &str, eslint_parity: bool) -> Option<&'static RuleEnum> {
     let own = || find_rule("import-x", rule_name, true);
-    let upstream =
-        || RULES.iter().find(|rule| rule.name() == rule_name && rule.plugin_name() == "import");
+    let upstream = || find_upstream_rule("import-x", rule_name);
     if eslint_parity { own().or_else(upstream) } else { upstream().or_else(own) }
 }
 
