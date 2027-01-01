@@ -148,6 +148,9 @@ if (checkAt >= 0) {
       .filter(([, row]) => !["pass", "documented"].includes(row.state))
       .map(([rule, row]) => `${name}/${rule}: ${row.state}, ${row.equal} of ${row.cases} cases equal`),
   );
+  // `tests` in `originals.json` can match no test file, and nothing compared looks like nothing wrong
+  const asked = onlyPackage ? [onlyPackage] : Object.keys(ORIGINALS);
+  broken.push(...asked.filter((name) => Object.keys(table[name] ?? {}).length === 0).map((name) => `${name}: no recorded case`));
   if (broken.length > 0) console.log(`rules that are not done:\n${broken.join("\n")}`);
   process.exit(broken.length === 0 ? 0 : 1);
 }
