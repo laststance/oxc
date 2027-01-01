@@ -654,10 +654,6 @@ parser_diagnostics! {
             .with_label(span)
     };
 
-    this_parameter_first(span: Span) => {
-        ts_error("2680", "A `this` parameter must be the first parameter.").with_label(span)
-    };
-
     ts_constructor_this_parameter(span: Span) => {
         ts_error("2681", "A constructor cannot have a `this` parameter.").with_label(span)
     };

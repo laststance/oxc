@@ -55,9 +55,7 @@ fn write_non_computed_member<'b, 'a, P: GetSpan>(
     let is_member_chain = {
         let start = f.elements().len();
         write!(f, [object]);
-        // Prettier loses sight of the chain at a `!` (`a.b().c()[0]!` + break + `.d`)
-        let is_hidden = f.options().prettier_exceptions && has_non_null_assertion(&object);
-        !is_hidden && f.elements()[start..].has_label(LabelId::of(JsLabels::MemberChain))
+        f.elements()[start..].has_label(LabelId::of(JsLabels::MemberChain))
     };
     let property_start = property.span().start;
     // One waiting before the `.` ends its line: what follows starts one, as in the source
@@ -101,18 +99,6 @@ fn write_non_computed_member<'b, 'a, P: GetSpan>(
                 )))]
             );
         }
-    }
-}
-
-/// Whether a `!` stands between the last call of `object` and its end, as in `a()!`, `a()[0]!` and `a()!.b`.
-fn has_non_null_assertion(mut object: &Expression<'_>) -> bool {
-    loop {
-        object = match object {
-            Expression::TSNonNullExpression(_) => return true,
-            Expression::ComputedMemberExpression(member) => &member.object,
-            Expression::StaticMemberExpression(member) => &member.object,
-            _ => return false,
-        };
     }
 }
 

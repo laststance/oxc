@@ -71,8 +71,7 @@ pub fn flatten_scopes_with_hooks_or_use_hir(
             let instr = &func.instructions[instr_id.index()];
             let must_run = match &instr.value {
                 InstructionValue::TaggedTemplateExpression { tag, subexprs, .. } => {
-                    !env.config.follow_published_compiler
-                        && !is_known_pure_tagged_template(env, tag, subexprs.len())
+                    !is_known_pure_tagged_template(env, tag, subexprs.len())
                 }
                 value => instruction_contains_hook_or_use(value, env)?,
             };

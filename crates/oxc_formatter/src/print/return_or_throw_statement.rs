@@ -18,7 +18,7 @@ use crate::{
         right_edge_leaf_end,
     },
     utils::{
-        expression::{LeftSide, outer_comments_end},
+        expression::outer_comments_end,
         format_node_without_trailing_comments::{
             format_content_without_comments_after, write_right_edge,
         },
@@ -219,9 +219,7 @@ fn argument_parens<'a>(
     argument: &AstNode<'_, 'a, Expression<'a>>,
     f: &JsFormatter<'_, 'a>,
 ) -> ArgumentParens {
-    if (!argument.is_jsx() && has_argument_leading_comments(argument, f))
-        || (f.options().prettier_exceptions && has_own_line_comment_before_member(argument, f))
-    {
+    if !argument.is_jsx() && has_argument_leading_comments(argument, f) {
         ArgumentParens::Always
     } else if argument.is_binaryish() {
         ArgumentParens::GroupFit
@@ -293,42 +291,6 @@ impl<'a> Format<'a, JsFormatContext<'a>> for FormatAdjacentArgument<'a, '_> {
             ArgumentParens::None => write!(f, argument),
         }
     }
-}
-
-/// Whether a comment has a line of its own before the `.` of a member on the left edge of the argument.
-/// Prettier takes it for one that leads the argument (`JsFormatOptions::prettier_exceptions`).
-/// ```js
-/// return a()
-///   // c
-///   .b();
-/// ```
-fn has_own_line_comment_before_member<'a>(
-    argument: &AstNode<'_, 'a, Expression<'a>>,
-    f: &JsFormatter<'_, 'a>,
-) -> bool {
-    // The common case
-    if !f.comments().has_comment_in_range(argument.span().start, argument.span().end) {
-        return false;
-    }
-    LeftSide::Expression(argument.as_ref()).iter().any(|left| {
-        let LeftSide::Expression(expression) = left else { return false };
-        let (object, property) = match expression {
-            Expression::StaticMemberExpression(member) => (&member.object, member.property.span),
-            // `a?.b`, whose `ChainExpression` has no text of its own
-            Expression::ChainExpression(chain) => match &chain.expression {
-                ChainElement::StaticMemberExpression(member) => {
-                    (&member.object, member.property.span)
-                }
-                _ => return false,
-            },
-            _ => return false,
-        };
-        f.context()
-            .comments()
-            .comments_in_range(object.span().end, property.start)
-            .iter()
-            .any(|comment| comment.preceded_by_newline() && comment.followed_by_newline())
-    })
 }
 
 /// Whether a comment before the argument, or in the dropped parens it starts with, ends the line of the keyword.

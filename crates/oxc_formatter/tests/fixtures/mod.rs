@@ -77,17 +77,6 @@ impl FixtureFormatter for JsHarness {
                     };
                 }
             }
-            // NOTE: Not Prettier options, it always has these layouts (the first since 3.9)
-            "unionOnNextLine" => {
-                if let Some(b) = value.as_bool() {
-                    options.union_on_next_line = b;
-                }
-            }
-            "prettierExceptions" => {
-                if let Some(b) = value.as_bool() {
-                    options.prettier_exceptions = b;
-                }
-            }
             // NOTE: Not a Prettier option
             // fixture test only toggle enabling JSDoc formatting for the fixtures under `js/jsdoc/`.
             // Deliberately a bool, an object form not yet supported.

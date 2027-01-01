@@ -245,8 +245,6 @@ pub(crate) fn find_disjoint_mutable_values(
             // the post-loop value, which can never match the pre-loop value
             // compared at the top of the scope).
             let is_loop_carried_reassignment = !is_phi_mutated_after_creation
-                // The published compiler does not have this rule
-                && !env.config.follow_published_compiler
                 && phi.operands.iter().any(|(_pred_id, operand)| {
                     env.identifiers[operand.identifier].mutable_range.start >= first_instr_id
                 });
@@ -279,7 +277,6 @@ pub(crate) fn find_disjoint_mutable_values(
 
             if lvalue_range.end > lvalue_range.start + 1
                 || may_allocate(&instr.value, lvalue_type_is_primitive)
-                || env.is_unsupported_node(lvalue_id)
             {
                 operands.push(lvalue_id);
             }

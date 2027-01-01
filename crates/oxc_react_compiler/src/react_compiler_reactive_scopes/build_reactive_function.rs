@@ -1012,8 +1012,7 @@ impl<'a, 'b, 'h> Driver<'a, 'b, 'h> {
                     // There is no source instruction to point at. Let the
                     // program-level compact function fallback supply the label
                     // instead of highlighting the enclosing loop/body span.
-                    let span = span.filter(|_| self.env.config.follow_published_compiler);
-                    return Err(diagnostics::empty_goto(block_id.index(), span));
+                    return Err(diagnostics::empty_goto(block_id.index(), None));
                 }
                 Ok(self.extract_value_block_result(&instructions, block_id_val))
             }

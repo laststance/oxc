@@ -1231,16 +1231,6 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, IfStatement<'a>> {
             }
             format_content_hiding_comments_after(&body, consequent_end, f);
         });
-        // Prettier hands the comment to the body, which breaks onto its own line then
-        let is_broken_by_comment = f.options().prettier_exceptions
-            && alternate.is_some()
-            && !is_block
-            && !is_suppressed
-            && f.context()
-                .comments()
-                .end_of_line_comments_after(consequent_end)
-                .iter()
-                .any(Comment::is_line);
         write!(
             f,
             group(&format_args!(
@@ -1255,7 +1245,6 @@ impl<'a> FormatWrite<'a> for AstNode<'_, 'a, IfStatement<'a>> {
                 ")",
                 format_consequent,
             ))
-            .should_expand(is_broken_by_comment)
         );
         if let Some(alternate) = alternate {
             // Lexical scan for the keyword's first byte: the gap holds only trivia and `else`.

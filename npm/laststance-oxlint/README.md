@@ -180,7 +180,129 @@ A name without a plugin is then always a core rule, as in ESLint. Without the op
 
 The option also makes `eslint-disable` comments hide exactly what they hide in ESLint, and it runs rules on TypeScript files with errors that only `tsc` reports.
 
-Some rules cannot match in every case. The [rule search](https://laststance.github.io/oxc/?parity=not-supported) lists them, each with the smallest program that differs and the cause.
+### Known differences
+
+<!-- differences:start, written by npm/laststance-oxlint/write-rule-list.mjs -->
+
+29 rules of 983 can differ from ESLint for the code below. To stay close to upstream, this package never changes the core of Oxlint, such as its parser, its formatter and its React Compiler. Where a rule cannot make up for that, the difference stays.
+
+<details>
+<summary><code>typescript</code>: 12 rules of <code>@typescript-eslint/eslint-plugin</code></summary>
+
+- `no-duplicate-type-constituents`
+  - Nothing uses `T`, so TypeScript 6 gives `A<number>` and `A<string>` one type. TypeScript 7, which tsrs follows, keeps the arguments of an alias and gives two types. Example: `type A<T> = 1 | 2; type D = A<number> | A<string>;`
+- `no-redeclare`
+  - The case sets `parserOptions.lib` to `["dom"]`, which declares the DOM types as built-in globals. Oxlint has no such option. Example: `type NodeListOf = 1;`
+- `no-redundant-type-constituents`
+  - The message holds a type that is too long. TypeScript 6 ends it with `| { ...; }; }`, and TypeScript 7, which tsrs follows, with `| ...; }`.
+  - The message names the parts of `Planet`. TypeScript 6 names them in the order in which it met them, `"Venus" | "Mars"`, and version 7 in a fixed order. With `stableTypeOrdering` in the `tsconfig.json`, version 6 has the order of version 7, and the reports are equal.
+- `no-unnecessary-condition`
+  - After `if (arr[0])`, TypeScript 7.1.2 also narrows `(arr satisfies unknown)[0]` to `string` with `noUncheckedIndexedAccess`. TypeScript 6.0.3 does not and keeps `string | undefined`, so the original reports nothing there.
+- `no-unsafe-never`
+  - After `input === 1`, a function that returns `input` has the return type `number` in TypeScript 6 and `1` in TypeScript 7, which tsrs follows.
+- `no-unsafe-type-assertion`
+  - TypeScript 6.0.3 runs out of stack when it compares `A<T>` with `B<T>`, and the original catches the `RangeError` and reports nothing. TypeScript 7.1.2 finds the answer: `void` in `A<T>` does not fit into `B<T>`, so we report the assertion.
+- `prefer-readonly-parameter-types`
+  - A function in a `.js` file with `this.method = ...` is a class for TypeScript 6. TypeScript 7, which tsrs follows, dropped that, so `@param {Factory}` has no type there.
+  - A function in a `.js` file with `Factory.prototype.method = ...` is a class for TypeScript 6. TypeScript 7, which tsrs follows, dropped that, so `@param {Factory}` has no type there.
+- `require-await`
+  - The function yields itself, so its type depends on itself. TypeScript 6 and 7 notice the circle at another place and give `any` to another expression.
+- `require-types-exports`
+  - In a `.jsx` file read by the TypeScript parser, TypeScript takes no type arguments on an expression and reads two comparisons. The case runner reads that file as TypeScript, where Oxc reads type arguments.
+- `restrict-comparison-operands`
+  - The name `[b.toPrimitive]` needs the type of `b`, which is the interface itself. `b[Symbol.toPrimitive]` still has its type in TypeScript 6 then. In TypeScript 7, which tsrs follows, it is `any`.
+- `restrict-template-expressions`
+  - TypeScript 6 reads `const x = ([])` as an array whose type grows, `any[]`. TypeScript 7, which tsrs follows, only does that without the parentheses and gives `never[]`.
+  - The class extends a value made from its own instance, so its type depends on itself. TypeScript 6 and 7 notice the circle at another place and give `any` to another expression.
+  - TypeScript 6 reads `const x = ([ ])` as an array whose type grows, `any[]`. TypeScript 7, which tsrs follows, only does that without the parentheses and gives `never[]`.
+  - The library of TypeScript 7 declares `JSON.parse` with other types than version 6, and the message has them.
+- `strict-boolean-expressions`
+  - For `enum E { This = 1 }`, `E & 1` is `never` in TypeScript 6 and `E` in TypeScript 7, which tsrs follows.
+
+</details>
+<details>
+<summary><code>eslint</code>: 4 rules of <code>eslint</code></summary>
+
+- `default-param-last`
+  - Oxc refuses the program with "A rest parameter must be last in a parameter list" and no rule runs. The TypeScript parser accepts it, and the original reports it. Example: `function f(...a, b) {}`
+- `max-params`
+  - Oxc refuses the program with "A rest parameter must be last in a parameter list" and no rule runs. The TypeScript parser accepts it, and the original reports it. Example: `function f(...a, b, c, d) {}`
+- `no-irregular-whitespace`
+  - ESLint drops two byte order marks from the text that rules read, and its parser drops one. So places in the text and places of nodes differ by one there. Oxc has one text, which keeps the second mark. Example: `var a = 1;`
+- `no-misleading-character-class`
+  - The original reads a pattern without the u flag in UTF-16 units, so a joined sequence starts and ends between the two halves of an emoji. An Oxc span counts UTF-8 bytes and cannot point there. Example: `var r = /[👨‍👩‍👦]/`
+
+</details>
+<details>
+<summary><code>import</code>: 2 rules of <code>eslint-plugin-import</code></summary>
+
+- `default`
+  - The test parses with ecmaVersion 9, which has no class fields. Oxlint has no such option and always reads the newest JavaScript. Example: `import Foo from './jsx/FooES7.js';`
+- `dynamic-import-chunkname`
+  - The original runs the comment as JavaScript to see whether it throws. Without a JavaScript engine, the result of a call and the type of a value are not known. Example: `import(/* webpackChunkName: "a", webpackMode: new Date */ 'x')`
+
+</details>
+<details>
+<summary><code>import-x</code>: 2 rules of <code>eslint-plugin-import-x</code></summary>
+
+- `dynamic-import-chunkname`
+  - The original runs the comment as JavaScript to see whether it throws. Without a JavaScript engine, the result of a call and the type of a value are not known. Example: `import(/* webpackChunkName: "a", webpackMode: new Date */ 'x')`
+- `namespace`
+  - The settings name the parser eslint-mdx, which is not installed. The original prints the error of Node.js with the paths of the checkout.
+
+</details>
+<details>
+<summary><code>prettier</code>: 1 rule of <code>eslint-plugin-prettier</code></summary>
+
+- `prettier`
+  - The rule formats with `oxc_formatter`, which keeps this comment in its place. Prettier moves it before the `a`. Measured with Prettier 3.10.3 on real repositories: of 12,474 files that Prettier leaves as they are, 4 (0.03 %) get a report. Of 11,927 other files, 299 (2.5 %) get another one, 286 of them in the repository of Oxc, whose test files hold unusual code.
+  - `oxc_formatter` leaves an arrow function that exactly fills its line on it. Prettier breaks before it, because it counts the space behind the `=>`. See `arrow-exact-fill-signature` in `crates/oxc_formatter/DIVERGENCES.md`. Example: `f(a => b ? c : d);`
+  - Prettier breaks the line behind a number if the comment above it is longer than the line. `oxc_formatter` goes on with the next number.
+  - `oxc_formatter` formats a declaration behind a placeholder without a semicolon. Prettier leaves it as it is, because its CSS parser takes both for one at-rule. See `placeholder-swallow-run` in `crates/oxc_formatter_css/DIVERGENCES.md`.
+  - `oxc_formatter` keeps a comment on its side of the brace. Prettier moves it into the block. Other comments in unusual places differ too, see `crates/oxc_formatter/DIVERGENCES.md`.
+  - With TypeScript, ESLint's parser and Prettier accept an empty attribute. `oxc_formatter` panics on it, so the rule reports the error of Oxc's parser instead. Example: `const a = <b c={} />;`
+  - Both report a syntax error, because the config asks for a parser without TypeScript. The text is the one of Oxc's parser and not of Babel. Example: `const a = b as c;`
+  - `oxc_formatter` keeps the quotes of a number as a key. Prettier removes them if no other key of the object needs quotes, but only with `quoteProps: "consistent"` and a parser of Babel. Example: `const a = { "1": 1, c: 2 };`
+  - Where nothing fits on a line, Prettier breaks before the `|` of a Vue filter. `oxc_formatter` breaks behind it.
+  - In a script, `await` can be the name of a function. Prettier then writes `(await)(a)`, and `oxc_formatter` writes `await(a)`. Example: `` html`<script>await  (a)</script>`; ``
+  - Only `tsc` reports the `...` in this place, and Prettier formats the file. Oxc's parser drops it from the tree, so the rule reports the error of the parser and changes nothing. The same goes for `[a?: string]: b` and `[a: string, b: string]: c` in an interface, `(this: a) => b`, and `declare`, `readonly` or `?` next to `accessor`. Example: `type A = [a: ...b[]];`
+  - Not valid in JavaScript, but TypeScript's parser reads it as `(a ?? b) || c`, and so does Prettier. Oxc's parser reads `a ?? (b || c)`, so the rule reports the error of the parser and changes nothing. Example: `a ?? b || c;`
+  - Only `tsc` reports the default. Prettier drops it from the code, and `oxc_formatter` keeps it. The same goes for `override constructor() {}`. Example: `function f(...a = 1) {}`
+
+</details>
+<details>
+<summary><code>react</code>: 3 rules of <code>eslint-plugin-react</code></summary>
+
+- `jsx-sort-props`
+  - The original compares names with `localeCompare`, which sorts `aa` behind `z` in Danish. The crate has no ICU collation tables and cargo runs offline, so the rule has the root order, which English locales use, and the `ch` of Czech and Slovak. Other locale tailorings and other scripts can differ the same way. Example: `<App aa b />;`
+  - With a `locale` option, the original sorts by the rules of that language. Swedish puts `ä` behind `z`. The port has the order that ICU uses for languages without rules of their own, such as English. Example: `<App ä z a />`
+- `require-default-props`
+  - Setting __proto__ on the plain object that holds the prop types changes its prototype, and reading __proto__ gives that prototype back. The port has no prototype for its list of prop types: it leaves the key out, as every other rule needs, and so finds no required prop here.
+- `sort-prop-types`
+  - With ignoreCase, the fix sorts with localeCompare, and ICU puts Chinese characters outside of the basic plane between the others by radical and stroke. The table in utils/collation leaves these characters out, because they would make it several times as long, so they come last. Only the order in the fix differs, not what is reported. Example: `A.propTypes = { "龠": P.any, "𠀀": P.any, a: P.any }`
+
+</details>
+<details>
+<summary><code>react</code>: 5 rules of <code>eslint-plugin-react-hooks</code></summary>
+
+- `gating`
+  - In a JavaScript file, the original reads the code with Hermes, where the directives end at one with an escape sequence. `oxc_react_compiler` reads the ones behind it too. Example: `function A() { '\x41'; 'use memo if(true)'; return <p />; }`
+- `globals`
+  - The second `b` gets another name in the published compiler, because the loop has one too. Babel renames only the last `b` of `[b, b] = 1`, and the first one is then an unknown global. `oxc_react_compiler` finds variables by their symbol, so both stay the same one. Example: `function C() { for (const b in 1) { } let { p: { b } } = 1; [b, b] = 1; }`
+- `immutability`
+  - Babel refuses a TypeScript file with an error that only strict mode has, and the original then reports nothing. Oxc reads the file. `tsc` refuses each of them too: `with`, a name such as `eval` or `interface`, two parameters with one name, and a function without a block in `if` or behind a label. Example: `import a from "a"; function C(p) { with (p) { x } foo.b = 1; return <a />; }`
+- `invariant`
+  - Babel gives `declare function p(a)` no scope, so its parameter counts as a use of the `a` outside. `oxc_react_compiler` counts that use inside of a function of its own, and then reports that `a` is used in two ways. Example: `function C() { const c = () => 1; try { p; } catch (a) { declare function p(a): void; } }`
+- `todo`
+  - The original compares the source locations of the code that the compiler writes. `oxc_react_compiler` writes no code in lint mode, so it has none to compare.
+  - The original reads a `.js` file as Flow, and drops `declare const` before it compiles. `oxc_react_compiler` sees a variable without a value there.
+  - `oxc_react_compiler` refuses a chain of more than 500 members, because later steps take quadratic time and memory for it. The published compiler has no such limit.
+
+</details>
+
+The [rule search](https://laststance.github.io/oxc/?parity=not-supported) has a program for each of these rules.
+
+<!-- differences:end -->
 
 ## Prettier as a rule
 

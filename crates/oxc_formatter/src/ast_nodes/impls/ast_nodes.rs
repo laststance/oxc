@@ -56,18 +56,6 @@ impl<'parent, 'a> AstNodes<'parent, 'a> {
         }
     }
 
-    /// Like [`Self::is_member_object_span`], for an object whose parens break on lines of their own (`(⏎a + b⏎).c`).
-    ///
-    /// With `prettier_exceptions` that leaves out the one of `(a + b)[c]`.
-    pub fn is_member_object_span_with_breaking_parens(
-        &self,
-        span: Span,
-        prettier_exceptions: bool,
-    ) -> bool {
-        self.is_member_object_span(span)
-            && !(prettier_exceptions && matches!(self, AstNodes::ComputedMemberExpression(_)))
-    }
-
     /// Check if this is a member expression: `a.b`, `a[b]`, or `a.#b`
     pub fn is_member_expression(&self) -> bool {
         matches!(

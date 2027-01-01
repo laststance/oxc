@@ -572,7 +572,7 @@ impl<'a, 'b> HirBuilder<'a, 'b> {
         // JSX identifiers do not have semantic references. Resolve the binding
         // explicitly so a local `fbt` reports the earlier Todo diagnostic instead
         // of the later invariant from JSX tag validation.
-        if name == "fbt" && !self.env.config.follow_published_compiler {
+        if name == "fbt" {
             // Cache the lookup as a real HIR binding so later forward tags and
             // the eventual declaration reuse the first diagnostic.
             self.resolve_binding_with_span(name, symbol_id, span)?;
@@ -599,12 +599,8 @@ impl<'a, 'b> HirBuilder<'a, 'b> {
     pub fn build(mut self) -> BuildResult<'a> {
         // Revert context identifiers added only for hoisting within this builder so
         // nested closures never leak hoisted symbols back to their parent.
-        // The published compiler keeps them, and asks for one when an inner function has the name of
-        // the function around it
-        if !self.env.config.follow_published_compiler {
-            for sid in self.added_context_ids.drain(..) {
-                self.shared.context_identifiers.remove(&sid);
-            }
+        for sid in self.added_context_ids.drain(..) {
+            self.shared.context_identifiers.remove(&sid);
         }
 
         let mut hir = HIR { blocks: std::mem::take(&mut self.completed), entry: self.entry };
@@ -646,9 +642,6 @@ impl<'a, 'b> HirBuilder<'a, 'b> {
                         .iter()
                         .find_map(|&instruction_id| {
                             let instruction = &instructions[instruction_id.index()];
-                            if self.env.config.follow_published_compiler {
-                                return instruction.span;
-                            }
                             if let InstructionValue::FunctionExpression {
                                 name_span,
                                 lowered_func,
@@ -707,12 +700,6 @@ impl<'a, 'b> HirBuilder<'a, 'b> {
     ) -> Result<IdentifierId, OxcDiagnostic> {
         // If we've already resolved this binding, return the cached IdentifierId
         if let Some(&identifier_id) = self.shared.bindings.get(&symbol_id) {
-            // The published compiler reports the name each time it looks it up
-            if self.env.config.follow_published_compiler
-                && let Some(error) = self.local_fbt_error(name, symbol_id, span)
-            {
-                self.env.record_error(error)?;
-            }
             return Ok(identifier_id);
         }
 
@@ -940,16 +927,6 @@ impl<'a, 'b> HirBuilder<'a, 'b> {
             current = self.scope.scope_parent(id);
         }
         None
-    }
-
-    /// The name that a variable has now, if another one with its name came first, such as `a_0`.
-    ///
-    /// Lowering a function declaration calls it with `follow_published_compiler`.
-    pub fn name_after_rename(&self, symbol_id: SymbolId) -> Option<Ident<'a>> {
-        match self.env.identifiers[*self.shared.bindings.get(&symbol_id)?].name? {
-            IdentifierName::Named(name) => Some(name),
-            IdentifierName::Promoted(_) => None,
-        }
     }
 }
 

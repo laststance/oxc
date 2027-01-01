@@ -61,19 +61,13 @@ pub fn validate_locals_not_reassigned_after_render(func: &HirFunction, env: &mut
     let mut diagnostics: Vec<OxcDiagnostic> = Vec::new();
 
     for param in &func.params {
-        if env.config.follow_published_compiler {
-            break;
-        }
         let place = match param {
             ParamPattern::Place(place) => place,
             ParamPattern::Spread(spread) => &spread.place,
         };
         context_variables.insert(place.identifier);
     }
-    // The published compiler only knows the variables that come before the function
-    if !env.config.follow_published_compiler {
-        collect_outer_context_variables(func, &mut context_variables);
-    }
+    collect_outer_context_variables(func, &mut context_variables);
 
     let reassignment = get_context_reassignment(
         func,
@@ -741,21 +735,8 @@ fn get_context_reassignment(
     let mut captured_contexts = CapturedContexts::default();
     let mut returned_captured_contexts = CapturedContexts::default();
     let mut returned_loaded_contexts = CapturedContexts::default();
-    // The published compiler goes through the instructions once, and ends at the first function that
-    // it reports. It only knows what came before, and a variable that once had such a function keeps
-    // it. The loop below does the same, and nothing behind it runs then
-    let follow_published_compiler = env.config.follow_published_compiler;
-    let mut reassigning_so_far: FxHashMap<IdentifierId, Place> = FxHashMap::default();
-    let end_with = |place: Place| ReassignmentResult {
-        reassignment: Some(place),
-        ..ReassignmentResult::default()
-    };
     let (initial_context_values, context_values_by_block, hoisted_function_values) =
-        if follow_published_compiler {
-            Default::default()
-        } else {
-            infer_context_values_by_block(func, functions)
-        };
+        infer_context_values_by_block(func, functions);
 
     for (&block_id, block) in &func.body.blocks {
         let mut context_values = context_values_at_block_entry(
@@ -770,9 +751,7 @@ fn get_context_reassignment(
             &initial_context_values,
             &context_values_by_block,
         );
-        // The published compiler does not follow a value through a branch
-        let phis = if follow_published_compiler { None } else { Some(&block.phis) };
-        for phi in phis.into_iter().flatten() {
+        for phi in &block.phis {
             correlated_values.insert(
                 phi.place.identifier,
                 phi.operands
@@ -792,35 +771,6 @@ fn get_context_reassignment(
             }
 
             match &instr.value {
-                InstructionValue::FunctionExpression { lowered_func, .. }
-                | InstructionValue::ObjectMethod { lowered_func, .. }
-                    if follow_published_compiler =>
-                {
-                    let inner_function = &functions[lowered_func.func];
-                    let inner_is_async = is_async || inner_function.is_async;
-                    let inner = get_context_reassignment(
-                        inner_function,
-                        identifiers,
-                        functions,
-                        env,
-                        context_variables,
-                        true,
-                        inner_is_async,
-                        diagnostics,
-                    );
-                    let mut captured = inner_function.context.iter();
-                    let reassignment = inner.reassignment.or_else(|| {
-                        captured.find_map(|it| reassigning_so_far.get(&it.identifier).copied())
-                    });
-                    if let Some(place) = reassignment {
-                        if inner_is_async {
-                            record_async_reassignment(place, identifiers, diagnostics);
-                            return ReassignmentResult::default();
-                        }
-                        seeds.push((instr.lvalue.identifier, place));
-                    }
-                }
-
                 InstructionValue::FunctionExpression { lowered_func, .. }
                 | InstructionValue::ObjectMethod { lowered_func, .. } => {
                     let inner_function = &functions[lowered_func.func];
@@ -889,13 +839,6 @@ fn get_context_reassignment(
                 InstructionValue::PostfixUpdateLocal { .. }
                 | InstructionValue::PrefixUpdateLocal { .. } => {}
 
-                InstructionValue::LoadContext { place, .. } if follow_published_compiler => {
-                    propagation_edges
-                        .entry(place.identifier)
-                        .or_default()
-                        .push(instr.lvalue.identifier);
-                }
-
                 InstructionValue::LoadLocal { place, .. } => {
                     propagation_edges
                         .entry(place.identifier)
@@ -942,14 +885,6 @@ fn get_context_reassignment(
                 InstructionValue::StoreContext { lvalue, value, .. } => {
                     if !is_function_expression {
                         context_variables.insert(lvalue.place.identifier);
-                    } else if follow_published_compiler
-                        && context_variables.contains(&lvalue.place.identifier)
-                    {
-                        return end_with(lvalue.place);
-                    }
-                    // The first entry wins, and the last function that the variable got counts
-                    if let Some(&place) = reassigning_so_far.get(&value.identifier) {
-                        seeds.insert(0, (lvalue.place.identifier, place));
                     }
                     propagation_edges
                         .entry(value.identifier)
@@ -985,11 +920,6 @@ fn get_context_reassignment(
                             "Expected effects to be inferred prior to \
                              ValidateLocalsNotReassignedAfterRender"
                         );
-                        if operand.effect == Effect::Freeze
-                            && let Some(&place) = reassigning_so_far.get(&operand.identifier)
-                        {
-                            return end_with(place);
-                        }
                         if operand.effect != Effect::Freeze {
                             propagation_edges
                                 .entry(operand.identifier)
@@ -998,12 +928,6 @@ fn get_context_reassignment(
                         }
                     }
                 }
-            }
-
-            if follow_published_compiler {
-                reassigning_so_far = propagate_reassignments(&seeds, &propagation_edges);
-                propagation_edges.retain(|from, _| reassigning_so_far.contains_key(from));
-                continue;
             }
 
             let argument_count = match &instr.value {
@@ -1019,16 +943,6 @@ fn get_context_reassignment(
                 ));
             }
         }
-
-        let mut operands = each_terminal_operand(&block.terminal).into_iter();
-        if let Some(&place) =
-            operands.find_map(|operand| reassigning_so_far.get(&operand.identifier))
-        {
-            return end_with(place);
-        }
-    }
-    if follow_published_compiler {
-        return ReassignmentResult::default();
     }
 
     let async_callables = infer_async_callable_contexts(
