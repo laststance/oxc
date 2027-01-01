@@ -21,7 +21,7 @@ use crate::{
             is_type_or_chain_expression, params, parent,
         },
         js_text::js_text,
-        ts_api_utils::get_properties,
+        ts_api_utils::{first_declaration_of_property, get_properties},
         type_utils::{node_of_parameter, symbol_name},
         typescript::unparenthesized,
     },
@@ -76,22 +76,28 @@ impl Rule for NoUnusedProps {
             let Some(node) = types.ts_node(component.node).parameters().first().copied() else {
                 continue;
             };
-            let properties = {
+            let properties: Vec<(P<Node>, P<Symbol>)> = {
                 let mut checker = types.checker();
                 let ty = checker.get_type_at_location(node_of_parameter(node));
                 get_properties(&mut checker, types.program, ty)
+                    .iter()
+                    .filter_map(|property| {
+                        let (program, property) = (types.program, *property);
+                        first_declaration_of_property(&mut checker, program, ty, property)
+                            .map(|declaration| (declaration, property))
+                    })
+                    .collect()
             };
             let mut keys = UsedKeys { ctx, keys: FxHashSet::default() };
             // `this.name` is no use of a `this` parameter for the original
             let is_complete = matches!(parameter, Param::This(_))
                 || parameter.pattern().is_some_and(|pattern| keys.add_pattern(pattern));
-            for property in properties.iter() {
-                let Some(declaration) = property.declarations().first().copied() else { continue };
+            for (declaration, property) in properties {
                 if known.insert(declaration) {
-                    declared.push((declaration, *property));
+                    declared.push((declaration, property));
                 }
                 // Code that nobody can follow might read every prop
-                if !is_complete || keys.keys.contains(symbol_name(*property).as_ref()) {
+                if !is_complete || keys.keys.contains(symbol_name(property).as_ref()) {
                     used.insert(declaration);
                 }
             }

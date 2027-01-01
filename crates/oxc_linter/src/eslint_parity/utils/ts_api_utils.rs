@@ -136,14 +136,8 @@ pub fn get_properties(
     if !ty.is_union() {
         return Cow::Borrowed(checker.get_properties_of_type(ty));
     }
-    // Version 6 sorts the parts by the time at which it made them, and `null`, `string` and the like come first. This
-    // option gives it the order of version 7
-    let mut parts = ty.types().to_vec();
-    if !program.options().stable_type_ordering.is_true() {
-        parts.sort_by_key(|part| part.id().0);
-    }
     let mut properties: Vec<P<Symbol>> = vec![];
-    for part in parts {
+    for part in parts_in_order(program, ty) {
         for declared in checker.get_properties_of_type(part) {
             if !properties.iter().any(|it| it.name() == declared.name()) {
                 properties.extend(checker.get_property_of_type(ty, declared.name()));
@@ -154,6 +148,37 @@ pub fn get_properties(
         }
     }
     Cow::Owned(properties)
+}
+
+/// `property.getDeclarations()?.[0]` for one of the `get_properties` of a type, as TypeScript 6 answers it.
+///
+/// `eslint-react/no-unused-props` calls it. The property of a union has the declarations of each part, one part
+/// after the other. In `P | Q[]` both parts have a `toString`, and only the one of `P` is in the file.
+pub fn first_declaration_of_property(
+    checker: &mut Checker,
+    program: &Program,
+    ty: P<Type>,
+    property: P<Symbol>,
+) -> Option<P<Node>> {
+    let ty = checker.get_reduced_apparent_type(ty);
+    if !ty.is_union() {
+        return property.declarations().first().copied();
+    }
+    parts_in_order(program, ty).into_iter().find_map(|part| {
+        checker.get_property_of_type(part, property.name())?.declarations().first().copied()
+    })
+}
+
+/// The parts of a union in the order of TypeScript 6.
+///
+/// It sorts them by the time at which it made them, and `null`, `string` and the like come first. The option
+/// `stableTypeOrdering` gives it the order of version 7, which the checker has.
+fn parts_in_order(program: &Program, union: P<Type>) -> Vec<P<Type>> {
+    let mut parts = union.types().to_vec();
+    if !program.options().stable_type_ordering.is_true() {
+        parts.sort_by_key(|part| part.id().0);
+    }
+    parts
 }
 
 /// A property by the name that the checker uses inside, so a symbol such as `[Symbol.iterator]` is
