@@ -1,0 +1,32 @@
+name: Report the weekly checks
+
+# The weekly run of "Check ESLint parity rules" tries programs that nobody tried before. What it finds is an old
+# difference more often than a new one, so it stops no release. This opens an issue, so that somebody fixes it.
+
+on:
+  workflow_run:
+    workflows: [Check ESLint parity rules]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  report:
+    name: Open an issue
+    if: github.event.workflow_run.event == 'schedule' && github.event.workflow_run.conclusion != 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.html_url }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          npm/laststance-oxlint/open-issue.sh "The weekly checks failed" "The weekly run found something on $COMMIT.
+
+          Run: $RUN
+
+          It tries new programs each time, so a difference from ESLint can be older than this commit. It stops no release. The log of the failed job has the program and both answers. Fix the rule or the port, and keep the program as a test case."

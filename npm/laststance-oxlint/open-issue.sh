@@ -1,7 +1,7 @@
 #!/bin/bash
-# Opens an issue about a release that failed, or comments on the one that is open already.
+# Opens an issue about a release or a weekly run that failed, or comments on the one that is open already.
 #
-# `laststance_follow_upstream.yml` and `laststance_release.yml` run it when a job fails.
+# `laststance_follow_upstream.yml`, `laststance_release.yml` and `laststance_report_weekly.yml` run it.
 # `find-release.sh` looks for the title "<tag> was not published".
 #   open-issue.sh <title> <body>
 set -euo pipefail

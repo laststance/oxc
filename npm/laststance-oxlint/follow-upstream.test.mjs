@@ -728,6 +728,7 @@ test("no job with a secret or with write access builds or installs code of the r
     "laststance_release.yml publish",
     "laststance_release.yml site",
     "laststance_release.yml report",
+    "laststance_report_weekly.yml report",
     "laststance_site.yml deploy",
   ]);
   assert.deepEqual(risky.map(({ name }) => name), []);
@@ -743,9 +744,21 @@ test("a run that publishes needs the checks of its own commit and the main branc
 
   // Assert
   assert.match(start, /if: inputs\.publish && github\.ref != 'refs\/heads\/laststance\/oxlint'\n[^]*exit 1/);
-  assert.match(checks, /needs: start\n    if: inputs\.publish\n[^]*uses: \.\/\.github\/workflows\/laststance_checks\.yml\n*$/);
+  assert.match(checks, /needs: start\n    if: inputs\.publish\n[^]*uses: \.\/\.github\/workflows\/laststance_checks\.yml\n    with:\n(?: *#.*\n)* *seed: "1"\n*$/);
   assert.match(build, /needs: start\n/);
   assert.match(publish, /needs: \[checks, package\]\n[^]*if: .*needs\.checks\.result == 'success' && needs\.package\.result == 'success'/);
+});
+
+test("every release is checked with the same generated programs, so an old difference stops none", () => {
+  // Arrange
+  const workflow = (name) => readFileSync(join(import.meta.dirname, "../../.github/workflows", name), "utf8");
+
+  // Act
+  const seeds = ["laststance_follow_upstream.yml", "laststance_release.yml"].map((name) => /laststance_checks\.yml\n    with:\n(?: .*\n)*? *seed: "(\d+)"/.exec(workflow(name))?.[1]);
+
+  // Assert
+  assert.deepEqual(seeds, ["1", "1"]);
+  assert.match(workflow("laststance_checks.yml"), /SEED: \$\{\{ inputs\.seed \|\| github\.run_number \}\}/);
 });
 
 test("merge-upstream.sh stops when the tag does not exist", () => {
