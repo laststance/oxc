@@ -91,8 +91,13 @@ function firstDifference(want, got) {
 /** @returns How many inputs differ. */
 export async function compare(port, count, seed, show = 5) {
   const cases = [...(await candidates(port, count, seed, true)), ...usableCases(port)];
-  // Some ports write files for each input, which takes long while other programs use the disk
-  const answers = await ask(BINARY, port, cases.map(({ input }) => input), 0, 600_000 + cases.length * 100);
+  const answers = [];
+  // A port of an import rule keeps what it knows about every folder, and the binary has a limit for its memory
+  for (let at = 0; at < cases.length; at += 10_000) {
+    const inputs = cases.slice(at, at + 10_000).map(({ input }) => input);
+    // Some ports write files for each input, which takes long while other programs use the disk
+    answers.push(...(await ask(BINARY, port, inputs, 0, 1_800_000)));
+  }
   if (answers.length !== cases.length) throw new Error(`${port}: ${cases.length} inputs, ${answers.length} answers`);
   // Both parsers have to refuse a program for it to be equal
   const refused = cases.filter((_, index) => answers[index] === "parse error").length;

@@ -69,3 +69,6 @@
 {"input":{"pattern":"[--]b","paths":["-b"]},"want":"1\n"}
 {"input":{"pattern":"[ [:graph:]]","paths":[" ","a"]},"want":"11\n"}
 {"input":{"pattern":"[^ [:graph:]]","paths":[" ","a",""]},"want":"111\n"}
+{"input":{"pattern":"@(!(?(|)))","paths":["ab","a/b","b"]},"want":"101\n"}
+{"input":{"pattern":"[ab]/@(|?(|)|b)","paths":["a/b","a"]},"want":"10\n"}
+{"input":{"pattern":"@(@()|)","paths":["@(|)","a"]},"want":"10\n"}

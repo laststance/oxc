@@ -16,3 +16,6 @@
 {"pattern":"[--]b","paths":["-b"]}
 {"pattern":"[ [:graph:]]","paths":[" ","a"]}
 {"pattern":"[^ [:graph:]]","paths":[" ","a",""]}
+{"pattern":"@(!(?(|)))","paths":["ab","a/b","b"]}
+{"pattern":"[ab]/@(|?(|)|b)","paths":["a/b","a"]}
+{"pattern":"@(@()|)","paths":["@(|)","a"]}

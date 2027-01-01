@@ -198,7 +198,7 @@ fn read(path: &str, text: &str, reader: Reader, imports: &ImportContext) -> Opti
         let lexed = parse(path, text, Reader::Lexer, imports, build)
             .ok()
             // In a file with a mistake, the lexer can stop where Oxc goes on, such as at `</b>`
-            .filter(|(_, is_broken)| !is_broken || keep_module_statements(text).is_some())
+            .filter(|(_, is_broken)| !is_broken)
             .or_else(|| {
                 let kept = keep_module_statements(text)?;
                 parse(path, &kept, Reader::Lexer, imports, |it| build(&it.of_broken(text))).ok()

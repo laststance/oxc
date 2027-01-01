@@ -27,8 +27,6 @@ pub struct EcmaRegex {
     is_stateful: bool,
     /// The flag `y`. A match has to start where the search starts.
     is_sticky: bool,
-    /// The pattern names half of an emoji, which `regress` cannot look for in UTF-8 text.
-    names_half: bool,
 }
 
 impl EcmaRegex {
@@ -44,9 +42,6 @@ impl EcmaRegex {
             .parse()
             .map_err(|error| invalid(&error))?;
 
-        let mut halves = Halves(false);
-        halves.visit_pattern(&parsed);
-        let names_half = halves.0;
         let is_unicode = flags.contains(['u', 'v']);
         let regex = if is_unicode {
             let mut flags = regress::Flags::from(flags);
@@ -64,7 +59,6 @@ impl EcmaRegex {
             is_unicode,
             is_stateful: flags.contains(['g', 'y']),
             is_sticky: flags.contains('y'),
-            names_half,
         })
     }
 
@@ -76,8 +70,7 @@ impl EcmaRegex {
     /// Byte range of the first match, for originals that cut it out with `text.replace(regex, "")`.
     pub fn find(&self, text: &str) -> Option<Range<usize>> {
         let has_astral = || text.bytes().any(|byte| byte >= 0xF0);
-        let is_plain = !self.is_sticky && !self.names_half;
-        if is_plain && if self.is_unicode { !may_have_halves(text) } else { !has_astral() } {
+        if !self.is_sticky && if self.is_unicode { !may_have_halves(text) } else { !has_astral() } {
             return self.regex.find(text).map(|found| found.range());
         }
         let found = self.find_units(&units(text), 0)?;
@@ -139,15 +132,6 @@ impl EcmaRegex {
     }
 }
 
-/// Whether a character of the pattern is half a surrogate pair.
-struct Halves(bool);
-
-impl Visit<'_> for Halves {
-    fn visit_character(&mut self, it: &Character) {
-        self.0 |= (0xD800..0xE000).contains(&it.value);
-    }
-}
-
 /// Changes a pattern without the flag `u` where `regress` reads it in another way.
 ///
 /// The result is a list of UTF-16 units, except for the names of groups. `regress` takes a character
@@ -178,16 +162,10 @@ impl Rewriter {
 
 impl<'a> Visit<'a> for Rewriter {
     fn visit_character(&mut self, it: &Character) {
-        let text = match it.kind {
-            // `\c` without a letter is a backslash and a `c`. A `C` in its place would be an escape
-            _ if it.value == u32::from('\\') && it.span.size() == 1 => vec![it.value; 2],
-            // `\u{1F600}` is a `u` and some more characters
-            CharacterKind::Identifier if it.value == u32::from('u') => vec![it.value],
-            // Two escapes for the halves of an emoji stay two characters
-            CharacterKind::UnicodeEscape if (0xD800..0xE000).contains(&it.value) => vec![it.value],
-            _ => return,
-        };
-        self.edits.push((it.span, text));
+        // Two escapes for the halves of an emoji stay two characters
+        if it.kind == CharacterKind::UnicodeEscape && (0xD800..0xE000).contains(&it.value) {
+            self.edits.push((it.span, vec![it.value]));
+        }
     }
 
     fn visit_capturing_group(&mut self, it: &CapturingGroup<'a>) {

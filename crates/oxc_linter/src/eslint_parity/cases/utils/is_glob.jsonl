@@ -32,3 +32,4 @@
 {"input":{"text":"@(\r)"},"want":"false\n"}
 {"input":{"text":"\\é!"},"want":"true\n"}
 {"input":{"text":"\\😀!"},"want":"false\n"}
+{"input":{"text":"(a|b\\)"},"want":"false\n"}
