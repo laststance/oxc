@@ -5,14 +5,15 @@
 //! its place that both handle the same way. Every node keeps its range, so the errors of the copy are right
 //! for the file.
 
+use cow_utils::CowUtils;
 use rustc_hash::{FxHashMap, FxHashSet};
 
-use oxc_allocator::{Allocator, ArenaVec, ReplaceWith};
+use oxc_allocator::{Allocator, ArenaVec, ReplaceWith, TakeIn};
 use oxc_ast::{
     AstKind,
     ast::{
         Argument, AssignmentTarget, AssignmentTargetMaybeDefault, AssignmentTargetPropertyProperty,
-        AssignmentTargetProperty, BindingProperty, BlockStatement, Expression, ForStatement, Function,
+        AssignmentTargetProperty, BindingPattern, BindingProperty, BlockStatement, CallExpression, Expression, ForStatement, ForStatementInit, Function,
         IdentifierName, JSXAttribute, JSXAttributeName, Program, PropertyKey,
         SimpleAssignmentTarget, StaticMemberExpression,
     },
@@ -49,6 +50,8 @@ pub struct Rewrites {
     skipped_blocks: FxHashSet<Span>,
     /// `"a"` in `{ ["a"]: b }`, which the published compiler does not read as a name.
     computed_keys: FxHashSet<Span>,
+    /// `a satisfies T` in a default value or a `case`, which the published compiler does not move.
+    fixed_casts: FxHashSet<Span>,
     /// Names that only the crate has a type for.
     unknown_names: FxHashSet<Span>,
     /// Lists of dependencies that the copy has without their elements.
@@ -81,6 +84,7 @@ impl Rewrites {
         self.refused.is_empty()
             && self.skipped_blocks.is_empty()
             && self.computed_keys.is_empty()
+            && self.fixed_casts.is_empty()
             && self.unknown_names.is_empty()
             && self.empty_lists.is_empty()
             && self.sync_functions.is_empty()
@@ -103,6 +107,14 @@ impl Rewrites {
         {
             diagnostic.message = refused.message.clone().into();
         }
+        if let Some(label) = diagnostic.labels.first()
+            && self.fixed_casts.contains(&Span::sized(label.offset(), label.len()))
+            && diagnostic.message.contains("`SequenceExpression`")
+        {
+            let message =
+                diagnostic.message.cow_replace("`SequenceExpression`", "`TSSatisfiesExpression`");
+            diagnostic.message = message.into_owned().into();
+        }
         if !self.unknown_names.is_empty()
             && let Some(help) = &diagnostic.help
             && help.contains(UNKNOWN)
@@ -123,13 +135,13 @@ pub fn find(ctx: &LintContext<'_>, units: &[Span]) -> Rewrites {
                 it.operator.as_str()
             )),
             AstKind::UpdateExpression(it) => match &it.argument {
-                SimpleAssignmentTarget::AssignmentTargetIdentifier(id) => ctx
-                    .scoping()
-                    .get_reference(id.reference_id())
-                    .symbol_id()
-                    .filter(|&symbol| is_compiled(ctx.scoping().symbol_span(symbol)))
-                    .filter(|&symbol| is_context_variable(symbol, ctx))
-                    .map(|_| "(BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.".to_string()),
+                SimpleAssignmentTarget::AssignmentTargetIdentifier(id) => {
+                    let symbol = ctx.scoping().get_reference(id.reference_id()).symbol_id();
+                    match symbol.filter(|&it| is_compiled(ctx.scoping().symbol_span(it))) {
+                        Some(symbol) => is_context_variable(symbol, ctx).then(|| "(BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.".to_string()),
+                        None => Some("(BuildHIR::lowerExpression) Support UpdateExpression where argument is a global".to_string()),
+                    }
+                }
                 _ => None,
             },
             AstKind::TaggedTemplateExpression(it) if !it.quasi.expressions.is_empty() => Some(
@@ -154,6 +166,9 @@ pub fn find(ctx: &LintContext<'_>, units: &[Span]) -> Rewrites {
                     found.skipped_blocks.insert(it.block.span);
                 }
             }
+            AstKind::TSSatisfiesExpression(it) if is_in_reordered_code(node.id(), ctx) => {
+                found.fixed_casts.insert(it.span);
+            }
             AstKind::BindingProperty(it) => found.computed_keys.extend(computed_name(&it.key)),
             AstKind::AssignmentTargetPropertyProperty(it) => {
                 found.computed_keys.extend(computed_name(&it.name));
@@ -177,6 +192,20 @@ pub fn find(ctx: &LintContext<'_>, units: &[Span]) -> Rewrites {
         }
     }
     found
+}
+
+/// Whether an expression is a part of a default value or of a `case`. The compiler moves that code.
+fn is_in_reordered_code(node: NodeId, ctx: &LintContext<'_>) -> bool {
+    let span = ctx.nodes().kind(node).span();
+    let mut kinds = ctx.nodes().ancestor_kinds(node).take_while(|kind| !is_function(*kind));
+    kinds.any(|kind| match kind {
+        AstKind::AssignmentPattern(it) => it.right.span().contains_inclusive(span),
+        AstKind::AssignmentTargetWithDefault(it) => it.init.span().contains_inclusive(span),
+        AstKind::SwitchCase(it) => {
+            it.test.as_ref().is_some_and(|test| test.span().contains_inclusive(span))
+        }
+        _ => false,
+    })
 }
 
 /// Whether the code around an expression reads its value.
@@ -212,7 +241,7 @@ pub fn function_around(node: NodeId, ctx: &LintContext<'_>) -> Option<NodeId> {
 
 /// `findContextIdentifiers`: whether a function inside of its own function sets a variable, or reads one
 /// that gets a new value anywhere.
-fn is_context_variable(symbol: SymbolId, ctx: &LintContext<'_>) -> bool {
+pub fn is_context_variable(symbol: SymbolId, ctx: &LintContext<'_>) -> bool {
     let owner = function_around(ctx.scoping().symbol_declaration(symbol), ctx);
     let (mut is_set, mut is_captured) = (false, false);
     for reference in ctx.scoping().get_resolved_references(symbol) {
@@ -281,6 +310,42 @@ pub fn find_refused_units(
         }
     }
     found
+}
+
+/// Finds the first loop that the published compiler cannot write, as `for (i = 0; i < 3; i++) {}`.
+///
+/// It needs a declaration in the head. The compiler only finds that at the end, when it writes the code.
+pub fn find_unwritable_loop(unit: Span, ctx: &LintContext<'_>) -> Option<LintDiagnostic> {
+    let nodes = ctx.nodes();
+    let (node, span) = nodes.iter().find_map(|node| match node.kind() {
+        AstKind::ForStatement(it)
+            if unit.contains_inclusive(it.span)
+                && !matches!(it.init, Some(ForStatementInit::VariableDeclaration(_))) =>
+        {
+            Some((node.id(), it.span))
+        }
+        _ => None,
+    })?;
+    // It writes no function that nothing uses, and no `finally`
+    let is_dropped = nodes.ancestors(node).take_while(|it| it.kind().span() != unit).any(|it| {
+        let name = match it.kind() {
+            AstKind::Function(it) if it.is_declaration() => it.id.as_ref(),
+            AstKind::VariableDeclarator(it) => match &it.id {
+                BindingPattern::BindingIdentifier(id) => Some(&**id),
+                _ => None,
+            },
+            AstKind::TryStatement(it) => {
+                return it.finalizer.as_ref().is_some_and(|it| it.span.contains_inclusive(span));
+            }
+            _ => None,
+        };
+        name.and_then(|name| name.symbol_id.get())
+            .is_some_and(|symbol| ctx.scoping().symbol_is_unused(symbol))
+    });
+    let diagnostic = OxcDiagnostic::error("Expected a variable declaration")
+        .with_help("Got ExpressionStatement")
+        .with_label(span);
+    (!is_dropped).then_some(LintDiagnostic { category: ErrorCategory::Invariant, diagnostic })
 }
 
 /// Whether a block has more than literals and `throw`, which the published compiler cannot read.
@@ -394,8 +459,13 @@ impl<'a> VisitMut<'a> for Rewriter<'_, 'a> {
             Expression::Identifier(id) if self.rewrites.unknown_names.contains(&span) => {
                 id.name = Ident::from_strs_array_in([&id.name, UNKNOWN], &self.builder);
             }
-            Expression::ArrayExpression(it) if self.rewrites.empty_lists.contains(&span) => {
-                it.elements.clear();
+            // Neither compiler moves a sequence, and both read one of a single value like the value
+            Expression::TSSatisfiesExpression(_) if self.rewrites.fixed_casts.contains(&span) => {
+                let builder = &self.builder;
+                expression.replace_with(|cast| {
+                    let values = ArenaVec::from_value_in(cast, builder);
+                    Expression::new_sequence_expression(span, values, builder)
+                });
             }
             Expression::ArrowFunctionExpression(it)
                 if self.rewrites.sync_functions.contains(&span) =>
@@ -410,6 +480,23 @@ impl<'a> VisitMut<'a> for Rewriter<'_, 'a> {
                 RefState::Value => self.new_ref_value(span),
             };
         }
+    }
+
+    fn visit_call_expression(&mut self, call: &mut CallExpression<'a>) {
+        walk_mut::walk_call_expression(self, call);
+        // The values stay in the call, because they can change variables too
+        let values = match call.arguments.get_mut(1).and_then(Argument::as_expression_mut) {
+            Some(list) if self.rewrites.empty_lists.contains(&list.without_parentheses().span()) => {
+                match list {
+                    Expression::ArrayExpression(list) => list.elements.take_in(&self.builder),
+                    _ => return,
+                }
+            }
+            _ => return,
+        };
+        call.arguments.extend(values.into_iter().filter_map(|value| {
+            value.try_into().ok().map(|value: Expression<'a>| Argument::from(value))
+        }));
     }
 
     fn visit_static_member_expression(&mut self, member: &mut StaticMemberExpression<'a>) {

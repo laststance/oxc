@@ -45,10 +45,13 @@ use crate::{
     context::LintContext,
     eslint_parity::source_code::is_line_break,
     eslint_parity::utils::{
-        react_compiler_places::{dependency_list_of, missing_dependencies, place_lost_error},
+        react_compiler_dependencies::{
+            add_callback_variables, dependency_list_of, missing_dependencies,
+        },
+        react_compiler_places::place_lost_error,
         react_compiler_printer::{DependencyLists, Printer},
         react_compiler_refs::{RefObjects, Round},
-        react_compiler_rewrite::{self, Rewrites, find_refused_units},
+        react_compiler_rewrite::{self, Rewrites, find_refused_units, find_unwritable_loop},
         scope_manager::{Definition, DefinitionKind, ScopeKind},
     },
 };
@@ -141,6 +144,36 @@ impl Compiler<'_, '_> {
         let Compiled { mut errors, units } = compiled;
         self.update_refs_and_purity(changes, &units, &mut errors);
         self.place_lost_errors(changes, &units, &mut errors);
+        let checks_memo_dependencies =
+            compiler_options(self.options).environment.validate_exhaustive_memoization_dependencies;
+        for &unit in &units {
+            let has_stopped = errors
+                .iter()
+                .any(|it| it.category == ErrorCategory::Invariant && is_inside(it, unit));
+            if has_stopped {
+                continue;
+            }
+            if checks_memo_dependencies {
+                add_callback_variables(unit, &mut errors, ctx);
+            }
+            if let Some(error) = find_unwritable_loop(unit, ctx) {
+                // It tells some errors as soon as it finds them, and keeps the others to the end
+                errors.retain(|it| {
+                    !is_inside(it, unit)
+                        || matches!(
+                            it.category,
+                            ErrorCategory::Suppression
+                                | ErrorCategory::Gating
+                                | ErrorCategory::Config
+                                | ErrorCategory::VoidUseMemo
+                                | ErrorCategory::StaticComponents
+                                | ErrorCategory::EffectSetState
+                                | ErrorCategory::ErrorBoundaries
+                        )
+                });
+                errors.push(error);
+            }
+        }
         for (unit, error) in find_refused_units(ctx, &units) {
             // What the plugin finds before it compiles the function stays
             errors.retain(|it| {
@@ -264,11 +297,15 @@ impl Compiler<'_, '_> {
         let mut changes = changes.clone();
         changes.empty_lists.clone_from(&lists);
         let mut found: DependencyLists = lists.into_iter().map(|list| (list, vec![])).collect();
-        for error in self.run_crate(&changes, false).errors {
-            if let Some(list) = dependency_list_of(&error, self.ctx)
+        for error in self.run_crate(&changes, false).errors.iter().chain(errors) {
+            if let Some(list) = dependency_list_of(error, self.ctx)
                 && let Some(names) = found.get_mut(&list)
             {
-                names.extend(missing_dependencies(&error).map(ToString::to_string));
+                for name in missing_dependencies(error) {
+                    if names.iter().all(|known| known != name) {
+                        names.push(name.to_string());
+                    }
+                }
             }
         }
         found

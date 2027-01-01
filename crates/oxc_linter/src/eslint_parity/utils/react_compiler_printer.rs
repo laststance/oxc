@@ -20,9 +20,10 @@ use crate::{
         utils::{
             collation::locale_compare,
             estree_nodes::is_function,
+            react_compiler_dependencies::dependency_list_of,
             react_compiler_lint::{CompilerReport, Suggestion, is_typescript_file},
             react_compiler_places::{
-                call_of, callback_before, declaration_of, dependency_list_of, function_with_head, is_negated_ref, is_optional_call, kept_places,
+                call_of, callback_before, captured_constant, declaration_of, function_with_head, is_negated_ref, is_optional_call, kept_places,
                 member_ending_at, memoized_value,
             },
         },
@@ -429,6 +430,8 @@ impl<'c, 'a> Printer<'c, 'a> {
             {
                 set_reason(original, "(BuildHIR::node.lowerReorderableExpression) Expression type `OptionalCallExpression` cannot be safely reordered");
             }
+            // `arguments` is a global like any other there
+            "Implicit 'arguments' is not supported" => original.places.clear(),
             "Import from a blocklisted module" => {
                 set_reason(original, "Bailing out due to blocklisted import");
                 describe(original, &format!("Import from module {}", quoted(&description)));
@@ -568,6 +571,11 @@ impl<'c, 'a> Printer<'c, 'a> {
                 member_ending_at(span, self.ctx)
             }
             ErrorCategory::CapitalizedCalls => call_of(span, self.ctx),
+            ErrorCategory::Syntax
+                if original.reason == "Expected `const` declaration not to be reassigned" =>
+            {
+                captured_constant(span, self.ctx)
+            }
             ErrorCategory::StaticComponents if text == "The component is created during render here" => {
                 call_of(span, self.ctx).or_else(|| find(&is_function_here))
             }
@@ -592,6 +600,9 @@ impl<'c, 'a> Printer<'c, 'a> {
                     statements.last().map(|statement| statement.span())
                 }
                 // The crate points at the variable of the loop
+                "Support functions with unreachable code that may contain hoisted declarations" => {
+                    find(&|kind| matches!(kind, AstKind::Function(it) if it.id.as_ref().is_some_and(|id| id.span == span)))
+                }
                 reason if reason.starts_with("Support non-trivial for..") => {
                     let kinds = self.ctx.nodes().iter().map(AstNode::kind);
                     let loops = kinds.filter(|kind| {

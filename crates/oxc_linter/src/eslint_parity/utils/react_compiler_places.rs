@@ -12,7 +12,7 @@ use oxc_ast::{
     },
 };
 use oxc_diagnostics::OxcDiagnostic;
-use oxc_react_compiler::{ErrorCategory, LintDiagnostic};
+use oxc_react_compiler::LintDiagnostic;
 use oxc_semantic::{AstNode, NodeId, SymbolId};
 use oxc_span::{GetSpan, Span};
 
@@ -180,7 +180,7 @@ fn is_arrow_body(node: NodeId, ctx: &LintContext<'_>) -> bool {
 }
 
 /// Name of the hook that a call runs, as `useEffect` of `React.useEffect(f)`.
-fn hook_name<'a>(call: &CallExpression<'a>) -> Option<&'a str> {
+pub fn hook_name<'a>(call: &CallExpression<'a>) -> Option<&'a str> {
     let name = match call.callee.get_inner_expression() {
         Expression::Identifier(id) => id.name.as_str(),
         Expression::StaticMemberExpression(member) => member.property.name.as_str(),
@@ -231,7 +231,7 @@ pub fn memoized_value(name: Span, ctx: &LintContext<'_>) -> Option<Span> {
 }
 
 /// An argument without the parentheses and the `!` around it.
-fn argument_value<'e, 'a>(argument: &'e Argument<'a>) -> Option<&'e Expression<'a>> {
+pub fn argument_value<'e, 'a>(argument: &'e Argument<'a>) -> Option<&'e Expression<'a>> {
     let mut value = argument.as_expression()?;
     loop {
         value = match value {
@@ -251,6 +251,24 @@ pub fn member_ending_at(property: Span, ctx: &LintContext<'_>) -> Option<Span> {
         _ => None,
     });
     members.filter(|it| it.end == property.end && it.start < property.start).min_by_key(|it| it.size())
+}
+
+/// Finds the name in `const a = 1, b = 2;` that a function gives another value.
+pub fn captured_constant(declaration: Span, ctx: &LintContext<'_>) -> Option<Span> {
+    let list = ctx.nodes().iter().find_map(|node| match node.kind() {
+        AstKind::VariableDeclaration(it) if it.span == declaration => Some(it),
+        _ => None,
+    })?;
+    let names = list.declarations.iter().filter_map(|it| it.id.get_binding_identifier());
+    let changed = names.into_iter().find(|id| {
+        id.symbol_id.get().is_some_and(|symbol| {
+            ctx.scoping().get_resolved_references(symbol).any(oxc_semantic::Reference::is_write)
+        })
+    })?;
+    let variables = &ctx.scope_manager().variables;
+    let mut identifiers = variables.iter().flat_map(|variable| &variable.identifiers);
+    // A name reaches to the end of its type
+    identifiers.find(|it| it.span.start == changed.span.start).map(|it| it.span)
 }
 
 /// Whether a place is the value of a ref behind `!`, as in `if (!ref.current)`.
@@ -416,31 +434,4 @@ fn memo_callback(call: &CallExpression<'_>) -> Option<Span> {
     matches!(hook_name(call), Some("useMemo" | "useCallback"))
         .then(|| argument_value(call.arguments.first()?))?
         .map(GetSpan::span)
-}
-
-/// Finds the list of dependencies that an error is about.
-pub fn dependency_list_of(error: &LintDiagnostic, ctx: &LintContext<'_>) -> Option<Span> {
-    if !matches!(
-        error.category,
-        ErrorCategory::MemoDependencies | ErrorCategory::EffectExhaustiveDependencies
-    ) {
-        return None;
-    }
-    // One label is the list itself or stands in it. Or it stands in the callback in front of it
-    let places = error.diagnostic.labels.iter().map(|it| Span::sized(it.offset(), it.len()));
-    let places: Vec<_> = places.collect();
-    let lists = ctx.nodes().iter().filter_map(|node| {
-        let AstKind::CallExpression(call) = node.kind() else { return None };
-        hook_name(call)?;
-        let list = argument_value(call.arguments.get(1)?)?;
-        let is_about = places.iter().any(|place| call.span.contains_inclusive(*place));
-        (matches!(list, Expression::ArrayExpression(_)) && is_about).then(|| (call.span, list.span()))
-    });
-    lists.min_by_key(|(call, _)| call.size()).map(|(_, list)| list)
-}
-
-/// Names of the values that an error says are missing.
-pub fn missing_dependencies(error: &LintDiagnostic) -> impl Iterator<Item = &str> {
-    let texts = error.diagnostic.labels.iter().filter_map(|label| label.label());
-    texts.filter_map(|text| text.strip_prefix("Missing dependency `")?.split('`').next())
 }
