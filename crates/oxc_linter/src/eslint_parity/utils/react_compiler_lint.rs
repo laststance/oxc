@@ -52,7 +52,8 @@ use crate::{
         react_compiler_places::place_lost_error,
         react_compiler_printer::{DependencyLists, Printer},
         react_compiler_refs::{RefObjects, RepeatedUses, Round, repeat_checks},
-        react_compiler_rewrite::{self, Refusal, Rewrites, find_refused_units, find_unwritable_loop},
+        react_compiler_rewrite::{self, Refusal, Rewrites, find_refused_units,
+            find_shared_callbacks, find_unwritable_loop},
         scope_manager::{Definition, DefinitionKind, ScopeKind},
     },
 };
@@ -155,6 +156,7 @@ impl Compiler<'_, '_> {
     fn find_errors(&self, compiled: Compiled, changes: &Rewrites) -> Vec<LintDiagnostic> {
         let ctx = self.ctx;
         let Compiled { mut errors, units } = compiled;
+        self.add_late_changes(changes, &units, &mut errors);
         self.update_refs_and_purity(changes, &units, &mut errors);
         self.place_lost_errors(changes, &units, &mut errors);
         let checks_memo_dependencies =
@@ -234,6 +236,33 @@ impl Compiler<'_, '_> {
             .with_help(format!("Identifier <unknown> {text}${number} is referenced as a context variable, but was previously referenced as a local variable"))
             .with_label(read.label("this is local"));
         Some(LintDiagnostic { category: ErrorCategory::Invariant, diagnostic })
+    }
+
+    /// Adds the errors for functions from a callback of `useMemo` that change its variables.
+    fn add_late_changes(
+        &self,
+        changes: &Rewrites,
+        units: &[Span],
+        errors: &mut Vec<LintDiagnostic>,
+    ) {
+        let callbacks = find_shared_callbacks(self.ctx, units);
+        if callbacks.is_empty() {
+            return;
+        }
+        let mut changes = changes.clone();
+        changes.called_callbacks.clone_from(&callbacks);
+        let late = self.compile(&changes).errors.into_iter().filter(|error| {
+            matches!(
+                &*error.diagnostic.message,
+                "Cannot modify local variables after render completes"
+                    | "Cannot reassign variable after render completes"
+            ) && callbacks.iter().any(|callback| is_inside(error, *callback))
+        });
+        for error in late {
+            if !errors.iter().any(|known| is_same(known, &error)) {
+                errors.push(error);
+            }
+        }
     }
 
     /// Compares the lists of `useMemo` and `useCallback` once more where the crate reads a callback in

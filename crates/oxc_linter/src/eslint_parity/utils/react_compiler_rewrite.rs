@@ -13,9 +13,9 @@ use oxc_ast::{
     AstKind,
     ast::{
         Argument, AssignmentTarget, AssignmentTargetMaybeDefault, AssignmentTargetPropertyProperty,
-        AssignmentTargetProperty, BindingIdentifier, BindingPattern, BindingProperty, BlockStatement, CallExpression, ClassBody, ClassType, Expression, ForStatement, ForStatementInit, Function,
+        AssignmentTargetProperty, BindingIdentifier, BindingPattern, BindingProperty, BlockStatement, CallExpression, CatchClause, ClassBody, ClassType, Expression, ForStatement, ForStatementInit, Function,
         IdentifierName, JSXAttribute, JSXAttributeName, Program, PropertyKey,
-        SimpleAssignmentTarget, Statement, StaticMemberExpression,
+        SimpleAssignmentTarget, Statement, StaticMemberExpression, VariableDeclarationKind, VariableDeclarator,
     },
     builder::AstBuilder,
 };
@@ -32,6 +32,7 @@ use crate::{
     eslint_parity::utils::{
         estree_nodes::{is_function, parent},
         react_compiler_lint::is_typescript_file,
+        react_compiler_places::{argument_value, hook_name},
     },
 };
 
@@ -61,6 +62,10 @@ pub struct Rewrites {
     self_users: FxHashSet<Span>,
     /// A `try` whose caught value the crate has to print, with the name in `catch`.
     pub printed_catch: Option<(Span, Span)>,
+    /// `{ message }` in `catch ({ message })`, at which the crate stops.
+    caught_patterns: FxHashSet<Span>,
+    /// Callbacks of `useMemo` that run right away in the copy, as `(() => {})()`.
+    pub called_callbacks: FxHashSet<Span>,
     /// Lists of dependencies that the copy has without their elements.
     pub empty_lists: FxHashSet<Span>,
     /// Functions that the copy gives to a hook, `a` in `<p onClick={a} />`, with the names of others that it
@@ -100,6 +105,8 @@ impl Rewrites {
             && self.computed_keys.is_empty()
             && self.fixed_casts.is_empty()
             && self.classes.is_empty()
+            && self.caught_patterns.is_empty()
+            && self.called_callbacks.is_empty()
             && self.self_users.is_empty()
             && self.printed_catch.is_none()
             && self.unknown_names.is_empty()
@@ -242,6 +249,9 @@ pub fn find(ctx: &LintContext<'_>, units: &[Span]) -> Rewrites {
                     found.skipped_blocks.insert(it.block.span);
                 }
             }
+            AstKind::CatchParameter(it) if !it.pattern.is_binding_identifier() => {
+                found.caught_patterns.insert(it.pattern.span());
+            }
             AstKind::Class(it) if it.is_declaration() => {
                 found.classes.insert(it.span);
             }
@@ -274,6 +284,52 @@ pub fn find(ctx: &LintContext<'_>, units: &[Span]) -> Rewrites {
         }
     }
     found
+}
+
+/// Finds the callbacks of `useMemo` with a variable that a function in them shares.
+///
+/// The published compiler puts the code of every callback into the component. The crate keeps such a callback
+/// as a function of its own, and so does not see that the function outlives the render.
+pub fn find_shared_callbacks(ctx: &LintContext<'_>, units: &[Span]) -> FxHashSet<Span> {
+    let declarations = ctx.nodes().iter().filter(|node| {
+        matches!(node.kind(), AstKind::VariableDeclarator(_) | AstKind::Function(_))
+            && units.iter().any(|unit| unit.contains_inclusive(node.kind().span()))
+    });
+    declarations
+        .filter_map(|node| {
+            let callback = function_around(node.id(), ctx)?;
+            (is_memo_callback(callback, ctx) && has_shared_name(node.kind(), callback, ctx))
+                .then(|| ctx.nodes().kind(callback).span())
+        })
+        .collect()
+}
+
+/// Whether a function is the callback of `useMemo`.
+fn is_memo_callback(function: NodeId, ctx: &LintContext<'_>) -> bool {
+    let is_sync = match ctx.nodes().kind(function) {
+        AstKind::ArrowFunctionExpression(it) => !it.r#async && it.params.is_empty(),
+        AstKind::Function(it) => !it.r#async && !it.generator && it.params.is_empty(),
+        _ => false,
+    };
+    let span = ctx.nodes().kind(function).span();
+    is_sync
+        && matches!(parent(function, ctx).kind(), AstKind::CallExpression(call)
+            if hook_name(call) == Some("useMemo")
+                && call.arguments.first().and_then(argument_value).is_some_and(|it| it.span() == span))
+}
+
+/// Whether a function in a callback reads or sets a name that a declaration in the callback has.
+fn has_shared_name(declaration: AstKind<'_>, callback: NodeId, ctx: &LintContext<'_>) -> bool {
+    let names = match declaration {
+        AstKind::VariableDeclarator(it) => it.id.get_binding_identifiers(),
+        AstKind::Function(it) if it.is_declaration() => it.id.iter().collect(),
+        _ => return false,
+    };
+    names.iter().filter_map(|name| name.symbol_id.get()).any(|symbol| {
+        ctx.scoping()
+            .get_resolved_references(symbol)
+            .any(|reference| function_around(reference.node_id(), ctx) != Some(callback))
+    })
 }
 
 /// Whether a function reads its own name, which only the function knows.
@@ -388,13 +444,14 @@ pub fn find_refused_units(ctx: &LintContext<'_>, units: &[Span]) -> Vec<(Span, R
                 if !may_throw(tried.block.span, ctx) {
                     continue;
                 }
-                let names = parameter.pattern.get_binding_identifiers();
-                let captured = names.iter().find_map(|id| {
-                    let read = first_capture_in_catch(id.symbol_id.get()?, node.id(), ctx)?;
-                    Some(Refusal::CapturedCatch { tried: tried.span, name: id.span, read })
-                });
-                let Some(captured) = captured else { continue };
-                captured
+                let BindingPattern::BindingIdentifier(name) = &parameter.pattern else { continue };
+                let Some(symbol) = name.symbol_id.get() else { continue };
+                // It knows a name that another function changes as a variable of its own kind
+                if is_context_variable(symbol, ctx) {
+                    continue;
+                }
+                let Some(read) = first_capture_in_catch(symbol, node.id(), ctx) else { continue };
+                Refusal::CapturedCatch { tried: tried.span, name: name.span, read }
             }
             AstKind::AssignmentExpression(it) => match cast_in_target(&it.left) {
                 Some(cast) => Refusal::Error(cast),
@@ -576,6 +633,13 @@ impl<'a> VisitMut<'a> for Rewriter<'_, 'a> {
             }
             _ => {}
         }
+        if let Expression::CallExpression(call) = expression
+            && let Some(callback) = call.arguments.first_mut().and_then(Argument::as_expression_mut)
+            && self.rewrites.called_callbacks.contains(&callback.span())
+        {
+            call.callee = callback.take_in(&self.builder);
+            call.arguments.clear();
+        }
         if let Some(names) = self.rewrites.called_values.get(&span) {
             let builder = &self.builder;
             expression.replace_with(|function| {
@@ -675,6 +739,27 @@ impl<'a> VisitMut<'a> for Rewriter<'_, 'a> {
                 builder,
             )
         });
+    }
+
+    /// Writes `catch ({ a }) { }` as `catch (caught) { const { a } = caught; }`.
+    fn visit_catch_clause(&mut self, it: &mut CatchClause<'a>) {
+        walk_mut::walk_catch_clause(self, it);
+        let Some(parameter) = &mut it.param else { return };
+        let span = parameter.pattern.span();
+        if !self.rewrites.caught_patterns.contains(&span) {
+            return;
+        }
+        let builder = &self.builder;
+        let caught = BindingPattern::new_binding_identifier(span, UNKNOWN, builder);
+        let pattern = std::mem::replace(&mut parameter.pattern, caught);
+        let value = Expression::new_identifier(span, UNKNOWN, builder);
+        let kind = VariableDeclarationKind::Const;
+        let declarator =
+            VariableDeclarator::new(span, pattern, None, Some(value), false, builder);
+        let declarators = ArenaVec::from_value_in(declarator, builder);
+        let declaration =
+            Statement::new_variable_declaration(span, kind, declarators, false, builder);
+        it.body.body.insert(0, declaration);
     }
 
     fn visit_binding_property(&mut self, it: &mut BindingProperty<'a>) {
