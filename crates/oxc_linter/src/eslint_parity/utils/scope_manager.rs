@@ -402,36 +402,15 @@ impl<'a> ScopeManager<'a> {
             self.variables[variable].global =
                 self.configured_global(name, ctx).or_else(|| lib_global(name));
         }
-        // `typescript-eslint` resolves the names of `lib.d.ts` while it closes the scopes, before
-        // ESLint adds the configured globals. So those references come first.
-        let is_in_lib = |reference: &Reference| {
-            let name = reference.identifier.name;
-            is_typescript
-                && (TS_LIB_VALUES.binary_search(&name).is_ok()
-                    || (reference.space != Space::Value
-                        && TS_LIB_TYPES.binary_search(&name).is_ok()))
-        };
-        let (from_lib, others): (Vec<ReferenceIndex>, Vec<ReferenceIndex>) =
-            std::mem::take(&mut self.scopes[Self::GLOBAL].through)
-                .into_iter()
-                .partition(|reference| is_in_lib(&self.references[*reference]));
-        for (reference, is_from_lib) in from_lib
-            .into_iter()
-            .map(|reference| (reference, true))
-            .chain(others.into_iter().map(|reference| (reference, false)))
-        {
+        for reference in std::mem::take(&mut self.scopes[Self::GLOBAL].through) {
             let name = self.references[reference].identifier.name;
             let global = self.configured_global(name, ctx);
-            if global.is_none() && !is_from_lib {
+            if global.is_none() {
                 self.scopes[Self::GLOBAL].through.push(reference);
-                // A type of the library is a variable too, only no value can refer to it
-                if is_typescript && TS_LIB_TYPES.binary_search(&name).is_ok() {
-                    self.variable(Self::GLOBAL, name);
-                }
                 continue;
             }
             let variable = self.variable(Self::GLOBAL, name);
-            self.variables[variable].global = global.or_else(|| lib_global(name));
+            self.variables[variable].global = global;
             self.references[reference].resolved = Some(variable);
             self.variables[variable].references.push(reference);
         }
@@ -477,9 +456,22 @@ impl<'a> ScopeManager<'a> {
     }
 
     /// Whether a variable of this scope can be what the reference means.
-    fn resolve(&self, scope: ScopeIndex, reference: ReferenceIndex) -> Option<VariableIndex> {
+    fn resolve(
+        &mut self,
+        scope: ScopeIndex,
+        reference: ReferenceIndex,
+        is_typescript: bool,
+    ) -> Option<VariableIndex> {
+        let name = self.references[reference].identifier.name;
+        // typescript-eslint has the names of `lib.d.ts` in the global scope before it reads the code. A
+        // declaration there adds to such a variable, and `var Partial` does not make it a value.
+        let lib =
+            (is_typescript && scope == Self::GLOBAL).then(|| Self::lib_global(name)).flatten();
+        let index = match lib {
+            Some(_) => self.variable(scope, name),
+            None => self.variable_in(scope, name)?,
+        };
         let reference = &self.references[reference];
-        let index = self.variable_in(scope, reference.identifier.name)?;
         let variable = &self.variables[index];
         let body_start = self.scopes[scope].body_start;
         // A parameter cannot use a variable of the function body
@@ -501,14 +493,15 @@ impl<'a> ScopeManager<'a> {
                 ClassName | ImportBinding | TsEnumMember | TsEnumName | TsModuleName | Type
             )
         };
-        let fits = match reference.space {
-            Space::Value => has(|kind| kind != DefinitionKind::Type),
-            Space::Type => has(is_type),
-            Space::Both => true,
-            Space::TypeQualifier => has(|kind| {
+        let fits = match (reference.space, lib) {
+            (Space::TypeQualifier, _) => has(|kind| {
                 use DefinitionKind::{ImportBinding, TsEnumName, TsModuleName};
                 matches!(kind, ImportBinding | TsEnumName | TsModuleName)
             }),
+            (Space::Value, Some((is_value, _))) => is_value,
+            (_, Some(_)) | (Space::Both, None) => true,
+            (Space::Value, None) => has(|kind| kind != DefinitionKind::Type),
+            (Space::Type, None) => has(is_type),
         };
         fits.then_some(index)
     }
@@ -786,19 +779,22 @@ pub fn global_directive(text: &str) -> Vec<(&str, GlobalValue)> {
     let Some((_, list)) = directive(text, |label| matches!(label, "global" | "globals")) else {
         return vec![];
     };
-    let mut words = Vec::new();
-    for word in list.split(|char: char| is_whitespace(char) || char == ',') {
-        // Spaces can surround the colon, so `a : true` arrives as three words
-        match words.last_mut() {
-            Some((_, value @ None)) if word.starts_with(':') => {
-                *value = Some(&word[1..]);
+    let mut words: Vec<(&str, Option<&str>)> = Vec::new();
+    for entry in list.split(',') {
+        let first = words.len();
+        for word in entry.split(is_whitespace) {
+            // Spaces can surround the colon, so `a : true` arrives as three words
+            match words[first..].last_mut() {
+                Some((_, value @ None)) if word.starts_with(':') => {
+                    *value = Some(&word[1..]);
+                }
+                Some((_, Some(value))) if value.is_empty() && !word.is_empty() => *value = word,
+                _ if word.is_empty() => {}
+                _ => words.push(match word.split_once(':') {
+                    Some((name, value)) => (name, Some(value)),
+                    None => (word, None),
+                }),
             }
-            Some((_, Some(value))) if value.is_empty() && !word.is_empty() => *value = word,
-            _ if word.is_empty() => {}
-            _ => words.push(match word.split_once(':') {
-                Some((name, value)) => (name, Some(value)),
-                None => (word, None),
-            }),
         }
     }
     words
@@ -1175,7 +1171,7 @@ impl<'a> Builder<'a> {
     /// Resolves the references of a scope, and hands the rest to the scope around it.
     fn close(&mut self, scope: ScopeIndex) {
         for reference in std::mem::take(&mut self.manager.scopes[scope].left) {
-            if let Some(variable) = self.manager.resolve(scope, reference) {
+            if let Some(variable) = self.manager.resolve(scope, reference, self.is_typescript) {
                 self.manager.references[reference].resolved = Some(variable);
                 self.manager.variables[variable].references.push(reference);
                 continue;
