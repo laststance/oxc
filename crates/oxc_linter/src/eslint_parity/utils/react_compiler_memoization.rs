@@ -71,13 +71,17 @@ struct Member {
 
 impl Comparison {
     /// Finds the callbacks in the functions that the crate compiled.
-    pub fn find(ctx: &LintContext<'_>, units: &[Span]) -> Self {
+    ///
+    /// The crate runs once more for them, so this leaves out the ones in which both compilers agree anyway.
+    ///
+    /// @param `keeps_lists` - Same as for [`Self::update`]. Without it, they can differ for every callback.
+    pub fn find(ctx: &LintContext<'_>, units: &[Span], keeps_lists: bool) -> Self {
         let special: Vec<Span> = ctx
             .nodes()
             .iter()
             .filter_map(|node| match node.kind() {
                 AstKind::StaticMemberExpression(it)
-                    if continues_optional(it) || is_unknown_current(it, ctx) =>
+                    if !keeps_lists || continues_optional(it) || is_unknown_current(it, ctx) =>
                 {
                     Some(it.span)
                 }
@@ -378,7 +382,7 @@ impl MemoList {
     fn continue_path(&self, mut path: Path, ctx: &LintContext<'_>) -> Path {
         let next = ctx.nodes().iter().find_map(|node| {
             let AstKind::StaticMemberExpression(it) = node.kind() else { return None };
-            if !self.callback.contains_inclusive(it.span) || !continues_optional(it) {
+            if !self.callback.contains_inclusive(it.span) {
                 return None;
             }
             match Path::of_member(it)?.members_behind(&path)? {

@@ -222,7 +222,7 @@ impl<'c, 'a> Compiler<'c, 'a> {
         }
         let units: Vec<Span> =
             units.iter().copied().filter(|unit| !has_stopped(errors, *unit)).collect();
-        let comparison = Comparison::find(self.ctx, &units);
+        let comparison = Comparison::find(self.ctx, &units, keeps_lists);
         if comparison.is_empty() {
             return;
         }
