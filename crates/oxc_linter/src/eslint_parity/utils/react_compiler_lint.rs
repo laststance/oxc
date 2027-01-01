@@ -330,10 +330,12 @@ fn is_refused(ctx: &LintContext<'_>) -> bool {
                     _ => false,
                 }
         }
+        // Hermes takes some of these, and espree none that Hermes refuses
         AstKind::FormalParameters(it) => {
-            has_refused_parameters(it, ctx.nodes().parent_kind(node.id()), || {
-                is_strict_at(node.id())
-            })
+            is_typescript
+                && has_refused_parameters(it, ctx.nodes().parent_kind(node.id()), || {
+                    is_strict_at(node.id())
+                })
         }
         // `delete name` in strict mode
         AstKind::UnaryExpression(it) => {
@@ -368,7 +370,7 @@ fn is_strict(kind: AstKind<'_>) -> bool {
     }
 }
 
-/// Whether the parser of the original refuses these parameters, for example `([a], a) => a`.
+/// Whether Babel refuses these parameters, for example `([a], a) => a`.
 ///
 /// `is_refused` calls it for each function and each type of one.
 fn has_refused_parameters(
