@@ -13,7 +13,7 @@ use oxc_span::{SourceType, Span};
 
 use super::{
     DisableComments, LINT_THREAD_STACK_SIZE,
-    case::{Case, MemoryFileSystem, Outcome, check_recorded_cases, lint, read_config},
+    case::{Case, MemoryFileSystem, Outcome, RuleSet, check_recorded_cases, lint, read_config},
     project_runs::write_project,
     show_halves, stack_size_within,
     utils::js_text::from_units,
@@ -936,4 +936,18 @@ fn no_committed_file_holds_a_path_of_one_computer() {
     // Assert
     assert!(files.len() > 1000, "the folders hold the rules and their cases");
     assert!(found.is_empty(), "these files hold a path of one computer:\n{}", found.join("\n"));
+}
+
+/// `cargo fuzz` starts like this, and says nothing when the start itself panics.
+#[test]
+fn every_rule_takes_its_recorded_options_on_an_empty_file() {
+    let run = || {
+        let rules = RuleSet::every_parity_rule();
+        for choice in [0, 1, 255] {
+            rules.lint("file.js", "", choice);
+            rules.lint("file.tsx", "", choice);
+        }
+    };
+    let thread = std::thread::Builder::new().stack_size(LINT_THREAD_STACK_SIZE);
+    thread.spawn(run).unwrap().join().unwrap();
 }

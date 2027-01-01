@@ -732,7 +732,8 @@ impl RuleSet {
                 let mut options: Vec<Vec<Value>> = vec![];
                 let mut name = String::new();
                 for line in content.lines() {
-                    let RecordedCase { case, expected } = serde_json::from_str(line).unwrap();
+                    let RecordedCase { case, expected } =
+                        serde_json::from_str(&halves_from_json(line)).unwrap();
                     // Without an answer, the original refuses the options, and so does the rule
                     if case.typed.is_some() || expected.is_none() {
                         continue;

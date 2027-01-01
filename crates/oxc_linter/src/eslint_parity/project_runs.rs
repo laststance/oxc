@@ -44,6 +44,7 @@ pub const PROJECT_RUNS: &[fn()] = &[
     tsconfig_says_nothing_about_jsx_if_the_config_names_no_project,
     comment_sets_the_severity_of_the_js_plugin_rule_that_it_names,
     comment_with_options_that_the_rule_does_not_know_is_refused,
+    comment_turns_off_only_the_rule_that_it_names,
 ];
 
 const STRICT: &str = r#"{ "compilerOptions": { "strict": true, "target": "esnext", "module": "esnext", "types": [] } }"#;
