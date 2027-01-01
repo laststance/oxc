@@ -275,7 +275,8 @@ These are the differences with `"options": { "eslintParity": true }`. Without it
 - `memo-dependencies`
   - For `p.a?.b!()`, the original takes `p.a?.b` as the dependency. Oxlint's compiler only takes `p.a`, because the call reads `b` from it. Example: `function A(p) { const y = useCallback(() => p.a?.b!(), [p.a?.b]); return <p>{y}</p> }`
 - `preserve-manual-memoization`
-  - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
+  - The component gets its ref from `useRef?.()`. The original does not take that for a ref.
+  - A callback in `useMemo` calls `use`. The original then reports nothing about the memoized value.
 - `purity`
   - An impure call in a function that only an event handler in the callback of `map` runs. The original thinks that it runs during render.
 - `refs`
