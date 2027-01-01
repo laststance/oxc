@@ -103,6 +103,10 @@ impl TypeAwareRun {
                 // The text of TypeScript starts after the byte order mark, a fix changes the whole file
                 if source_text.starts_with(BYTE_ORDER_MARK) {
                     for message in &mut found {
+                        #[expect(
+                            clippy::cast_possible_truncation,
+                            reason = "a character has at most 4 bytes"
+                        )]
                         message.move_offset(BYTE_ORDER_MARK.len_utf8() as u32);
                     }
                 }

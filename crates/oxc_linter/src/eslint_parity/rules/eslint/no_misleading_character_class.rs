@@ -385,7 +385,7 @@ impl Source {
                 };
                 units(ctx.source_range(self.span))[first.start..last.end].to_vec()
             }
-            _ => return false,
+            Holder::Other => return false,
         };
         let backslash = u16::from(b'\\');
         if source.first() != Some(&backslash) {

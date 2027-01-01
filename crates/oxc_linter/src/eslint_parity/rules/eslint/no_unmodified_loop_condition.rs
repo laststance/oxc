@@ -262,7 +262,9 @@ impl Rule for NoUnmodifiedLoopCondition {
         }
         for (names, is_modified) in groups.into_values() {
             if !is_modified {
-                names.iter().for_each(|name| report(name, ctx));
+                for name in &names {
+                    report(name, ctx);
+                }
             }
         }
     }

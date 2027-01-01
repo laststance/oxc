@@ -11,6 +11,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
+use cow_utils::CowUtils;
 use rayon::prelude::*;
 use serde_json::{Value, json};
 
@@ -29,11 +30,12 @@ fn main() -> Result<(), String> {
     let cwd = Path::new(&args[2]);
     let paths: Vec<String> = io::stdin().lock().lines().map_while(Result::ok).collect();
     let read = |path: &String| {
+        let bytes = fs::read(path).unwrap();
         // The same decoding as Node's, so an odd byte gives both linters the same text
-        String::from_utf8_lossy(&fs::read(path).unwrap())
-            // ESLint does not know these comments
-            .replace("oxlint-disable", "oxlint_disable")
-            .replace("oxlint-enable", "oxlint_enable")
+        let code = String::from_utf8_lossy(&bytes);
+        // ESLint does not know these comments
+        let code = code.cow_replace("oxlint-disable", "oxlint_disable");
+        code.cow_replace("oxlint-enable", "oxlint_enable").into_owned()
     };
     let results: Vec<Value> = if args.get(3).is_some_and(|mode| mode == "--types") {
         let files: Vec<_> =

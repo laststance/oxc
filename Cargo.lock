@@ -726,6 +726,7 @@ dependencies = [
 name = "eslint_parity"
 version = "0.0.0"
 dependencies = [
+ "cow-utils",
  "oxc_allocator",
  "oxc_ast",
  "oxc_ast_visit",
@@ -736,6 +737,7 @@ dependencies = [
  "proc-macro2",
  "proptest",
  "rayon",
+ "rustc-hash",
  "serde",
  "serde_json",
  "syn 3.0.5",
