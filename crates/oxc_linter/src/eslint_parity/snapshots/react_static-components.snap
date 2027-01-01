@@ -52,6 +52,15 @@ Components created during render will reset their state each time they are creat
 
 > 1 | function A(p) { const B = f.g(p); const C = function () { return 1; }; return <p><B /><C /></p>; }
     |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^ The component is created during render here
+1:55-1:56 Error: Cannot create components during render
+
+Components created during render will reset their state each time they are created. Declare components outside of render.
+
+> 1 | function A(p) { const C = () => <p>{p.a}</p>; return <C />; }
+    |                                                       ^ This component is created during render
+
+> 1 | function A(p) { const C = () => <p>{p.a}</p>; return <C />; }
+    |                           ^^^^^^^^^^^^^^^^^^ The component is created during render here
 5:11-5:14 Error: Cannot create components during render
 
 Components created during render will reset their state each time they are created. Declare components outside of render.

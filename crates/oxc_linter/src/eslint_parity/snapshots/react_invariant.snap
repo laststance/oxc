@@ -105,6 +105,12 @@ react.tsx:26:11
      |           ^^^^^^^^^^^^^^^^^^^^^^^ this is uninitialized
   27 | }
   28 |
+1:42-1:75 Invariant: Expected a variable declaration
+
+Got ExpressionStatement.
+
+> 1 | function A(p) { const f = function g() { for (k = 0; k < 3; k++) { p(k); } }; return f; }
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Expected a variable declaration
 1:37-1:44 Invariant: Unexpected StartMemoize in codegenInstructionValue
 
 > 1 | function C(p) { const x = useMemo?.(() => 1, []); return <a b={x} />; }
@@ -172,6 +178,10 @@ react.tsx:11:36
   12 |     }
   13 |   }
   14 |
+1:67-1:93 Invariant: Unexpected StartMemoize in codegenInstructionValue
+
+> 1 | function A() { const x = {}; return <p a={!(useCallback(useMemo?.(() => (() => { x.a = 1; }), []), []))} />; }
+    |                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^ Unexpected StartMemoize in codegenInstructionValue
 1:116-1:117 Invariant: Expected all references to a variable to be consistently local or context references
 
 Identifier <unknown> e$4 is referenced as a context variable, but was previously referenced as a local variable.
@@ -198,6 +208,12 @@ Found StoreGlobal.
 
 > 1 | function C(p) { for (z of p.x) { f(z) } return 1; }
     |                      ^ Expected a StoreLocal or Destructure to be assigned to the collection
+1:73-1:74 Invariant: Expected all references to a variable to be consistently local or context references
+
+Identifier <unknown> e$5 is referenced as a context variable, but was previously referenced as a local variable.
+
+> 1 | function A(p) { class B {} class C {} try { f(p); } catch (e) { g(() => e); } return <p />; }
+    |                                                                         ^ this is local
 1:42-1:75 Invariant: Expected a variable declaration
 
 Got ExpressionStatement.
@@ -230,6 +246,18 @@ Other places were `Reassign` but 'mutate? #t8$46[7:9]{reactive}' is const.
   2 | })()
   3 | export function ViewModeSelector(props) {
   4 |   const renderIcon = () => <AcceptIcon />;
+1:56-1:57 Invariant: Expected all references to a variable to be consistently local or context references
+
+Identifier <unknown> e$4 is referenced as a context variable, but was previously referenced as a local variable.
+
+> 1 | function A(p) { A++; try { f(p); } catch (e) { g(() => e); } return <p />; }
+    |                                                        ^ this is local
+1:56-1:57 Invariant: Expected all references to a variable to be consistently local or context references
+
+Identifier <unknown> e$3 is referenced as a context variable, but was previously referenced as a local variable.
+
+> 1 | function A(p) { try { A++; f(p); } catch (e) { g(() => e); } return <p />; }
+    |                                                        ^ this is local
 3:10-3:15 Invariant: Const declaration cannot be referenced as an expression
 
 react.tsx:3:10
@@ -323,6 +351,12 @@ react.tsx:1:90
 > 1 | function A(p) { const d = foo(); const x = 1; const y = p.r.current; x = 2; return <p a={Math.floor(d.a())}>{y}</p> }
     |                                                                                          ^^^^^^^^^^ Got: 'Identifier'
   2 |
+1:70-1:71 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> g$8:TFunction.
+
+> 1 | function A(p) { const f = function g() { const h = () => p.a; return g(h); }; return <p a={f} />; }
+    |                                                                      ^ this is uninitialized
 3:10-3:15 Invariant: Const declaration cannot be referenced as an expression
 
   1 | function Component(props) {
@@ -376,6 +410,12 @@ react.tsx:1:47
 > 1 | function A() { useEffect(() => { fn() }, []); function fn() { f() } return <p onClick={fn} /> }
     |                                               ^^^^^^^^^^^^^^^^^^^^^ [PruneHoistedContexts] Unexpected hoisted function
   2 |
+1:82-1:83 Invariant: Expected all references to a variable to be consistently local or context references
+
+Identifier <unknown> e$10 is referenced as a context variable, but was previously referenced as a local variable.
+
+> 1 | function A(p) { for (let j = 0; j < 3; A++) {} try { f(p); } catch (e) { g(() => e); } return <p />; }
+    |                                                                                  ^ this is local
 3:18-3:28 Invariant: [Codegen] Internal error: MethodCall::property must be an unpromoted + unmemoized MemberExpression
 
 react.tsx:3:18
@@ -406,6 +446,12 @@ Block bb5 is empty.
 
 > 1 | function C(p) { let a; for ([a] of p.x) { f(a) } return a; }
     |                        ^^^^^^^^^^^^^^^^^^^^^^^^^ Unexpected Reassign variable in for..of collection
+1:50-1:51 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> G$1.
+
+> 1 | function A(p) { const f = function G() { return <G />; }; f(); return <p a={f} />; }
+    |                                                  ^ this is uninitialized
 1:55-1:59 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
 
 <unknown> next$2.
@@ -420,6 +466,12 @@ Block bb5 is empty.
 
 > 1 | function C(p) { for (let i = 0; i < 1; useA(i), i++) { f(); } return 1; }
     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unexpected empty block with `goto` terminal
+1:71-1:72 Invariant: Expected all references to a variable to be consistently local or context references
+
+Identifier <unknown> e$6 is referenced as a context variable, but was previously referenced as a local variable.
+
+> 1 | function A(p) { const B = class {}; try { f(p); } catch (e) { g(() => e); } return <p a={B} />; }
+    |                                                                       ^ this is local
 7:3-9:4 Invariant: [PruneHoistedContexts] Unexpected hoisted function
 
 react.tsx:7:3
@@ -434,6 +486,12 @@ react.tsx:7:3
   10 |   return <Stringify callback={callback} format={format} shouldInvokeFns={true} />;
   11 | }
   12 |
+1:55-1:56 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+capture g$1:TFunction.
+
+> 1 | function A(p) { const f = function g() { return () => g(); }; return <p a={f} />; }
+    |                                                       ^ this is uninitialized
 6:15-6:23 Invariant: [Codegen] Internal error: MethodCall::property must be an unpromoted + unmemoized MemberExpression
 
 react.tsx:6:15
@@ -494,6 +552,29 @@ Block bb5 is empty.
 
 > 1 | function A(p) { for (let i = 0; i < 1; (i++, j++)) { f(i); } return <p />; }
     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unexpected empty block with `goto` terminal
+11:23-11:27 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> Node$4.
+
+react.tsx:11:23
+   9 |
+  10 | export const Direct = function Node({ depth }) {
+> 11 |   return depth > 0 ? <Node depth={depth - 1} /> : null;
+     |                       ^^^^ this is uninitialized
+  12 | };
+  13 |
+  14 | export const Shadowed = function Node({ Node }) {
+20:10-20:22 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> useRecursive$0.
+
+react.tsx:20:10
+  18 | export const useExported = function useRecursive() {
+  19 |   "use memo";
+> 20 |   return useRecursive;
+     |          ^^^^^^^^^^^^ this is uninitialized
+  21 | };
+  22 |
 1:101-1:108 Invariant: Unexpected StartMemoize in codegenInstructionValue
 
 > 1 | function C(p) { const [s, set] = useState(0); useEffect(() => { set(1); }, []); const x = useMemo?.(() => 1, []); p.a = 1; return <a b={x} />; }

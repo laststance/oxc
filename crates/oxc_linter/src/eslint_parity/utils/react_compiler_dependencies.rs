@@ -12,7 +12,7 @@
 
 use oxc_ast::{
     AstKind,
-    ast::{CallExpression, Expression, VariableDeclarationKind},
+    ast::{CallExpression, Expression},
 };
 use oxc_diagnostics::{LabeledSpan, OxcDiagnostic};
 use oxc_react_compiler::{ErrorCategory, LintDiagnostic};
@@ -207,7 +207,7 @@ fn known_from(symbol: SymbolId, ctx: &LintContext<'_>) -> Option<KnownFrom> {
                 nodes.parent_kind(statement.id()),
                 AstKind::ForOfStatement(_) | AstKind::ForInStatement(_) | AstKind::ForStatement(_)
             );
-            if is_in_loop || list.kind == VariableDeclarationKind::Var {
+            if is_in_loop {
                 return None;
             }
             if it.init.is_some() {

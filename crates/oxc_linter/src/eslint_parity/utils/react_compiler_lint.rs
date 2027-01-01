@@ -457,12 +457,15 @@ fn is_function_expression(expression: &Expression<'_>) -> bool {
 }
 
 /// Name of a component or a hook.
-pub fn is_react_name(name: &str) -> bool {
-    let is_upper = |char: char| char.is_ascii_uppercase();
-    name.starts_with(is_upper)
-        || name
-            .strip_prefix("use")
-            .is_some_and(|rest| rest.starts_with(|char| is_upper(char) || char.is_ascii_digit()))
+fn is_react_name(name: &str) -> bool {
+    name.starts_with(|first: char| first.is_ascii_uppercase()) || is_hook_name(name)
+}
+
+pub fn is_hook_name(name: &str) -> bool {
+    let rest = name.strip_prefix("use");
+    rest.is_some_and(|rest| {
+        rest.starts_with(|first: char| first.is_ascii_uppercase() || first.is_ascii_digit())
+    })
 }
 
 /// `COMPILER_OPTIONS` of the original, with the options of the config on top.
