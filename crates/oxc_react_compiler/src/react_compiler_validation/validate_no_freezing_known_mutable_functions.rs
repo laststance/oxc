@@ -96,9 +96,7 @@ fn check_no_freezing_known_mutable_functions(
 
                 InstructionValue::FunctionExpression { lowered_func, .. } => {
                     let inner_function = &functions[lowered_func.func];
-                    if let Some(span) = inner_function.diagnostic_span()
-                        && !env.config.follow_published_compiler
-                    {
+                    if let Some(span) = inner_function.diagnostic_span() {
                         function_spans.insert(instr.lvalue.identifier, span);
                     }
                     if let Some(ref aliasing_effects) = inner_function.aliasing_effects {
@@ -164,7 +162,6 @@ fn check_no_freezing_known_mutable_functions(
                             &function_spans,
                             identifiers,
                             &mut diagnostics,
-                            env.config.follow_published_compiler,
                         );
                     }
                 }
@@ -179,7 +176,6 @@ fn check_no_freezing_known_mutable_functions(
                 &function_spans,
                 identifiers,
                 &mut diagnostics,
-                env.config.follow_published_compiler,
             );
         }
     }
@@ -194,7 +190,6 @@ fn check_operand_for_freeze_violation(
     function_spans: &FxHashMap<IdentifierId, Span>,
     identifiers: &IndexSlice<IdentifierId, [Identifier]>,
     diagnostics: &mut Vec<OxcDiagnostic>,
-    follow_published_compiler: bool,
 ) {
     if operand.effect == Effect::Freeze
         && let Some(mutation_info) = context_mutation_effects.get(&operand.identifier)
@@ -209,7 +204,6 @@ fn check_operand_for_freeze_violation(
             &variable_name,
             function_spans.get(&operand.identifier).copied().or(operand.span),
             mutation_info.value_span,
-            follow_published_compiler,
         ));
     }
 }

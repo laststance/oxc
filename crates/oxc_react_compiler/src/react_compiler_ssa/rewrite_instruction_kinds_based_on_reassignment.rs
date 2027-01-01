@@ -27,7 +27,6 @@ use crate::{
         BlockKind, DeclarationId, HirFunction, InstructionKind, InstructionValue, ParamPattern,
         Place, environment::Environment, visitors::each_pattern_operand,
     },
-    react_compiler_inference::infer_mutation_aliasing_effects::format_type_for_print,
 };
 
 /// Format an InstructionKind variant name (matches TS `${kind}` interpolation).
@@ -62,14 +61,8 @@ fn format_place(place: &Place, env: &Environment) -> String {
         Cow::Borrowed("")
     };
     let reactive = if place.reactive { "{reactive}" } else { "" };
-    // The published compiler prints the type too
-    let ty = if env.config.follow_published_compiler {
-        format_type_for_print(&env.types[ident.type_], true)
-    } else {
-        Cow::Borrowed("")
-    };
     format!(
-        "{} {}${}{}{}{ty}{}",
+        "{} {}${}{}{}{}",
         place.effect,
         name,
         place.identifier.index(),

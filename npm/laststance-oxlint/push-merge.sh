@@ -10,7 +10,7 @@ set -euo pipefail
 tag="$1"
 git fetch --quiet "$2" HEAD
 commit=$(git rev-parse FETCH_HEAD)
-# `merge-upstream.sh` writes the list of rules in both again, and a test compares it with the linter
+# `merge-upstream.sh` writes the lists in both again, and a test compares them with the linter
 lists=(.github/README.md npm/laststance-oxlint/README.md)
 refuse() {
   echo "::error::$1" >&2
@@ -27,9 +27,9 @@ git diff --exit-code "$commit^1" "$commit" -- .github CLAUDE.md crates/oxc_linte
   crates/oxc_linter/src/eslint_parity/cases crates/oxc_linter/src/eslint_parity/snapshots \
   tasks/eslint_parity ':!tasks/eslint_parity/src' ':!tasks/eslint_parity/fuzz' ':!tasks/eslint_parity/Cargo.toml' >&2 || refuse "the merge changed files that it has to leave alone"
 
-around_list() { git show "$1" | sed '/<!-- rules:start/,/<!-- rules:end/d'; }
+around_lists() { git show "$1" | sed -e '/<!-- rules:start/,/<!-- rules:end/d' -e '/<!-- differences:start/,/<!-- differences:end/d'; }
 for readme in "${lists[@]}"; do
-  diff <(around_list "$commit^1:$readme") <(around_list "$commit:$readme") >&2 || refuse "the merge changed $readme outside of the list of rules"
+  diff <(around_lists "$commit^1:$readme") <(around_lists "$commit:$readme") >&2 || refuse "the merge changed $readme outside of the lists"
 done
 
 # An attempt before this one can have left the branch

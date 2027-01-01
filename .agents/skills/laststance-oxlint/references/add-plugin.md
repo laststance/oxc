@@ -53,4 +53,4 @@ pnpm --filter oxlint-app generate-config-types
 INSTA_UPDATE=always cargo test -p website_linter
 ```
 
-They write the license notices, the rule search, the list in both READMEs, the schema and the types of a config. Then run the checks in `SKILL.md`.
+They write the license notices, the rule search, the lists in both READMEs, the schema and the types of a config. Then run the checks in `SKILL.md`.

@@ -42,7 +42,8 @@ Do this while the issue is open, or a scheduled run works on the same branch. It
 1. Get the release and a branch:
    ```sh
    git fetch https://github.com/oxc-project/oxc.git refs/tags/<tag>:refs/tags/<tag>
-   git worktree add -b upstream/<tag> ../oxc-worktrees/<tag> laststance/oxlint
+   git fetch origin laststance/oxlint
+   git worktree add -b upstream/<tag> ../oxc-worktrees/<tag> origin/laststance/oxlint
    ```
 2. In that folder, run `npm/laststance-oxlint/merge-upstream.sh <tag>`. Exit code 0: it made the commit, go to step 5. Exit code 2: a conflict or a broken build is left.
    It has already taken our side for workflows, scripts and this skill, and upstream's side for the core. It writes generated files again. Leave all of those alone.

@@ -67,9 +67,7 @@ pub fn infer_reactive_places(
     for (&block_id, block) in &func.body.blocks {
         // Unlike the TS implementation, treat a caught value as a reactive input.
         // A memoized callback must not retain a previous render's exception.
-        if let Terminal::Try { handler_binding: Some(binding), .. } = &block.terminal
-            && !env.config.follow_published_compiler
-        {
+        if let Terminal::Try { handler_binding: Some(binding), .. } = &block.terminal {
             reactive_map.mark_reactive(binding.identifier);
         }
         block_ids.push(block_id);
@@ -82,12 +80,11 @@ pub fn infer_reactive_places(
     // the `If`/`Branch`/`Switch` that chose which store ran: a phi over the stores of
     // a ternary or of `if`/`switch` branches would never become reactive. Also add the
     // frontiers of normal control flow, keeping those through handler edges.
-    if !env.config.follow_published_compiler
-        && func
-            .body
-            .blocks
-            .values()
-            .any(|block| matches!(block.terminal, Terminal::MaybeThrow { handler: Some(_), .. }))
+    if func
+        .body
+        .blocks
+        .values()
+        .any(|block| matches!(block.terminal, Terminal::MaybeThrow { handler: Some(_), .. }))
     {
         frontiers.extend(compute_normal_flow_post_dominator_frontiers(func, next_block_id, false)?);
     }
@@ -111,7 +108,6 @@ pub fn infer_reactive_places(
                 &frontiers,
                 &throwing_blocks,
                 &mut reactive_map,
-                !env.config.follow_published_compiler,
             );
 
             // Process phi nodes
@@ -142,7 +138,6 @@ pub fn infer_reactive_places(
                             &frontiers,
                             &throwing_blocks,
                             &mut reactive_map,
-                            !env.config.follow_published_compiler,
                         ) {
                             reactive_map.mark_reactive(phi.place.identifier);
                             break;
@@ -379,7 +374,6 @@ fn is_reactive_controlled_block(
     frontiers: &PostDominatorFrontiers,
     throwing_blocks: &ThrowingBlocks,
     reactive_map: &mut ReactivityMap,
-    is_transitive: bool,
 ) -> bool {
     let mut visited = FxHashSet::default();
     let mut worklist = vec![block_id];
@@ -393,9 +387,7 @@ fn is_reactive_controlled_block(
             {
                 return true;
             }
-            if is_transitive {
-                worklist.push(control_block_id);
-            }
+            worklist.push(control_block_id);
         }
     }
     false
@@ -444,7 +436,6 @@ impl ThrowingBlocks {
             .body
             .blocks
             .values()
-            .filter(|_| !env.config.follow_published_compiler)
             .filter(|block| matches!(block.terminal, Terminal::MaybeThrow { handler: Some(_), .. }))
             .map(|block| {
                 let operands = block
@@ -512,9 +503,7 @@ impl ThrowingBlocks {
 
 fn is_reactive_source(value: &InstructionValue, env: &Environment) -> Result<bool, OxcDiagnostic> {
     // A tag may produce a new result even when its explicit operands are stable.
-    if matches!(value, InstructionValue::TaggedTemplateExpression { .. })
-        && !env.config.follow_published_compiler
-    {
+    if matches!(value, InstructionValue::TaggedTemplateExpression { .. }) {
         return Ok(true);
     }
     instruction_contains_hook_or_use(value, env)

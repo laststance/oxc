@@ -40,7 +40,6 @@ use oxc_ast::ast::{Comment, CommentContent, CommentKind};
 use oxc_ast_visit::utf8_to_utf16::Utf8ToUtf16;
 #[cfg(all(target_pointer_width = "64", target_endian = "little"))]
 use oxc_estree_tokens::update_tokens_as_js;
-use oxc_parser::ParseOptions;
 #[cfg(all(target_pointer_width = "64", target_endian = "little"))]
 use oxc_parser::{Source, Token};
 #[cfg(all(target_pointer_width = "64", target_endian = "little"))]
@@ -361,22 +360,6 @@ impl Linter {
     /// Whether the config sets `options.eslintParity`.
     pub(crate) fn eslint_parity(&self) -> bool {
         self.config.eslint_parity()
-    }
-
-    /// The options of the parser that only `eslintParity` sets. Without it, these are the defaults.
-    pub(crate) fn parity_parse_options(
-        &self,
-        path: &Path,
-        source_type: SourceType,
-    ) -> ParseOptions {
-        let is_typescript = source_type.is_typescript();
-        ParseOptions {
-            recover_like_typescript: self.eslint_parity() && is_typescript,
-            let_is_identifier: self.eslint_parity()
-                && !is_typescript
-                && eslint_parity::parsed_ecma_version(self.config.settings(path)) < 2015,
-            ..ParseOptions::default()
-        }
     }
 
     /// Whether rules run on a file in spite of these errors. Only `eslintParity` allows that, and

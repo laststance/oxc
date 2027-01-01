@@ -16,6 +16,7 @@ Read the file of your job before you start:
 ## What holds for every job
 
 - `CLAUDE.md` in the root says what this fork never changes. `npm/laststance-oxlint/check-core.sh` prints nothing if that holds.
+- A difference from ESLint that stays is one line in `tasks/eslint_parity/not-supported.jsonl`. `node npm/laststance-oxlint/write-rule-list.mjs` then names it in both READMEs.
 - A name in a config means the rule of Oxlint if Oxlint has one. With `options.eslintParity`, it means ours. A rule that a user turned on never disappears.
 - Never change an expected value, skip a test, or edit `crates/oxc_linter/src/rules`, `src/generated` or a `mod.rs` in `src/eslint_parity` to get a check green.
 - A push to `laststance/oxlint`, and a workflow that publishes, need the word of the owner. Work on a branch in a worktree of its own.

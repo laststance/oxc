@@ -10,7 +10,7 @@
 
 use std::{cell::RefCell, mem::replace, sync::Arc};
 
-use rustc_hash::{FxHashMap, FxHashSet};
+use rustc_hash::FxHashMap;
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::BinaryOperator;
@@ -22,12 +22,11 @@ use oxc_str::{Ident, format_ident};
 use crate::{
     diagnostics,
     react_compiler_hir::{
-        ArrayElement, ArrayPatternElement, DeclarationId, FunctionId, HirFunction, Identifier,
-        IdentifierId, IdentifierName, Instruction, InstructionId, InstructionKind,
-        InstructionValue, JsxAttribute, JsxTag, LoweredFunction, ManualMemoDependencyRoot,
-        NonLocalBinding, ObjectPropertyKey, ObjectPropertyOrSpread, ParamPattern, Pattern,
-        PlaceOrSpread, PropertyLiteral, PropertyNameKind, ReactFunctionType, Terminal, Type,
-        TypeId,
+        ArrayElement, ArrayPatternElement, FunctionId, HirFunction, Identifier, IdentifierId,
+        IdentifierName, Instruction, InstructionId, InstructionKind, InstructionValue,
+        JsxAttribute, JsxTag, LoweredFunction, ManualMemoDependencyRoot, NonLocalBinding,
+        ObjectPropertyKey, ObjectPropertyOrSpread, ParamPattern, Pattern, PlaceOrSpread,
+        PropertyLiteral, PropertyNameKind, ReactFunctionType, Terminal, Type, TypeId,
         environment::{Environment, is_hook_name},
         object_shape::{
             BUILT_IN_ARRAY_ID, BUILT_IN_FUNCTION_ID, BUILT_IN_JSX_ID, BUILT_IN_MIXED_READONLY_ID,
@@ -58,9 +57,7 @@ pub fn infer_types<'a>(
         enable_treat_ref_like_identifiers_as_refs,
         custom_hook_type,
         enable_treat_set_identifiers_as_state_setters,
-        env.config.follow_published_compiler,
     );
-    unifier.unsupported_nodes.clone_from(&env.unsupported_nodes);
     generate(func, env, &mut unifier)?;
 
     unifier.finalize_binary_coerced_call_returns();
@@ -487,10 +484,6 @@ fn generate_instruction_types<'a>(
     let left = get_type(instr.lvalue.identifier, identifiers);
 
     match &instr.value {
-        InstructionValue::Primitive { .. }
-            if unifier
-                .unsupported_nodes
-                .contains(&identifiers[instr.lvalue.identifier].declaration_id) => {}
         InstructionValue::TemplateLiteral { .. }
         | InstructionValue::JSXText { .. }
         | InstructionValue::Primitive { .. } => {
@@ -534,16 +527,7 @@ fn generate_instruction_types<'a>(
         InstructionValue::BinaryExpression {
             operator, left: bin_left, right: bin_right, ..
         } => {
-            if unifier.follow_published_compiler {
-                if is_primitive_binary_op(operator)
-                    && *operator != BinaryOperator::ShiftRightZeroFill
-                {
-                    for operand in [bin_left, bin_right] {
-                        let operand_type = get_type(operand.identifier, identifiers);
-                        unifier.unify(operand_type, Type::Primitive, shapes)?;
-                    }
-                }
-            } else if is_primitive_binary_op(operator) {
+            if is_primitive_binary_op(operator) {
                 // Unlike the TS implementation
                 // (`compiler/packages/babel-plugin-react-compiler/src/TypeInference/InferTypes.ts`
                 // and `compiler/crates/react_compiler_typeinference/src/infer_types.rs` at
@@ -1250,9 +1234,6 @@ struct Unifier<'a> {
     enable_treat_ref_like_identifiers_as_refs: bool,
     enable_treat_set_identifiers_as_state_setters: bool,
     custom_hook_type: Option<Type<'a>>,
-    follow_published_compiler: bool,
-    /// `Environment::unsupported_nodes`, which have no type in the published compiler.
-    unsupported_nodes: FxHashSet<DeclarationId>,
 }
 
 impl<'a> Unifier<'a> {
@@ -1261,7 +1242,6 @@ impl<'a> Unifier<'a> {
         enable_treat_ref_like_identifiers_as_refs: bool,
         custom_hook_type: Option<Type<'a>>,
         enable_treat_set_identifiers_as_state_setters: bool,
-        follow_published_compiler: bool,
     ) -> Self {
         let mut substitutions = Vec::with_capacity(num_types);
         substitutions.resize_with(num_types, || None);
@@ -1278,8 +1258,6 @@ impl<'a> Unifier<'a> {
             enable_treat_ref_like_identifiers_as_refs,
             enable_treat_set_identifiers_as_state_setters,
             custom_hook_type,
-            follow_published_compiler,
-            unsupported_nodes: FxHashSet::default(),
         }
     }
 

@@ -234,7 +234,6 @@ impl SymbolNameIndex {
 /// cells on the AST (`scope_id`/`symbol_id`/`reference_id`); everything else
 /// is derived from `Scoping` lazily on demand.
 pub struct ScopeResolver<'s> {
-    pub follow_published_compiler: bool,
     scoping: &'s Scoping,
     nodes: &'s AstNodes<'s>,
     /// Non-empty lexical scope ranges sorted by effective source start and then depth.
@@ -254,7 +253,6 @@ impl<'s> ScopeResolver<'s> {
         let nodes: &'s AstNodes<'s> = semantic.nodes();
 
         Self {
-            follow_published_compiler: false,
             scoping,
             nodes,
             scopes_by_start: OnceLock::new(),
@@ -332,24 +330,6 @@ impl<'s> ScopeResolver<'s> {
         self.scoping().get_reference(ident.reference_id.get()?).symbol_id()
     }
 
-    /// Whether an identifier gets its value from a pattern, as `x` in `[x] = list`.
-    ///
-    /// The published compiler does not count these as captured variables of a callback, and does not
-    /// hoist a variable for them.
-    pub fn is_pattern_target(&self, reference_id: ReferenceId) -> bool {
-        let reference = self.scoping.get_reference(reference_id);
-        let is_in_pattern = matches!(
-            self.nodes.parent_kind(reference.node_id()),
-            AstKind::ArrayAssignmentTarget(_)
-                | AstKind::AssignmentTargetRest(_)
-                | AstKind::AssignmentTargetWithDefault(_)
-                | AstKind::AssignmentTargetPropertyIdentifier(_)
-                | AstKind::AssignmentTargetPropertyProperty(_)
-        );
-        // Default values and computed keys only read
-        is_in_pattern && reference.is_write()
-    }
-
     /// Resolve a binding identifier to its symbol, but only when this
     /// identifier is the symbol's original declaration site. Redeclarations
     /// (`function x() {} function x() {}`) return `None`, so callers fall back
@@ -400,17 +380,7 @@ impl<'s> ScopeResolver<'s> {
 
     /// Ambient bindings describe external values, not runtime local declarations.
     pub fn is_ambient_binding(&self, symbol_id: SymbolId) -> bool {
-        let is_ambient = self.scoping().symbol_flags(symbol_id).is_ambient();
-        if self.follow_published_compiler {
-            // Babel makes a binding for `declare const a`, but not for these
-            return match self.decl_kind(symbol_id) {
-                // `function f(): void;` without a body has none either
-                DeclKind::FunctionDeclaration => !self.scoping().has_runtime_declaration(symbol_id),
-                DeclKind::ClassDeclaration => is_ambient,
-                kind => kind == DeclKind::TSModuleDeclaration,
-            };
-        }
-        is_ambient
+        self.scoping().symbol_flags(symbol_id).is_ambient()
     }
 
     /// Map the symbol's flags and declaration node to a Babel-style binding kind.
@@ -524,18 +494,6 @@ impl<'s> ScopeResolver<'s> {
         find_binding_identifier(decl_node.kind(), self.symbol_name(symbol_id))
     }
 
-    fn import_source_in<'a>(
-        &self,
-        import: &ImportDeclaration<'_>,
-        allocator: &'a Allocator,
-    ) -> Option<Str<'a>> {
-        let source = import.source.value;
-        if source.has_lone_surrogate() && self.follow_published_compiler {
-            return Some(Str::from_str_in(&source.display().to_string(), &allocator));
-        }
-        Some(Str::from_str_in(source.as_str()?, &allocator))
-    }
-
     /// For import bindings: the source module and import details, allocated in `allocator`.
     pub fn import_data_in<'a>(
         &self,
@@ -547,7 +505,7 @@ impl<'s> ScopeResolver<'s> {
             AstKind::ImportDefaultSpecifier(_) => {
                 let import_decl = self.find_import_declaration(decl_node.id())?;
                 Some(ImportBindingData {
-                    source: self.import_source_in(import_decl, allocator)?,
+                    source: Str::from_str_in(import_decl.source.value.as_str()?, &allocator),
                     kind: ImportBindingKind::Default,
                     imported: None,
                 })
@@ -555,7 +513,7 @@ impl<'s> ScopeResolver<'s> {
             AstKind::ImportNamespaceSpecifier(_) => {
                 let import_decl = self.find_import_declaration(decl_node.id())?;
                 Some(ImportBindingData {
-                    source: self.import_source_in(import_decl, allocator)?,
+                    source: Str::from_str_in(import_decl.source.value.as_str()?, &allocator),
                     kind: ImportBindingKind::Namespace,
                     imported: None,
                 })
@@ -564,7 +522,7 @@ impl<'s> ScopeResolver<'s> {
                 let import_decl = self.find_import_declaration(decl_node.id())?;
                 let imported_name = spec.imported.name().as_str();
                 Some(ImportBindingData {
-                    source: self.import_source_in(import_decl, allocator)?,
+                    source: Str::from_str_in(import_decl.source.value.as_str()?, &allocator),
                     kind: ImportBindingKind::Named,
                     imported: Some(Ident::from_str_in(imported_name, &allocator)),
                 })
@@ -648,13 +606,6 @@ impl<'s> ScopeResolver<'s> {
     /// walking up the parent chain. Returns None for globals.
     pub fn find_binding(&self, scope_id: ScopeId, name: &str) -> Option<SymbolId> {
         self.scoping().find_binding(scope_id, name.into())
-    }
-
-    /// Looks up a variable by name as Babel does, whose scopes hold no types.
-    pub fn find_variable(&self, scope_id: ScopeId, name: &str) -> Option<SymbolId> {
-        self.ancestors(scope_id)
-            .filter_map(|scope_id| self.get_binding(scope_id, name))
-            .find(|&symbol| !self.is_type_only_binding(symbol) && !self.is_ambient_binding(symbol))
     }
 
     /// Look up a binding by name while preserving the separate parameter and

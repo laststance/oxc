@@ -107,7 +107,6 @@ fn validate_impl(func: &mut HirFunction, env: &mut Environment) -> Result<(), Ox
         reactive: &reactive,
         diagnostics: Vec::new(),
         invalid_memo_ids: FxHashSet::default(),
-        follow_published_compiler: env.config.follow_published_compiler,
     };
 
     collect_dependencies(
@@ -118,7 +117,6 @@ fn validate_impl(func: &mut HirFunction, env: &mut Environment) -> Result<(), Ox
         &mut temporaries,
         &mut Some(&mut callbacks),
         false,
-        env.config.follow_published_compiler,
         env.allocator,
     )?;
 
@@ -218,7 +216,6 @@ struct Callbacks<'s, 'a> {
     diagnostics: Vec<OxcDiagnostic>,
     /// manual_memo_ids that had validation errors (to set has_invalid_deps)
     invalid_memo_ids: FxHashSet<u32>,
-    follow_published_compiler: bool,
 }
 
 // =============================================================================
@@ -503,7 +500,6 @@ fn collect_dependencies<'a>(
     temporaries: &mut FxHashMap<IdentifierId, Temporary<'a>>,
     callbacks: &mut Option<&mut Callbacks<'_, 'a>>,
     is_function_expression: bool,
-    follow_published_compiler: bool,
     alloc: &'a Allocator,
 ) -> Result<Temporary<'a>, OxcDiagnostic> {
     let optionals = find_optional_places(func);
@@ -665,9 +661,7 @@ fn collect_dependencies<'a>(
                             span: decl_lv.place.span,
                         },
                     );
-                    if !follow_published_compiler {
-                        locals.insert(decl_lv.place.identifier);
-                    }
+                    locals.insert(decl_lv.place.identifier);
                 }
                 InstructionValue::StoreContext { lvalue: store_lv, value: store_val, .. } => {
                     visit_candidate_dependency(
@@ -770,7 +764,6 @@ fn collect_dependencies<'a>(
                         temporaries,
                         &mut None,
                         true,
-                        follow_published_compiler,
                         alloc,
                     )?;
                     temporaries.insert(lvalue_id, function_deps.clone());
@@ -827,7 +820,6 @@ fn collect_dependencies<'a>(
                                     "all",
                                     identifiers,
                                     types,
-                                    cb.follow_published_compiler,
                                 )?;
                                 if let Some(diag) = diagnostic {
                                     cb.diagnostics.push(diag);
@@ -974,7 +966,6 @@ fn collect_dependencies<'a>(
                                         effect_report_mode,
                                         identifiers,
                                         types,
-                                        cb.follow_published_compiler,
                                     )?;
                                     if let Some(diag) = diagnostic {
                                         cb.diagnostics.push(diag);
@@ -1080,7 +1071,6 @@ fn collect_dependencies<'a>(
                                         effect_report_mode,
                                         identifiers,
                                         types,
-                                        cb.follow_published_compiler,
                                     )?;
                                     if let Some(diag) = diagnostic {
                                         cb.diagnostics.push(diag);
@@ -1166,7 +1156,6 @@ fn validate_dependencies(
     exhaustive_deps_report_mode: &str,
     identifiers: &IndexSlice<IdentifierId, [Identifier<'_>]>,
     types: &IndexSlice<TypeId, [Type<'_>]>,
-    follow_published_compiler: bool,
 ) -> Result<Option<OxcDiagnostic>, OxcDiagnostic> {
     // Sort dependencies by name and path
     inferred.sort_unstable_by(|a, b| {
@@ -1353,26 +1342,7 @@ fn validate_dependencies(
 
     let mut diagnostic = create_diagnostic(category, &filtered_missing, &filtered_extra)?;
 
-    if follow_published_compiler {
-        // The published compiler suggests these in place of the array
-        let dependencies: Vec<String> = inferred
-            .iter()
-            .filter(|dep| match dep {
-                InferredDependency::Global { .. } => false,
-                InferredDependency::Local { identifier, .. } => {
-                    !is_optional_dependency(*identifier, reactive, identifiers, types)
-                        && !is_effect_event_function_type(get_identifier_type(
-                            *identifier,
-                            identifiers,
-                            types,
-                        ))
-                }
-            })
-            .map(|dep| print_inferred_dependency(dep, identifiers))
-            .collect();
-        diagnostic.note = Some(dependencies.join("\n").into());
-    }
-    if follow_published_compiler || (!filtered_missing.is_empty() && filtered_extra.is_empty()) {
+    if !filtered_missing.is_empty() && filtered_extra.is_empty() {
         diagnostic.labels.extend(manual_memo_span.map(|span| {
             span.primary_label("This dependency list is missing values used by the callback")
         }));
@@ -1395,18 +1365,8 @@ fn validate_dependencies(
     }
 
     // Add detail items for extra deps
-    for (index, dep) in filtered_extra.iter().enumerate() {
+    for dep in &filtered_extra {
         match &dep.root {
-            // The published compiler gives a global in the list of an effect no place. Its plugin leaves
-            // out such a detail, and the whole error if the first detail is one
-            ManualMemoDependencyRoot::Global { .. }
-                if follow_published_compiler && dep.span.is_none() =>
-            {
-                if index == 0 && filtered_missing.is_empty() {
-                    diagnostic.labels.clear();
-                    return Ok(Some(diagnostic));
-                }
-            }
             ManualMemoDependencyRoot::Global { .. } => {
                 let dep_str = print_manual_memo_dependency(dep, identifiers);
                 diagnostic.labels.extend(dep.span.or(manual_memo_span).map(|s| {

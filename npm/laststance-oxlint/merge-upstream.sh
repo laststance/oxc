@@ -14,7 +14,7 @@ cargo=npm/laststance-oxlint/upstream-cargo.sh
 # push from Actions that changes a workflow
 ours=(.github CLAUDE.md crates/oxc_linter/src/eslint_parity/AGENTS.md npm/laststance-oxlint .agents/skills/laststance-oxlint
   .claude/skills/laststance-oxlint ':!npm/laststance-oxlint/version.json')
-# Both hold the list of rules that Oxlint lacks. `push-merge.sh` checks that nothing else in them changed
+# Both hold the rules that Oxlint lacks, and the known differences. `push-merge.sh` checks that nothing else in them changed
 lists=(.github/README.md npm/laststance-oxlint/README.md)
 
 generated=(
@@ -45,7 +45,7 @@ regenerate_and_build() {
     "$cargo" run -q -p website_linter schema-json &&
     write_plugin_names &&
     "$cargo" --config 'env.INSTA_UPDATE="always"' test -q -p website_linter &&
-    # The rule search and the list in both READMEs say which rules Oxlint has
+    # The rule search and the lists in both READMEs say which rules Oxlint has
     "$cargo" run -q -p website_linter rule-data > target/rule-data.jsonl &&
     node npm/laststance-oxlint/refresh-rule-data.mjs target/rule-data.jsonl &&
     node npm/laststance-oxlint/write-rule-list.mjs

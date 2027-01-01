@@ -290,9 +290,6 @@ fn evaluate_instruction<'a>(
 ) -> Option<Constant<'a>> {
     let instr = &func.instructions[instr_id.index()];
     match &instr.value {
-        InstructionValue::Primitive { .. } if env.is_unsupported_node(instr.lvalue.identifier) => {
-            None
-        }
         InstructionValue::Primitive { value, span } => {
             Some(Constant::Primitive { value: *value, span: *span })
         }

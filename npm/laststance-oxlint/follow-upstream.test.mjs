@@ -120,7 +120,8 @@ beforeEach(() => {
   write(fork, SCHEMA, '{ "definitions": { "LintPluginOptionsSchema": { "enum": ["eslint", "storybook", "vue"] } } }\n');
   write(fork, CONFIG_TYPES, 'export type LintPluginOptionsSchema =\n  | "eslint"\n  | "storybook"\n  | "vue";\nexport type LintPlugins = LintPluginOptionsSchema[];\n');
   write(fork, "website/laststance/generated/rules.json", JSON.stringify({ rules: [{ plugin: "react", name: "jsx-no-bind", original: { package: "eslint-plugin-react", version: "7.37.5" } }] }));
-  for (const readme of READMES) write(fork, readme, "# Title\n<!-- rules:start, written by npm/laststance-oxlint/write-rule-list.mjs -->\n<!-- rules:end -->\n");
+  for (const readme of READMES) write(fork, readme, `# Title\n${["rules", "differences"].map((name) => `<!-- ${name}:start, written by npm/laststance-oxlint/write-rule-list.mjs -->\n<!-- ${name}:end -->\n`).join("")}`);
+  write(fork, "tasks/eslint_parity/not-supported.jsonl", '{"package":"eslint-plugin-react","rule":"jsx-key","code":"a","cause":"Some cause."}\n');
   write(fork, "target/rule-data.jsonl", ruleData(false));
   for (const script of ["refresh-rule-data.mjs", "write-rule-list.mjs"]) execFileSync("node", [`npm/laststance-oxlint/${script}`, "target/rule-data.jsonl"], { cwd: fork });
   commit(fork, "feat: our additions");
@@ -584,7 +585,7 @@ for (const [what, path] of [
   ["a script that runs with a token", "npm/laststance-oxlint/take-merge.sh"],
   ["our instructions for agents", SKILL],
   ["what we never do", "CLAUDE.md"],
-  ["a README outside of the list of rules", "npm/laststance-oxlint/README.md"],
+  ["a README outside of the lists", "npm/laststance-oxlint/README.md"],
   ["a recorded case", "crates/oxc_linter/src/eslint_parity/cases/eslint/yoda.jsonl"],
   ["the script that compares the cases", "tasks/eslint_parity/compare.mjs"],
   ["a rule of upstream", "crates/oxc_linter/src/rules.rs"],
