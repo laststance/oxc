@@ -1,1 +1,1 @@
-import './lib/a'
+export const a = 1;

@@ -48,7 +48,8 @@ async function lint(recorded, folder, name) {
     writeFileSync(join(cwd, file), text);
   };
   try {
-    if (testCase.files) cpSync(filesFolderOf(testCase.files), cwd, { recursive: true });
+    // Without `verbatimSymlinks`, a link in the copy points into the repository, and `write` would change a file there
+    if (testCase.files) cpSync(filesFolderOf(testCase.files), cwd, { recursive: true, verbatimSymlinks: true });
     const { mockedFile } = testCase.settings.eslintParityCase ?? {};
     if (mockedFile) write("package.json", mockedFile);
     for (const [file, text] of Object.entries(testCase.typed?.files ?? {})) write(file, text);
