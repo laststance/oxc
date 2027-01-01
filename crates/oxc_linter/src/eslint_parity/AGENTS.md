@@ -145,11 +145,29 @@ Some originals of `@typescript-eslint` and `@eslint-react` call the TypeScript c
 
 The rules of `eslint-plugin-react-hooks` in `rules/react/` that report errors of the React Compiler run `crates/oxc_react_compiler`, and `prettier/prettier` runs `crates/oxc_formatter`. Both crates belong to upstream and differ from the published compiler and from Prettier on purpose. `CLAUDE.md` forbids a change to them, so the rules that can differ are in `runsCore` of `tasks/eslint_parity/originals.json`.
 
-- Handle a difference on our side if that works for a whole class of programs. `utils/react_compiler_lint.rs` sets the options of the compiler and drops files that the original cannot read, and `utils/react_compiler_printer.rs` puts the errors into the words of the original. `utils/prettier_layout.rs` changes the formatted text where Prettier has another layout.
+- Handle a difference on our side if that works for a whole class of programs. The files `utils/react_compiler_*.rs` do that for the React Compiler, see below. `utils/prettier_layout.rs` changes the formatted text where Prettier has another layout.
 - Do not write a second copy of a pass of the compiler or of a printer.
 - `node tasks/eslint_parity/compare.mjs <package> --accept` writes the recorded cases that still differ to `core-differences.json`. Every other case has to stay equal. Write one line per cause, with the smallest program, to `not-supported.jsonl`. Both READMEs list these causes.
 - After a merge of upstream that changed one of the crates, run `--accept` again and look at the number of ids in the diff.
-- The published compiler also throws errors without a place. The plugin cannot report those, so drop an error without a label.
+
+### The React Compiler
+
+`crates/oxc_react_compiler` follows the main branch of React and has fixes of its own, so it differs from the compiler in the published plugin. Here the published plugin is the truth, and the files `utils/react_compiler_*.rs` close the gap from our side:
+
+- `_lint.rs` reads the options, and knows the programs that the parsers of the original refuse.
+- `_runs.rs` runs the crate. One run is enough for most files. `Compiler::finish` has the other runs in their order.
+- `_rewrite.rs` changes a copy of the program for a run. Each node keeps its range, so an error of the copy is right for the file. To refuse syntax that the crate reads, put `yield` in its place: both compilers report that, and `Rewrites::restore` writes the message of the original. `find_refused_units` has the code at which the published compiler stops, so a function loses its other errors.
+- `_refs.rs`, `_dependencies.rs` and `_memoization.rs` have the checks that differ most, for refs, missing dependencies and memoized values.
+- `_places.rs` goes from the places of the crate to the ones of the original, which are often longer.
+- `_printer.rs` puts the errors into the words of the original.
+
+What to know:
+
+- `oxc_react_compiler::lint` stops before it writes the new code. The published compiler finds a few errors only there, and the component then loses all its other reports. So we call `compile_with_outcomes` with `no_emit`. If the crate fails there and the original does not, `place_lost_errors` takes the errors of `lint`.
+- The published compiler also throws errors without a place. The plugin cannot report those, and the function then has no report at all.
+- Never copy a pass of the compiler. Let the crate answer for another program, or find the code in the tree.
+- A check has to hold for every program. Ask the original about more programs than the recorded ones, with `property.mjs` and on real code with `compare-targets.mjs`.
+- After a merge from upstream, look for new differences: search the crate for "Unlike the TS implementation", and run `compare.mjs eslint-plugin-react-hooks`. Two messages have the number of a kind of instruction in them, see `START_MEMOIZE` in `_places.rs`.
 
 ## Ports of libraries
 

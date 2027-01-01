@@ -1,6 +1,13 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+1:33-1:39 Error: Expected `const` declaration not to be reassigned
+
+react.tsx:1:33
+> 1 |  function A({ a, q }) { { const q: any = a; f(() => { q += 1; }); } return <p>{a}{q}</p>; }
+    |                                 ^^^^^^ Expected `const` declaration not to be reassigned
+
+
 1:28-1:31 Error: Expected `const` declaration not to be reassigned
 
 > 1 | function A({ a }) { const [fbt] = a; f(() => { fbt = 1; }); return <p>{a}</p>; }
@@ -13,6 +20,20 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 
 > 1 | function A({ a }) { const [fbt] = a; f(() => { fbt = 1; }); return <p>{a}</p>; }
     |                                                ^^^ Cannot reassign a `const` variable
+
+
+1:32-1:38 Error: Expected `const` declaration not to be reassigned
+
+react.tsx:1:32
+> 1 | function A({ a, q }) { { const q: any = a; f(() => { q += 1; }); } return <p>{a}{q}</p>; }
+    |                                ^^^^^^ Expected `const` declaration not to be reassigned
+
+
+1:37-1:43 Error: Expected `const` declaration not to be reassigned
+
+react.tsx:1:37
+> 1 | function A({ a, q }: any) { { const q: any = a; f(() => { q += 1; }); } return <p>{a}{q}</p>; }
+    |                                     ^^^^^^ Expected `const` declaration not to be reassigned
 
 
 3:3-3:4 Error: Cannot reassign a `const` variable
@@ -32,3 +53,31 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 react.tsx:1:32
 > 1 | function C(p) { const x = p.a; delete x; return <a />; }
     |                                ^^^^^^^^ Only object properties can be deleted
+
+
+1:32-1:38 Error: Expected `const` declaration not to be reassigned
+
+react.tsx:1:32
+> 1 | function A({ a, q }) { { const q: any = a; f(() => { q += 1; }); } return <p>{a}{q}</p>; }
+    |                                ^^^^^^ Expected `const` declaration not to be reassigned
+  2 |
+
+
+1:32-1:38 Error: Expected `const` declaration not to be reassigned
+
+> 1 | function A({ a, q }) { { const q: any = a; f(() => { q += 1; }); } return <p>{a}{q}</p>; }
+    |                                ^^^^^^ Expected `const` declaration not to be reassigned
+
+
+1:32-1:33 Error: Expected `const` declaration not to be reassigned
+
+react.tsx:1:32
+> 1 | function A({ a, q }) { { const q = a; f(() => { q += 1; }); } return <p>{a}{q}</p>; }
+    |                                ^ Expected `const` declaration not to be reassigned
+
+
+1:32-1:33 Error: Expected `const` declaration not to be reassigned
+
+react.tsx:1:32
+> 1 | function A({ a, q }) { { const q = a; f(() => { q++; }); } return <p>{a}{q}</p>; }
+    |                                ^ Expected `const` declaration not to be reassigned

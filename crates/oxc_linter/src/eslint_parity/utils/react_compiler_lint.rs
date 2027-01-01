@@ -1,9 +1,17 @@
 //! Runs the React Compiler the way `eslint-plugin-react-hooks` does.
 //!
 //! The plugin has one rule per category of compiler errors, and all of them share one run. The crate
-//! `oxc_react_compiler` finds the errors, with `follow_published_compiler` the same ones as the
-//! compiler in the plugin. `react_compiler_printer.rs` writes them like the plugin. Names follow
-//! `src/shared/RunReactCompiler.ts` and `ReactCompiler.ts` there.
+//! `oxc_react_compiler` finds the errors. It belongs to upstream and follows the main branch of React, so
+//! it differs from the compiler in the plugin. These files handle what can be handled on this side:
+//!
+//! - `react_compiler_runs.rs` runs the crate, and again where the two differ.
+//! - `react_compiler_rewrite.rs` changes a copy of the program for such a run.
+//! - `react_compiler_refs.rs`, `react_compiler_dependencies.rs` and `react_compiler_memoization.rs` have the
+//!   checks that differ most.
+//! - `react_compiler_places.rs` goes from the places of the crate to the ones of the original.
+//! - `react_compiler_printer.rs` writes the errors like the plugin.
+//!
+//! Names follow `src/shared/RunReactCompiler.ts` and `ReactCompiler.ts` in the plugin.
 
 use std::rc::Rc;
 
@@ -13,33 +21,28 @@ use schemars::JsonSchema;
 use serde::Deserialize;
 use serde_json::{Map, Value};
 
-use oxc_allocator::{Allocator, ReplaceWith};
 use oxc_ast::{
     AstKind, AstType,
     ast::{
-        BindingPattern, CallExpression, ComputedMemberExpression, Declaration,
-        ExportDefaultDeclarationKind, Expression, FormalParameterKind, FormalParameters, Function,
-        PropertyKey, Statement, StaticMemberExpression, TSTypeOperatorOperator,
+        BindingPattern, Declaration, ExportDefaultDeclarationKind, Expression, FormalParameterKind,
+        FormalParameters, Function, PropertyKey, Statement, TSTypeOperatorOperator,
     },
 };
-use oxc_ast_visit::{VisitMut, walk_mut};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_ecmascript::BoundNames;
-use oxc_parser::{ParseOptions, Source};
 use oxc_react_compiler::{
     CompilationMode, CompilerTarget, DynamicGatingConfig, EnvironmentConfig, ErrorCategory,
-    ExhaustiveEffectDepsMode, GatingConfig, LintDiagnostic, PluginOptions,
-    source_may_contain_hook_call,
+    ExhaustiveEffectDepsMode, GatingConfig, PluginOptions, source_may_contain_hook_call,
 };
-use oxc_semantic::{NodeId, SemanticBuilder};
+use oxc_semantic::NodeId;
 use oxc_span::{GetSpan, Span};
-use oxc_syntax::scope::ScopeFlags;
 
 use crate::{
     context::LintContext,
     eslint_parity::source_code::is_line_break,
     eslint_parity::utils::{
         react_compiler_printer::Printer,
+        react_compiler_runs::Compiler,
         scope_manager::{Definition, DefinitionKind, ScopeKind},
     },
 };
@@ -97,23 +100,15 @@ pub fn run(ctx: &LintContext<'_>, options: &CompilerOptions) -> Rc<[CompilerRepo
     if !program.body.iter().any(may_be_react_code) || !may_compile(ctx, options) {
         return Rc::new([]);
     }
-    let found = if ctx.nodes().contains(AstType::ParenthesizedExpression)
-        || ctx.nodes().contains(AstType::TSThisParameter)
-    {
-        lint_text(ctx.source_text(), ctx, options)
-    } else {
-        let options = compiler_options(options);
-        oxc_react_compiler::lint(program, ctx.semantic(), ctx.allocator(), options).diagnostics
-    };
-    if is_refused(ctx) {
+    let compiler = Compiler::new(ctx, compiler_options(options));
+    let compiled = compiler.compile_file();
+    // Most files have nothing that the compiler reads
+    if compiled.is_empty() || is_refused(ctx) {
         return Rc::new([]);
     }
-    let printer = Printer::new(ctx);
-    found
-        .iter()
-        .filter_map(|found| printer.print(found))
-        .filter(|report| is_checked(report.category, options))
-        .collect()
+    let (found, lists) = compiler.finish(compiled);
+    let reports = Printer::new(ctx, &found, lists).print_all();
+    reports.into_iter().filter(|report| is_checked(report.category, options)).collect()
 }
 
 /// Whether the original gets to the check of a category with the modes in the options.
@@ -155,78 +150,6 @@ fn may_compile(ctx: &LintContext<'_>, options: &CompilerOptions) -> bool {
                 matches!(node.kind(), AstKind::CallExpression(call)
                     if matches!(call.callee, Expression::ParenthesizedExpression(_)))
             })
-}
-
-/// Compiles a text without nodes for parentheses, which the parsers of the original do not have
-/// either. The compiler handles some of them as unknown syntax.
-pub fn lint_text(
-    text: &str,
-    ctx: &LintContext<'_>,
-    options: &CompilerOptions,
-) -> Vec<LintDiagnostic> {
-    let allocator = Allocator::default();
-    let mut parsed = Source::from_str(text, *ctx.source_type(), &allocator)
-        .parse_with_options(ParseOptions { preserve_parens: false, ..ParseOptions::default() });
-    JoinedChains.visit_program(&mut parsed.program);
-    if !is_typescript_file(ctx) {
-        NoThisParameters.visit_program(&mut parsed.program);
-    }
-    // The compiler reads the nodes and scopes, and none of what else a rule can ask for
-    let semantic = SemanticBuilder::new_linter()
-        .with_cfg(false)
-        .with_class_table(false)
-        .with_check_syntax_error(false)
-        .build(&parsed.program)
-        .semantic;
-    oxc_react_compiler::lint(&parsed.program, &semantic, &allocator, compiler_options(options))
-        .diagnostics
-}
-
-/// Reads `(a?.b)?.c` as `a?.b?.c`, because the parsers of the original build the same tree for both.
-///
-/// `lint_text` runs it on its own copy of the program.
-struct JoinedChains;
-
-impl<'a> VisitMut<'a> for JoinedChains {
-    fn visit_call_expression(&mut self, call: &mut CallExpression<'a>) {
-        if call.optional {
-            join_chain(&mut call.callee);
-        }
-        walk_mut::walk_call_expression(self, call);
-    }
-
-    fn visit_static_member_expression(&mut self, member: &mut StaticMemberExpression<'a>) {
-        if member.optional {
-            join_chain(&mut member.object);
-        }
-        walk_mut::walk_static_member_expression(self, member);
-    }
-
-    fn visit_computed_member_expression(&mut self, member: &mut ComputedMemberExpression<'a>) {
-        if member.optional {
-            join_chain(&mut member.object);
-        }
-        walk_mut::walk_computed_member_expression(self, member);
-    }
-}
-
-/// Drops the parameter in `function f(this: T) {}`, as Hermes does.
-///
-/// `lint_text` runs it on its own copy of a program that the original reads as Flow.
-struct NoThisParameters;
-
-impl<'a> VisitMut<'a> for NoThisParameters {
-    fn visit_function(&mut self, function: &mut Function<'a>, flags: ScopeFlags) {
-        function.this_param = None;
-        walk_mut::walk_function(self, function, flags);
-    }
-}
-
-fn join_chain(expression: &mut Expression<'_>) {
-    expression.replace_with(|expression| match expression {
-        Expression::ChainExpression(chain) => chain.unbox().expression.into(),
-        expression => expression,
-    });
 }
 
 /// Whether the parser of the original refuses the file. It then compiles nothing and reports nothing.

@@ -60,6 +60,15 @@ Modifying a value used previously in JSX is not allowed. Consider moving the mod
    9 |
   10 |   /* c */return <div>{_}</div>/** @x */;
   11 | }
+1:39-1:41 Error: Cannot access variable before it is declared
+
+`go` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+> 1 | function A(p) { const e = <p a={() => go()} />; function go() { f(p.a); } return e; }
+    |                                       ^^ `go` accessed before it is declared
+
+> 1 | function A(p) { const e = <p a={() => go()} />; function go() { f(p.a); } return e; }
+    |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^ `go` is declared here
 1:17-1:18 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -74,6 +83,117 @@ Modifying component props or hook arguments is not allowed. Consider using a loc
   1 | const f = async ()
 > 2 | => 1; function A(p) { p.b = 1; return <a />; }
     |                       ^ value cannot be modified
+7:49-7:55 Error: Cannot reassign variable after render completes
+
+Reassigning `cached` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:7:49
+   5 |   return useMemo(() => {
+   6 |     let cached;
+>  7 |     const Dynamic = () => <div onClick={() => { cached = 1; }} />;
+     |                                                 ^^^^^^ Cannot reassign `cached` after render completes
+   8 |     return <Dynamic />;
+   9 |   }, []);
+  10 | }
+16:30-16:51 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `cached` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:16:30
+  14 |   return useMemo(() => {
+  15 |     let cached;
+> 16 |     return <Dynamic onClick={() => { cached = 1; }} />;
+     |                              ^^^^^^^^^^^^^^^^^^^^^ This function may (indirectly) reassign or modify `cached` after render
+  17 |   }, [Dynamic]);
+  18 | }
+  19 |
+
+react.tsx:16:38
+  14 |   return useMemo(() => {
+  15 |     let cached;
+> 16 |     return <Dynamic onClick={() => { cached = 1; }} />;
+     |                                      ^^^^^^ This modifies `cached`
+  17 |   }, [Dynamic]);
+  18 | }
+  19 |
+16:38-16:44 Error: Cannot reassign variable after render completes
+
+Reassigning `cached` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:16:38
+  14 |   return useMemo(() => {
+  15 |     let cached;
+> 16 |     return <Dynamic onClick={() => { cached = 1; }} />;
+     |                                      ^^^^^^ Cannot reassign `cached` after render completes
+  17 |   }, [Dynamic]);
+  18 | }
+  19 |
+27:29-27:50 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `cached` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:27:29
+  25 |   return useMemo(() => {
+  26 |     let cached;
+> 27 |     return <Stable onClick={() => { cached = 1; }} />;
+     |                             ^^^^^^^^^^^^^^^^^^^^^ This function may (indirectly) reassign or modify `cached` after render
+  28 |   }, []);
+  29 | }
+  30 |
+
+react.tsx:27:37
+  25 |   return useMemo(() => {
+  26 |     let cached;
+> 27 |     return <Stable onClick={() => { cached = 1; }} />;
+     |                                     ^^^^^^ This modifies `cached`
+  28 |   }, []);
+  29 | }
+  30 |
+27:37-27:43 Error: Cannot reassign variable after render completes
+
+Reassigning `cached` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:27:37
+  25 |   return useMemo(() => {
+  26 |     let cached;
+> 27 |     return <Stable onClick={() => { cached = 1; }} />;
+     |                                     ^^^^^^ Cannot reassign `cached` after render completes
+  28 |   }, []);
+  29 | }
+  30 |
+35:51-35:57 Error: Cannot reassign variable after render completes
+
+Reassigning `cached` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:35:51
+  33 |     let cached;
+  34 |     return () => {
+> 35 |       const Dynamic = () => <div onClick={() => { cached = 1; }} />;
+     |                                                   ^^^^^^ Cannot reassign `cached` after render completes
+  36 |       return <Dynamic />;
+  37 |     };
+  38 |   }, []);
+1:26-1:95 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `y` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:1:26
+> 1 | function A() { const X = useMemo(() => { let y = 1; const g = () => { y = 2 }; return g }, []); return <X /> }
+    |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ This function may (indirectly) reassign or modify `y` after render
+  2 |
+
+react.tsx:1:71
+> 1 | function A() { const X = useMemo(() => { let y = 1; const g = () => { y = 2 }; return g }, []); return <X /> }
+    |                                                                       ^ This modifies `y`
+  2 |
+1:71-1:72 Error: Cannot reassign variable after render completes
+
+Reassigning `y` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:1:71
+> 1 | function A() { const X = useMemo(() => { let y = 1; const g = () => { y = 2 }; return g }, []); return <X /> }
+    |                                                                       ^ Cannot reassign `y` after render completes
+  2 |
 6:3-6:6 Error: This value cannot be modified
 
 Modifying a value returned from 'useState()', which should not be modified directly. Use the setter function to update instead.
@@ -97,6 +217,36 @@ component.tsx:3:3
   4 |   return <div />;
   5 | }
   6 |
+8:7-8:8 Error: Cannot reassign variable after render completes
+
+Reassigning `a` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+   6 |   const f = () => {
+   7 |     if (cond) {
+>  8 |       a = {};
+     |       ^ Cannot reassign `a` after render completes
+   9 |       b = [];
+  10 |     } else {
+  11 |       a = {};
+17:24-17:25 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `a` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+  15 |     b.push(false);
+  16 |   };
+> 17 |   return <div onClick={f} />;
+     |                        ^ This function may (indirectly) reassign or modify `a` after render
+  18 | }
+  19 |
+  20 | export const FIXTURE_ENTRYPOINT = {
+
+   6 |   const f = () => {
+   7 |     if (cond) {
+>  8 |       a = {};
+     |       ^ This modifies `a`
+   9 |       b = [];
+  10 |     } else {
+  11 |       a = {};
 8:5-8:11 Error: This value cannot be modified
 
 Modifying a variable defined outside a component or hook is not allowed. Consider using an effect.
@@ -108,6 +258,41 @@ Modifying a variable defined outside a component or hook is not allowed. Conside
    9 |     return <Item item={item} value={rand} />;
   10 |   };
   11 |   return <ItemList renderItem={renderItem} />;
+1:91-1:92 Error: Cannot reassign variable after render completes
+
+Reassigning `t` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function A(p) { const c = useMemo(() => { let t = 0; return { get: () => t, set: (x) => { t = x; } }; }, []); return <p a={c} />; }
+    |                                                                                           ^ Cannot reassign `t` after render completes
+5:5-5:10 Error: Cannot reassign variable after render completes
+
+Reassigning `local` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+  3 |
+  4 |   const reassignLocal = newValue => {
+> 5 |     local = newValue;
+    |     ^^^^^ Cannot reassign `local` after render completes
+  6 |   };
+  7 |
+  8 |   const onClick = newValue => {
+31:27-31:34 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `local` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+  29 |   };
+  30 |
+> 31 |   return <button onClick={onClick}>Submit</button>;
+     |                           ^^^^^^^ This function may (indirectly) reassign or modify `local` after render
+  32 | }
+  33 |
+
+  3 |
+  4 |   const reassignLocal = newValue => {
+> 5 |     local = newValue;
+    |     ^^^^^ This modifies `local`
+  6 |   };
+  7 |
+  8 |   const onClick = newValue => {
 10:5-10:6 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -149,6 +334,15 @@ component.tsx:3:3
   4 |   return <div />;
   5 | };
   6 |
+1:55-1:73 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `x` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function A() { const x = {}; return <p a={useCallback(() => { x.a = 1; }, [])} />; }
+    |                                                       ^^^^^^^^^^^^^^^^^^ This function may (indirectly) reassign or modify `x` after render
+
+> 1 | function A() { const x = {}; return <p a={useCallback(() => { x.a = 1; }, [])} />; }
+    |                                                               ^ This modifies `x`
 7:3-7:4 Error: This value cannot be modified
 
 Modifying a value used previously in JSX is not allowed. Consider moving the modification before the JSX.
@@ -170,6 +364,19 @@ Modifying component props or hook arguments is not allowed. Consider using a loc
   3 |   return null;
   4 | }
   5 |
+1:44-1:45 Error: Cannot access variable before it is declared
+
+`g` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+react.tsx:1:44
+> 1 | function A() { const f = useCallback(() => g(), []); function g() { f() } return <p onClick={f} /> }
+    |                                            ^ `g` accessed before it is declared
+  2 |
+
+react.tsx:1:54
+> 1 | function A() { const f = useCallback(() => g(), []); function g() { f() } return <p onClick={f} /> }
+    |                                                      ^^^^^^^^^^^^^^^^^^^^ `g` is declared here
+  2 |
 12:5-12:11 Error: This value cannot be modified
 
 Modifying a variable defined outside a component or hook is not allowed. Consider using an effect.
@@ -198,6 +405,40 @@ Modifying component props or hook arguments is not allowed. Consider using a loc
   13 |
   14 |   return <div>{items.length}</div>;
   15 | }
+9:26-11:4 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `x` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+   7 |    * After this custom hook call, it's no longer valid to mutate x.
+   8 |    */
+>  9 |   const cb = useIdentity(() => {
+     |                          ^^^^^^^
+> 10 |     x.value++;
+     | ^^^^^^^^^^^^^^
+> 11 |   });
+     | ^^^^ This function may (indirectly) reassign or modify `x` after render
+  12 |
+  13 |   x.value += count;
+  14 |   return <Stringify x={x} cb={cb} />;
+
+   8 |    */
+   9 |   const cb = useIdentity(() => {
+> 10 |     x.value++;
+     |     ^ This modifies `x`
+  11 |   });
+  12 |
+  13 |   x.value += count;
+13:3-13:4 Error: This value cannot be modified
+
+Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook.
+
+  11 |   });
+  12 |
+> 13 |   x.value += count;
+     |   ^ value cannot be modified
+  14 |   return <Stringify x={x} cb={cb} />;
+  15 | }
+  16 |
 4:5-4:6 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -209,6 +450,40 @@ Modifying component props or hook arguments is not allowed. Consider using a loc
   5 |     items.push(x);
   6 |   }
   7 |   return items;
+8:5-8:10 Error: Cannot reassign variable after render completes
+
+Reassigning `local` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+   6 |
+   7 |   const reassignLocal = newValue => {
+>  8 |     local = newValue;
+     |     ^^^^^ Cannot reassign `local` after render completes
+   9 |   };
+  10 |
+  11 |   const callback = newValue => {
+34:15-36:4 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `local` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+  32 |   };
+  33 |
+> 34 |   useIdentity(() => {
+     |               ^^^^^^^
+> 35 |     callback();
+     | ^^^^^^^^^^^^^^^
+> 36 |   });
+     | ^^^^ This function may (indirectly) reassign or modify `local` after render
+  37 |
+  38 |   return 'ok';
+  39 | }
+
+   6 |
+   7 |   const reassignLocal = newValue => {
+>  8 |     local = newValue;
+     |     ^^^^^ This modifies `local`
+   9 |   };
+  10 |
+  11 |   const callback = newValue => {
 1:32-1:33 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -308,6 +583,27 @@ Modifying a variable defined outside a component or hook is not allowed. Conside
   7 |   });
   8 | }
   9 |
+1:87-1:88 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+> 1 | function A(p) { const g = () => { try { f(); } catch ({ message }) { h(message); } }; p.a = 1; return <p a={g} />; }
+    |                                                                                       ^ value cannot be modified
+1:76-1:77 Error: This value cannot be modified
+
+Modifying a value returned from 'useState()', which should not be modified directly. Use the setter function to update instead.
+
+> 1 | function useA() { const [r, s] = useState(); const g = useCallback(() => { r.a = 1; }, [r]); return g; }
+    |                                                                            ^ `r` cannot be modified
+1:101-1:102 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `r` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function useA() { const [r, s] = useState(); const g = useCallback(() => { r.a = 1; }, [r]); return g; }
+    |                                                                                                     ^ This function may (indirectly) reassign or modify `r` after render
+
+> 1 | function useA() { const [r, s] = useState(); const g = useCallback(() => { r.a = 1; }, [r]); return g; }
+    |                                                                            ^ This modifies `r`
 2:23-2:24 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -323,18 +619,109 @@ a.tsx:2:23
   1 | const f = async <T,>(a: T)
 > 2 | => 1; function A(p) { p.b = 1; return <a />; }
     |                       ^ value cannot be modified
+7:5-7:10 Error: Cannot reassign variable after render completes
+
+Reassigning `local` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+   5 |
+   6 |   const reassignLocal = newValue => {
+>  7 |     local = newValue;
+     |     ^^^^^ Cannot reassign `local` after render completes
+   8 |   };
+   9 |
+  10 |   const onMount = newValue => {
+33:13-35:4 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `local` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+  31 |   };
+  32 |
+> 33 |   useEffect(() => {
+     |             ^^^^^^^
+> 34 |     onMount();
+     | ^^^^^^^^^^^^^^
+> 35 |   }, [onMount]);
+     | ^^^^ This function may (indirectly) reassign or modify `local` after render
+  36 |
+  37 |   return 'ok';
+  38 | }
+
+   5 |
+   6 |   const reassignLocal = newValue => {
+>  7 |     local = newValue;
+     |     ^^^^^ This modifies `local`
+   8 |   };
+   9 |
+  10 |   const onMount = newValue => {
 1:47-1:48 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
 
 > 1 | export {}; const x = eval(1); function A(p) { p.b = 1; return <a />; }
     |                                               ^ value cannot be modified
+3:10-5:4 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `x` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+  1 | function useFoo() {
+  2 |   let x = 0;
+> 3 |   return value => {
+    |          ^^^^^^^^^^
+> 4 |     x = value;
+    | ^^^^^^^^^^^^^^
+> 5 |   };
+    | ^^^^ This function may (indirectly) reassign or modify `x` after render
+  6 | }
+  7 |
+
+  2 |   let x = 0;
+  3 |   return value => {
+> 4 |     x = value;
+    |     ^ This modifies `x`
+  5 |   };
+  6 | }
+  7 |
+4:5-4:6 Error: Cannot reassign variable after render completes
+
+Reassigning `x` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+  2 |   let x = 0;
+  3 |   return value => {
+> 4 |     x = value;
+    |     ^ Cannot reassign `x` after render completes
+  5 |   };
+  6 | }
+  7 |
+1:36-1:37 Error: Cannot access variable before it is declared
+
+`x` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+> 1 | function A() { useEffect(() => { f(x) }, []); const [a, x = 1] = g(); return <p /> }
+    |                                    ^ `x` accessed before it is declared
+
+> 1 | function A() { useEffect(() => { f(x) }, []); const [a, x = 1] = g(); return <p /> }
+    |                                                         ^^^^^ `x` is declared here
 1:69-1:70 Error: Cannot reassign variable after render completes
 
 Reassigning `z` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
 
 > 1 | function C(p) { let x; let f = () => { x = 1; }; let z; f = () => { z = 1; }; return <a b={() => f()} />; }
     |                                                                     ^ Cannot reassign `z` after render completes
+1:27-1:130 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `t` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function A(p) { const c = useMemo(() => { let t; return () => { clearTimeout(t); t = setTimeout(() => { p.go(); }, 1); }; }, [p]); return <p a={c} />; }
+    |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ This function may (indirectly) reassign or modify `t` after render
+
+> 1 | function A(p) { const c = useMemo(() => { let t; return () => { clearTimeout(t); t = setTimeout(() => { p.go(); }, 1); }; }, [p]); return <p a={c} />; }
+    |                                                                                  ^ This modifies `t`
+1:82-1:83 Error: Cannot reassign variable after render completes
+
+Reassigning `t` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function A(p) { const c = useMemo(() => { let t; return () => { clearTimeout(t); t = setTimeout(() => { p.go(); }, 1); }; }, [p]); return <p a={c} />; }
+    |                                                                                  ^ Cannot reassign `t` after render completes
 2:20-2:21 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -354,6 +741,42 @@ Reassigning `local` after render has completed can cause inconsistent behavior o
    8 |     };
    9 |     return reassignLocal;
   10 |   };
+2:80-2:85 Error: Cannot access variable before it is declared
+
+`later` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+react.tsx:2:80
+  1 | import { useFrame } from "x";
+> 2 | export function useHoisted() { useFrame(() => { const now = performance.now(); later(now) }); function later(n) { console.log(n) } }
+    |                                                                                ^^^^^ `later` accessed before it is declared
+  3 |
+
+react.tsx:2:95
+  1 | import { useFrame } from "x";
+> 2 | export function useHoisted() { useFrame(() => { const now = performance.now(); later(now) }); function later(n) { console.log(n) } }
+    |                                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `later` is declared here
+  3 |
+1:26-1:102 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `y` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:1:26
+> 1 | function A() { const x = useMemo(() => { let y = 1; const g = () => { y = 2 }; Foo(); return g }, []); return <p a={x} /> }
+    |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ This function may (indirectly) reassign or modify `y` after render
+  2 |
+
+react.tsx:1:71
+> 1 | function A() { const x = useMemo(() => { let y = 1; const g = () => { y = 2 }; Foo(); return g }, []); return <p a={x} /> }
+    |                                                                       ^ This modifies `y`
+  2 |
+1:71-1:72 Error: Cannot reassign variable after render completes
+
+Reassigning `y` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:1:71
+> 1 | function A() { const x = useMemo(() => { let y = 1; const g = () => { y = 2 }; Foo(); return g }, []); return <p a={x} /> }
+    |                                                                       ^ Cannot reassign `y` after render completes
+  2 |
 13:3-13:4 Error: This value cannot be modified
 
 Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook.
@@ -366,6 +789,35 @@ error.hook-call-freezes-captured-identifier.tsx:13:3
   14 |   return <Stringify x={x} cb={cb} />;
   15 | }
   16 |
+3:5-3:12 Error: Cannot reassign variable after render completes
+
+Reassigning `onClick` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+  1 | function Component() {
+  2 |   let callback = () => {
+> 3 |     onClick = () => {};
+    |     ^^^^^^^ Cannot reassign `onClick` after render completes
+  4 |   };
+  5 |   let onClick;
+  6 |
+7:24-7:32 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `onClick` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+  5 |   let onClick;
+  6 |
+> 7 |   return <div onClick={callback} />;
+    |                        ^^^^^^^^ This function may (indirectly) reassign or modify `onClick` after render
+  8 | }
+  9 |
+
+  1 | function Component() {
+  2 |   let callback = () => {
+> 3 |     onClick = () => {};
+    |     ^^^^^^^ This modifies `onClick`
+  4 |   };
+  5 |   let onClick;
+  6 |
 2:23-2:24 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -373,6 +825,12 @@ Modifying component props or hook arguments is not allowed. Consider using a loc
   1 | const f = async <T,>(a: T)
 > 2 | => 1; function A(p) { p.b = 1; return <a />; }
     |                       ^ value cannot be modified
+1:42-1:43 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+> 1 | function C(p) { try { y++; } catch (e) { p.a = 1; } }
+    |                                          ^ value cannot be modified
 3:3-3:4 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -385,6 +843,28 @@ component.tsx:3:3
   4 |   return <div />;
   5 | };
   6 |
+5:11-7:4 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `cache` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+  3 | function useFoo() {
+  4 |   const cache = new Map();
+> 5 |   useHook(() => {
+    |           ^^^^^^^
+> 6 |     cache.set('key', 'value');
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 7 |   });
+    | ^^^^ This function may (indirectly) reassign or modify `cache` after render
+  8 | }
+  9 |
+
+  4 |   const cache = new Map();
+  5 |   useHook(() => {
+> 6 |     cache.set('key', 'value');
+    |     ^^^^^ This modifies `cache`
+  7 |   });
+  8 | }
+  9 |
 5:10-5:11 Error: This value cannot be modified
 
 Modifying a value used previously in JSX is not allowed. Consider moving the modification before the JSX.
@@ -396,6 +876,45 @@ Modifying a value used previously in JSX is not allowed. Consider moving the mod
   6 |   return x;
   7 | }
   8 |
+1:89-1:90 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `cur` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function useK() { const cur = useRef?.(0); const h = () => { cur.current = 1; }; return h; }
+    |                                                                                         ^ This function may (indirectly) reassign or modify `cur` after render
+
+> 1 | function useK() { const cur = useRef?.(0); const h = () => { cur.current = 1; }; return h; }
+    |                                                              ^^^ This modifies `cur`
+1:55-1:132 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `y` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:1:55
+> 1 | function A() { const [s, set] = useState(); const x = useMemo(() => { let y = 1; const g = () => { y = 2 }; set(1); return g }, []); return <p>{x}</p> }
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ This function may (indirectly) reassign or modify `y` after render
+  2 |
+
+react.tsx:1:100
+> 1 | function A() { const [s, set] = useState(); const x = useMemo(() => { let y = 1; const g = () => { y = 2 }; set(1); return g }, []); return <p>{x}</p> }
+    |                                                                                                    ^ This modifies `y`
+  2 |
+1:100-1:101 Error: Cannot reassign variable after render completes
+
+Reassigning `y` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:1:100
+> 1 | function A() { const [s, set] = useState(); const x = useMemo(() => { let y = 1; const g = () => { y = 2 }; set(1); return g }, []); return <p>{x}</p> }
+    |                                                                                                    ^ Cannot reassign `y` after render completes
+  2 |
+1:83-1:84 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `x` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function A({ a }) { const x = {}; const g = () => { x.a = 1; }; const h = g; useB(h); return <p a={g} />; }
+    |                                                                                   ^ This function may (indirectly) reassign or modify `x` after render
+
+> 1 | function A({ a }) { const x = {}; const g = () => { x.a = 1; }; const h = g; useB(h); return <p a={g} />; }
+    |                                                     ^ This modifies `x`
 3:3-3:4 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -452,6 +971,138 @@ Modifying a value used previously in JSX is not allowed. Consider moving the mod
   6 |   return x;
   7 | }
   8 |
+8:28-8:49 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `cached` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:8:28
+   6 |     let cached;
+   7 |     try {
+>  8 |       return <div onClick={() => { cached = 1; }} />;
+     |                            ^^^^^^^^^^^^^^^^^^^^^ This function may (indirectly) reassign or modify `cached` after render
+   9 |     } catch {
+  10 |       return null;
+  11 |     }
+
+react.tsx:8:36
+   6 |     let cached;
+   7 |     try {
+>  8 |       return <div onClick={() => { cached = 1; }} />;
+     |                                    ^^^^^^ This modifies `cached`
+   9 |     } catch {
+  10 |       return null;
+  11 |     }
+8:36-8:42 Error: Cannot reassign variable after render completes
+
+Reassigning `cached` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:8:36
+   6 |     let cached;
+   7 |     try {
+>  8 |       return <div onClick={() => { cached = 1; }} />;
+     |                                    ^^^^^^ Cannot reassign `cached` after render completes
+   9 |     } catch {
+  10 |       return null;
+  11 |     }
+19:17-19:35 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `cached` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:19:17
+  17 |     let cached;
+  18 |     try {
+> 19 |       return <>{() => (cached = 1)}</>;
+     |                 ^^^^^^^^^^^^^^^^^^ This function may (indirectly) reassign or modify `cached` after render
+  20 |     } catch {
+  21 |       return null;
+  22 |     }
+
+react.tsx:19:24
+  17 |     let cached;
+  18 |     try {
+> 19 |       return <>{() => (cached = 1)}</>;
+     |                        ^^^^^^ This modifies `cached`
+  20 |     } catch {
+  21 |       return null;
+  22 |     }
+19:24-19:30 Error: Cannot reassign variable after render completes
+
+Reassigning `cached` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:19:24
+  17 |     let cached;
+  18 |     try {
+> 19 |       return <>{() => (cached = 1)}</>;
+     |                        ^^^^^^ Cannot reassign `cached` after render completes
+  20 |     } catch {
+  21 |       return null;
+  22 |     }
+32:28-32:49 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `cached` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:32:28
+  30 |       return read();
+  31 |     } catch {
+> 32 |       return <div onClick={() => { cached = 1; }} />;
+     |                            ^^^^^^^^^^^^^^^^^^^^^ This function may (indirectly) reassign or modify `cached` after render
+  33 |     }
+  34 |   }, []);
+  35 | }
+
+react.tsx:32:36
+  30 |       return read();
+  31 |     } catch {
+> 32 |       return <div onClick={() => { cached = 1; }} />;
+     |                                    ^^^^^^ This modifies `cached`
+  33 |     }
+  34 |   }, []);
+  35 | }
+32:36-32:42 Error: Cannot reassign variable after render completes
+
+Reassigning `cached` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:32:36
+  30 |       return read();
+  31 |     } catch {
+> 32 |       return <div onClick={() => { cached = 1; }} />;
+     |                                    ^^^^^^ Cannot reassign `cached` after render completes
+  33 |     }
+  34 |   }, []);
+  35 | }
+41:28-41:49 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `cached` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:41:28
+  39 |     return useMemo(() => {
+  40 |       let cached;
+> 41 |       return <div onClick={() => { cached = 1; }} />;
+     |                            ^^^^^^^^^^^^^^^^^^^^^ This function may (indirectly) reassign or modify `cached` after render
+  42 |     }, []);
+  43 |   } catch {
+  44 |     return null;
+
+react.tsx:41:36
+  39 |     return useMemo(() => {
+  40 |       let cached;
+> 41 |       return <div onClick={() => { cached = 1; }} />;
+     |                                    ^^^^^^ This modifies `cached`
+  42 |     }, []);
+  43 |   } catch {
+  44 |     return null;
+41:36-41:42 Error: Cannot reassign variable after render completes
+
+Reassigning `cached` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:41:36
+  39 |     return useMemo(() => {
+  40 |       let cached;
+> 41 |       return <div onClick={() => { cached = 1; }} />;
+     |                                    ^^^^^^ Cannot reassign `cached` after render completes
+  42 |     }, []);
+  43 |   } catch {
+  44 |     return null;
 5:5-5:8 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -522,6 +1173,45 @@ Modifying a value returned from 'useContext()' is not allowed..
   15 | }
 
 Hint: If this value is a Ref (value returned by `useRef()`), rename the variable to end in "Ref".
+8:23-11:13 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `cached` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:8:23
+   6 |
+   7 | export function useValue(read) {
+>  8 |   const getSnapshot = useMemo(() => {
+     |                       ^^^^^^^^^^^^^^^
+>  9 |     let cached = null;
+     | ^^^^^^^^^^^^^^^^^^^^^^
+> 10 |     return () => cached ?? (cached = read());
+     | ^^^^^^^^^^^^^^^^^^^^^^
+> 11 |   }, [read]);
+     | ^^^^^^^^^^^^^ This function may (indirectly) reassign or modify `cached` after render
+  12 |   return useSyncExternalStore(subscribe, getSnapshot, serverSnapshot);
+  13 | }
+  14 |
+
+react.tsx:10:29
+   8 |   const getSnapshot = useMemo(() => {
+   9 |     let cached = null;
+> 10 |     return () => cached ?? (cached = read());
+     |                             ^^^^^^ This modifies `cached`
+  11 |   }, [read]);
+  12 |   return useSyncExternalStore(subscribe, getSnapshot, serverSnapshot);
+  13 | }
+10:29-10:35 Error: Cannot reassign variable after render completes
+
+Reassigning `cached` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:10:29
+   8 |   const getSnapshot = useMemo(() => {
+   9 |     let cached = null;
+> 10 |     return () => cached ?? (cached = read());
+     |                             ^^^^^^ Cannot reassign `cached` after render completes
+  11 |   }, [read]);
+  12 |   return useSyncExternalStore(subscribe, getSnapshot, serverSnapshot);
+  13 | }
 5:3-5:8 Error: This value cannot be modified
 
 Modifying a value returned from 'useState()', which should not be modified directly. Use the setter function to update instead.
@@ -544,6 +1234,43 @@ Modifying a value returned from 'useContext()' is not allowed..
   4 |   return context.value;
   5 | }
   6 |
+19:19-19:27 Error: Cannot access variable before it is declared
+
+`setState` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+  17 |    * $2 = Function context=setState
+  18 |    */
+> 19 |   useEffect(() => setState(2), []);
+     |                   ^^^^^^^^ `setState` accessed before it is declared
+  20 |
+  21 |   const [state, setState] = useState(0);
+  22 |   return <Stringify state={state} />;
+
+  19 |   useEffect(() => setState(2), []);
+  20 |
+> 21 |   const [state, setState] = useState(0);
+     |                 ^^^^^^^^ `setState` is declared here
+  22 |   return <Stringify state={state} />;
+  23 | }
+  24 |
+1:36-1:37 Error: Cannot access variable before it is declared
+
+`x` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+> 1 | function A() { useEffect(() => { f(x) }, []); let y = 2, x = g(); return <p /> }
+    |                                    ^ `x` accessed before it is declared
+
+> 1 | function A() { useEffect(() => { f(x) }, []); let y = 2, x = g(); return <p /> }
+    |                                               ^^^^^^^^^^^^^^^^^^^ `x` is declared here
+1:59-1:60 Error: Cannot access variable before it is declared
+
+`f` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+> 1 | function A({ c }) { const f = useCallback((x) => { if (x) f(x - 1); }, [c]); return <p a={f} />; }
+    |                                                           ^ `f` accessed before it is declared
+
+> 1 | function A({ c }) { const f = useCallback((x) => { if (x) f(x - 1); }, [c]); return <p a={f} />; }
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `f` is declared here
 3:3-3:4 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -567,6 +1294,19 @@ This modifies a variable that React considers immutable.
   4 |
   5 |   return <Dropdown checkableIndicator={{children: renderIcon}} />;
   6 | }
+1:36-1:37 Error: Cannot access variable before it is declared
+
+`x` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+react.tsx:1:36
+> 1 | function A() { useEffect(() => { f(x) }, []); const x: number = 1; return <p /> }
+    |                                    ^ `x` accessed before it is declared
+  2 |
+
+react.tsx:1:47
+> 1 | function A() { useEffect(() => { f(x) }, []); const x: number = 1; return <p /> }
+    |                                               ^^^^^^^^^^^^^^^^^^^^ `x` is declared here
+  2 |
 1:47-1:48 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -597,6 +1337,27 @@ Modifying component props or hook arguments is not allowed. Consider using a loc
 
 > 1 | function C(p) { const F = class G { m() { return G; } }; p.a = 1; return <F />; }
     |                                                          ^ value cannot be modified
+1:77-1:78 Error: Cannot reassign variable after render completes
+
+Reassigning `y` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:1:77
+> 1 | function A() { try { const x = useMemo(() => { let y = 1; const g = () => { y = 2 }; return <a b={g} /> }, []); return x } catch { return null } }
+    |                                                                             ^ Cannot reassign `y` after render completes
+  2 |
+1:99-1:100 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `y` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:1:99
+> 1 | function A() { try { const x = useMemo(() => { let y = 1; const g = () => { y = 2 }; return <a b={g} /> }, []); return x } catch { return null } }
+    |                                                                                                   ^ This function may (indirectly) reassign or modify `y` after render
+  2 |
+
+react.tsx:1:77
+> 1 | function A() { try { const x = useMemo(() => { let y = 1; const g = () => { y = 2 }; return <a b={g} /> }, []); return x } catch { return null } }
+    |                                                                             ^ This modifies `y`
+  2 |
 1:17-1:18 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -634,6 +1395,31 @@ Modifying a value used previously in JSX is not allowed. Consider moving the mod
   5 |   return x;
   6 | }
   7 |
+13:5-13:10 Error: Cannot access variable before it is declared
+
+`later` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+react.tsx:13:5
+  11 |   useFrame(() => {
+  12 |     const now = performance.now();
+> 13 |     later(now);
+     |     ^^^^^ `later` accessed before it is declared
+  14 |   });
+  15 |   function later(n) {
+  16 |     console.log(n);
+
+react.tsx:15:3
+  13 |     later(now);
+  14 |   });
+> 15 |   function later(n) {
+     |   ^^^^^^^^^^^^^^^^^^^
+> 16 |     console.log(n);
+     | ^^^^^^^^^^^^^^^^^^^
+> 17 |   }
+     | ^^^^ `later` is declared here
+  18 | }
+  19 |
+  20 | // The same code with the helper declared before the callback.
 1:42-1:43 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -658,6 +1444,48 @@ Modifying component props or hook arguments is not allowed. Consider using a loc
 react.tsx:1:17
 > 1 | function A(p) { p.b = 1; const x = { 1n: 2 }; return <a />; }
     |                 ^ value cannot be modified
+1:26-1:87 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `y` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:1:26
+> 1 | function A() { const x = useMemo(() => { const y = {}; return () => { y.a = 1 } }, []); return <p a={x} /> }
+    |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ This function may (indirectly) reassign or modify `y` after render
+  2 |
+
+react.tsx:1:71
+> 1 | function A() { const x = useMemo(() => { const y = {}; return () => { y.a = 1 } }, []); return <p a={x} /> }
+    |                                                                       ^ This modifies `y`
+  2 |
+4:5-4:12 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+  2 |   function test() {
+  3 |     foo(options.foo); // error should not point on this line
+> 4 |     options.foo = 'bar';
+    |     ^^^^^^^ `options` cannot be modified
+  5 |   }
+  6 |   return test;
+  7 | }
+6:10-6:14 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `options` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+  4 |     options.foo = 'bar';
+  5 |   }
+> 6 |   return test;
+    |          ^^^^ This function may (indirectly) reassign or modify `options` after render
+  7 | }
+  8 |
+
+  2 |   function test() {
+  3 |     foo(options.foo); // error should not point on this line
+> 4 |     options.foo = 'bar';
+    |     ^^^^^^^ This modifies `options`
+  5 |   }
+  6 |   return test;
+  7 | }
 1:17-1:18 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -670,6 +1498,35 @@ Modifying a value returned from a hook is not allowed. Consider moving the modif
 
 > 1 | function A({ a }) { const x = useB(() => Object.values(a), [a]); x[0] = 1; return <p>{a}</p>; }
     |                                                                  ^ value cannot be modified
+15:9-15:18 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+  13 |       } else {
+  14 |         // So this assignment fails since we don't know its a ref
+> 15 |         parentRef.current = instance;
+     |         ^^^^^^^^^ `parentRef` cannot be modified
+  16 |       }
+  17 |     }
+  18 |   };
+19:10-19:17 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `parentRef` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+  17 |     }
+  18 |   };
+> 19 |   return handler;
+     |          ^^^^^^^ This function may (indirectly) reassign or modify `parentRef` after render
+  20 | }
+  21 |
+
+  13 |       } else {
+  14 |         // So this assignment fails since we don't know its a ref
+> 15 |         parentRef.current = instance;
+     |         ^^^^^^^^^ This modifies `parentRef`
+  16 |       }
+  17 |     }
+  18 |   };
 4:5-4:6 Error: Cannot reassign variable after render completes
 
 Reassigning `x` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
@@ -681,6 +1538,28 @@ Reassigning `x` after render has completed can cause inconsistent behavior on su
   5 |   }
   6 |   const y = bar(foo);
   7 |   return <Child y={y} />;
+7:10-9:4 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `cache` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+   5 |   useHook(); // for inference to kick in
+   6 |   const cache = new Map();
+>  7 |   return () => {
+     |          ^^^^^^^
+>  8 |     cache.set('key', 'value');
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>  9 |   };
+     | ^^^^ This function may (indirectly) reassign or modify `cache` after render
+  10 | }
+  11 |
+
+   6 |   const cache = new Map();
+   7 |   return () => {
+>  8 |     cache.set('key', 'value');
+     |     ^^^^^ This modifies `cache`
+   9 |   };
+  10 | }
+  11 |
 8:7-8:12 Error: Cannot reassign variable in async function
 
 Reassigning a variable in an async function can cause inconsistent behavior on subsequent renders. Consider using state instead.
@@ -692,12 +1571,71 @@ Reassigning a variable in an async function can cause inconsistent behavior on s
    9 |     });
   10 |   };
   11 |
+6:5-6:10 Error: Cannot reassign variable after render completes
+
+Reassigning `local` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+  4 |
+  5 |   const reassignLocal = newValue => {
+> 6 |     local = newValue;
+    |     ^^^^^ Cannot reassign `local` after render completes
+  7 |   };
+  8 |
+  9 |   const onClick = newValue => {
+32:27-32:34 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `local` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+  30 |   };
+  31 |
+> 32 |   return <button onClick={onClick}>Submit</button>;
+     |                           ^^^^^^^ This function may (indirectly) reassign or modify `local` after render
+  33 | }
+  34 |
+
+  4 |
+  5 |   const reassignLocal = newValue => {
+> 6 |     local = newValue;
+    |     ^^^^^ This modifies `local`
+  7 |   };
+  8 |
+  9 |   const onClick = newValue => {
+1:35-1:37 Error: Cannot access variable before it is declared
+
+`go` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+> 1 | function A(p) { useEffect(() => { go(1); go(2); }, []); useEffect(() => { go(3); }, []); function go() { f(); } return <p />; }
+    |                                   ^^ `go` accessed before it is declared
+
+> 1 | function A(p) { useEffect(() => { go(1); go(2); }, []); useEffect(() => { go(3); }, []); function go() { f(); } return <p />; }
+    |                                                                                          ^^^^^^^^^^^^^^^^^^^^^^ `go` is declared here
 1:56-1:57 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
 
 > 1 | export const f = (x) => { delete x; }; function A(p) { p.b = 1; return <a />; }
     |                                                        ^ value cannot be modified
+1:26-1:104 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `y` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:1:26
+> 1 | function A() { const x = useMemo(() => { let y = 1; const g = () => { y = 2 }; foo = 1; return g }, []); return <p a={x} /> }
+    |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ This function may (indirectly) reassign or modify `y` after render
+  2 |
+
+react.tsx:1:71
+> 1 | function A() { const x = useMemo(() => { let y = 1; const g = () => { y = 2 }; foo = 1; return g }, []); return <p a={x} /> }
+    |                                                                       ^ This modifies `y`
+  2 |
+1:71-1:72 Error: Cannot reassign variable after render completes
+
+Reassigning `y` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:1:71
+> 1 | function A() { const x = useMemo(() => { let y = 1; const g = () => { y = 2 }; foo = 1; return g }, []); return <p a={x} /> }
+    |                                                                       ^ Cannot reassign `y` after render completes
+  2 |
 3:5-3:10 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -727,6 +1665,91 @@ Modifying component props or hook arguments is not allowed. Consider using a loc
 react.tsx:1:45
 > 1 | function f(x) { delete x; } function A(p) { p.b = 1; return <a />; }
     |                                             ^ value cannot be modified
+1:58-1:61 Error: Cannot reassign variable after render completes
+
+Reassigning `foo` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function C(props) { let {foo} = props; const g = () => { foo = 1 }; return <a b={g} />; }
+    |                                                          ^^^ Cannot reassign `foo` after render completes
+1:82-1:83 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `foo` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function C(props) { let {foo} = props; const g = () => { foo = 1 }; return <a b={g} />; }
+    |                                                                                  ^ This function may (indirectly) reassign or modify `foo` after render
+
+> 1 | function C(props) { let {foo} = props; const g = () => { foo = 1 }; return <a b={g} />; }
+    |                                                          ^^^ This modifies `foo`
+1:35-1:36 Error: Cannot access variable before it is declared
+
+`a` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+> 1 | function A(p) { useEffect(() => { a(); b(); }, []); function a() { f(); } function b() { g(); } return <p />; }
+    |                                   ^ `a` accessed before it is declared
+
+> 1 | function A(p) { useEffect(() => { a(); b(); }, []); function a() { f(); } function b() { g(); } return <p />; }
+    |                                                     ^^^^^^^^^^^^^^^^^^^^^ `a` is declared here
+1:40-1:41 Error: Cannot access variable before it is declared
+
+`b` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+> 1 | function A(p) { useEffect(() => { a(); b(); }, []); function a() { f(); } function b() { g(); } return <p />; }
+    |                                        ^ `b` accessed before it is declared
+
+> 1 | function A(p) { useEffect(() => { a(); b(); }, []); function a() { f(); } function b() { g(); } return <p />; }
+    |                                                                           ^^^^^^^^^^^^^^^^^^^^^ `b` is declared here
+1:76-1:77 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `x` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function A({ a }) { const x = {}; const g = () => { x.a = 1; }; f(g); useB(g); return <p />; }
+    |                                                                            ^ This function may (indirectly) reassign or modify `x` after render
+
+> 1 | function A({ a }) { const x = {}; const g = () => { x.a = 1; }; f(g); useB(g); return <p />; }
+    |                                                     ^ This modifies `x`
+1:30-1:32 Error: Cannot access variable before it is declared
+
+`fn` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+react.tsx:1:30
+> 1 | function A() { useHook(() => fn()); function fn() {} return <p /> }
+    |                              ^^ `fn` accessed before it is declared
+  2 |
+
+react.tsx:1:37
+> 1 | function A() { useHook(() => fn()); function fn() {} return <p /> }
+    |                                     ^^^^^^^^^^^^^^^^ `fn` is declared here
+  2 |
+11:16-11:55 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `sharedVal` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+   9 |   return (
+  10 |     <Button
+> 11 |       onPress={() => (sharedVal.value = Math.random())}
+     |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ This function may (indirectly) reassign or modify `sharedVal` after render
+  12 |       title="Randomize"
+  13 |     />
+  14 |   );
+
+   9 |   return (
+  10 |     <Button
+> 11 |       onPress={() => (sharedVal.value = Math.random())}
+     |                       ^^^^^^^^^ This modifies `sharedVal`
+  12 |       title="Randomize"
+  13 |     />
+  14 |   );
+11:23-11:32 Error: This value cannot be modified
+
+Modifying a value returned from a hook is not allowed. Consider moving the modification into the hook where the value is constructed.
+
+   9 |   return (
+  10 |     <Button
+> 11 |       onPress={() => (sharedVal.value = Math.random())}
+     |                       ^^^^^^^^^ `sharedVal` cannot be modified
+  12 |       title="Randomize"
+  13 |     />
+  14 |   );
 2:3-2:4 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -794,6 +1817,27 @@ Modifying component props or hook arguments is not allowed. Consider using a loc
 
 > 1 | export {}; eval++; function A(p) { p.b = 1; return <a />; }
     |                                    ^ value cannot be modified
+1:47-1:127 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `y` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:1:47
+> 1 | function A() { const r = useRef(1); const x = useMemo(() => { let y = 1; const g = () => { y = 2 }; r.current; return g }, []); return <p a={x} /> }
+    |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ This function may (indirectly) reassign or modify `y` after render
+  2 |
+
+react.tsx:1:92
+> 1 | function A() { const r = useRef(1); const x = useMemo(() => { let y = 1; const g = () => { y = 2 }; r.current; return g }, []); return <p a={x} /> }
+    |                                                                                            ^ This modifies `y`
+  2 |
+1:92-1:93 Error: Cannot reassign variable after render completes
+
+Reassigning `y` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:1:92
+> 1 | function A() { const r = useRef(1); const x = useMemo(() => { let y = 1; const g = () => { y = 2 }; r.current; return g }, []); return <p a={x} /> }
+    |                                                                                            ^ Cannot reassign `y` after render completes
+  2 |
 5:5-5:6 Error: This value cannot be modified
 
 Modifying a value returned from 'useState()', which should not be modified directly. Use the setter function to update instead.
@@ -805,12 +1849,51 @@ Modifying a value returned from 'useState()', which should not be modified direc
   6 |     setX(x);
   7 |   };
   8 |   return <input value={x.value} onChange={onChange} />;
+1:74-1:75 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `x` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function A() { const x = {}; const g = () => { x.a = 1; }; if (q) { useB(g); } else { useC(g); } return <p a={g} />; }
+    |                                                                          ^ This function may (indirectly) reassign or modify `x` after render
+
+> 1 | function A() { const x = {}; const g = () => { x.a = 1; }; if (q) { useB(g); } else { useC(g); } return <p a={g} />; }
+    |                                                ^ This modifies `x`
+1:92-1:93 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `x` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function A() { const x = {}; const g = () => { x.a = 1; }; if (q) { useB(g); } else { useC(g); } return <p a={g} />; }
+    |                                                                                            ^ This function may (indirectly) reassign or modify `x` after render
+
+> 1 | function A() { const x = {}; const g = () => { x.a = 1; }; if (q) { useB(g); } else { useC(g); } return <p a={g} />; }
+    |                                                ^ This modifies `x`
 1:93-1:98 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
 
 > 1 | function C(props) { const x = React.useMemo?.(() => 1, []); return x; } function D(props) { props.x = 1; const y = useState?.(1); const z = useFoo?.(1); return y; }
     |                                                                                             ^^^^^ value cannot be modified
+1:55-1:140 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `y` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:1:55
+> 1 | function A() { const [s, set] = useState(); const x = useMemo(() => { let y = 1; const g = () => { y = 2 }; if (s) set(1); return g }, [s]); return <p>{x}</p> }
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ This function may (indirectly) reassign or modify `y` after render
+  2 |
+
+react.tsx:1:100
+> 1 | function A() { const [s, set] = useState(); const x = useMemo(() => { let y = 1; const g = () => { y = 2 }; if (s) set(1); return g }, [s]); return <p>{x}</p> }
+    |                                                                                                    ^ This modifies `y`
+  2 |
+1:100-1:101 Error: Cannot reassign variable after render completes
+
+Reassigning `y` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:1:100
+> 1 | function A() { const [s, set] = useState(); const x = useMemo(() => { let y = 1; const g = () => { y = 2 }; if (s) set(1); return g }, [s]); return <p>{x}</p> }
+    |                                                                                                    ^ Cannot reassign `y` after render completes
+  2 |
 14:3-14:4 Error: This value cannot be modified
 
 This modifies a variable that React considers immutable.
@@ -856,6 +1939,15 @@ Modifying a value used previously in JSX is not allowed. Consider moving the mod
   14 |
   15 |   return <Component x={x} y={y} />;
   16 | }
+1:47-1:49 Error: Cannot access variable before it is declared
+
+`go` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+> 1 | function A(p) { const c = useCallback(() => { go(); }, []); function go() { f(p.a); } return <p onClick={c} />; }
+    |                                               ^^ `go` accessed before it is declared
+
+> 1 | function A(p) { const c = useCallback(() => { go(); }, []); function go() { f(p.a); } return <p onClick={c} />; }
+    |                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^ `go` is declared here
 1:31-1:32 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -884,3 +1976,131 @@ Modifying a value used previously in JSX is not allowed. Consider moving the mod
   6 |   return x;
   7 | }
   8 |
+5:3-5:6 Error: This value cannot be modified
+
+This modifies a variable that React considers immutable.
+
+react.tsx:5:3
+  3 |   const cb = () => count++;
+  4 |   const run = async () => { await 0; cb(); };
+> 5 |   run.call = () => null;
+    |   ^^^ value cannot be modified
+  6 |   run.call(null);
+  7 |   return null;
+  8 | }
+7:19-7:21 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `cache` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+  5 |     cache.set('key', 'value');
+  6 |   };
+> 7 |   return <Foo fn={fn} />;
+    |                   ^^ This function may (indirectly) reassign or modify `cache` after render
+  8 | }
+  9 |
+
+  3 |   const cache = new Map();
+  4 |   const fn = () => {
+> 5 |     cache.set('key', 'value');
+    |     ^^^^^ This modifies `cache`
+  6 |   };
+  7 |   return <Foo fn={fn} />;
+  8 | }
+9:23-16:13 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `renderLocal` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:9:23
+   7 | export function useValue(read) {
+   8 |   let renderLocal;
+>  9 |   const getSnapshot = useMemo(() => {
+     |                       ^^^^^^^^^^^^^^^
+> 10 |     let cached;
+     | ^^^^^^^^^^^^^^^
+> 11 |     return () => {
+     | ^^^^^^^^^^^^^^^
+> 12 |       cached ??= read();
+     | ^^^^^^^^^^^^^^^
+> 13 |       renderLocal = cached;
+     | ^^^^^^^^^^^^^^^
+> 14 |       return cached;
+     | ^^^^^^^^^^^^^^^
+> 15 |     };
+     | ^^^^^^^^^^^^^^^
+> 16 |   }, [read]);
+     | ^^^^^^^^^^^^^ This function may (indirectly) reassign or modify `renderLocal` after render
+  17 |   return useSyncExternalStore(subscribe, getSnapshot, serverSnapshot);
+  18 | }
+  19 |
+
+react.tsx:13:7
+  11 |     return () => {
+  12 |       cached ??= read();
+> 13 |       renderLocal = cached;
+     |       ^^^^^^^^^^^ This modifies `renderLocal`
+  14 |       return cached;
+  15 |     };
+  16 |   }, [read]);
+13:7-13:18 Error: Cannot reassign variable after render completes
+
+Reassigning `renderLocal` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:13:7
+  11 |     return () => {
+  12 |       cached ??= read();
+> 13 |       renderLocal = cached;
+     |       ^^^^^^^^^^^ Cannot reassign `renderLocal` after render completes
+  14 |       return cached;
+  15 |     };
+  16 |   }, [read]);
+30:23-41:9 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `cachedVersion` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:30:23
+  28 | function useValue() {
+  29 |   'use memo';
+> 30 |   const getSnapshot = useMemo(() => {
+     |                       ^^^^^^^^^^^^^^^
+> 31 |     let cachedVersion = -1;
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 32 |     let cached;
+     …
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 40 |     };
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 41 |   }, []);
+     | ^^^^^^^^^ This function may (indirectly) reassign or modify `cachedVersion` after render
+  42 |   return useSyncExternalStore(subscribe, getSnapshot, read);
+  43 | }
+  44 |
+
+react.tsx:36:9
+  34 |       const version = readVersion();
+  35 |       if (version !== cachedVersion) {
+> 36 |         cachedVersion = version;
+     |         ^^^^^^^^^^^^^ This modifies `cachedVersion`
+  37 |         cached = read();
+  38 |       }
+  39 |       return cached;
+36:9-36:22 Error: Cannot reassign variable after render completes
+
+Reassigning `cachedVersion` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+react.tsx:36:9
+  34 |       const version = readVersion();
+  35 |       if (version !== cachedVersion) {
+> 36 |         cachedVersion = version;
+     |         ^^^^^^^^^^^^^ Cannot reassign `cachedVersion` after render completes
+  37 |         cached = read();
+  38 |       }
+  39 |       return cached;
+1:95-1:96 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `x` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function A({ a }) { const x = {}; const g = () => { x.a = 1; }; const { h } = g; return <p a={g} b={h} />; }
+    |                                                                                               ^ This function may (indirectly) reassign or modify `x` after render
+
+> 1 | function A({ a }) { const x = {}; const g = () => { x.a = 1; }; const { h } = g; return <p a={g} b={h} />; }
+    |                                                     ^ This modifies `x`

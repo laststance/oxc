@@ -38,18 +38,92 @@ react.tsx:1:61
 > 1 | function C(props) { const ref = (useRef)((null)); const a = ref.current || 1; (foo)(a); }
     |                                                             ^^^^^^^^^^^ Passing a ref to a function may read its value during render
   2 |
+1:67-1:78 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); useEffect(() => 1, [ref.current]); }
+    |                                                                   ^^^^^^^^^^^ Cannot access ref value during render
+1:67-1:78 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); useEffect(() => 1, [ref.current]); }
+    |                                                                   ^^^^^^^^^^^ Cannot access ref value during render
 1:130-1:139 Error: Cannot access refs during render
 
 React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
 
 > 1 | function useK() { const cur = useRef(0); const h = d => () => { const p = cur?.current; cur.current = p; }; const m = { handler: h('left')() }; return m; }
     |                                                                                                                                  ^^^^^^^^^ This function accesses a ref value
+1:47-1:59 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); ref .current += 1; }
+    |                                               ^^^^^^^^^^^^ Cannot access ref value during render
+1:47-1:59 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); ref .current += 1; }
+    |                                               ^^^^^^^^^^^^ Cannot update ref during render
 1:58-1:69 Error: Cannot access refs during render
 
 React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
 
 > 1 | function C(props) { const ref = useRef(null); let q; q = ref.current; foo(q); }
     |                                                          ^^^^^^^^^^^ Passing a ref to a function may read its value during render
+1:67-1:78 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); useEffect(() => 1, [ref.current, props.a]); }
+    |                                                                   ^^^^^^^^^^^ Cannot access ref value during render
+1:67-1:78 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); useEffect(() => 1, [ref.current, props.a]); }
+    |                                                                   ^^^^^^^^^^^ Cannot access ref value during render
+1:47-1:58 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); ref.current += 1; }
+    |                                               ^^^^^^^^^^^ Cannot access ref value during render
+1:47-1:58 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); ref.current += 1; }
+    |                                               ^^^^^^^^^^^ Cannot update ref during render
+1:52-1:64 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); if ((!ref.current) && props.x) { ref.current = 1; } return 1; }
+    |                                                    ^^^^^^^^^^^^ Cannot access ref value during render
+1:52-1:64 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); if ((!ref.current) && props.x) { ref.current = 1; } return 1; }
+    |                                                    ^^^^^^^^^^^^ Cannot access ref value during render
+1:52-1:64 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); if ((!ref.current) && props.x) { ref.current = 1; } return 1; }
+    |                                                    ^^^^^^^^^^^^ Cannot access ref value during render
+1:53-1:64 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); if ((!ref.current) && props.x) { ref.current = 1; } return 1; }
+    |                                                     ^^^^^^^^^^^ Cannot access ref value during render
+
+To initialize a ref only once, check that the ref is null with the pattern `if (ref.current == null) { ref.current = ... }`
 1:59-1:70 Error: Cannot access refs during render
 
 React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
@@ -95,6 +169,39 @@ React refs are values that are not needed for rendering. Refs should only be acc
 
 > 1 | function C(props) { const ref = useRef(null); foo([...ref.current]); }
     |                                                       ^^^^^^^^^^^ Passing a ref to a function may read its value during render
+4:3-4:14 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+  2 | function Component(props) {
+  3 |   const ref = useRef({inner: null});
+> 4 |   ref.current.inner = props.value;
+    |   ^^^^^^^^^^^ Cannot update ref during render
+  5 |   return ref.current.inner;
+  6 | }
+  7 |
+5:10-5:27 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+  3 |   const ref = useRef({inner: null});
+  4 |   ref.current.inner = props.value;
+> 5 |   return ref.current.inner;
+    |          ^^^^^^^^^^^^^^^^^ Cannot access ref value during render
+  6 | }
+  7 |
+1:58-1:67 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A(p) { const r = useRef(null); const y = p.a && r.current; return <p a={y} b={y.c} />; }
+    |                                                          ^^^^^^^^^ Cannot access ref value during render
+1:58-1:67 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A(p) { const r = useRef(null); const y = p.a && r.current; return <p a={y} b={y.c} />; }
+    |                                                          ^^^^^^^^^ Cannot access ref value during render
 1:97-1:98 Error: Cannot access refs during render
 
 React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
@@ -115,6 +222,14 @@ React refs are values that are not needed for rendering. Refs should only be acc
 react.tsx:1:86
 > 1 | function C(props) { const ref = useRef(null); const a = (ref?.["current"])?.[0]; foo(a); }
     |                                                                                      ^ Passing a ref to a function may read its value during render
+1:53-1:64 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); if (!(ref.current)) { ref.current = 1; } }
+    |                                                     ^^^^^^^^^^^ Cannot access ref value during render
+
+To initialize a ref only once, check that the ref is null with the pattern `if (ref.current == null) { ref.current = ... }`
 2:53-2:62 Error: Cannot access refs during render
 
 React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
@@ -123,6 +238,32 @@ a.tsx:2:53
   1 | function f(a, a) {}
 > 2 | function App() { const r = useRef(null); return <p>{r.current}</p>; }
     |                                                     ^^^^^^^^^ Cannot access ref value during render
+1:56-1:67 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); return [(ref.current), ref.current]; }
+    |                                                        ^^^^^^^^^^^ Cannot access ref value during render
+1:56-1:67 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); return [(ref.current), ref.current]; }
+    |                                                        ^^^^^^^^^^^ Cannot access ref value during render
+1:70-1:81 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); return [(ref.current), ref.current]; }
+    |                                                                      ^^^^^^^^^^^ Cannot access ref value during render
+1:53-1:64 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); if (!(ref.current)) { ref.current = 1; } return 1; }
+    |                                                     ^^^^^^^^^^^ Cannot access ref value during render
+
+To initialize a ref only once, check that the ref is null with the pattern `if (ref.current == null) { ref.current = ... }`
 1:60-1:71 Error: Cannot access refs during render
 
 React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
@@ -135,6 +276,18 @@ React refs are values that are not needed for rendering. Refs should only be acc
 
 > 1 | function C(props) { const ref = useRef(null); return <a b={ref.current}>{ref.current}</a>; }
     |                                                                          ^^^^^^^^^^^ Cannot access ref value during render
+1:65-1:74 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A({ a, b }) { const r = useRef(null); return <p>{({ x: r.current })}</p>; }
+    |                                                                 ^^^^^^^^^ Cannot access ref value during render
+1:65-1:74 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A({ a, b }) { const r = useRef(null); return <p>{({ x: r.current })}</p>; }
+    |                                                                 ^^^^^^^^^ Cannot access ref value during render
 1:129-1:138 Error: Cannot access refs during render
 
 React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
@@ -202,6 +355,54 @@ react.tsx:1:61
 > 1 | function C(props) { const ref = (useRef)((null)); const a = ref/** @x */.current || 1; (foo)(a); }
     |                                                             ^^^^^^^^^^^^^^^^^^^^ Passing a ref to a function may read its value during render
   2 |
+1:51-1:60 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A(p) { const r = useRef(null); const y = r.current; if (y) { f(1); } return <p a={y ? 1 : 2} b={y && 1} c={y || 2} d={y ?? 3} />; }
+    |                                                   ^^^^^^^^^ Cannot access ref value during render
+1:51-1:60 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A(p) { const r = useRef(null); const y = r.current; if (y) { f(1); } return <p a={y ? 1 : 2} b={y && 1} c={y || 2} d={y ?? 3} />; }
+    |                                                   ^^^^^^^^^ Cannot access ref value during render
+1:51-1:60 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A(p) { const r = useRef(null); const y = r.current; if (y) { f(1); } return <p a={y ? 1 : 2} b={y && 1} c={y || 2} d={y ?? 3} />; }
+    |                                                   ^^^^^^^^^ Cannot access ref value during render
+1:51-1:60 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A(p) { const r = useRef(null); const y = r.current; if (y) { f(1); } return <p a={y ? 1 : 2} b={y && 1} c={y || 2} d={y ?? 3} />; }
+    |                                                   ^^^^^^^^^ Cannot access ref value during render
+1:51-1:60 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A(p) { const r = useRef(null); const y = r.current; if (y) { f(1); } return <p a={y ? 1 : 2} b={y && 1} c={y || 2} d={y ?? 3} />; }
+    |                                                   ^^^^^^^^^ Cannot access ref value during render
+1:51-1:60 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A(p) { const r = useRef(null); const y = r.current; if (y) { f(1); } return <p a={y ? 1 : 2} b={y && 1} c={y || 2} d={y ?? 3} />; }
+    |                                                   ^^^^^^^^^ Cannot access ref value during render
+1:51-1:60 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A(p) { const r = useRef(null); const y = r.current; if (y) { f(1); } return <p a={y ? 1 : 2} b={y && 1} c={y || 2} d={y ?? 3} />; }
+    |                                                   ^^^^^^^^^ Cannot access ref value during render
+1:51-1:60 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A(p) { const r = useRef(null); const y = r.current; if (y) { f(1); } return <p a={y ? 1 : 2} b={y && 1} c={y || 2} d={y ?? 3} />; }
+    |                                                   ^^^^^^^^^ Cannot access ref value during render
 3:53-3:62 Error: Cannot access refs during render
 
 React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
@@ -211,6 +412,17 @@ a.tsx:3:53
   2 | function f([a], b) {}
 > 3 | function App() { const r = useRef(null); return <p>{r.current}</p>; }
     |                                                     ^^^^^^^^^ Cannot access ref value during render
+4:3-4:14 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+  2 | function Component() {
+  3 |   const ref = useRef(null);
+> 4 |   ref.current = false;
+    |   ^^^^^^^^^^^ Cannot update ref during render
+  5 |
+  6 |   return <button ref={ref} />;
+  7 | }
 19:17-19:28 Error: Cannot access refs during render
 
 React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
@@ -230,6 +442,12 @@ a.tsx:2:53
   1 | class A { private m() {} }
 > 2 | function App() { const r = useRef(null); return <p>{r.current}</p>; }
     |                                                     ^^^^^^^^^ Cannot access ref value during render
+1:58-1:67 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | const m = { a: 1 }; function A() { return <div><div ref={m.bodyRef} /><i c={m.y} /></div>; }
+    |                                                          ^^^^^^^^^ Cannot access ref value during render
 17:3-17:8 Error: Cannot access refs during render
 
 React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
@@ -253,6 +471,38 @@ React refs are values that are not needed for rendering. Refs should only be acc
 
 > 1 | function C(props) { const ref = useRef(null); ref.current.foo(); }
     |                                               ^^^^^^^^^^^^^^^ Passing a ref to a function may read its value during render
+1:55-1:66 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); return [ref.current, ref.current]; }
+    |                                                       ^^^^^^^^^^^ Cannot access ref value during render
+1:55-1:66 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); return [ref.current, ref.current]; }
+    |                                                       ^^^^^^^^^^^ Cannot access ref value during render
+1:68-1:79 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); return [ref.current, ref.current]; }
+    |                                                                    ^^^^^^^^^^^ Cannot access ref value during render
+1:73-1:75 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A(p) { const r = useRef(null); const y = r.current; if (p.a && !y) { f(1); } return <p />; }
+    |                                                                         ^^ Cannot access ref value during render
+1:74-1:75 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A(p) { const r = useRef(null); const y = r.current; if (p.a && !y) { f(1); } return <p />; }
+    |                                                                          ^ Cannot access ref value during render
+
+To initialize a ref only once, check that the ref is null with the pattern `if (ref.current == null) { ref.current = ... }`
 1:58-1:70 Error: Cannot access refs during render
 
 React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
@@ -269,6 +519,29 @@ react.tsx:1:80
 > 1 | function C(props) { const ref = useRef(null); const a = (ref?.current)?.x; foo(a); }
     |                                                                                ^ Passing a ref to a function may read its value during render
   2 |
+4:3-4:15 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+  2 | function Component() {
+  3 |   const ref = useRef(null);
+> 4 |   ref .current = false;
+    |   ^^^^^^^^^^^^ Cannot update ref during render
+  5 |
+  6 |   return <button ref={ref} />;
+  7 | }
+1:47-1:58 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); ref.current = 1; ref.current.x = 1; }
+    |                                               ^^^^^^^^^^^ Cannot update ref during render
+1:64-1:75 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); ref.current = 1; ref.current.x = 1; }
+    |                                                                ^^^^^^^^^^^ Cannot update ref during render
 8:5-8:24 Error: Cannot access refs during render
 
 React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
@@ -295,6 +568,45 @@ React refs are values that are not needed for rendering. Refs should only be acc
 
 > 1 | function C(props) { const ref = useRef(null); foo(ref.current.x); }
     |                                                   ^^^^^^^^^^^^^ Passing a ref to a function may read its value during render
+5:3-5:14 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+  3 |   const ref = useRef(null);
+  4 |   // Writing to a ref in render is against the rules:
+> 5 |   ref.current = value;
+    |   ^^^^^^^^^^^ Cannot update ref during render
+  6 |   // returning a ref is allowed, so this alone doesn't trigger an error:
+  7 |   return ref;
+  8 | }
+1:61-1:72 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); return <a b={[ref.current]} />; }
+    |                                                             ^^^^^^^^^^^ Cannot access ref value during render
+1:61-1:72 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); return <a b={[ref.current]} />; }
+    |                                                             ^^^^^^^^^^^ Cannot access ref value during render
+1:56-1:62 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+react.tsx:1:56
+> 1 | function A({ inputRef, ...rest }) { return <input ref={rest.a} value={rest.b} /> }
+    |                                                        ^^^^^^ Cannot access ref value during render
+  2 |
+1:71-1:77 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+react.tsx:1:71
+> 1 | function A({ inputRef, ...rest }) { return <input ref={rest.a} value={rest.b} /> }
+    |                                                                       ^^^^^^ Cannot access ref value during render
+  2 |
 13:17-13:28 Error: Cannot access refs during render
 
 React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
@@ -402,6 +714,22 @@ React refs are values that are not needed for rendering. Refs should only be acc
 
 > 1 | function useK() { const cur = useRef(0); const h = () => cur?.current; return h(); }
     |                                                                               ^ This function accesses a ref value
+1:63-1:80 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+react.tsx:1:63
+> 1 | function A() { const { refs } = useFloating(); return <a ref={refs.setReference} b={refs.setFloating} /> }
+    |                                                               ^^^^^^^^^^^^^^^^^ Cannot access ref value during render
+  2 |
+1:85-1:101 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+react.tsx:1:85
+> 1 | function A() { const { refs } = useFloating(); return <a ref={refs.setReference} b={refs.setFloating} /> }
+    |                                                                                     ^^^^^^^^^^^^^^^^ Cannot access ref value during render
+  2 |
 1:80-1:81 Error: Cannot access refs during render
 
 React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
@@ -420,6 +748,48 @@ React refs are values that are not needed for rendering. Refs should only be acc
 
 > 1 | function C(props) { const ref = useRef(null); const f = () => ref.current; foo(f); foo([f]); f(); }
     |                                                                                              ^ This function accesses a ref value
+5:22-5:36 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+react.tsx:5:22
+  3 | // Passing `props.inputRef` to a JSX `ref` must not make `props.value` a ref value.
+  4 | export function Example(props) {
+> 5 |   return <input ref={props.inputRef} value={props.value} readOnly />;
+    |                      ^^^^^^^^^^^^^^ Cannot access ref value during render
+  6 | }
+  7 |
+  8 | export const FIXTURE_ENTRYPOINT = {
+5:45-5:56 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+react.tsx:5:45
+  3 | // Passing `props.inputRef` to a JSX `ref` must not make `props.value` a ref value.
+  4 | export function Example(props) {
+> 5 |   return <input ref={props.inputRef} value={props.value} readOnly />;
+    |                                             ^^^^^^^^^^^ Cannot access ref value during render
+  6 | }
+  7 |
+  8 | export const FIXTURE_ENTRYPOINT = {
+1:62-1:68 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); const r = t.inputRef; f(t.size); return <div><i c={t.y} /><div ref={r} /></div>; }
+    |                                                              ^^^^^^ Passing a ref to a function may read its value during render
+1:89-1:92 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); const r = t.inputRef; f(t.size); return <div><i c={t.y} /><div ref={r} /></div>; }
+    |                                                                                         ^^^ Cannot access ref value during render
+1:106-1:107 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); const r = t.inputRef; f(t.size); return <div><i c={t.y} /><div ref={r} /></div>; }
+    |                                                                                                          ^ Cannot access ref value during render
 5:10-5:22 Error: Cannot access refs during render
 
 React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
@@ -465,6 +835,22 @@ React refs are values that are not needed for rendering. Refs should only be acc
 
 > 1 | function C(props) { const ref = useRef(null); ref.current(); }
     |                                               ^^^^^^^^^^^ Passing a ref to a function may read its value during render
+1:52-1:63 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); if (!ref.current) ref.current = 1; if (!ref.current) return 2; return 1; }
+    |                                                    ^^^^^^^^^^^ Cannot access ref value during render
+
+To initialize a ref only once, check that the ref is null with the pattern `if (ref.current == null) { ref.current = ... }`
+1:87-1:98 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); if (!ref.current) ref.current = 1; if (!ref.current) return 2; return 1; }
+    |                                                                                       ^^^^^^^^^^^ Cannot access ref value during render
+
+To initialize a ref only once, check that the ref is null with the pattern `if (ref.current == null) { ref.current = ... }`
 5:10-5:21 Error: Cannot access refs during render
 
 React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
@@ -476,6 +862,20 @@ React refs are values that are not needed for rendering. Refs should only be acc
   6 |   return <div>{props.bar}</div>;
   7 | }
   8 |
+1:52-1:63 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); if (!ref.current) { ref.current = foo(); foo(ref.current); } return 1; }
+    |                                                    ^^^^^^^^^^^ Cannot access ref value during render
+
+To initialize a ref only once, check that the ref is null with the pattern `if (ref.current == null) { ref.current = ... }`
+1:92-1:103 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); if (!ref.current) { ref.current = foo(); foo(ref.current); } return 1; }
+    |                                                                                            ^^^^^^^^^^^ Passing a ref to a function may read its value during render
 1:58-1:70 Error: Cannot access refs during render
 
 React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
@@ -492,12 +892,104 @@ react.tsx:1:80
 > 1 | function C(props) { const ref = useRef(null); const a = (ref?.current)?.x; foo(a); }
     |                                                                                ^ Passing a ref to a function may read its value during render
   2 |
+1:86-1:89 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); const r = <div ref={t.bodyRef} />; return <p a={t.a}>{r}{list.map((it) => f(t))}{list.map((it) => t.x)}</p>; }
+    |                                                                                      ^^^ Cannot access ref value during render
+1:104-1:116 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); const r = <div ref={t.bodyRef} />; return <p a={t.a}>{r}{list.map((it) => f(t))}{list.map((it) => t.x)}</p>; }
+    |                                                                                                        ^^^^^^^^^^^^ Cannot access ref value during render
+1:40-1:54 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+react.tsx:1:40
+> 1 | function A(props) { return <input ref={props.inputRef} value={props.value} /> }
+    |                                        ^^^^^^^^^^^^^^ Cannot access ref value during render
+  2 |
+1:63-1:74 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+react.tsx:1:63
+> 1 | function A(props) { return <input ref={props.inputRef} value={props.value} /> }
+    |                                                               ^^^^^^^^^^^ Cannot access ref value during render
+  2 |
+1:52-1:63 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); if (!ref.current) { ref.current = 1; } }
+    |                                                    ^^^^^^^^^^^ Cannot access ref value during render
+
+To initialize a ref only once, check that the ref is null with the pattern `if (ref.current == null) { ref.current = ... }`
+1:58-1:69 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); const y = [ref.current]; foo(y); foo(y); }
+    |                                                          ^^^^^^^^^^^ Cannot access ref value during render
+1:58-1:69 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); const y = [ref.current]; foo(y); foo(y); }
+    |                                                          ^^^^^^^^^^^ Passing a ref to a function may read its value during render
+1:58-1:69 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); const y = [ref.current]; foo(y); foo(y); }
+    |                                                          ^^^^^^^^^^^ Passing a ref to a function may read its value during render
+1:51-1:63 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); if (!ref.current && props.x) { ref.current = 1; } return 1; }
+    |                                                   ^^^^^^^^^^^^ Cannot access ref value during render
+1:51-1:63 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); if (!ref.current && props.x) { ref.current = 1; } return 1; }
+    |                                                   ^^^^^^^^^^^^ Cannot access ref value during render
+1:51-1:63 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); if (!ref.current && props.x) { ref.current = 1; } return 1; }
+    |                                                   ^^^^^^^^^^^^ Cannot access ref value during render
+1:52-1:63 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); if (!ref.current && props.x) { ref.current = 1; } return 1; }
+    |                                                    ^^^^^^^^^^^ Cannot access ref value during render
+
+To initialize a ref only once, check that the ref is null with the pattern `if (ref.current == null) { ref.current = ... }`
 1:51-1:63 Error: Cannot access refs during render
 
 React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
 
 > 1 | function C(props) { const ref = useRef(null); foo(ref?.current); }
     |                                                   ^^^^^^^^^^^^ Passing a ref to a function may read its value during render
+18:17-18:33 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+react.tsx:18:17
+  16 |     <>
+  17 |       <div ref={refs.setReference} />
+> 18 |       <div ref={refs.setFloating} style={floatingStyles} />
+     |                 ^^^^^^^^^^^^^^^^ Cannot access ref value during render
+  19 |     </>
+  20 |   );
+  21 | }
 4:17-4:20 Error: Cannot access refs during render
 
 React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
@@ -530,6 +1022,67 @@ React refs are values that are not needed for rendering. Refs should only be acc
      |                                  ^^^^^^^^^^^^^^^^^^^^^^^^ Cannot access ref value during render
    9 | }
   10 |
+14:3-14:14 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+  12 |
+  13 |   // The ref is modified later, extending its range and preventing memoization of onChange
+> 14 |   ref.current.inner = null;
+     |   ^^^^^^^^^^^ Cannot update ref during render
+  15 |
+  16 |   return <input onChange={onChange} />;
+  17 | }
+1:90-1:108 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+react.tsx:1:90
+> 1 | function A() { const x = useFloating(); return <a><b ref={x.refs.setReference} /><c ref={x.refs.setFloating} style={x.floatingStyles} /></a> }
+    |                                                                                          ^^^^^^^^^^^^^^^^^^ Cannot access ref value during render
+  2 |
+1:117-1:133 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+react.tsx:1:117
+> 1 | function A() { const x = useFloating(); return <a><b ref={x.refs.setReference} /><c ref={x.refs.setFloating} style={x.floatingStyles} /></a> }
+    |                                                                                                                     ^^^^^^^^^^^^^^^^ Cannot access ref value during render
+  2 |
+1:37-1:46 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+react.tsx:1:37
+> 1 | function A() { const r = useRef(1); r.current++; return <p /> }
+    |                                     ^^^^^^^^^ Cannot access ref value during render
+  2 |
+1:37-1:46 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+react.tsx:1:37
+> 1 | function A() { const r = useRef(1); r.current++; return <p /> }
+    |                                     ^^^^^^^^^ Cannot update ref during render
+  2 |
+1:33-1:40 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { return <div ref={foo().x} />; }
+    |                                 ^^^^^^^ Cannot access ref value during render
+1:57-1:68 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); const y = ref.current; foo(y); foo(y); }
+    |                                                         ^^^^^^^^^^^ Passing a ref to a function may read its value during render
+1:57-1:68 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); const y = ref.current; foo(y); foo(y); }
+    |                                                         ^^^^^^^^^^^ Passing a ref to a function may read its value during render
 9:34-9:58 Error: Cannot access refs during render
 
 React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
@@ -551,6 +1104,155 @@ React refs are values that are not needed for rendering. Refs should only be acc
   21 |
   22 |   // Error: mutating frozen props
   23 |   props.items = [];
+1:79-1:82 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); return <div><div ref={t.bodyRef} /><i c={t.a} /><i c={t.b?.c} d={t?.e} /><b {...t} /><b {...t.q} />{t.r}{t.s ? 1 : t.u}</div>; }
+    |                                                                               ^^^ Cannot access ref value during render
+1:92-1:95 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); return <div><div ref={t.bodyRef} /><i c={t.a} /><i c={t.b?.c} d={t?.e} /><b {...t} /><b {...t.q} />{t.r}{t.s ? 1 : t.u}</div>; }
+    |                                                                                            ^^^ Cannot access ref value during render
+1:92-1:98 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); return <div><div ref={t.bodyRef} /><i c={t.a} /><i c={t.b?.c} d={t?.e} /><b {...t} /><b {...t.q} />{t.r}{t.s ? 1 : t.u}</div>; }
+    |                                                                                            ^^^^^^ Cannot access ref value during render
+1:103-1:104 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); return <div><div ref={t.bodyRef} /><i c={t.a} /><i c={t.b?.c} d={t?.e} /><b {...t} /><b {...t.q} />{t.r}{t.s ? 1 : t.u}</div>; }
+    |                                                                                                       ^ Cannot access ref value during render
+1:103-1:107 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); return <div><div ref={t.bodyRef} /><i c={t.a} /><i c={t.b?.c} d={t?.e} /><b {...t} /><b {...t.q} />{t.r}{t.s ? 1 : t.u}</div>; }
+    |                                                                                                       ^^^^ Cannot access ref value during render
+1:118-1:119 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); return <div><div ref={t.bodyRef} /><i c={t.a} /><i c={t.b?.c} d={t?.e} /><b {...t} /><b {...t.q} />{t.r}{t.s ? 1 : t.u}</div>; }
+    |                                                                                                                      ^ Cannot access ref value during render
+1:130-1:133 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); return <div><div ref={t.bodyRef} /><i c={t.a} /><i c={t.b?.c} d={t?.e} /><b {...t} /><b {...t.q} />{t.r}{t.s ? 1 : t.u}</div>; }
+    |                                                                                                                                  ^^^ Cannot access ref value during render
+1:138-1:141 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); return <div><div ref={t.bodyRef} /><i c={t.a} /><i c={t.b?.c} d={t?.e} /><b {...t} /><b {...t.q} />{t.r}{t.s ? 1 : t.u}</div>; }
+    |                                                                                                                                          ^^^ Cannot access ref value during render
+1:143-1:146 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); return <div><div ref={t.bodyRef} /><i c={t.a} /><i c={t.b?.c} d={t?.e} /><b {...t} /><b {...t.q} />{t.r}{t.s ? 1 : t.u}</div>; }
+    |                                                                                                                                               ^^^ Cannot access ref value during render
+1:143-1:156 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); return <div><div ref={t.bodyRef} /><i c={t.a} /><i c={t.b?.c} d={t?.e} /><b {...t} /><b {...t.q} />{t.r}{t.s ? 1 : t.u}</div>; }
+    |                                                                                                                                               ^^^^^^^^^^^^^ Cannot access ref value during render
+13:3-13:14 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+  11 |   });
+  12 |
+> 13 |   ref.current.inner = null;
+     |   ^^^^^^^^^^^ Cannot update ref during render
+  14 |
+  15 |   return <input onChange={onChange} />;
+  16 | }
+1:55-1:69 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); return [ref["current"], ref.current]; }
+    |                                                       ^^^^^^^^^^^^^^ Cannot access ref value during render
+1:55-1:69 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); return [ref["current"], ref.current]; }
+    |                                                       ^^^^^^^^^^^^^^ Cannot access ref value during render
+1:71-1:82 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); return [ref["current"], ref.current]; }
+    |                                                                       ^^^^^^^^^^^ Cannot access ref value during render
+1:116-1:137 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); return <div>{list.map((it) => <b a={t.q} />)}<div ref={t.bodyRef} />{list.map((it) => <b a={t.q} />)}<i c={t.y} /></div>; }
+    |                                                                                                                    ^^^^^^^^^^^^^^^^^^^^^ Cannot access ref value during render
+1:145-1:148 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); return <div>{list.map((it) => <b a={t.q} />)}<div ref={t.bodyRef} />{list.map((it) => <b a={t.q} />)}<i c={t.y} /></div>; }
+    |                                                                                                                                                 ^^^ Cannot access ref value during render
+1:122-1:125 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); const inputRef = t.inputRef; const g = () => inputRef.current.focus(); return <i c={t.y} d={g} />; }
+    |                                                                                                                          ^^^ Cannot access ref value during render
+1:149-1:160 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); if (ref.current === null) { ref.current = 1; } if (ref.current == undefined) { ref.current = 1; } if (ref.current === false) { ref.current = 1 } return 1; }
+    |                                                                                                                                                     ^^^^^^^^^^^ Cannot access ref value during render
+1:174-1:185 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); if (ref.current === null) { ref.current = 1; } if (ref.current == undefined) { ref.current = 1; } if (ref.current === false) { ref.current = 1 } return 1; }
+    |                                                                                                                                                                              ^^^^^^^^^^^ Cannot update ref during render
+1:79-1:85 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); return <div><div ref={t.bodyRef} /><i c={t.rows.map(f)} d={t.go(1)} e={g(t)} /></div>; }
+    |                                                                               ^^^^^^ Passing a ref to a function may read its value during render
+1:79-1:89 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); return <div><div ref={t.bodyRef} /><i c={t.rows.map(f)} d={t.go(1)} e={g(t)} /></div>; }
+    |                                                                               ^^^^^^^^^^ Passing a ref to a function may read its value during render
+1:97-1:98 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); return <div><div ref={t.bodyRef} /><i c={t.rows.map(f)} d={t.go(1)} e={g(t)} /></div>; }
+    |                                                                                                 ^ Passing a ref to a function may read its value during render
+1:97-1:101 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); return <div><div ref={t.bodyRef} /><i c={t.rows.map(f)} d={t.go(1)} e={g(t)} /></div>; }
+    |                                                                                                 ^^^^ Passing a ref to a function may read its value during render
+1:111-1:112 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); return <div><div ref={t.bodyRef} /><i c={t.rows.map(f)} d={t.go(1)} e={g(t)} /></div>; }
+    |                                                                                                               ^ Passing a ref to a function may read its value during render
 1:55-1:66 Error: Cannot access refs during render
 
 React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
@@ -563,6 +1265,28 @@ React refs are values that are not needed for rendering. Refs should only be acc
 
 > 1 | function C(props) { const ref = useRef(null); foo({a: ref.current}); }
     |                                                       ^^^^^^^^^^^ Passing a ref to a function may read its value during render
+5:24-5:35 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+  3 | function Component(props) {
+  4 |   const ref = useRef();
+> 5 |   useEffect(() => {}, [ref.current]);
+    |                        ^^^^^^^^^^^ Cannot access ref value during render
+  6 | }
+  7 |
+  8 | export const FIXTURE_ENTRYPOINT = {
+5:24-5:35 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+  3 | function Component(props) {
+  4 |   const ref = useRef();
+> 5 |   useEffect(() => {}, [ref.current]);
+    |                        ^^^^^^^^^^^ Cannot access ref value during render
+  6 | }
+  7 |
+  8 | export const FIXTURE_ENTRYPOINT = {
 1:67-1:79 Error: Cannot access refs during render
 
 React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
@@ -575,12 +1299,92 @@ React refs are values that are not needed for rendering. Refs should only be acc
 
 > 1 | function C(props) { const ref = useRef /* é */ (null); const a = (ref?.current)?.x /* é */ ; foo/** @x */((a)); }
     |                                                                                                            ^ Passing a ref to a function may read its value during render
+1:92-1:93 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); const r = <div ref={t.bodyRef} />; const a = t.a; if (a) { return a; } return [r, a, { t }, `${t.d}`, t.e + 1, !t.f, t["g"], t[h]]; }
+    |                                                                                            ^ Cannot access ref value during render
+1:104-1:105 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); const r = <div ref={t.bodyRef} />; const a = t.a; if (a) { return a; } return [r, a, { t }, `${t.d}`, t.e + 1, !t.f, t["g"], t[h]]; }
+    |                                                                                                        ^ Cannot access ref value during render
+1:116-1:168 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); const r = <div ref={t.bodyRef} />; const a = t.a; if (a) { return a; } return [r, a, { t }, `${t.d}`, t.e + 1, !t.f, t["g"], t[h]]; }
+    |                                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Cannot access ref value during render
+1:120-1:121 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); const r = <div ref={t.bodyRef} />; const a = t.a; if (a) { return a; } return [r, a, { t }, `${t.d}`, t.e + 1, !t.f, t["g"], t[h]]; }
+    |                                                                                                                        ^ Cannot access ref value during render
+1:123-1:128 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); const r = <div ref={t.bodyRef} />; const a = t.a; if (a) { return a; } return [r, a, { t }, `${t.d}`, t.e + 1, !t.f, t["g"], t[h]]; }
+    |                                                                                                                           ^^^^^ Cannot access ref value during render
+1:125-1:126 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); const r = <div ref={t.bodyRef} />; const a = t.a; if (a) { return a; } return [r, a, { t }, `${t.d}`, t.e + 1, !t.f, t["g"], t[h]]; }
+    |                                                                                                                             ^ Cannot access ref value during render
+1:133-1:136 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); const r = <div ref={t.bodyRef} />; const a = t.a; if (a) { return a; } return [r, a, { t }, `${t.d}`, t.e + 1, !t.f, t["g"], t[h]]; }
+    |                                                                                                                                     ^^^ Cannot access ref value during render
+1:140-1:143 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); const r = <div ref={t.bodyRef} />; const a = t.a; if (a) { return a; } return [r, a, { t }, `${t.d}`, t.e + 1, !t.f, t["g"], t[h]]; }
+    |                                                                                                                                            ^^^ Cannot access ref value during render
+1:150-1:153 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); const r = <div ref={t.bodyRef} />; const a = t.a; if (a) { return a; } return [r, a, { t }, `${t.d}`, t.e + 1, !t.f, t["g"], t[h]]; }
+    |                                                                                                                                                      ^^^ Cannot access ref value during render
+1:155-1:161 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); const r = <div ref={t.bodyRef} />; const a = t.a; if (a) { return a; } return [r, a, { t }, `${t.d}`, t.e + 1, !t.f, t["g"], t[h]]; }
+    |                                                                                                                                                           ^^^^^^ Cannot access ref value during render
 1:76-1:77 Error: Cannot access refs during render
 
 React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
 
 > 1 | function C(props) { const ref = useRef(null); const {a} = ref.current; foo(a); }
     |                                                                            ^ Passing a ref to a function may read its value during render
+1:40-1:46 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); f(t.size); return <div ref={t.bodyRef} />; }
+    |                                        ^^^^^^ Passing a ref to a function may read its value during render
+1:66-1:75 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); f(t.size); return <div ref={t.bodyRef} />; }
+    |                                                                  ^^^^^^^^^ Cannot access ref value during render
+1:68-1:79 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); if (!props.x) { if (!ref.current) { ref.current = 1; } } return 1; }
+    |                                                                    ^^^^^^^^^^^ Cannot access ref value during render
+
+To initialize a ref only once, check that the ref is null with the pattern `if (ref.current == null) { ref.current = ... }`
 5:28-5:45 Error: Cannot access refs during render
 
 React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
@@ -631,18 +1435,96 @@ React refs are values that are not needed for rendering. Refs should only be acc
     |                    ^^^^^^^^^^^ Cannot access ref value during render
   5 | }
   6 |
+4:3-4:14 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+  2 | function Component(props) {
+  3 |   const ref = useRef(null);
+> 4 |   ref.current = props.value;
+    |   ^^^^^^^^^^^ Cannot update ref during render
+  5 |   return ref.current;
+  6 | }
+  7 |
+5:10-5:21 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+  3 |   const ref = useRef(null);
+  4 |   ref.current = props.value;
+> 5 |   return ref.current;
+    |          ^^^^^^^^^^^ Cannot access ref value during render
+  6 | }
+  7 |
 1:51-1:62 Error: Cannot access refs during render
 
 React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
 
 > 1 | function C(props) { const ref = useRef(null); foo(ref.current + 1); }
     |                                                   ^^^^^^^^^^^ Cannot access ref value during render
+4:23-4:32 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+react.tsx:4:23
+  2 |
+  3 | export function Button(props) {
+> 4 |   return <button ref={props.ref} />;
+    |                       ^^^^^^^^^ Cannot access ref value during render
+  5 | }
+  6 |
+  7 | export const FIXTURE_ENTRYPOINT = {
+1:116-1:119 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A() { const t = useTable(); const n = t.size; f(n); return <div><b a={t.x} /><div ref={t.bodyRef} /><i c={t.y} /></div>; }
+    |                                                                                                                    ^^^ Cannot access ref value during render
+1:52-1:63 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); if (!ref.current) { ref.current = 1; } return 1; }
+    |                                                    ^^^^^^^^^^^ Cannot access ref value during render
+
+To initialize a ref only once, check that the ref is null with the pattern `if (ref.current == null) { ref.current = ... }`
+4:3-4:14 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+  2 | function Component(props) {
+  3 |   const ref = props.ref;
+> 4 |   ref.current = true;
+    |   ^^^^^^^^^^^ Cannot update ref during render
+  5 |   return <div>{value}</div>;
+  6 | }
+  7 |
 1:51-1:62 Error: Cannot access refs during render
 
 React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
 
 > 1 | function C(props) { const ref = useRef(null); foo(ref.current ? 1 : 2); }
     |                                                   ^^^^^^^^^^^ Cannot access ref value during render
+1:52-1:63 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); if (!ref.current) { ref.current = 1; } else { foo(ref.current); } return ref.current; }
+    |                                                    ^^^^^^^^^^^ Cannot access ref value during render
+
+To initialize a ref only once, check that the ref is null with the pattern `if (ref.current == null) { ref.current = ... }`
+1:97-1:108 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); if (!ref.current) { ref.current = 1; } else { foo(ref.current); } return ref.current; }
+    |                                                                                                 ^^^^^^^^^^^ Passing a ref to a function may read its value during render
+1:120-1:131 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C(props) { const ref = useRef(null); if (!ref.current) { ref.current = 1; } else { foo(ref.current); } return ref.current; }
+    |                                                                                                                        ^^^^^^^^^^^ Cannot access ref value during render
 1:51-1:56 Error: Cannot access refs during render
 
 React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
@@ -655,6 +1537,18 @@ React refs are values that are not needed for rendering. Refs should only be acc
 
 > 1 | function C(props) { const ref = useRef(null); foo([ref]); bar({ref}); }
     |                                                               ^^^^^ Passing a ref to a function may read its value during render
+1:51-1:60 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A(p) { const r = useRef(null); const y = r.current; if (y !== p.a && y.b > 1 && !p.b) { f(1); } return <p a={p.a} />; }
+    |                                                   ^^^^^^^^^ Cannot access ref value during render
+1:79-1:82 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function A(p) { const r = useRef(null); const y = r.current; if (y !== p.a && y.b > 1 && !p.b) { f(1); } return <p a={p.a} />; }
+    |                                                                               ^^^ Cannot access ref value during render
 1:57-1:68 Error: Cannot access refs during render
 
 React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
@@ -675,6 +1569,14 @@ a.tsx:2:53
   1 | with (a) {}
 > 2 | function App() { const r = useRef(null); return <p>{r.current}</p>; }
     |                                                     ^^^^^^^^^ Cannot access ref value during render
+1:26-1:37 Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+> 1 | function C({ref}) { if (!ref.current) { ref.current = 1; } return 1; }
+    |                          ^^^^^^^^^^^ Cannot access ref value during render
+
+To initialize a ref only once, check that the ref is null with the pattern `if (ref.current == null) { ref.current = ... }`
 1:57-1:68 Error: Cannot access refs during render
 
 React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).

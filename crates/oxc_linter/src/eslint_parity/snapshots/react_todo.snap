@@ -1,6 +1,55 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+4:12-4:21 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+  2 |   let counter = 2;
+  3 |   const fn = () => {
+> 4 |     return counter++;
+    |            ^^^^^^^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+  5 |   };
+  6 |
+  7 |   return fn();
+
+
+8:3-15:4 Todo: Support non-trivial for..of inits
+
+   6 |   // NOTE: `item` is a context variable because it's reassigned and also referenced
+   7 |   // within a closure, the `onClick` handler of each item
+>  8 |   for (let item of props.data) {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>  9 |     item = item ?? {}; // reassignment to force a context variable
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 10 |     items.push(
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 11 |       <div key={item.id} onClick={() => data.set(item)}>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 12 |         {item.id}
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 13 |       </div>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 14 |     );
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 15 |   }
+     | ^^^^ Support non-trivial for..of inits
+  16 |   return <div>{items}</div>;
+  17 | }
+  18 |
+
+
+1:72-1:97 Todo: Support functions with unreachable code that may contain hoisted declarations
+
+> 1 | function A(p) { useEffect(() => { go(); }); return <p onClick={go} />; function go() { f(p.a); } }
+    |                                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^ Support functions with unreachable code that may contain hoisted declarations
+
+
+1:29-1:37 Todo: [FindContextIdentifiers] Cannot handle Object destructuring assignment target TSAsExpression
+
+a.tsx:1:29
+> 1 | function C(p) { let x = 1; [x as any] = p; return <a b={x} />; }
+    |                             ^^^^^^^^ [FindContextIdentifiers] Cannot handle Object destructuring assignment target TSAsExpression
+
+
 5:3-7:4 Todo: (BuildHIR::lowerStatement) Handle for-await loops
 
 react.tsx:5:3
@@ -48,6 +97,12 @@ react.tsx:3:3
 
 > 1 | function C(p) { for (let [q] in p.y) { q = 1; f(() => q) } return 1; }
     |                           ^
+1:17-1:24 Todo: (BuildHIR::lowerExpression) Handle ||= operators in AssignmentExpression
+
+> 1 | function A(a) { a ||= 1; return <p>{a}</p>; }
+    |                 ^^^^^^^ (BuildHIR::lowerExpression) Handle ||= operators in AssignmentExpression
+
+
 3:3-5:4 Todo: (BuildHIR::lowerStatement) Handle for-await loops
 
   1 | async function Component({items}) {
@@ -86,6 +141,20 @@ Identifier x$1 is undefined.
   4 |   return x;
   5 | }
   6 |
+
+
+1:18-1:36 Todo: (BuildHIR::node.lowerReorderableExpression) Expression type `TSSatisfiesExpression` cannot be safely reordered
+
+react.tsx:1:18
+> 1 | function A({ a = 1 satisfies number, b = x as any, c = y!, d = f<string> }) { return <p>{a}{b}{c}{d}</p> }
+    |                  ^^^^^^^^^^^^^^^^^^ (BuildHIR::node.lowerReorderableExpression) Expression type `TSSatisfiesExpression` cannot be safely reordered
+  2 |
+
+
+1:17-1:59 Todo: Support non-trivial for..in inits
+
+> 1 | function C(p) { for (let x in p.a) { f(() => { x = 1 }); } return 1; }
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Support non-trivial for..in inits
 
 
 6:3-15:4 Todo: (BuildHIR::lowerStatement) Handle TryStatement without a catch clause
@@ -130,6 +199,32 @@ Identifier x$1 is undefined.
   7 |   };
   8 |   object.value = props.value;
   9 |   return <div>{value}</div>;
+
+
+1:58-1:61 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+> 1 | function useX() { 'use no memo'; let n = 0; return () => n++; }
+    |                                                          ^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+
+1:28-1:30 Todo: [FindContextIdentifiers] Cannot handle Object destructuring assignment target TSNonNullExpression
+
+a.tsx:1:28
+> 1 | function C(p) { let x = 1; x! += p; return <a b={x} />; }
+    |                            ^^ [FindContextIdentifiers] Cannot handle Object destructuring assignment target TSNonNullExpression
+
+
+1:35-1:44 Todo: (BuildHIR::lowerExpression) Handle ||= operators in AssignmentExpression
+
+> 1 | function A(p) { const g = () => { p.a ||= 1; }; return <p a={g} />; }
+    |                                   ^^^^^^^^^ (BuildHIR::lowerExpression) Handle ||= operators in AssignmentExpression
+
+
+1:29-1:37 Todo: [FindContextIdentifiers] Cannot handle Object destructuring assignment target TSAsExpression
+
+a.tsx:1:29
+> 1 | function C(p) { let x = 1; (x as any) = p; return <a b={x} />; }
+    |                             ^^^^^^^^ [FindContextIdentifiers] Cannot handle Object destructuring assignment target TSAsExpression
 
 
 1:27-1:56 Todo: (BuildHIR::lowerExpression) Handle ClassExpression expressions
@@ -195,6 +290,12 @@ error.validate-blocklisted-imports.ts:2:1
   8 | }
 
 
+1:21-1:68 Todo: Support non-trivial for..of inits
+
+> 1 | function C(props) { for (let x of props.a) { x = 1; foo(() => x); } return 1; }
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Support non-trivial for..of inits
+
+
 1:23-1:33 Todo: (BuildHIR::lowerStatement) Handle var kinds in VariableDeclaration
 
 > 1 | function useHook(p) { var p = 1; a && useHook1(); }
@@ -209,12 +310,41 @@ Identifier y$15 is undefined.
     |                                                                            ^^^^^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
 
 
+3:3-5:4 Todo: Support functions with unreachable code that may contain hoisted declarations
+
+  1 | function Component() {
+  2 |   return get2();
+> 3 |   function get2() {
+    |   ^^^^^^^^^^^^^^^^^
+> 4 |     return 2;
+    | ^^^^^^^^^^^^^
+> 5 |   }
+    | ^^^^ Support functions with unreachable code that may contain hoisted declarations
+  6 | }
+  7 |
+
+
 1:61-1:73 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
 
 Identifier y$14 is undefined.
 
 > 1 | function C({ a, ...r }) { const g = () => { r = 1; }; f(y); const y = 1; }
     |                                                             ^^^^^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
+
+
+1:17-1:44 Todo: Support non-trivial for..of inits
+
+react.tsx:1:17
+> 1 | function A(p) { for ([glob] of p.a) { f() } return <p /> }
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^ Support non-trivial for..of inits
+  2 |
+
+
+1:29-1:44 Todo: [FindContextIdentifiers] Cannot handle Object destructuring assignment target TSSatisfiesExpression
+
+a.tsx:1:29
+> 1 | function C(p) { let x = 1; (x satisfies any)++; return <a b={x} />; }
+    |                             ^^^^^^^^^^^^^^^ [FindContextIdentifiers] Cannot handle Object destructuring assignment target TSSatisfiesExpression
 
 
 5:25-5:39 Todo: Support spread syntax for hook arguments
@@ -226,6 +356,13 @@ Identifier y$14 is undefined.
   6 | }
   7 |
   8 | export const FIXTURE_ENTRYPOINT = {
+
+
+1:29-1:37 Todo: [FindContextIdentifiers] Cannot handle Object destructuring assignment target TSAsExpression
+
+react.tsx:1:29
+> 1 | function A() { let x; ({ a: x as any } = b); return <p>{x}</p> }
+    |                             ^^^^^^^^ [FindContextIdentifiers] Cannot handle Object destructuring assignment target TSAsExpression
 
 
 4:3-8:4 Todo: (BuildHIR::lowerStatement) Handle TryStatement without a catch clause
@@ -259,6 +396,13 @@ error.todo-functiondecl-hoisting.tsx:12:18
   15 |   }
 
 
+1:18-1:38 Todo: (BuildHIR::node.lowerReorderableExpression) Expression type `TSSatisfiesExpression` cannot be safely reordered
+
+react.tsx:1:18
+> 1 | function A({ a = { b: 1 } satisfies C }) { return <p>{a.b}</p> }
+    |                  ^^^^^^^^^^^^^^^^^^^^ (BuildHIR::node.lowerReorderableExpression) Expression type `TSSatisfiesExpression` cannot be safely reordered
+
+
 9:3-9:27 Todo: (BuildHIR::lowerStatement) Handle var kinds in VariableDeclaration
 
    7 | function Component(props) {
@@ -270,10 +414,22 @@ error.todo-functiondecl-hoisting.tsx:12:18
   12 |   props.items = [];
 
 
+1:21-1:69 Todo: Support non-trivial for..in inits
+
+> 1 | function C(props) { for (let x in props.a) { foo(() => { x = 1 }); } return 1; }
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Support non-trivial for..in inits
+
+
 1:23-1:31 Todo: (BuildHIR::lowerStatement) Support ThrowStatement inside of try/catch
 
 > 1 | function C(p) { try { throw 1; } catch (e) { g(() => e); } return 1; }
     |                       ^^^^^^^^ (BuildHIR::lowerStatement) Support ThrowStatement inside of try/catch
+
+
+1:17-1:58 Todo: Support non-trivial for..of inits
+
+> 1 | function C(p) { for (let x of p.a) { x = 1; f(() => x); } return 1; }
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Support non-trivial for..of inits
 
 
 4:5-4:14 Todo: (BuildHIR::lowerStatement) Support ThrowStatement inside of try/catch
@@ -295,6 +451,37 @@ error.todo-functiondecl-hoisting.tsx:12:18
 
 > 1 | function C(p) { for (let {x} of p.a) { x = 1; f(() => x); } return 1; }
     |                           ^
+1:17-1:24 Todo: (BuildHIR::lowerExpression) Handle ??= operators in AssignmentExpression
+
+> 1 | function A(a) { a ??= 1; return <p>{a}</p>; }
+    |                 ^^^^^^^ (BuildHIR::lowerExpression) Handle ??= operators in AssignmentExpression
+
+
+8:3-15:4 Todo: Support non-trivial for..in inits
+
+   6 |   // NOTE: `item` is a context variable because it's reassigned and also referenced
+   7 |   // within a closure, the `onClick` handler of each item
+>  8 |   for (let key in props.data) {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>  9 |     key = key ?? null; // no-op reassignment to force a context variable
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 10 |     items.push(
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 11 |       <div key={key} onClick={() => data.set(key)}>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 12 |         {key}
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 13 |       </div>
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 14 |     );
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 15 |   }
+     | ^^^^ Support non-trivial for..in inits
+  16 |   return <div>{items}</div>;
+  17 | }
+  18 |
+
+
 1:31-1:32 Todo: Support destructuring of context variables
 
 > 1 | function C(props) { for (let {x} of props.a) { x = 1; foo(() => x); } return 1; }
@@ -303,6 +490,19 @@ error.todo-functiondecl-hoisting.tsx:12:18
 
 > 1 | function C(props) { for (let {x} of props.a) { x = 1; foo(() => x); } return 1; }
     |                               ^
+1:34-1:36 Todo: [FindContextIdentifiers] Cannot handle Object destructuring assignment target TSNonNullExpression
+
+a.tsx:1:34
+> 1 | function C(p) { let x = 1; ({ a: x! } = p); return <a b={x} />; }
+    |                                  ^^ [FindContextIdentifiers] Cannot handle Object destructuring assignment target TSNonNullExpression
+
+
+1:28-1:37 Todo: (BuildHIR::lowerExpression) Handle ??= operators in AssignmentExpression
+
+> 1 | function A(p) { const x = (p.a ??= 1) + 1; return <p a={x} />; }
+    |                            ^^^^^^^^^ (BuildHIR::lowerExpression) Handle ??= operators in AssignmentExpression
+
+
 13:12-13:15 Todo: [PruneHoistedContexts] Rewrite hoisted function references
 
 error.todo-valid-functiondecl-hoisting.tsx:13:12
@@ -326,10 +526,66 @@ error.todo-valid-functiondecl-hoisting.tsx:13:12
   15 |   const value = ref.current;
 
 
+1:18-1:22 Todo: (BuildHIR::node.lowerReorderableExpression) Expression type `OptionalMemberExpression` cannot be safely reordered
+
+react.tsx:1:18
+> 1 | function A({ a = x?.y, b = x?.() }) { return <p>{a}{b}</p> }
+    |                  ^^^^ (BuildHIR::node.lowerReorderableExpression) Expression type `OptionalMemberExpression` cannot be safely reordered
+  2 |
+
+
+1:28-1:33 Todo: (BuildHIR::node.lowerReorderableExpression) Expression type `OptionalCallExpression` cannot be safely reordered
+
+react.tsx:1:28
+> 1 | function A({ a = x?.y, b = x?.() }) { return <p>{a}{b}</p> }
+    |                            ^^^^^ (BuildHIR::node.lowerReorderableExpression) Expression type `OptionalCallExpression` cannot be safely reordered
+  2 |
+
+
 1:39-1:42 Todo: (BuildHIR::lowerExpression) Support UpdateExpression where argument is a global
 
 > 1 | const C = () => {  return <a b={() => n++} />; }
     |                                       ^^^ (BuildHIR::lowerExpression) Support UpdateExpression where argument is a global
+
+
+1:36-1:77 Todo: Support non-trivial for..of inits
+
+> 1 | function C(p) { const cb = () => { for (let x of p.a) { x = 1; f(() => x); } }; return <a b={cb} />; }
+    |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Support non-trivial for..of inits
+
+
+1:32-1:35 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+react.tsx:1:32
+> 1 | const C = ({n}) => <a b={() => n++} />;
+    |                                ^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+  2 | function Component(props) {
+  3 |   // destructure slot index has a hole in the input, should return default
+  4 |   const [x = (42 satisfies unknown)] = props.value;
+
+
+4:15-4:35 Todo: (BuildHIR::node.lowerReorderableExpression) Expression type `TSSatisfiesExpression` cannot be safely reordered
+
+react.tsx:4:15
+  2 | function Component(props) {
+  3 |   // destructure slot index has a hole in the input, should return default
+> 4 |   const [x = (42 satisfies unknown)] = props.value;
+    |               ^^^^^^^^^^^^^^^^^^^^ (BuildHIR::node.lowerReorderableExpression) Expression type `TSSatisfiesExpression` cannot be safely reordered
+  5 |   return x;
+  6 | }
+  7 |
+
+
+1:32-1:35 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+> 1 | const C = ({n}) => <a b={() => n++} />;
+    |                                ^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+
+1:31-1:56 Todo: Support non-trivial for..of inits
+
+> 1 | function C(p) { const a = {}; for (a.b of p.x) { f(a) } return a; }
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^ Support non-trivial for..of inits
 
 
 9:3-13:4 Todo: (BuildHIR::lowerStatement) Handle TryStatement without a catch clause
@@ -351,16 +607,63 @@ error.todo-valid-functiondecl-hoisting.tsx:13:12
   16 |   props.value = 1;
 
 
+1:50-1:53 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+> 1 | function C(props) { let c = 0; const f = () => { c++; }; return <a b={f} />; }
+    |                                                  ^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+
+1:33-1:48 Todo: Support functions with unreachable code that may contain hoisted declarations
+
+> 1 | function A(a) { try { return a; function g() {} } catch (e) { f(); } return <p>{a}</p>; }
+    |                                 ^^^^^^^^^^^^^^^ Support functions with unreachable code that may contain hoisted declarations
+
+
 1:50-1:54 Todo: (BuildHIR::lowerExpression) Handle ThisExpression expressions
 
 > 1 | function A(this: any, a) { a.x = 1; return <C a={this} />; }
     |                                                  ^^^^ (BuildHIR::lowerExpression) Handle ThisExpression expressions
 
 
+1:32-1:35 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+> 1 | function C(props) { let c = 0; c++; ++c; c--; const f = () => c; return <a b={f} />; }
+    |                                ^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+
+1:37-1:40 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+> 1 | function C(props) { let c = 0; c++; ++c; c--; const f = () => c; return <a b={f} />; }
+    |                                     ^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+
+1:42-1:45 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+> 1 | function C(props) { let c = 0; c++; ++c; c--; const f = () => c; return <a b={f} />; }
+    |                                          ^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+
+1:49-1:52 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+> 1 | const C = () => { let n = 0; return <a b={() => n++} />; }
+    |                                                 ^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+
 1:30-1:39 Todo: (BuildHIR::lowerStatement) Support ThrowStatement inside of try/catch
 
 > 1 | function C(p) { try { if (p) throw []; } catch (e) { p?.push(e); } return p; }
     |                              ^^^^^^^^^ (BuildHIR::lowerStatement) Support ThrowStatement inside of try/catch
+
+
+6:12-6:21 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+
+  4 |   let counter = 2;
+  5 |   const fn = () => {
+> 6 |     return counter++;
+    |            ^^^^^^^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
+  7 |   };
+  8 |
+  9 |   return fn();
 
 
 1:23-1:31 Todo: (BuildHIR::lowerStatement) Support ThrowStatement inside of try/catch
@@ -564,6 +867,18 @@ Support `<fbt>` tags with multiple `<fbt:enum>` values.
   3 |
 
 
+1:32-1:51 Todo: (BuildHIR::lowerStatement) Handle empty test in ForStatement
+
+> 1 | function A(a) { function g() { for (;;) { break; } } return <p>{a}</p>; }
+    |                                ^^^^^^^^^^^^^^^^^^^ (BuildHIR::lowerStatement) Handle empty test in ForStatement
+
+
+1:36-1:39 Todo: (BuildHIR::lowerAssignment) Handle MemberExpression rest element in ObjectPattern
+
+> 1 | function C(p) { let a, b; ({ a, ...b.f } = p); return <a b={a} />; }
+    |                                    ^^^ (BuildHIR::lowerAssignment) Handle MemberExpression rest element in ObjectPattern
+
+
 13:3-17:4 Todo: (BuildHIR::lowerStatement) Handle TryStatement without a catch clause
 
   11 |
@@ -604,3 +919,9 @@ error.todo-multiple-fbt-plural.tsx:33:8
   34 |         month
   35 |       </fbt:plural>
   36 |       traveling
+1:38-1:56 Todo: (BuildHIR::node.lowerReorderableExpression) Expression type `TSSatisfiesExpression` cannot be safely reordered
+
+react.tsx:1:38
+> 1 | function A(p) { switch (p.a) { case (1 satisfies number): { return 1 } } return <p /> }
+    |                                      ^^^^^^^^^^^^^^^^^^ (BuildHIR::node.lowerReorderableExpression) Expression type `TSSatisfiesExpression` cannot be safely reordered
+  2 |

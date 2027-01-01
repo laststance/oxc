@@ -406,6 +406,17 @@ Cannot call useState within a function expression.
   7 |
 
 
+4:3-4:12 Error: Hooks must always be called in a consistent order, and may not be called conditionally. See the Rules of Hooks (https://react.dev/warnings/invalid-hook-call-warning)
+
+  2 |
+  3 | export function Foo() {
+> 4 |   useEffect?.(() => {
+    |   ^^^^^^^^^ Hooks must always be called in a consistent order, and may not be called conditionally. See the Rules of Hooks (https://react.dev/warnings/invalid-hook-call-warning)
+  5 |     try {
+  6 |       // do something
+  7 |     } catch ({status}) {
+
+
 2:27-2:33 Error: Hooks may not be referenced as normal values, they must be called. See https://react.dev/reference/rules/react-calls-components-and-hooks#never-pass-around-hooks-as-regular-values
 
   1 | function Component(props) {
@@ -462,6 +473,12 @@ a.tsx:1:22
   6 |
 
 
+1:51-1:55 Error: Hooks must always be called in a consistent order, and may not be called conditionally. See the Rules of Hooks (https://react.dev/warnings/invalid-hook-call-warning)
+
+> 1 | function C(p) { try { y++; } catch (e) { if (p) { useA(); } } }
+    |                                                   ^^^^ Hooks must always be called in a consistent order, and may not be called conditionally. See the Rules of Hooks (https://react.dev/warnings/invalid-hook-call-warning)
+
+
 6:12-6:24 Error: Hooks must always be called in a consistent order, and may not be called conditionally. See the Rules of Hooks (https://react.dev/warnings/invalid-hook-call-warning)
 
   4 |   let data;
@@ -477,6 +494,12 @@ a.tsx:1:22
 
 > 1 | function useK() { const cur = useRef?.(0); const m = { handler: h('left')() }; return m; }
     |                               ^^^^^^ Hooks must always be called in a consistent order, and may not be called conditionally. See the Rules of Hooks (https://react.dev/warnings/invalid-hook-call-warning)
+
+
+1:32-1:36 Error: Hooks must always be called in a consistent order, and may not be called conditionally. See the Rules of Hooks (https://react.dev/warnings/invalid-hook-call-warning)
+
+> 1 | function A({ a }) { if (a++) { useB(); } return <p /> }
+    |                                ^^^^ Hooks must always be called in a consistent order, and may not be called conditionally. See the Rules of Hooks (https://react.dev/warnings/invalid-hook-call-warning)
 
 
 7:5-7:22 Error: Hooks must always be called in a consistent order, and may not be called conditionally. See the Rules of Hooks (https://react.dev/warnings/invalid-hook-call-warning)
@@ -597,6 +620,18 @@ a.tsx:1:29
 
 > 1 | function A(x) { function y() {} const y = 1; if (x) { useB(); } }
     |                                                       ^^^^ Hooks must always be called in a consistent order, and may not be called conditionally. See the Rules of Hooks (https://react.dev/warnings/invalid-hook-call-warning)
+
+
+1:28-1:32 Error: Hooks must always be called in a consistent order, and may not be called conditionally. See the Rules of Hooks (https://react.dev/warnings/invalid-hook-call-warning)
+
+> 1 | function C(p) { if (y++) { useA(); } return <a />; }
+    |                            ^^^^ Hooks must always be called in a consistent order, and may not be called conditionally. See the Rules of Hooks (https://react.dev/warnings/invalid-hook-call-warning)
+
+
+1:33-1:37 Error: Hooks must always be called in a consistent order, and may not be called conditionally. See the Rules of Hooks (https://react.dev/warnings/invalid-hook-call-warning)
+
+> 1 | function A({ a, b }) { if (a) { useC(); } try { f(); } catch ({ m }) { g(m); } return <p>{a}</p>; }
+    |                                 ^^^^ Hooks must always be called in a consistent order, and may not be called conditionally. See the Rules of Hooks (https://react.dev/warnings/invalid-hook-call-warning)
 
 
 3:15-3:23 Error: Hooks must be the same function on every render, but this value may change over time to a different function. See https://react.dev/reference/rules/react-calls-components-and-hooks#dont-dynamically-use-hooks
@@ -801,6 +836,12 @@ react.tsx:1:52
   19 |
 > 20 | function A(x) { var y; const y = 1; if (x) { useB(); } }
      |                                              ^^^^ Hooks must always be called in a consistent order, and may not be called conditionally. See the Rules of Hooks (https://react.dev/warnings/invalid-hook-call-warning)
+
+
+1:51-1:55 Error: Hooks must always be called in a consistent order, and may not be called conditionally. See the Rules of Hooks (https://react.dev/warnings/invalid-hook-call-warning)
+
+> 1 | function A(p) { try { y++; } catch (e) { if (p) { useB(); } } return <p />; }
+    |                                                   ^^^^ Hooks must always be called in a consistent order, and may not be called conditionally. See the Rules of Hooks (https://react.dev/warnings/invalid-hook-call-warning)
 
 
 1:31-1:37 Error: Hooks must always be called in a consistent order, and may not be called conditionally. See the Rules of Hooks (https://react.dev/warnings/invalid-hook-call-warning)

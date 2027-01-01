@@ -1,6 +1,120 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+1:100-1:101 Invariant: Expected all references to a variable to be consistently local or context references
+
+Identifier <unknown> e$5 is referenced as a context variable, but was previously referenced as a local variable.
+
+react.tsx:1:100
+> 1 | function A(p) { const f = () => { try { f(y); } catch (e) { try { g(); } catch (e2) { h(() => [e2, e]); } } }; return <p a={f} /> }
+    |                                                                                                    ^ this is local
+5:28-5:34 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> testId$3.
+
+react.tsx:5:28
+  3 |     ['data-testid']: testId,
+  4 |   } = props;
+> 5 |   return <div data-testid={testId}>Hello</div>;
+    |                            ^^^^^^ this is uninitialized
+  6 | };
+  7 |
+  8 |
+12:16-12:19 Invariant: Expected all references to a variable to be consistently local or context references
+
+Identifier <unknown> err$11 is referenced as a context variable, but was previously referenced as a local variable.
+
+react.tsx:12:16
+  10 |       setState(_prevState => ({
+  11 |         loading: false,
+> 12 |         error: err,
+     |                ^^^ this is local
+  13 |       }));
+  14 |     }
+  15 |   }
+3:3-5:4 Invariant: Unexpected empty block with `goto` terminal
+
+Block bb5 is empty.
+
+  1 | function Component(props) {
+  2 |   let i = 0;
+> 3 |   for (let x = 0; useHook(x) < 10; useHook(i), x++) {
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 4 |     i += useHook(x);
+    | ^^^^^^^^^^^^^^^^^^^^
+> 5 |   }
+    | ^^^^ Unexpected empty block with `goto` terminal
+  6 |   return i;
+  7 | }
+  8 |
+3:18-3:28 Invariant: [Codegen] Internal error: MethodCall::property must be an unpromoted + unmemoized MemberExpression
+
+  1 | const YearsAndMonthsSince = () => {
+  2 |   const diff = foo();
+> 3 |   const months = Math.floor(diff.bar());
+    |                  ^^^^^^^^^^ Got: 'Identifier'
+  4 |   return <>{months}</>;
+  5 | };
+  6 |
+6:15-6:23 Invariant: [Codegen] Internal error: MethodCall::property must be an unpromoted + unmemoized MemberExpression
+
+  4 | function Component({}) {
+  5 |   const items = makeArray(0, 1, 2, null, 4, false, 6);
+> 6 |   const max = Math.max(2, items.push(5), ...other);
+    |               ^^^^^^^^ Got: 'Identifier'
+  7 |   return max;
+  8 | }
+  9 |
+1:41-1:48 Invariant: Unexpected StartMemoize in codegenInstructionValue
+
+> 1 | function C(p) { const x = useCallback?.(() => 1, []); useCallback?.(() => 2, []); return <a b={x} />; }
+    |                                         ^^^^^^^ Unexpected StartMemoize in codegenInstructionValue
+1:108-1:118 Invariant: [Codegen] Internal error: MethodCall::property must be an unpromoted + unmemoized MemberExpression
+
+react.tsx:1:108
+> 1 | function A(p) { const [s, set] = useState(0); useEffect(() => { set(1) }, []); const d = foo(); return <p>{Math.floor(d.a())}</p> }
+    |                                                                                                            ^^^^^^^^^^ Got: 'Identifier'
+  2 |
+1:28-1:57 Invariant: Destructure should never be Reassign as it would be an Object/ArrayPattern
+
+> 1 | function C(props) { let z; for (z in props.a) { foo(z) } return z; }
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Destructure should never be Reassign as it would be an Object/ArrayPattern
+1:28-1:60 Invariant: Unexpected empty block with `goto` terminal
+
+Block bb5 is empty.
+
+> 1 | function C(p) { let i = 0; for (; i < 3; useA(), useB()) {} for (;;i++, useB()) { break } return i; }
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unexpected empty block with `goto` terminal
+3:17-3:18 Invariant: Const declaration cannot be referenced as an expression
+
+  1 | function Component(props) {
+  2 |   let y;
+> 3 |   props.cond ? (y = useFoo) : null;
+    |                 ^ this is Const
+  4 |   
+  5 | }
+  6 |
+26:11-26:34 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> MyAmazingInnerComponent$12.
+
+react.tsx:26:11
+  24 |   // Note: This shouldn't reset the eslint suppression to just this line
+  25 |   // eslint-disable-next-line react-hooks/rules-of-hooks
+> 26 |   return <MyAmazingInnerComponent />;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^ this is uninitialized
+  27 | }
+  28 |
+1:37-1:44 Invariant: Unexpected StartMemoize in codegenInstructionValue
+
+> 1 | function C(p) { const x = useMemo?.(() => 1, []); return <a b={x} />; }
+    |                                     ^^^^^^^ Unexpected StartMemoize in codegenInstructionValue
+1:96-1:106 Invariant: [Codegen] Internal error: MethodCall::property must be an unpromoted + unmemoized MemberExpression
+
+react.tsx:1:96
+> 1 | function A(p) { let el; try { el = <p /> } catch { return null } const d = foo(); return <p a={Math.floor(d.a())}>{el}</p> }
+    |                                                                                                ^^^^^^^^^^ Got: 'Identifier'
+  2 |
 3:11-3:14 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
 
 <unknown> Foo$0.
@@ -12,6 +126,30 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
   4 |
   5 |   // This is unreachable from a control-flow perspective, but it gets hoisted
   6 |   function Foo() {}
+1:24-1:47 Invariant: Unexpected Reassign variable in for..of collection
+
+> 1 | function C(p) { let z; for (z of p.a) { f(z) } return z; }
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^ Unexpected Reassign variable in for..of collection
+10:23-10:28 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> thunk$14.
+
+react.tsx:10:23
+   8 |     function thunk(action) {
+   9 |       if (typeof action === 'function') {
+> 10 |         return action(thunk, () => stateRef.current, extraArg);
+     |                       ^^^^^ this is uninitialized
+  11 |       } else {
+  12 |         dispatch(action);
+  13 |         return undefined;
+1:24-1:49 Invariant: Unexpected Reassign variable in for..of collection
+
+> 1 | function C(p) { let a; for ({a} of p.x) { f(a) } return a; }
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^ Unexpected Reassign variable in for..of collection
+1:27-1:34 Invariant: Unexpected StartMemoize in codegenInstructionValue
+
+> 1 | function C(p) { useMemo?.(() => 1, []); return 1; }
+    |                           ^^^^^^^ Unexpected StartMemoize in codegenInstructionValue
 10:10-10:19 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
 
 <unknown> hasErrors_0$15:TFunction.
@@ -22,6 +160,54 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
      |          ^^^^^^^^^ this is uninitialized
   11 | }
   12 |
+11:36-11:41 Invariant: Expected all references to a variable to be consistently local or context references
+
+Identifier <unknown> error$11 is referenced as a context variable, but was previously referenced as a local variable.
+
+react.tsx:11:36
+   9 |       load();
+  10 |     } catch (error) {
+> 11 |       queueMicrotask(() => onError(error));
+     |                                    ^^^^^ this is local
+  12 |     }
+  13 |   }
+  14 |
+1:116-1:117 Invariant: Expected all references to a variable to be consistently local or context references
+
+Identifier <unknown> e$4 is referenced as a context variable, but was previously referenced as a local variable.
+
+> 1 | function A(p) { const c = useCallback(async () => { try { return await f(); } catch (e) { set((x) => ({ ...x, e: k(e) })); return; } }, []); return <p a={c} /> }
+    |                                                                                                                    ^ this is local
+1:56-1:57 Invariant: Expected all references to a variable to be consistently local or context references
+
+Identifier <unknown> e$2 is referenced as a context variable, but was previously referenced as a local variable.
+
+react.tsx:1:56
+> 1 | function A() { try { f() } catch (e) { const g = () => e; return <p a={g} /> } return <p /> }
+    |                                                        ^ this is local
+  2 |
+1:20-1:41 Invariant: Expected a variable declaration
+
+Got ExpressionStatement.
+
+> 1 | function C(p) { x: for (;;) { break x; } if (p) debugger; return <a b={import.meta.env} c={import('x')} />; }
+    |                    ^^^^^^^^^^^^^^^^^^^^^ Expected a variable declaration
+1:22-1:23 Invariant: Expected a StoreLocal or Destructure to be assigned to the collection
+
+Found StoreGlobal.
+
+> 1 | function C(p) { for (z of p.x) { f(z) } return 1; }
+    |                      ^ Expected a StoreLocal or Destructure to be assigned to the collection
+1:42-1:75 Invariant: Expected a variable declaration
+
+Got ExpressionStatement.
+
+> 1 | function A(p) { const g = () => { let i; for (i = 0; i < 1; i++) { f(i); } }; return <p a={g} />; }
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Expected a variable declaration
+1:24-1:53 Invariant: Unexpected Reassign variable in for..of collection
+
+> 1 | function C(p) { let z; for (z of p.a) { f(() => z) } return z; }
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unexpected Reassign variable in for..of collection
 9:10-9:11 Invariant: Expected consistent kind for destructuring
 
 Other places were `Reassign` but 'mutate? #t8$46[7:9]{reactive}' is const.
@@ -33,6 +219,242 @@ Other places were `Reassign` but 'mutate? #t8$46[7:9]{reactive}' is const.
   10 |   }
   11 |
   12 |   const foo = useFoo(a);
+1:32-1:39 Invariant: Unexpected FinishMemoize in codegenInstructionValue
+
+> 1 | function C(p) { while (useMemo(() => p, [p])) { } }
+    |                                ^^^^^^^ Unexpected FinishMemoize in codegenInstructionValue
+1:39-1:40 Invariant: Const declaration cannot be referenced as an expression
+
+> 1 | (() => { function A(a) { let x; a && (x = 1); return <p>{a}</p>; }
+    |                                       ^ this is Const
+  2 | })()
+  3 | export function ViewModeSelector(props) {
+  4 |   const renderIcon = () => <AcceptIcon />;
+3:10-3:15 Invariant: Const declaration cannot be referenced as an expression
+
+react.tsx:3:10
+  1 | function Component(props) {
+  2 |   let x = makeObject();
+> 3 |   x.foo(([[x]] = makeObject()));
+    |          ^^^^^ this is Const
+  4 |   return x;
+  5 | }
+  6 |
+1:24-1:47 Invariant: Destructure should never be Reassign as it would be an Object/ArrayPattern
+
+> 1 | function C(p) { let z; for (z in p.a) { f(z) } return z; }
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^ Destructure should never be Reassign as it would be an Object/ArrayPattern
+27:11-27:34 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> MyAmazingInnerComponent$12.
+
+  25 |   // Note: This shouldn't reset the eslint suppression to just this line
+  26 |   // eslint-disable-next-line react-hooks/rules-of-hooks
+> 27 |   return <MyAmazingInnerComponent />;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^ this is uninitialized
+  28 | }
+  29 |
+1:53-1:74 Invariant: [PruneHoistedContexts] Unexpected hoisted function
+
+> 1 | function A(p) { useEffect(() => { a(); b(); }, []); function a() { f(); } function b() { g(); } return <p a={b} b={a} />; }
+    |                                                     ^^^^^^^^^^^^^^^^^^^^^ [PruneHoistedContexts] Unexpected hoisted function
+1:24-1:49 Invariant: Destructure should never be Reassign as it would be an Object/ArrayPattern
+
+> 1 | function C(p) { let a; for ([a] in p.x) { f(a) } return a; }
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^ Destructure should never be Reassign as it would be an Object/ArrayPattern
+1:30-1:31 Invariant: Const declaration cannot be referenced as an expression
+
+> 1 | function A(a) { let x; a && (x = 1); return <p>{a}</p>; }
+    |                              ^ this is Const
+1:47-1:48 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> B$1.
+
+react.tsx:1:47
+> 1 | function A() { class B { x = 1 } return <p a={B} /> }
+    |                                               ^ this is uninitialized
+  2 |
+1:69-1:79 Invariant: [Codegen] Internal error: MethodCall::property must be an unpromoted + unmemoized MemberExpression
+
+react.tsx:1:69
+> 1 | function A(p) { const d = foo(); const x = Date.now(); return <p a={Math.floor(d.a())}>{x}</p> }
+    |                                                                     ^^^^^^^^^^ Got: 'Identifier'
+  2 |
+1:97-1:120 Invariant: Unexpected Reassign variable in for..of collection
+
+> 1 | function C(p) { const [s, set] = useState(0); useEffect(() => { set(1); }, []); p.a = 1; let z; for (z of p.a) { f(z) } return <a b={z} />; }
+    |                                                                                                 ^^^^^^^^^^^^^^^^^^^^^^^ Unexpected Reassign variable in for..of collection
+1:27-1:69 Invariant: Unexpected empty block with `goto` terminal
+
+Block bb4 is empty.
+
+react.tsx:1:27
+> 1 | function A(p) { let i, j; for (i = 0, j = 1; i < 3; i++) { f(i, j) } return <p>{i}</p> }
+    |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unexpected empty block with `goto` terminal
+  2 |
+1:79-1:80 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+capture s$4:TFunction.
+
+> 1 | function A(p) { const c = useCallback(function s(a) { if (a) { f({ b: () => { s(1); } }); } else { s(2); } }, []); return <p a={c} />; }
+    |                                                                               ^ this is uninitialized
+1:17-1:60 Invariant: Unexpected empty block with `goto` terminal
+
+Block bb5 is empty.
+
+> 1 | function C(p) { for (let i = 0; i < 1; (f(), i++)) { f(); } return 1; }
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unexpected empty block with `goto` terminal
+1:43-1:44 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> a$2.
+
+> 1 | function C({ ["a"]: a }) { return () => { a = 1; }; }
+    |                                           ^ this is uninitialized
+1:23-1:31 Invariant: Expected a StoreLocal or Destructure to be assigned to the collection
+
+Found UnsupportedNode.
+
+a.tsx:1:23
+> 1 | function C(p) { for ((x as any) of p) { } return <a />; }
+    |                       ^^^^^^^^ Expected a StoreLocal or Destructure to be assigned to the collection
+1:90-1:100 Invariant: [Codegen] Internal error: MethodCall::property must be an unpromoted + unmemoized MemberExpression
+
+react.tsx:1:90
+> 1 | function A(p) { const d = foo(); const x = 1; const y = p.r.current; x = 2; return <p a={Math.floor(d.a())}>{y}</p> }
+    |                                                                                          ^^^^^^^^^^ Got: 'Identifier'
+  2 |
+3:10-3:15 Invariant: Const declaration cannot be referenced as an expression
+
+  1 | function Component(props) {
+  2 |   let x = makeObject();
+> 3 |   x.foo(([[x]] = makeObject()));
+    |          ^^^^^ this is Const
+  4 |   return x;
+  5 | }
+  6 |
+1:28-1:57 Invariant: Unexpected Reassign variable in for..of collection
+
+> 1 | function C(props) { let z; for (z of props.a) { foo(z) } return z; }
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unexpected Reassign variable in for..of collection
+1:75-1:85 Invariant: [Codegen] Internal error: MethodCall::property must be an unpromoted + unmemoized MemberExpression
+
+react.tsx:1:75
+> 1 | function A(p) { useMemo(() => { f() }, []); const d = foo(); return <p a={Math.floor(d.a())} /> }
+    |                                                                           ^^^^^^^^^^ Got: 'Identifier'
+  2 |
+1:54-1:55 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> b$3.
+
+react.tsx:1:54
+> 1 | function A() { const {["a"]: b} = useX(); return <p>{b}</p> }
+    |                                                      ^ this is uninitialized
+  2 |
+1:16-1:65 Invariant: Unexpected empty block with `goto` terminal
+
+Block bb5 is empty.
+
+> 1 | function B() { for (let i = 0, j = 0; i < 1; i++, j++) { f(i); } return <p />; } function A() { for (let i = 0, j = 0; i < 1; i++, j++) { f(i); } return <p />; }
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unexpected empty block with `goto` terminal
+1:97-1:146 Invariant: Unexpected empty block with `goto` terminal
+
+Block bb5 is empty.
+
+> 1 | function B() { for (let i = 0, j = 0; i < 1; i++, j++) { f(i); } return <p />; } function A() { for (let i = 0, j = 0; i < 1; i++, j++) { f(i); } return <p />; }
+    |                                                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unexpected empty block with `goto` terminal
+1:57-1:61 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> next$3.
+
+react.tsx:1:57
+> 1 | function A(p) { const g = function next(x) { return x ? next : f(next); }; return <C a={g} />; }
+    |                                                         ^^^^ this is uninitialized
+  2 |
+1:47-1:68 Invariant: [PruneHoistedContexts] Unexpected hoisted function
+
+react.tsx:1:47
+> 1 | function A() { useEffect(() => { fn() }, []); function fn() { f() } return <p onClick={fn} /> }
+    |                                               ^^^^^^^^^^^^^^^^^^^^^ [PruneHoistedContexts] Unexpected hoisted function
+  2 |
+3:18-3:28 Invariant: [Codegen] Internal error: MethodCall::property must be an unpromoted + unmemoized MemberExpression
+
+react.tsx:3:18
+  1 | const YearsAndMonthsSince = () => {
+  2 |   const diff = foo();
+> 3 |   const months = Math.floor(diff.bar());
+    |                  ^^^^^^^^^^ Got: 'Identifier'
+  4 |   return <>{months}</>;
+  5 | };
+  6 |
+1:43-1:50 Invariant: Unexpected StartMemoize in codegenInstructionValue
+
+> 1 | function C(p) { const x = React.useMemo?.(() => 1, []); return x; }
+    |                                           ^^^^^^^ Unexpected StartMemoize in codegenInstructionValue
+1:66-1:76 Invariant: [Codegen] Internal error: MethodCall::property must be an unpromoted + unmemoized MemberExpression
+
+react.tsx:1:66
+> 1 | function A(p) { const C = makeC(); const d = foo(); return <C a={Math.floor(d.a())} /> }
+    |                                                                  ^^^^^^^^^^ Got: 'Identifier'
+  2 |
+1:17-1:64 Invariant: Unexpected empty block with `goto` terminal
+
+Block bb5 is empty.
+
+> 1 | function C(p) { for (let i = 0; i < 1; p.useA(i), i++) { f(); } return 1; }
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unexpected empty block with `goto` terminal
+1:24-1:49 Invariant: Unexpected Reassign variable in for..of collection
+
+> 1 | function C(p) { let a; for ([a] of p.x) { f(a) } return a; }
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^ Unexpected Reassign variable in for..of collection
+1:55-1:59 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> next$2.
+
+react.tsx:1:55
+> 1 | function A(p) { return <C a={function next() { return next; }} />; }
+    |                                                       ^^^^ this is uninitialized
+  2 |
+1:17-1:62 Invariant: Unexpected empty block with `goto` terminal
+
+Block bb5 is empty.
+
+> 1 | function C(p) { for (let i = 0; i < 1; useA(i), i++) { f(); } return 1; }
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unexpected empty block with `goto` terminal
+7:3-9:4 Invariant: [PruneHoistedContexts] Unexpected hoisted function
+
+react.tsx:7:3
+   5 | function Component({value}) {
+   6 |   const callback = useIdentity(() => format());
+>  7 |   function format() {
+     |   ^^^^^^^^^^^^^^^^^^^
+>  8 |     return `value: ${value}`;
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>  9 |   }
+     | ^^^^ [PruneHoistedContexts] Unexpected hoisted function
+  10 |   return <Stringify callback={callback} format={format} shouldInvokeFns={true} />;
+  11 | }
+  12 |
+6:15-6:23 Invariant: [Codegen] Internal error: MethodCall::property must be an unpromoted + unmemoized MemberExpression
+
+react.tsx:6:15
+  4 | function Component({}) {
+  5 |   const items = makeArray(0, 1, 2, null, 4, false, 6);
+> 6 |   const max = Math.max(2, items.push(5), ...other);
+    |               ^^^^^^^^ Got: 'Identifier'
+  7 |   return max;
+  8 | }
+  9 |
+10:23-10:28 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> thunk$14.
+
+   8 |     function thunk(action) {
+   9 |       if (typeof action === 'function') {
+> 10 |         return action(thunk, () => stateRef.current, extraArg);
+     |                       ^^^^^ this is uninitialized
+  11 |       } else {
+  12 |         dispatch(action);
+  13 |         return undefined;
 5:10-5:11 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
 
 <unknown> x$8.
@@ -43,6 +465,70 @@ Other places were `Reassign` but 'mutate? #t8$46[7:9]{reactive}' is const.
     |          ^ this is uninitialized
   6 | }
   7 |
+1:22-1:24 Invariant: Expected a StoreLocal or Destructure to be assigned to the collection
+
+Found UnsupportedNode.
+
+a.tsx:1:22
+> 1 | function C(p) { for (x! in p) { } return <a />; }
+    |                      ^^ Expected a StoreLocal or Destructure to be assigned to the collection
+1:17-1:62 Invariant: Unexpected empty block with `goto` terminal
+
+Block bb5 is empty.
+
+> 1 | function C(p) { for (let i = 0; i < 1; i++, useA(i)) { f(); } return 1; }
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unexpected empty block with `goto` terminal
+1:46-1:47 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> a$3.
+
+> 1 | function C({ ["a"]: a }) { useEffect(() => { a.b = 1; }, [a]); }
+    |                                              ^ this is uninitialized
+1:55-1:77 Invariant: [PruneHoistedContexts] Unexpected hoisted function
+
+> 1 | function A(p) { useEffect(() => () => { go(); }, []); function go() { f(); } return <p a={go} />; }
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^ [PruneHoistedContexts] Unexpected hoisted function
+1:17-1:61 Invariant: Unexpected empty block with `goto` terminal
+
+Block bb5 is empty.
+
+> 1 | function A(p) { for (let i = 0; i < 1; (i++, j++)) { f(i); } return <p />; }
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Unexpected empty block with `goto` terminal
+1:101-1:108 Invariant: Unexpected StartMemoize in codegenInstructionValue
+
+> 1 | function C(p) { const [s, set] = useState(0); useEffect(() => { set(1); }, []); const x = useMemo?.(() => 1, []); p.a = 1; return <a b={x} />; }
+    |                                                                                                     ^^^^^^^ Unexpected StartMemoize in codegenInstructionValue
+1:46-1:47 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> a$2.
+
+> 1 | function C({ ["a"]: a }) { const f = () => { a.x = 1; }; f(); return 1; }
+    |                                              ^ this is uninitialized
+1:62-1:69 Invariant: Unexpected FinishMemoize in codegenInstructionValue
+
+> 1 | function C(p) { do { useMemo(() => p, [p]); } while (useMemo(() => p, [p])); return 1; }
+    |                                                              ^^^^^^^ Unexpected FinishMemoize in codegenInstructionValue
+26:11-26:34 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
+
+<unknown> MyAmazingInnerComponent$12.
+
+  24 |   // Note: This shouldn't reset the eslint suppression to just this line
+  25 |   // eslint-disable-next-line react-hooks/rules-of-hooks
+> 26 |   return <MyAmazingInnerComponent />;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^ this is uninitialized
+  27 | }
+  28 |
+15:14-15:17 Invariant: Expected all references to a variable to be consistently local or context references
+
+Identifier <unknown> err$7 is referenced as a context variable, but was previously referenced as a local variable.
+
+  13 |     setState(_prevState => ({
+  14 |       loading: false,
+> 15 |       error: err,
+     |              ^^^ this is local
+  16 |     }));
+  17 |   }
+  18 | };
 9:10-9:19 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
 
 <unknown> hasErrors_0$15:TFunction.
