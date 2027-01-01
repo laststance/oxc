@@ -528,10 +528,8 @@ impl<'a> Visit<'a> for RefusedConstruct<'_> {
             AstKind::AssignmentTargetWithDefault(target) => {
                 is_bare_type_target(&target.binding, target.span)
                     || target.binding.get_expression().is_some_and(|expression| {
-                        !matches!(
-                            expression.get_inner_expression(),
-                            Expression::Identifier(_) | match_member_expression!(Expression)
-                        )
+                        let inner = expression.get_inner_expression();
+                        !inner.is_identifier_reference() && !inner.is_member_expression()
                     })
             }
             // `a?.#b` and `a?.b.#c`

@@ -74,11 +74,10 @@ pub fn describe(port: &str, input: &Value) -> String {
         "code_path" => code_path::describe(input),
         "ecma_regex" => ecma_regex::describe(input),
         "esquery" => esquery::describe(input),
-        // A file that Babel reads, next to the one that imports it
-        "import_babel" => import_file::describe(input),
         "import_default_name" => import_default_name::describe(input),
         "import_doc" => import_doc::describe(input),
-        "import_file" => import_file::describe(input),
+        // Both import a file, and Babel reads the one of `import_babel`
+        "import_file" | "import_babel" => import_file::describe(input),
         "import_groups" => import_groups::describe(input),
         "is_glob" => is_glob::describe(input),
         "js_date" => js_date::describe(input),
