@@ -88,6 +88,7 @@ pub mod prettier_layout;
 pub mod react;
 pub mod react_compiler_dependencies;
 pub mod react_compiler_lint;
+pub mod react_compiler_memoization;
 pub mod react_compiler_places;
 pub mod react_compiler_printer;
 pub mod react_compiler_refs;

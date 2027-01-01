@@ -48,6 +48,7 @@ use crate::{
         react_compiler_dependencies::{
             add_callback_variables, dependency_list_of, missing_dependencies,
         },
+        react_compiler_memoization::Comparison,
         react_compiler_places::place_lost_error,
         react_compiler_printer::{DependencyLists, Printer},
         react_compiler_refs::{RefObjects, Round},
@@ -129,6 +130,18 @@ struct Compiled {
     units: Vec<Span>,
 }
 
+/// What a run of the crate is for.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Goal {
+    /// All errors. The original finds some of them only while it writes the new code.
+    Errors,
+    ErrorsBeforeNewCode,
+    /// Every value that a callback needs, from a copy with empty lists.
+    AllMissing,
+    /// What the values of `useMemo` and `useCallback` depend on, from a copy with empty lists.
+    AllInferred,
+}
+
 /// Runs `oxc_react_compiler` over a file, more than once if the original handles some code in another way.
 struct Compiler<'c, 'a> {
     ctx: &'c LintContext<'a>,
@@ -154,9 +167,9 @@ impl Compiler<'_, '_> {
                 continue;
             }
             if checks_memo_dependencies {
-                add_callback_variables(unit, &mut errors, ctx);
+                add_callback_variables(unit, &mut errors, changes, ctx);
             }
-            if let Some(error) = find_unwritable_loop(unit, ctx) {
+            if let Some(error) = find_unwritable_loop(unit, changes, ctx) {
                 // It tells some errors as soon as it finds them, and keeps the others to the end
                 errors.retain(|it| {
                     !is_inside(it, unit)
@@ -174,6 +187,7 @@ impl Compiler<'_, '_> {
                 errors.push(error);
             }
         }
+        self.compare_memo_lists(changes, &units, &mut errors);
         for (unit, error) in find_refused_units(ctx, &units) {
             // What the plugin finds before it compiles the function stays
             errors.retain(|it| {
@@ -186,6 +200,34 @@ impl Compiler<'_, '_> {
             errors.extend(error);
         }
         errors
+    }
+
+    /// Compares the lists of `useMemo` and `useCallback` once more where the crate reads a callback in
+    /// another way.
+    fn compare_memo_lists(
+        &self,
+        changes: &Rewrites,
+        units: &[Span],
+        errors: &mut Vec<LintDiagnostic>,
+    ) {
+        let environment = compiler_options(self.options).environment;
+        let keeps_lists = environment.enable_preserve_existing_memoization_guarantees;
+        if !keeps_lists && !environment.validate_preserve_existing_memoization_guarantees {
+            return;
+        }
+        let has_stopped = |errors: &[LintDiagnostic], unit: Span| {
+            errors.iter().any(|it| it.category == ErrorCategory::Invariant && is_inside(it, unit))
+        };
+        let units: Vec<Span> =
+            units.iter().copied().filter(|unit| !has_stopped(errors, *unit)).collect();
+        let comparison = Comparison::find(self.ctx, &units);
+        if comparison.is_empty() {
+            return;
+        }
+        let mut changes = changes.clone();
+        comparison.changes(self.ctx, &units, &mut changes);
+        let answers = self.run_crate(&changes, Goal::AllInferred).errors;
+        comparison.update(&answers, keeps_lists, errors, self.ctx);
     }
 
     /// Takes the errors about refs and impure calls from another run, for functions that need one.
@@ -267,7 +309,7 @@ impl Compiler<'_, '_> {
         }
         // The crate can fail at new code that the original writes without a problem, and then drops the
         // other errors of the function
-        for error in self.run_crate(changes, false).errors {
+        for error in self.run_crate(changes, Goal::ErrorsBeforeNewCode).errors {
             if let Some(unit) = lost_units.iter().find(|unit| is_inside(&error, **unit))
                 && !is_at_head(&error, *unit, self.ctx)
                 && !errors.iter().any(|known| is_same(known, &error))
@@ -297,7 +339,7 @@ impl Compiler<'_, '_> {
         let mut changes = changes.clone();
         changes.empty_lists.clone_from(&lists);
         let mut found: DependencyLists = lists.into_iter().map(|list| (list, vec![])).collect();
-        for error in self.run_crate(&changes, false).errors.iter().chain(errors) {
+        for error in self.run_crate(&changes, Goal::AllMissing).errors.iter().chain(errors) {
             if let Some(list) = dependency_list_of(error, self.ctx)
                 && let Some(names) = found.get_mut(&list)
             {
@@ -312,20 +354,25 @@ impl Compiler<'_, '_> {
     }
 
     fn compile(&self, changes: &Rewrites) -> Compiled {
-        self.run_crate(changes, true)
+        self.run_crate(changes, Goal::Errors)
     }
 
-    /// @param `emits` - Whether the crate writes the new code, where the original finds some of its errors.
-    fn run_crate(&self, changes: &Rewrites, emits: bool) -> Compiled {
+    fn run_crate(&self, changes: &Rewrites, goal: Goal) -> Compiled {
         let ctx = self.ctx;
         let mut options = compiler_options(self.options);
-        if !changes.empty_lists.is_empty()
-            && options.environment.validate_exhaustive_effect_dependencies
-                != ExhaustiveEffectDepsMode::Off
-        {
-            options.environment.validate_exhaustive_effect_dependencies =
-                ExhaustiveEffectDepsMode::All;
+        let environment = &mut options.environment;
+        match goal {
+            Goal::Errors | Goal::ErrorsBeforeNewCode => {}
+            Goal::AllMissing => {
+                let mode = &mut environment.validate_exhaustive_effect_dependencies;
+                if *mode != ExhaustiveEffectDepsMode::Off {
+                    *mode = ExhaustiveEffectDepsMode::All;
+                }
+            }
+            // With an error of this check, the crate does not compare the list
+            Goal::AllInferred => environment.validate_exhaustive_memoization_dependencies = false,
         }
+        let emits = goal == Goal::Errors;
         // The parsers of the original build no nodes for parentheses. The compiler handles some of them
         // as unknown syntax
         let needs_copy = !changes.is_empty()

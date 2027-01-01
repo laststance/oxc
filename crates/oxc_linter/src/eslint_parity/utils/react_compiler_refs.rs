@@ -262,6 +262,11 @@ fn user_of(value: NodeId, ctx: &LintContext<'_>) -> u32 {
     }
 }
 
+/// Whether the compiler takes `name` for a ref, if the code reads `name.current`.
+pub fn is_ref_name(name: &str) -> bool {
+    name == "ref" || name.ends_with("Ref") && name != "Ref"
+}
+
 /// The `table.bodyRef` that a value comes from, if the value is a ref.
 ///
 /// @param `is_ref` - Whether the place already tells that. Otherwise the name has to.
@@ -272,7 +277,7 @@ fn ref_member<'c, 'a>(
 ) -> Option<&'c Expression<'a>> {
     match without_marks(value) {
         member @ Expression::StaticMemberExpression(_) => is_ref.then_some(member),
-        Expression::Identifier(id) if is_ref || id.name == "ref" || id.name.ends_with("Ref") => {
+        Expression::Identifier(id) if is_ref || is_ref_name(&id.name) => {
             let symbol = ctx.scoping().get_reference(id.reference_id()).symbol_id()?;
             ref_member(constant_value(symbol, ctx)?, true, ctx)
         }

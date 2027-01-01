@@ -56,6 +56,8 @@ pub struct Rewrites {
     unknown_names: FxHashSet<Span>,
     /// Lists of dependencies that the copy has without their elements.
     pub empty_lists: FxHashSet<Span>,
+    /// Functions that the copy gives to a hook, `a` in `<p onClick={a} />`.
+    pub called_values: FxHashSet<Span>,
     /// Async functions that the copy has without `async`.
     pub sync_functions: FxHashSet<Span>,
     /// Objects that stand for a ref or for its value.
@@ -68,6 +70,8 @@ pub struct Rewrites {
 #[derive(Clone)]
 struct Refused {
     message: String,
+    /// Whether it is an expression, whose parts then have no meaning. Loops keep theirs.
+    is_expression: bool,
     /// Whether the code around it reads its value.
     has_user: bool,
 }
@@ -91,10 +95,49 @@ impl Rewrites {
             && self.refs.is_empty()
     }
 
+    /// Makes the crate forget what it knows about a name.
+    pub fn add_unknown_name(&mut self, name: Span) {
+        self.unknown_names.insert(name);
+    }
+
     /// Changes the copy of the program.
     pub fn apply<'a>(&self, program: &mut Program<'a>, allocator: &'a Allocator) {
         let builder = AstBuilder::from_program(allocator, program);
         Rewriter { rewrites: self, builder }.visit_program(program);
+    }
+
+    /// Whether the published compiler leaves out the code of a node.
+    ///
+    /// It does that with code that it cannot read, and with a function that nothing uses, not even itself.
+    pub fn is_dropped(&self, node: NodeId, ctx: &LintContext<'_>) -> bool {
+        self.is_skipped(ctx.nodes().kind(node).span())
+            || ctx.nodes().ancestors(node).any(|it| {
+                let name = match it.kind() {
+                    AstKind::Function(it) if it.is_declaration() => it.id.as_ref(),
+                    AstKind::VariableDeclarator(it) => match (&it.id, &it.init) {
+                        (
+                            BindingPattern::BindingIdentifier(id),
+                            Some(Expression::ArrowFunctionExpression(_) | Expression::FunctionExpression(_)),
+                        ) => Some(&**id),
+                        _ => None,
+                    },
+                    _ => None,
+                };
+                let Some(symbol) = name.and_then(|name| name.symbol_id.get()) else { return false };
+                // A function of the file is there for others
+                ctx.scoping().symbol_scope_id(symbol) != ctx.scoping().root_scope_id()
+                    && ctx.scoping().get_resolved_references(symbol).all(|reference| {
+                        self.is_skipped(ctx.nodes().kind(reference.node_id()).span())
+                    })
+            })
+    }
+
+    /// Whether a place is in code that the published compiler cannot read.
+    fn is_skipped(&self, place: Span) -> bool {
+        self.skipped_blocks.iter().any(|block| block.contains_inclusive(place))
+            || self.refused.iter().any(|(code, refused)| {
+                refused.is_expression && code.contains_inclusive(place)
+            })
     }
 
     /// Gives an error about changed code the words for the code in the file.
@@ -154,7 +197,9 @@ pub fn find(ctx: &LintContext<'_>, units: &[Span]) -> Rewrites {
         };
         if let Some(message) = refused {
             let has_user = has_user(node.id(), ctx);
-            found.refused.insert(node.kind().span(), Refused { message, has_user });
+            let is_expression = !matches!(node.kind(), AstKind::ForStatement(_));
+            let refused = Refused { message, is_expression, has_user };
+            found.refused.insert(node.kind().span(), refused);
             continue;
         }
         match node.kind() {
@@ -315,7 +360,11 @@ pub fn find_refused_units(
 /// Finds the first loop that the published compiler cannot write, as `for (i = 0; i < 3; i++) {}`.
 ///
 /// It needs a declaration in the head. The compiler only finds that at the end, when it writes the code.
-pub fn find_unwritable_loop(unit: Span, ctx: &LintContext<'_>) -> Option<LintDiagnostic> {
+pub fn find_unwritable_loop(
+    unit: Span,
+    changes: &Rewrites,
+    ctx: &LintContext<'_>,
+) -> Option<LintDiagnostic> {
     let nodes = ctx.nodes();
     let (node, span) = nodes.iter().find_map(|node| match node.kind() {
         AstKind::ForStatement(it)
@@ -326,26 +375,11 @@ pub fn find_unwritable_loop(unit: Span, ctx: &LintContext<'_>) -> Option<LintDia
         }
         _ => None,
     })?;
-    // It writes no function that nothing uses, and no `finally`
-    let is_dropped = nodes.ancestors(node).take_while(|it| it.kind().span() != unit).any(|it| {
-        let name = match it.kind() {
-            AstKind::Function(it) if it.is_declaration() => it.id.as_ref(),
-            AstKind::VariableDeclarator(it) => match &it.id {
-                BindingPattern::BindingIdentifier(id) => Some(&**id),
-                _ => None,
-            },
-            AstKind::TryStatement(it) => {
-                return it.finalizer.as_ref().is_some_and(|it| it.span.contains_inclusive(span));
-            }
-            _ => None,
-        };
-        name.and_then(|name| name.symbol_id.get())
-            .is_some_and(|symbol| ctx.scoping().symbol_is_unused(symbol))
-    });
     let diagnostic = OxcDiagnostic::error("Expected a variable declaration")
         .with_help("Got ExpressionStatement")
         .with_label(span);
-    (!is_dropped).then_some(LintDiagnostic { category: ErrorCategory::Invariant, diagnostic })
+    (!changes.is_dropped(node, ctx))
+        .then_some(LintDiagnostic { category: ErrorCategory::Invariant, diagnostic })
 }
 
 /// Whether a block has more than literals and `throw`, which the published compiler cannot read.
@@ -473,6 +507,14 @@ impl<'a> VisitMut<'a> for Rewriter<'_, 'a> {
                 it.r#async = false;
             }
             _ => {}
+        }
+        if self.rewrites.called_values.contains(&span) {
+            let builder = &self.builder;
+            expression.replace_with(|function| {
+                let hook = Expression::new_identifier(span, "useFunction", builder);
+                let arguments = ArenaVec::from_value_in(Argument::from(function), builder);
+                Expression::new_call_expression(span, hook, None, arguments, false, builder)
+            });
         }
         if let Some(state) = self.rewrites.refs.get(&span) {
             *expression = match state {

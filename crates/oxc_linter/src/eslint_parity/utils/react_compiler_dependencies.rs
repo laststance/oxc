@@ -23,7 +23,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         react_compiler_places::{argument_value, hook_name},
-        react_compiler_rewrite::{function_around, is_context_variable},
+        react_compiler_rewrite::{Rewrites, function_around, is_context_variable},
     },
 };
 
@@ -83,7 +83,13 @@ pub fn missing_dependencies(error: &LintDiagnostic) -> impl Iterator<Item = &str
 /// Adds the variables of callbacks that the published compiler misses in the lists.
 ///
 /// @param `unit` - A compiled function, in which nothing stopped the compiler before this check.
-pub fn add_callback_variables(unit: Span, errors: &mut Vec<LintDiagnostic>, ctx: &LintContext<'_>) {
+/// @param `changes` - Knows the code that the published compiler does not read.
+pub fn add_callback_variables(
+    unit: Span,
+    errors: &mut Vec<LintDiagnostic>,
+    changes: &Rewrites,
+    ctx: &LintContext<'_>,
+) {
     for call in calls_with_callback(ctx) {
         if !unit.contains_inclusive(call.span)
             || !matches!(hook_name(call), Some("useMemo" | "useCallback"))
@@ -91,7 +97,7 @@ pub fn add_callback_variables(unit: Span, errors: &mut Vec<LintDiagnostic>, ctx:
             continue;
         }
         let Some(callback) = callback_of(call) else { continue };
-        let missing = early_reads(callback.span(), ctx);
+        let missing = early_reads(callback.span(), changes, ctx);
         if missing.is_empty() {
             continue;
         }
@@ -129,7 +135,7 @@ struct EarlyRead {
 }
 
 /// Finds the reads of variables in a callback that come before the compiler knows the variable.
-fn early_reads(callback: Span, ctx: &LintContext<'_>) -> Vec<EarlyRead> {
+fn early_reads(callback: Span, changes: &Rewrites, ctx: &LintContext<'_>) -> Vec<EarlyRead> {
     let mut found: Vec<EarlyRead> = vec![];
     for symbol in ctx.scoping().symbol_ids() {
         if !callback.contains_inclusive(ctx.scoping().symbol_span(symbol)) {
@@ -150,7 +156,12 @@ fn early_reads(callback: Span, ctx: &LintContext<'_>) -> Vec<EarlyRead> {
                 ctx.nodes().parent_kind(node),
                 AstKind::JSXOpeningElement(_) | AstKind::JSXClosingElement(_)
             );
-            if is_early && reference.is_read() && !reference.is_type() && !is_tag {
+            if is_early
+                && reference.is_read()
+                && !reference.is_type()
+                && !is_tag
+                && !changes.is_dropped(node, ctx)
+            {
                 found.push(read_at(node, ctx));
             }
         }
