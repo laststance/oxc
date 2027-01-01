@@ -32,7 +32,7 @@ const SCHEMA = {
   },
 };
 
-test("names the options that the rule of Oxlint does not take, since a config with them stops to load", () => {
+test("names the options that the rule of Oxlint does not take, since a config with them does not load any more", () => {
   // Arrange
   const before = { rules: [BIND] };
   const now = { oxlintVersion: "1.101.0", rules: [shipped(BIND)] };
