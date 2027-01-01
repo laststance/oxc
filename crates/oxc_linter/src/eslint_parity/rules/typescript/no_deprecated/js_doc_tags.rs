@@ -177,7 +177,9 @@ impl<'c> TagReader<'c> {
             _ => ("linkplain", link.as_jsdoc_link_plain().name(), link.text()),
         };
         let Some(name) = name else { return format!("{{@{word} {text}}}") };
-        let is_declared = {
+        let written = scanner::get_text_of_node(name);
+        // TypeScript 6 has no symbol for the name `a#b`. Version 7 reads it as `a.b`
+        let is_declared = !written.contains('#') && {
             let mut checker = self.types.checker();
             let mut symbol = checker.get_symbol_at_location_exported(name);
             if let Some(alias) = symbol.filter(|it| it.flags().intersects(SymbolFlags::Alias)) {
@@ -186,7 +188,7 @@ impl<'c> TagReader<'c> {
             symbol.is_some_and(|symbol| !symbol.declarations().is_empty())
         };
         let (rest_of_name, text) = text.split_at(link_name_end(text));
-        let name = format!("{}{rest_of_name}", scanner::get_text_of_node(name));
+        let name = format!("{written}{rest_of_name}");
         let is_separated = text.starts_with('|');
         let separator =
             if !is_declared && (rest_of_name.is_empty() || is_separated && !name.ends_with(' ')) {
