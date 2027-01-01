@@ -13,6 +13,10 @@ pub fn generate_rules_enum(rule_entries: &[RuleEntry<'_>]) -> String {
             clippy::missing_errors_doc,                // Generated code
             clippy::match_same_arms,                   // plugin_name() has many same-body arms
         )]
+        #![expect(
+            clippy::semicolon_if_nothing_returned,
+            reason = "rustfmt puts a long match arm into braces, without a semicolon"
+        )]
     };
 
     let use_statements = generate_use_statements(rule_entries);

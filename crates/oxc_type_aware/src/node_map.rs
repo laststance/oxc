@@ -93,7 +93,6 @@ pub fn start_of(file: P<SourceFile>, node: P<Node>) -> u32 {
 /// Whether typescript-eslint's `convert.js` makes an ESTree node of type `ty` from this kind.
 ///
 /// Only holds the nodes that a rule asks for. Add a line when a new rule asks for another one.
-#[expect(clippy::match_same_arms, reason = "each line of the table names one Oxc node")]
 fn is_made_from(ty: AstType, kind: Kind) -> bool {
     use Kind as K;
     match ty {

@@ -171,26 +171,25 @@ impl LintPlugins {
     /// the extra ones, so configs load them through `jsPlugins`. Those configs must keep working,
     /// which is why `try_from` still treats the names as free.
     ///
-    /// # Errors
-    /// Returns `Err(())` if no built-in plugin has this name.
-    pub fn from_config_name(name: &str) -> Result<Self, ()> {
+    /// Returns `None` if no built-in plugin has this name.
+    pub fn from_config_name(name: &str) -> Option<Self> {
         if let Ok(plugin) = Self::try_from(name) {
-            return Ok(plugin);
+            return Some(plugin);
         }
         match normalize_plugin_name(name).as_ref() {
-            "@eslint-react" => Ok(Self::ESLINT_REACT),
+            "@eslint-react" => Some(Self::ESLINT_REACT),
             // The npm name ends in `-eslint-plugin`, which the normalizer does not strip
             "@laststance/react-next" | "@laststance/react-next-eslint-plugin" => {
-                Ok(Self::LASTSTANCE_REACT_NEXT)
+                Some(Self::LASTSTANCE_REACT_NEXT)
             }
-            "browser-security" => Ok(Self::BROWSER_SECURITY),
-            "expo" => Ok(Self::EXPO),
-            "prettier" => Ok(Self::PRETTIER),
-            "react-you-might-not-need-an-effect" => Ok(Self::REACT_YOU_MIGHT_NOT_NEED_AN_EFFECT),
-            "sort-keys-custom-order" => Ok(Self::SORT_KEYS_CUSTOM_ORDER),
-            "sort-keys-fix" => Ok(Self::SORT_KEYS_FIX),
-            "storybook" => Ok(Self::STORYBOOK),
-            _ => Err(()),
+            "browser-security" => Some(Self::BROWSER_SECURITY),
+            "expo" => Some(Self::EXPO),
+            "prettier" => Some(Self::PRETTIER),
+            "react-you-might-not-need-an-effect" => Some(Self::REACT_YOU_MIGHT_NOT_NEED_AN_EFFECT),
+            "sort-keys-custom-order" => Some(Self::SORT_KEYS_CUSTOM_ORDER),
+            "sort-keys-fix" => Some(Self::SORT_KEYS_FIX),
+            "storybook" => Some(Self::STORYBOOK),
+            _ => None,
         }
     }
 
@@ -275,7 +274,7 @@ impl<'de> Deserialize<'de> for LintPlugins {
         let mut lint_plugins = LintPlugins::empty();
 
         for plugin in &plugin_names {
-            if let Ok(plugin_flag) = LintPlugins::from_config_name(plugin.as_str()) {
+            if let Some(plugin_flag) = LintPlugins::from_config_name(plugin.as_str()) {
                 lint_plugins |= plugin_flag;
             } else {
                 return Err(serde::de::Error::custom(format!("Unknown plugin: '{plugin}'.")));

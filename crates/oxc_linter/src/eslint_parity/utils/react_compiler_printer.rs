@@ -219,12 +219,12 @@ impl<'c, 'a> Printer<'c, 'a> {
         if let Some(hint) = ref_hint {
             original.hint = Some(hint.to_string());
         }
-        self.restore_words(found, &mut original);
+        Self::restore_words(found, &mut original);
         self.restore_places(found.category, &mut original);
         original
     }
 
-    fn restore_words(&self, found: &LintDiagnostic, original: &mut Original) {
+    fn restore_words(found: &LintDiagnostic, original: &mut Original) {
         let quoted = |text: &str| text.split('`').nth(1).unwrap_or_default().to_string();
         let description = original.description.clone().unwrap_or_default();
         let set_reason = |original: &mut Original, reason: &str| original.reason = reason.into();

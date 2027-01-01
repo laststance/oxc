@@ -249,7 +249,7 @@ impl Config {
             .iter()
             .filter(|(rule, _)| {
                 LintPlugins::from_config_name(rule.plugin_name())
-                    .is_ok_and(|plugin| builtin_rule_plugins.contains(plugin))
+                    .is_some_and(|plugin| builtin_rule_plugins.contains(plugin))
             })
             .cloned()
             .collect::<FxHashMap<_, _>>();
@@ -283,7 +283,7 @@ impl Config {
                             .iter()
                             .filter(|rule| {
                                 LintPlugins::from_config_name(rule.plugin_name())
-                                    .is_ok_and(|plugin| builtin_rule_plugins.contains(plugin))
+                                    .is_some_and(|plugin| builtin_rule_plugins.contains(plugin))
                             })
                             .map(|rule| {
                                 // Categories pick upstream rules, `eslintParity` swaps them

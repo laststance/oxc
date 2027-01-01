@@ -774,14 +774,14 @@ pub fn unescape_name(text: &str) -> Cow<'_, str> {
 ///
 /// Only there a fix can remove it or add one next to it.
 pub fn is_in_statement_list(statement: NodeId, ctx: &LintContext) -> bool {
-    match ctx.nodes().parent_kind(statement) {
+    matches!(
+        ctx.nodes().parent_kind(statement),
         AstKind::Program(_)
-        | AstKind::BlockStatement(_)
-        | AstKind::StaticBlock(_)
-        | AstKind::SwitchCase(_)
-        | AstKind::FunctionBody(_) => true,
-        _ => false,
-    }
+            | AstKind::BlockStatement(_)
+            | AstKind::StaticBlock(_)
+            | AstKind::SwitchCase(_)
+            | AstKind::FunctionBody(_)
+    )
 }
 
 /// [`precedence_of`] for a binary expression that does not exist yet.

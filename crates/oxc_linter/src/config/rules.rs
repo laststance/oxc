@@ -229,12 +229,11 @@ impl OxlintRules {
 
                 // Upstream knows some plugins only as JS plugins. Their names mean the built-in
                 // version once `plugins` lists them, and the JS plugin otherwise.
-                let built_in = LintPlugins::try_from(plugin_name).or_else(|()| {
-                    LintPlugins::from_config_name(plugin_name).and_then(|plugin| {
-                        if plugins.contains(plugin) { Ok(plugin) } else { Err(()) }
-                    })
+                let built_in = LintPlugins::try_from(plugin_name).ok().or_else(|| {
+                    LintPlugins::from_config_name(plugin_name)
+                        .filter(|plugin| plugins.contains(*plugin))
                 });
-                if let Ok(plugin) = built_in {
+                if let Some(plugin) = built_in {
                     let rule = if let Some(&rule) = rules_map.get(&plugin_name) {
                         rule
                     } else if let Some(rule) = find_rule(plugin_name, rule_name, eslint_parity) {

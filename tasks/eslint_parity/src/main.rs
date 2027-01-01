@@ -17,7 +17,7 @@ use oxc_linter::eslint_parity::{
     LINT_THREAD_STACK_SIZE,
     case::{Case, Outcome, RunsIn, halves_from_json, halves_to_json, lint, lint_typed, runs_in},
 };
-use oxc_parser::{ParseOptions, Parser};
+use oxc_parser::{ParseOptions, Source};
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
 
@@ -106,7 +106,7 @@ fn errors_of(code: &str, source_type: SourceType) -> Value {
         recover_like_typescript: source_type.is_typescript(),
         ..ParseOptions::default()
     };
-    let parsed = Parser::new(&allocator, code, source_type).with_options(options).parse();
+    let parsed = Source::from_str(code, source_type, &allocator).parse_with_options(options);
     let mut messages: Vec<String> =
         parsed.diagnostics.iter().map(|error| error.message.to_string()).collect();
     if !parsed.fatal_error {

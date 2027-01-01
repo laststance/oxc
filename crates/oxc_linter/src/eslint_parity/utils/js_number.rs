@@ -289,6 +289,7 @@ fn in_radix(number: f64, radix: u32) -> String {
     }
     let mut reversed = String::new();
     // Zeros stand for the digits that such a number is not exact enough for
+    #[expect(clippy::while_float, reason = "a finite number gets smaller each time, so this ends")]
     while whole / base >= 9_007_199_254_740_992.0 {
         whole /= base;
         reversed.push('0');

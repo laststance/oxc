@@ -94,10 +94,9 @@ impl Rule for Typedef {
                     check_pattern(node, ctx);
                 }
             }
-            AstKind::ObjectPattern(_) if config.object_destructuring => {
-                check_pattern(node, ctx);
-            }
-            AstKind::ObjectAssignmentTarget(_) if config.object_destructuring => {
+            AstKind::ObjectPattern(_) | AstKind::ObjectAssignmentTarget(_)
+                if config.object_destructuring =>
+            {
                 check_pattern(node, ctx);
             }
             AstKind::ArrowFunctionExpression(it) if config.arrow_parameter => {

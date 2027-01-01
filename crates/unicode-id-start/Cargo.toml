@@ -15,3 +15,6 @@ publish = false
 
 [lib]
 doctest = false
+
+# Empty, because the sources follow the lints of their own repository
+[lints]

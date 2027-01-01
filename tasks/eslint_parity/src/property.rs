@@ -9,6 +9,7 @@ use std::{
     env, fs,
     hash::{DefaultHasher, Hash, Hasher},
     io::{BufRead, BufReader, Write},
+    iter::repeat_with,
     panic::{AssertUnwindSafe, catch_unwind},
     path::{Path, PathBuf},
     process::{Child, ChildStdin, ChildStdout, Command, Stdio},
@@ -39,7 +40,7 @@ use oxc_linter::eslint_parity::{
     LINT_THREAD_STACK_SIZE,
     case::{Case, Outcome, RunsIn, halves_from_json, halves_to_json, lint, lint_typed, runs_in},
 };
-use oxc_parser::{ParseOptions, Parser, config::TokensParserConfig};
+use oxc_parser::{ParseOptions, Source, config::TokensParserConfig};
 use oxc_span::{GetSpan, SourceType, Span};
 
 #[derive(Deserialize)]
@@ -152,13 +153,9 @@ impl<'a> Visit<'a> for Places {
 
 fn find_places(code: &str, source_type: SourceType) -> Option<Places> {
     let allocator = Allocator::default();
-    let parsed = Parser::new(&allocator, code, source_type)
-        .with_options(ParseOptions {
-            allow_return_outside_function: true,
-            ..ParseOptions::default()
-        })
-        .with_config(TokensParserConfig)
-        .parse();
+    let options = ParseOptions { allow_return_outside_function: true, ..ParseOptions::default() };
+    let parsed = Source::from_str(code, source_type, &allocator)
+        .parse_with_config(options, TokensParserConfig);
     if !parsed.diagnostics.is_empty() {
         return None;
     }
@@ -193,10 +190,10 @@ fn replace(code: &str, span: Span, text: &str) -> String {
 
 /// Applies one change, or returns `None` if the code offers no place for it.
 fn apply(code: &str, places: &Places, change: &Change, others: &[Seed]) -> Option<String> {
-    fn pick<'t, T>(from: &'t [T], index: &Index) -> Option<&'t T> {
+    fn pick<T>(from: &[T], index: Index) -> Option<&T> {
         (!from.is_empty()).then(|| index.get(from))
     }
-    let Change { kind, place, choice } = change;
+    let Change { kind, place, choice } = *change;
     Some(match kind {
         // Spacing and comments
         0 | 1 => {
@@ -302,7 +299,7 @@ fn apply(code: &str, places: &Places, change: &Change, others: &[Seed]) -> Optio
 }
 
 /// Builds the program that a list of changes describes. A change that breaks it is left out.
-fn build(seeds: &[Seed], seed: &Index, options: &Index, changes: &[Change]) -> (Case, Value) {
+fn build(seeds: &[Seed], seed: Index, options: Index, changes: &[Change]) -> (Case, Value) {
     let seed = seed.get(seeds);
     let mut source_type = SourceType::from_path(&seed.runner.path).unwrap_or_default();
     // The pass with types reads a `.js` file as JavaScript, so a type in it stops the lint run there.
@@ -456,7 +453,7 @@ fn ask_original(
     seeds: &[Seed],
     (seed, options, changes): &Input,
 ) -> Option<Answer> {
-    let (case, original) = build(seeds, seed, options, changes);
+    let (case, original) = build(seeds, *seed, *options, changes);
     let answer = oracle.ask(package, &original);
     let expected = answer.get("reports")?.clone();
     let case = match_parser(case, &original, &answer);
@@ -498,7 +495,7 @@ fn run_typed(
     while left > 0 {
         let count = left.min(TYPED_BATCH);
         left -= count;
-        let trees: Vec<_> = (0..count).map(|_| input.new_tree(runner).unwrap()).collect();
+        let trees: Vec<_> = repeat_with(|| input.new_tree(runner).unwrap()).take(count).collect();
         let (trees, answers): (Vec<_>, Vec<Answer>) = trees
             .into_iter()
             .filter_map(|tree| {
@@ -564,7 +561,7 @@ fn print_reports(seeds: &[Seed], cases: u32, rng_seed: u64, wanted: Option<usize
     let mut programs = vec![];
     for index in 0..cases as usize {
         let (seed, options, changes) = input.new_tree(&mut runner).unwrap().current();
-        let (case, original) = build(seeds, &seed, &options, &changes);
+        let (case, original) = build(seeds, seed, options, &changes);
         if wanted == Some(index) {
             println!("{original}");
             return;
@@ -610,7 +607,7 @@ fn main() {
         return;
     }
     // Each thread keeps a Node process busy too. Several workers share a machine while they port.
-    let threads =
+    let threads: u32 =
         env::var("ESLINT_PARITY_THREADS").ok().and_then(|count| count.parse().ok()).unwrap_or(3);
     let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("oracle-server.mjs");
     let (compared, reported) = (AtomicUsize::new(0), AtomicUsize::new(0));
@@ -619,8 +616,8 @@ fn main() {
     // `naming-convention` only reads types with some of its options, so it has seeds for both passes
     let (regular, typed): (Vec<Seed>, Vec<Seed>) =
         seeds.into_iter().partition(|seed| runs_in(&seed.runner) == RunsIn::RegularPass);
-    let groups: Vec<Vec<Seed>> =
-        [regular, typed].into_iter().filter(|seeds| !seeds.is_empty()).collect();
+    let mut groups = vec![regular, typed];
+    groups.retain(|seeds| !seeds.is_empty());
     let cases = cases.div_ceil(u32::try_from(groups.len()).unwrap());
 
     thread::scope(|scope| {
@@ -633,17 +630,17 @@ fn main() {
             let run = move || {
                 let mut oracle = Mutex::new(Oracle::start(script));
                 let mut runner = TestRunner::new(Config {
-                    cases: cases.div_ceil(u32::try_from(threads).unwrap()),
+                    cases: cases.div_ceil(threads),
                     failure_persistence: None,
                     max_shrink_iters: 3000,
                     // Seeds that follow each other must not share a thread's stream
-                    rng_seed: RngSeed::Fixed(rng_seed * 1000 + thread as u64),
+                    rng_seed: RngSeed::Fixed(rng_seed * 1000 + u64::from(thread)),
                     ..Config::default()
                 });
                 if runs_in(&seeds[0].runner) != RunsIn::RegularPass {
                     let found = run_typed(
                         &mut runner,
-                        cases.div_ceil(u32::try_from(threads).unwrap()) as usize,
+                        cases.div_ceil(threads) as usize,
                         seeds,
                         package,
                         oracle.get_mut().unwrap(),
@@ -654,7 +651,7 @@ fn main() {
                 }
                 let input = (any::<Index>(), any::<Index>(), vec(change(KINDS), 0..6));
                 let result = runner.run(&input, |(seed, options, changes)| {
-                    let (case, original) = build(seeds, &seed, &options, &changes);
+                    let (case, original) = build(seeds, seed, options, &changes);
                     let answer = oracle.lock().unwrap().ask(package, &original);
                     // The original cannot parse or run this program, so there is no truth
                     let Some(expected) = answer.get("reports") else { return Ok(()) };
@@ -675,7 +672,7 @@ fn main() {
                     }
                 });
                 if let Err(TestError::Fail(_, (seed, options, changes))) = result {
-                    let (case, original) = build(seeds, &seed, &options, &changes);
+                    let (case, original) = build(seeds, seed, options, &changes);
                     let answer = oracle.get_mut().unwrap().ask(package, &original);
                     let case = match_parser(case, &original, &answer);
                     let actual = catch_unwind(AssertUnwindSafe(|| lint(&case)))

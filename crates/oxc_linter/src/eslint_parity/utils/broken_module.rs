@@ -541,8 +541,8 @@ impl<'t> Reader<'t> {
             let rest = self.rest();
             if rest.starts_with("//") {
                 self.at += rest.find(['\n', '\r']).unwrap_or(rest.len());
-            } else if rest.starts_with("/*") {
-                self.at += rest[2..].find("*/")? + 4;
+            } else if let Some(comment) = rest.strip_prefix("/*") {
+                self.at += "/*".len() + comment.find("*/")? + "*/".len();
             } else {
                 let blanks = rest.len() - rest.trim_start_matches(is_space).len();
                 if blanks == 0 {
