@@ -47,7 +47,9 @@ fn calls_with_callback<'c, 'a>(
     ctx: &'c LintContext<'a>,
 ) -> impl Iterator<Item = &'c CallExpression<'a>> {
     ctx.nodes().iter().filter_map(|node| match node.kind() {
-        AstKind::CallExpression(call) if hook_name(call).is_some() && callback_of(call).is_some() => {
+        AstKind::CallExpression(call)
+            if hook_name(call).is_some() && callback_of(call).is_some() =>
+        {
             Some(call)
         }
         _ => None,

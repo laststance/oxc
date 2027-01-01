@@ -10,23 +10,25 @@
 //! The crate only prints what it found if a list has an error. So [`Comparison::changes`] makes a copy with
 //! empty lists, and [`Comparison::update`] compares the answer with the lists of the file.
 
+use rustc_hash::{FxHashMap, FxHashSet};
+
 use oxc_ast::{
     AstKind,
     ast::{CallExpression, ChainElement, Expression, StaticMemberExpression},
 };
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_react_compiler::{ErrorCategory, LintDiagnostic};
-use oxc_semantic::SymbolId;
+use oxc_semantic::{NodeId, SymbolId};
 use oxc_span::{GetSpan, Span};
 
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
         react_compiler_dependencies::dependency_list_of,
-        react_compiler_lint::place_of,
         react_compiler_places::{argument_value, hook_name},
-        react_compiler_refs::{constant_value, is_ref_name},
+        react_compiler_refs::{constant_value, is_ref_name, value_of},
         react_compiler_rewrite::{Rewrites, function_around},
+        react_compiler_runs::place_of,
     },
 };
 
@@ -67,20 +69,30 @@ struct Member {
 impl Comparison {
     /// Finds the callbacks in the functions that the crate compiled.
     pub fn find(ctx: &LintContext<'_>, units: &[Span]) -> Self {
-        let lists = ctx.nodes().iter().filter_map(|node| {
-            let AstKind::CallExpression(call) = node.kind() else { return None };
-            if !units.iter().any(|unit| unit.contains_inclusive(call.span)) {
-                return None;
-            }
-            MemoList::new(call).filter(|list| {
-                ctx.nodes().iter().any(|node| match node.kind() {
-                    AstKind::StaticMemberExpression(it) => {
-                        list.callback.contains_inclusive(it.span)
-                            && (is_unknown_current(it, ctx) || continues_optional(it))
-                    }
-                    _ => false,
-                })
+        let special: Vec<Span> = ctx
+            .nodes()
+            .iter()
+            .filter_map(|node| match node.kind() {
+                AstKind::StaticMemberExpression(it)
+                    if continues_optional(it) || is_unknown_current(it, ctx) =>
+                {
+                    Some(it.span)
+                }
+                _ => None,
             })
+            .collect();
+        if special.is_empty() {
+            return Self::default();
+        }
+        let lists = ctx.nodes().iter().filter_map(|node| match node.kind() {
+            AstKind::CallExpression(call)
+                if units.iter().any(|unit| unit.contains_inclusive(call.span)) =>
+            {
+                MemoList::new(call).filter(|list| {
+                    special.iter().any(|member| list.callback.contains_inclusive(*member))
+                })
+            }
+            _ => None,
         });
         Self { lists: lists.collect() }
     }
@@ -92,11 +104,15 @@ impl Comparison {
     /// Changes the copy of the program so that the crate prints every dependency.
     pub fn changes(&self, ctx: &LintContext<'_>, units: &[Span], changes: &mut Rewrites) {
         changes.empty_lists = self.lists.iter().map(|list| list.span).collect();
+        let uses = FunctionUses::new(ctx);
         for node in ctx.nodes().iter() {
             match node.kind() {
                 AstKind::StaticMemberExpression(it)
                     if is_unknown_current(it, ctx)
-                        && self.lists.iter().any(|it_| it_.callback.contains_inclusive(it.span)) =>
+                        && self
+                            .lists
+                            .iter()
+                            .any(|it_| it_.callback.contains_inclusive(it.span)) =>
                 {
                     changes.add_unknown_name(it.property.span);
                 }
@@ -106,7 +122,7 @@ impl Comparison {
                     if (matches!(value, Expression::Identifier(_)) || is_function_expression(value))
                         && units.iter().any(|unit| unit.contains_inclusive(value.span()))
                     {
-                        let names = functions_called_by(value, ctx);
+                        let names = uses.called_by(value);
                         changes.called_values.insert(value.span(), names);
                     }
                 }
@@ -119,7 +135,7 @@ impl Comparison {
                     };
                     // These two only keep the function
                     if !matches!(hook_name(call), Some("useMemo" | "useCallback")) {
-                        let names = functions_called_by(function, ctx);
+                        let names = uses.called_by(function);
                         changes.more_arguments.insert(call.span, names);
                     }
                 }
@@ -162,7 +178,10 @@ impl Comparison {
                 let diagnostic = OxcDiagnostic::error(answer.diagnostic.message.to_string())
                     .with_help(help)
                     .with_label(list.span.label(WRONG_LIST));
-                errors.push(LintDiagnostic { category: ErrorCategory::PreserveManualMemo, diagnostic });
+                errors.push(LintDiagnostic {
+                    category: ErrorCategory::PreserveManualMemo,
+                    diagnostic,
+                });
             }
         }
     }
@@ -172,45 +191,57 @@ fn is_function_expression(value: &Expression<'_>) -> bool {
     matches!(value, Expression::ArrowFunctionExpression(_) | Expression::FunctionExpression(_))
 }
 
-/// Names of the functions that run once a function runs, if the published compiler is right.
-///
-/// It believes that for each call in the function, also if the call stands behind an `if`.
-fn functions_called_by<'a>(function: &Expression<'a>, ctx: &LintContext<'a>) -> Vec<String> {
-    let place = function.span();
-    let mut names = vec![];
-    let mut waiting: Vec<&Expression<'a>> = vec![function];
-    let mut seen = vec![];
-    while let Some(function) = waiting.pop() {
-        let Some(function) = function_value(function, ctx) else { continue };
-        if seen.contains(&function.span()) {
-            continue;
-        }
-        seen.push(function.span());
+/// The functions that each function uses, by calling them or by giving them to JSX.
+struct FunctionUses<'c, 'a> {
+    ctx: &'c LintContext<'a>,
+    /// By the node of the function that uses them.
+    used: FxHashMap<NodeId, Vec<(SymbolId, &'c Expression<'a>)>>,
+}
+
+impl<'c, 'a> FunctionUses<'c, 'a> {
+    fn new(ctx: &'c LintContext<'a>) -> Self {
+        let mut used: FxHashMap<_, Vec<_>> = FxHashMap::default();
         for node in ctx.nodes().iter() {
-            let used = match node.kind() {
+            let function = match node.kind() {
                 AstKind::CallExpression(call) => Some(&call.callee),
                 AstKind::JSXExpressionContainer(it) => it.expression.as_expression(),
                 _ => None,
             };
-            let Some(Expression::Identifier(id)) = used.map(Expression::without_parentheses) else {
-                continue;
-            };
-            if function_around(node.id(), ctx) != Some(function.node_id()) {
-                continue;
-            }
-            if let Some(symbol) = ctx.scoping().get_reference(id.reference_id()).symbol_id()
+            if let Some(Expression::Identifier(id)) = function.map(Expression::without_parentheses)
+                && let Some(symbol) = ctx.scoping().get_reference(id.reference_id()).symbol_id()
                 && let Some(value) = constant_value(symbol, ctx)
-                && is_known_at(symbol, place, ctx)
                 && function_value(value, ctx).is_some()
+                && let Some(user) = function_around(node.id(), ctx)
             {
-                names.push(id.name.to_string());
-                waiting.push(value);
+                used.entry(user).or_default().push((symbol, value));
             }
         }
+        Self { ctx, used }
     }
-    names.sort_unstable();
-    names.dedup();
-    names
+
+    /// Names of the functions that run once a function runs, if the published compiler is right.
+    ///
+    /// It believes that for each call in the function, also if the call stands behind an `if`.
+    fn called_by(&self, function: &'c Expression<'a>) -> Vec<String> {
+        let mut names = vec![];
+        let mut waiting = vec![function];
+        let mut seen = FxHashSet::default();
+        while let Some(value) = waiting.pop() {
+            let Some(called) = function_value(value, self.ctx) else { continue };
+            if !seen.insert(called.node_id()) {
+                continue;
+            }
+            for &(symbol, value) in self.used.get(&called.node_id()).into_iter().flatten() {
+                if is_known_at(symbol, function.span(), self.ctx) {
+                    names.push(self.ctx.scoping().symbol_name(symbol).to_string());
+                    waiting.push(value);
+                }
+            }
+        }
+        names.sort_unstable();
+        names.dedup();
+        names
+    }
 }
 
 /// Whether a variable belongs to a function around a place.
@@ -226,10 +257,7 @@ fn function_value<'c, 'a>(
 ) -> Option<&'c Expression<'a>> {
     match value.without_parentheses() {
         function if is_function_expression(function) => Some(function),
-        Expression::Identifier(id) => {
-            let symbol = ctx.scoping().get_reference(id.reference_id()).symbol_id()?;
-            function_value(constant_value(symbol, ctx)?, ctx)
-        }
+        Expression::Identifier(id) => function_value(value_of(id, ctx)?, ctx),
         Expression::CallExpression(call) if hook_name(call) == Some("useCallback") => {
             argument_value(call.arguments.first()?).filter(|it| is_function_expression(it))
         }

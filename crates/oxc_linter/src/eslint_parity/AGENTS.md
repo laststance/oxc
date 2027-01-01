@@ -143,15 +143,23 @@ Some originals of `@typescript-eslint` and `@eslint-react` call the TypeScript c
 
 ## Rules of the React Compiler
 
-The rules of `eslint-plugin-react-hooks` in `rules/react/` that report errors of the React Compiler run `crates/oxc_react_compiler`. That crate follows the main branch of React and has fixes of its own, so it differs from the compiler in the published plugin. Its option `follow_published_compiler` brings the published behavior back. `utils/react_compiler_lint.rs` sets it, and it is off for everybody else. `crates/oxc_react_compiler/AGENTS.md` says not to pin the crate to a published release. That text is for upstream. Here the published plugin is the truth.
+The rules of `eslint-plugin-react-hooks` in `rules/react/` that report errors of the React Compiler run `crates/oxc_react_compiler`. That crate belongs to upstream, and we never change it. It follows the main branch of React and has fixes of its own, so it differs from the compiler in the published plugin. Here the published plugin is the truth, and the files `utils/react_compiler_*.rs` close the gap from our side:
 
-- Each difference is one small `if` with that name at its place in the crate, so that merges with upstream stay easy. Do not move or format the code around it.
-- With the option off, nothing may change: `cargo test -p oxc_react_compiler` passes with its snapshots as they are.
-- With the option on, `lint` also writes the new code and drops it, because the published compiler finds a few errors only there. One of them stands at `Math.floor(date.getTime())`, and the component then loses all its other reports.
-- The published compiler also throws errors without a place. The plugin cannot report those, so `process_fn` drops an error without a label.
-- `utils/react_compiler_printer.rs` puts the errors into the words of the original.
-- After a merge from upstream, look for new differences: search `crates/oxc_react_compiler` for "Unlike the TS implementation", and run its `fixtures/` through both linters. Compare the place with the same function in `tasks/eslint_parity/node_modules/eslint-plugin-react-hooks/cjs/eslint-plugin-react-hooks.development.js`, add the `if`, and record the program with `add-case.mjs`.
-- If a place would need a second copy of a whole pass, write the smallest program to `not-supported.jsonl`.
+- `_lint.rs` reads the options, and knows the programs that the parsers of the original refuse.
+- `_runs.rs` runs the crate. One run is enough for most files. `Compiler::finish` has the other runs in their order.
+- `_rewrite.rs` changes a copy of the program for a run. Each node keeps its range, so an error of the copy is right for the file. To refuse syntax that the crate reads, put `yield` in its place: both compilers report that, and `Rewrites::restore` writes the message of the original. `find_refused_units` has the code at which the published compiler stops, so a function loses its other errors.
+- `_refs.rs`, `_dependencies.rs` and `_memoization.rs` have the checks that differ most, for refs, missing dependencies and memoized values.
+- `_places.rs` goes from the places of the crate to the ones of the original, which are often longer.
+- `_printer.rs` puts the errors into the words of the original.
+
+What to know:
+
+- `oxc_react_compiler::lint` stops before it writes the new code. The published compiler finds a few errors only there, and the component then loses all its other reports. So we call `compile_with_outcomes` with `no_emit`. If the crate fails there and the original does not, `place_lost_errors` takes the errors of `lint`.
+- The published compiler also throws errors without a place. The plugin cannot report those, and the function then has no report at all.
+- Never copy a pass of the compiler. Let the crate answer for another program, or find the code in the tree.
+- A check has to hold for every program. Ask the original about more programs than the recorded ones, with `property.mjs` and on real code with `compare-targets.mjs`.
+- After a merge from upstream, look for new differences: search the crate for "Unlike the TS implementation", and run `compare.mjs eslint-plugin-react-hooks`. Two messages have the number of a kind of instruction in them, see `START_MEMOIZE` in `_places.rs`.
+- What no code on our side can reach is in `tasks/eslint_parity/core-differences.json` with its cause.
 
 ## Ports of libraries
 

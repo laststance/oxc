@@ -18,7 +18,7 @@
 
 use oxc_ast::{
     AstKind,
-    ast::{BindingPattern, Expression, JSXAttributeValue},
+    ast::{BindingPattern, Expression, IdentifierReference, JSXAttributeValue},
 };
 use oxc_react_compiler::{ErrorCategory, LintDiagnostic};
 use oxc_semantic::{NodeId, SymbolId};
@@ -27,8 +27,9 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        react_compiler_lint::place_of,
+        react_compiler_places::{argument_value, hook_name},
         react_compiler_rewrite::{RefState, Rewrites, function_around},
+        react_compiler_runs::place_of,
     },
 };
 
@@ -72,7 +73,9 @@ impl RefObjects {
         for node in ctx.nodes().iter() {
             let (value, attribute) = match node.kind() {
                 AstKind::JSXAttribute(it) if it.is_identifier("ref") => {
-                    let Some(JSXAttributeValue::ExpressionContainer(it)) = &it.value else { continue };
+                    let Some(JSXAttributeValue::ExpressionContainer(it)) = &it.value else {
+                        continue;
+                    };
                     let Some(value) = it.expression.as_expression() else { continue };
                     (value, Some(node.kind().span()))
                 }
@@ -87,7 +90,12 @@ impl RefObjects {
             };
             let Some(member) = ref_member(value, attribute.is_some(), ctx) else { continue };
             // Another function only captures the object
-            if ctx.nodes().kind(function_around(member.node_id(), ctx).unwrap_or(NodeId::ROOT)).span() != *unit {
+            if ctx
+                .nodes()
+                .kind(function_around(member.node_id(), ctx).unwrap_or(NodeId::ROOT))
+                .span()
+                != *unit
+            {
                 continue;
             }
             found.attributes.extend(attribute);
@@ -118,9 +126,13 @@ impl RefObjects {
             }
         }
         for object in &mut found.objects {
-            let reads = object.reads(ctx).into_iter().filter(|read| !read.is_inside && read.is_member);
-            object.becomes_value =
-                reads.map(|read| read.end).filter(|end| *end > object.becomes_ref).min().unwrap_or(u32::MAX);
+            let reads =
+                object.reads(ctx).into_iter().filter(|read| !read.is_inside && read.is_member);
+            object.becomes_value = reads
+                .map(|read| read.end)
+                .filter(|end| *end > object.becomes_ref)
+                .min()
+                .unwrap_or(u32::MAX);
         }
         found
     }
@@ -216,7 +228,8 @@ impl RefObject {
                     if it.object.span().contains_inclusive(id.span) =>
                 {
                     // `table[name]` gives something else
-                    if !matches!(it.expression.without_parentheses(), Expression::StringLiteral(_)) {
+                    if !matches!(it.expression.without_parentheses(), Expression::StringLiteral(_))
+                    {
                         return None;
                     }
                     is_member = true;
@@ -282,8 +295,7 @@ fn ref_member<'c, 'a>(
     match without_marks(value) {
         member @ Expression::StaticMemberExpression(_) => is_ref.then_some(member),
         Expression::Identifier(id) if is_ref || is_ref_name(&id.name) => {
-            let symbol = ctx.scoping().get_reference(id.reference_id()).symbol_id()?;
-            ref_member(constant_value(symbol, ctx)?, true, ctx)
+            ref_member(value_of(id, ctx)?, true, ctx)
         }
         _ => None,
     }
@@ -292,14 +304,16 @@ fn ref_member<'c, 'a>(
 /// The variable that the chain `table.parts.bodyRef` starts with. `const parts = table.parts` is one step.
 fn root_of(value: &Expression<'_>, ctx: &LintContext<'_>) -> Option<SymbolId> {
     match without_marks(value) {
-        Expression::StaticMemberExpression(member) if !member.optional => root_of(&member.object, ctx),
+        Expression::StaticMemberExpression(member) if !member.optional => {
+            root_of(&member.object, ctx)
+        }
         Expression::Identifier(id) => {
             let symbol = ctx.scoping().get_reference(id.reference_id()).symbol_id()?;
             // The function of a variable that changes has more than one value in it
             if ctx.scoping().symbol_is_mutated(symbol) {
                 return None;
             }
-            constant_value(symbol, ctx).and_then(|value| root_of(value, ctx)).or(Some(symbol))
+            value_of(id, ctx).and_then(|value| root_of(value, ctx)).or(Some(symbol))
         }
         _ => None,
     }
@@ -334,8 +348,23 @@ fn names_of(object: SymbolId, ctx: &LintContext<'_>) -> Vec<SymbolId> {
     names
 }
 
+/// The value of the variable that a name stands for, if the variable never changes.
+///
+/// It has to come first in the code. That also ends `const a = b; const b = a;`.
+pub fn value_of<'c, 'a>(
+    name: &IdentifierReference<'_>,
+    ctx: &'c LintContext<'a>,
+) -> Option<&'c Expression<'a>> {
+    let symbol = ctx.scoping().get_reference(name.reference_id()).symbol_id()?;
+    let declaration = ctx.nodes().kind(ctx.scoping().symbol_declaration(symbol)).span();
+    (declaration.end <= name.span.start).then(|| constant_value(symbol, ctx))?
+}
+
 /// The value of a variable that never changes.
-pub fn constant_value<'c, 'a>(symbol: SymbolId, ctx: &'c LintContext<'a>) -> Option<&'c Expression<'a>> {
+pub fn constant_value<'c, 'a>(
+    symbol: SymbolId,
+    ctx: &'c LintContext<'a>,
+) -> Option<&'c Expression<'a>> {
     let declaration = ctx.scoping().symbol_declaration(symbol);
     match ctx.nodes().kind(declaration) {
         AstKind::VariableDeclarator(it)
@@ -447,22 +476,28 @@ impl RepeatedUses {
                 return None;
             }
             match kind {
-                AstKind::IdentifierReference(id) => {
-                    let symbol = ctx.scoping().get_reference(id.reference_id()).symbol_id()?;
-                    self.source_in(constant_value(symbol, ctx)?, ctx)
-                }
+                AstKind::IdentifierReference(id) => self.source_in(value_of(id, ctx)?, ctx),
                 // The type of `a && ref.current` is not the one of a ref, so a property has no error of its own
                 AstKind::StaticMemberExpression(it) if is_joined(&it.object, ctx) => {
                     self.source_in(&it.object, ctx)
+                }
+                // The code of the callback counts as code of the component
+                AstKind::CallExpression(call) if hook_name(call) == Some("useMemo") => {
+                    let callback = argument_value(call.arguments.first()?)?;
+                    let Expression::ArrowFunctionExpression(callback) = callback else {
+                        return None;
+                    };
+                    self.source_in(callback.get_expression()?, ctx)
                 }
                 AstKind::ArrayExpression(it) => it
                     .elements
                     .iter()
                     .filter_map(|element| element.as_expression())
                     .find_map(|element| self.source_in(element, ctx)),
-                AstKind::ObjectExpression(it) => it.properties.iter().find_map(|property| {
-                    self.source_in(&property.as_property()?.value, ctx)
-                }),
+                AstKind::ObjectExpression(it) => it
+                    .properties
+                    .iter()
+                    .find_map(|property| self.source_in(&property.as_property()?.value, ctx)),
                 AstKind::ConditionalExpression(it) => self
                     .source_in(&it.consequent, ctx)
                     .or_else(|| self.source_in(&it.alternate, ctx)),
@@ -484,12 +519,7 @@ fn is_joined(value: &Expression<'_>, ctx: &LintContext<'_>) -> bool {
     match value.get_inner_expression() {
         Expression::LogicalExpression(_) | Expression::ConditionalExpression(_) => true,
         Expression::StaticMemberExpression(it) => is_joined(&it.object, ctx),
-        Expression::Identifier(id) => ctx
-            .scoping()
-            .get_reference(id.reference_id())
-            .symbol_id()
-            .and_then(|symbol| constant_value(symbol, ctx))
-            .is_some_and(|value| is_joined(value, ctx)),
+        Expression::Identifier(id) => value_of(id, ctx).is_some_and(|value| is_joined(value, ctx)),
         _ => false,
     }
 }

@@ -12,10 +12,12 @@ use oxc_allocator::{Allocator, ArenaVec, ReplaceWith, TakeIn};
 use oxc_ast::{
     AstKind,
     ast::{
-        Argument, AssignmentTarget, AssignmentTargetMaybeDefault, AssignmentTargetPropertyProperty,
-        AssignmentTargetProperty, BindingIdentifier, BindingPattern, BindingProperty, BlockStatement, CallExpression, CatchClause, ClassBody, ClassType, Expression, ForStatement, ForStatementInit, Function,
-        IdentifierName, JSXAttribute, JSXAttributeName, Program, PropertyKey,
-        SimpleAssignmentTarget, Statement, StaticMemberExpression, VariableDeclarationKind, VariableDeclarator,
+        Argument, AssignmentTarget, AssignmentTargetMaybeDefault, AssignmentTargetProperty,
+        AssignmentTargetPropertyProperty, BindingIdentifier, BindingPattern, BindingProperty,
+        BlockStatement, CallExpression, CatchClause, ClassBody, ClassType, Expression,
+        ForStatement, ForStatementInit, Function, IdentifierName, JSXAttribute, JSXAttributeName,
+        Program, PropertyKey, SimpleAssignmentTarget, Statement, StaticMemberExpression,
+        VariableDeclarationKind, VariableDeclarator,
     },
     builder::AstBuilder,
 };
@@ -137,7 +139,10 @@ impl Rewrites {
                     AstKind::VariableDeclarator(it) => match (&it.id, &it.init) {
                         (
                             BindingPattern::BindingIdentifier(id),
-                            Some(Expression::ArrowFunctionExpression(_) | Expression::FunctionExpression(_)),
+                            Some(
+                                Expression::ArrowFunctionExpression(_)
+                                | Expression::FunctionExpression(_),
+                            ),
                         ) => Some(&**id),
                         _ => None,
                     },
@@ -155,9 +160,10 @@ impl Rewrites {
     /// Whether a place is in code that the published compiler cannot read.
     fn is_skipped(&self, place: Span) -> bool {
         self.skipped_blocks.iter().any(|block| block.contains_inclusive(place))
-            || self.refused.iter().any(|(code, refused)| {
-                refused.is_expression && code.contains_inclusive(place)
-            })
+            || self
+                .refused
+                .iter()
+                .any(|(code, refused)| refused.is_expression && code.contains_inclusive(place))
     }
 
     /// Lets the last `name` of [`Self::printed_catch`] stand for the name in `catch`, whose scope has ended.
@@ -166,7 +172,9 @@ impl Rewrites {
         let (mut read, mut caught) = (None, None);
         for node in semantic.nodes() {
             match node.kind() {
-                AstKind::IdentifierReference(it) if it.span == name => read = Some(it.reference_id()),
+                AstKind::IdentifierReference(it) if it.span == name => {
+                    read = Some(it.reference_id())
+                }
                 AstKind::BindingIdentifier(it) if it.span == name => caught = it.symbol_id.get(),
                 _ => {}
             }
@@ -183,8 +191,7 @@ impl Rewrites {
         let diagnostic = &mut found.diagnostic;
         if diagnostic.message == YIELD
             && let Some(label) = diagnostic.labels.first()
-            && let Some(refused) =
-                self.refused.get(&Span::sized(label.offset(), label.len()))
+            && let Some(refused) = self.refused.get(&Span::sized(label.offset(), label.len()))
         {
             diagnostic.message = refused.message.clone().into();
         }
@@ -226,7 +233,8 @@ pub fn find(ctx: &LintContext<'_>, units: &[Span]) -> Rewrites {
                 _ => None,
             },
             AstKind::TaggedTemplateExpression(it) if !it.quasi.expressions.is_empty() => Some(
-                "(BuildHIR::lowerExpression) Handle tagged template with interpolations".to_string(),
+                "(BuildHIR::lowerExpression) Handle tagged template with interpolations"
+                    .to_string(),
             ),
             AstKind::ForStatement(it) if it.test.is_none() => {
                 Some("(BuildHIR::lowerStatement) Handle empty test in ForStatement".to_string())
@@ -366,7 +374,7 @@ fn has_user(node: NodeId, ctx: &LintContext<'_>) -> bool {
     match parent(node, ctx).kind() {
         AstKind::ExpressionStatement(_) => false,
         AstKind::ForStatement(it) => {
-            !it.update.as_ref().is_some_and(|it| it.without_parentheses().span() == span)
+            it.update.as_ref().is_none_or(|it| it.without_parentheses().span() != span)
         }
         _ => true,
     }
@@ -423,7 +431,11 @@ pub enum Refusal {
     /// The compiler has no place for the error, and the plugin then reports nothing.
     Silent,
     /// `catch (name) { f(() => name); }`. The message has the number of the variable.
-    CapturedCatch { tried: Span, name: Span, read: Span },
+    CapturedCatch {
+        tried: Span,
+        name: Span,
+        read: Span,
+    },
 }
 
 /// Finds the compiled functions in which the published compiler stops before it checks anything.
@@ -440,7 +452,9 @@ pub fn find_refused_units(ctx: &LintContext<'_>, units: &[Span]) -> Vec<(Span, R
             AstKind::CatchClause(it) => {
                 let Some(parameter) = &it.param else { continue };
                 // Without an error to catch, it drops the whole `catch`
-                let AstKind::TryStatement(tried) = ctx.nodes().parent_kind(node.id()) else { continue };
+                let AstKind::TryStatement(tried) = ctx.nodes().parent_kind(node.id()) else {
+                    continue;
+                };
                 if !may_throw(tried.block.span, ctx) {
                     continue;
                 }
@@ -455,6 +469,7 @@ pub fn find_refused_units(ctx: &LintContext<'_>, units: &[Span]) -> Vec<(Span, R
             }
             AstKind::AssignmentExpression(it) => match cast_in_target(&it.left) {
                 Some(cast) => Refusal::Error(cast),
+                None if sets_outer_variable(&it.left, node.id(), units, ctx) => Refusal::Silent,
                 None => continue,
             },
             AstKind::UpdateExpression(it) => match cast_of(&it.argument) {
@@ -471,6 +486,91 @@ pub fn find_refused_units(ctx: &LintContext<'_>, units: &[Span]) -> Vec<(Span, R
         }
     }
     found
+}
+
+/// A `function go() {}` that React gets before the code reaches it, inside of another function:
+/// ```jsx
+/// function App() {
+///   useEffect(() => { go(); }, []);
+///   function go() {}
+/// }
+/// ```
+///
+/// The published compiler believes that the function is not there yet.
+pub struct EarlyFunction {
+    pub error: LintDiagnostic,
+    /// Whether later code reads the function too. The compiler then ends with an invariant, when it has
+    /// found all other errors.
+    pub is_last: bool,
+}
+
+/// Finds the first such function of a component.
+pub fn find_early_function(
+    unit: Span,
+    changes: &Rewrites,
+    ctx: &LintContext<'_>,
+) -> Option<EarlyFunction> {
+    let nodes = ctx.nodes();
+    nodes.iter().find_map(|node| {
+        let AstKind::Function(function) = node.kind() else { return None };
+        if !function.is_declaration() || !unit.contains_inclusive(function.span) {
+            return None;
+        }
+        let owner = function_around(node.id(), ctx)?;
+        if nodes.kind(owner).span() != unit {
+            return None;
+        }
+        let name = function.id.as_ref()?;
+        let reads: Vec<(NodeId, Span)> = ctx
+            .scoping()
+            .get_resolved_references(name.symbol_id.get()?)
+            .filter(|read| read.is_read() && !read.is_type())
+            .map(oxc_semantic::Reference::node_id)
+            .filter(|read| !changes.is_dropped(*read, ctx))
+            .map(|read| (read, nodes.kind(read).span()))
+            .collect();
+        let &(_, early) = reads.iter().find(|(read, span)| {
+            let around = nodes.ancestors(*read).take_while(|it| it.id() != owner);
+            span.end <= function.span.start
+                && around
+                    .filter(|it| is_function(it.kind()))
+                    .any(|callback| is_kept_by_react(callback.id(), ctx))
+        })?;
+        let is_last = reads.iter().any(|(_, span)| span.start >= function.span.end);
+        let (category, diagnostic) = if is_last {
+            let message = "[PruneHoistedContexts] Unexpected hoisted function";
+            (ErrorCategory::Invariant, OxcDiagnostic::error(message).with_label(function.span))
+        } else {
+            let name = &name.name;
+            let message = "Cannot access variable while it is being initialized";
+            let diagnostic = OxcDiagnostic::error(message)
+                .with_help(format!(
+                    "`{name}` is read while its declaration is still being initialized"
+                ))
+                .with_labels([
+                    early.label(format!("`{name}` is read during its own initialization")),
+                    function.span.label(format!("`{name}` is initialized here")),
+                ]);
+            (ErrorCategory::Immutability, diagnostic)
+        };
+        Some(EarlyFunction { error: LintDiagnostic { category, diagnostic }, is_last })
+    })
+}
+
+/// Whether a function goes straight to a hook or to JSX. `useMemo` runs its callback and forgets it.
+fn is_kept_by_react(function: NodeId, ctx: &LintContext<'_>) -> bool {
+    let span = ctx.nodes().kind(function).span();
+    match parent(function, ctx).kind() {
+        AstKind::JSXExpressionContainer(_) => true,
+        AstKind::CallExpression(call) => {
+            hook_name(call).is_some_and(|hook| hook != "useMemo")
+                && call
+                    .arguments
+                    .iter()
+                    .any(|it| argument_value(it).is_some_and(|it| it.span() == span))
+        }
+        _ => false,
+    }
 }
 
 /// Finds the first loop that the published compiler cannot write, as `for (i = 0; i < 3; i++) {}`.
@@ -527,22 +627,58 @@ fn first_capture_in_catch(symbol: SymbolId, catch: NodeId, ctx: &LintContext<'_>
     first.map(|reference| ctx.nodes().kind(reference.node_id()).span())
 }
 
+/// Whether a function sets a variable of the component with a pattern, as `[a] = b` does.
+///
+/// The published compiler does not see that the function needs the variable, and ends with an invariant.
+/// That message has the number of the variable, which the crate does not print here.
+fn sets_outer_variable(
+    target: &AssignmentTarget<'_>,
+    assignment: NodeId,
+    units: &[Span],
+    ctx: &LintContext<'_>,
+) -> bool {
+    if !matches!(
+        target,
+        AssignmentTarget::ArrayAssignmentTarget(_) | AssignmentTarget::ObjectAssignmentTarget(_)
+    ) {
+        return false;
+    }
+    let owner = function_around(assignment, ctx);
+    ctx.nodes().iter().any(|node| {
+        let AstKind::IdentifierReference(name) = node.kind() else { return false };
+        let reference = ctx.scoping().get_reference(name.reference_id());
+        target.span().contains_inclusive(name.span)
+            && reference.is_write()
+            && reference.symbol_id().is_some_and(|symbol| {
+                let declaration = ctx.scoping().symbol_declaration(symbol);
+                units.iter().any(|unit| unit.contains_inclusive(ctx.scoping().symbol_span(symbol)))
+                    && function_around(declaration, ctx) != owner
+            })
+    })
+}
+
 /// The error for a cast that gets a value, as `a as T` in `[a as T] = b`.
 fn cast_in_target(target: &AssignmentTarget<'_>) -> Option<LintDiagnostic> {
     let in_element = |element: &AssignmentTargetMaybeDefault<'_>| match element {
-        AssignmentTargetMaybeDefault::AssignmentTargetWithDefault(it) => cast_in_target(&it.binding),
+        AssignmentTargetMaybeDefault::AssignmentTargetWithDefault(it) => {
+            cast_in_target(&it.binding)
+        }
         element => cast_in_target(element.as_assignment_target()?),
     };
     match target {
-        AssignmentTarget::ArrayAssignmentTarget(it) => {
-            it.elements.iter().filter_map(|it| it.as_assignment_target_maybe_default()).find_map(in_element)
-        }
-        AssignmentTarget::ObjectAssignmentTarget(it) => it.properties.iter().find_map(|property| {
-            match property {
-                AssignmentTargetProperty::AssignmentTargetPropertyProperty(it) => in_element(&it.binding),
+        AssignmentTarget::ArrayAssignmentTarget(it) => it
+            .elements
+            .iter()
+            .filter_map(|it| it.as_assignment_target_maybe_default())
+            .find_map(in_element),
+        AssignmentTarget::ObjectAssignmentTarget(it) => {
+            it.properties.iter().find_map(|property| match property {
+                AssignmentTargetProperty::AssignmentTargetPropertyProperty(it) => {
+                    in_element(&it.binding)
+                }
                 AssignmentTargetProperty::AssignmentTargetPropertyIdentifier(_) => None,
-            }
-        }),
+            })
+        }
         target => cast_of(target.as_simple_assignment_target()?),
     }
 }
@@ -578,14 +714,27 @@ impl<'a> Rewriter<'_, 'a> {
     /// `useRef()`, which has the type of a ref.
     fn new_ref(&self, span: Span) -> Expression<'a> {
         let callee = Expression::new_identifier(span, "useRef", &self.builder);
-        Expression::new_call_expression(span, callee, None, ArenaVec::new_in(&self.builder), false, &self.builder)
+        Expression::new_call_expression(
+            span,
+            callee,
+            None,
+            ArenaVec::new_in(&self.builder),
+            false,
+            &self.builder,
+        )
     }
 
     /// The value of one of two refs. The crate has no place for such a value and reports where it is used.
     fn new_ref_value(&self, span: Span) -> Expression<'a> {
         let value = || {
             let name = IdentifierName::new(span, "current", &self.builder);
-            Expression::new_static_member_expression(span, self.new_ref(span), name, false, &self.builder)
+            Expression::new_static_member_expression(
+                span,
+                self.new_ref(span),
+                name,
+                false,
+                &self.builder,
+            )
         };
         let test = Expression::new_identifier(span, "isFirst", &self.builder);
         Expression::new_conditional_expression(span, test, value(), value(), &self.builder)
@@ -664,7 +813,9 @@ impl<'a> VisitMut<'a> for Rewriter<'_, 'a> {
         }
         // The values stay in the call, because they can change variables too
         let values = match call.arguments.get_mut(1).and_then(Argument::as_expression_mut) {
-            Some(list) if self.rewrites.empty_lists.contains(&list.without_parentheses().span()) => {
+            Some(list)
+                if self.rewrites.empty_lists.contains(&list.without_parentheses().span()) =>
+            {
                 match list {
                     Expression::ArrayExpression(list) => list.elements.take_in(&self.builder),
                     _ => return,
@@ -701,15 +852,18 @@ impl<'a> VisitMut<'a> for Rewriter<'_, 'a> {
 
     fn visit_statements(&mut self, statements: &mut ArenaVec<'a, Statement<'a>>) {
         walk_mut::walk_statements(self, statements);
-        let is_numbered = |statement: &Statement<'a>| matches!(statement, Statement::ClassDeclaration(it)
-            if self.rewrites.classes.contains(&it.span));
+        let is_numbered = |statement: &Statement<'a>| {
+            matches!(statement, Statement::ClassDeclaration(it)
+            if self.rewrites.classes.contains(&it.span))
+        };
         let mut index = 0;
         while let Some(statement) = statements.get(index) {
             index += 1;
             if is_numbered(statement) {
                 let span = statement.span();
                 let value = Expression::new_null_literal(span, &self.builder);
-                statements.insert(index, Statement::new_expression_statement(span, value, &self.builder));
+                statements
+                    .insert(index, Statement::new_expression_statement(span, value, &self.builder));
                 index += 1;
             }
         }
@@ -754,8 +908,7 @@ impl<'a> VisitMut<'a> for Rewriter<'_, 'a> {
         let pattern = std::mem::replace(&mut parameter.pattern, caught);
         let value = Expression::new_identifier(span, UNKNOWN, builder);
         let kind = VariableDeclarationKind::Const;
-        let declarator =
-            VariableDeclarator::new(span, pattern, None, Some(value), false, builder);
+        let declarator = VariableDeclarator::new(span, pattern, None, Some(value), false, builder);
         let declarators = ArenaVec::from_value_in(declarator, builder);
         let declaration =
             Statement::new_variable_declaration(span, kind, declarators, false, builder);

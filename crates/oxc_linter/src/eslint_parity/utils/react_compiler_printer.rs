@@ -23,8 +23,9 @@ use crate::{
             react_compiler_dependencies::dependency_list_of,
             react_compiler_lint::{CompilerReport, Suggestion, is_typescript_file},
             react_compiler_places::{
-                call_of, callback_before, captured_constant, declaration_of, function_with_head, is_captured_self, is_negated_ref, is_optional_call, kept_places,
-                member_ending_at, memoized_value,
+                call_of, callback_before, captured_constant, declaration_of, function_with_head,
+                is_captured_self, is_negated_ref, is_optional_call, kept_places, member_ending_at,
+                memoized_value,
             },
         },
     },
@@ -365,7 +366,11 @@ impl<'c, 'a> Printer<'c, 'a> {
                     original,
                     &format!("{description} (https://react.dev/reference/react/useRef)"),
                 );
-                if original.places.first().is_some_and(|(place, _)| is_negated_ref(*place, self.ctx)) {
+                if original
+                    .places
+                    .first()
+                    .is_some_and(|(place, _)| is_negated_ref(*place, self.ctx))
+                {
                     original.hint = Some("To initialize a ref only once, check that the ref is null with the pattern `if (ref.current == null) { ref.current = ... }`".to_string());
                 }
             }
@@ -434,9 +439,15 @@ impl<'c, 'a> Printer<'c, 'a> {
             }
             // Both are a `ChainExpression` in the tree of Oxc
             "(BuildHIR::node.lowerReorderableExpression) Expression type `OptionalMemberExpression` cannot be safely reordered"
-                if original.places.first().is_some_and(|(place, _)| is_optional_call(*place, self.ctx)) =>
+                if original
+                    .places
+                    .first()
+                    .is_some_and(|(place, _)| is_optional_call(*place, self.ctx)) =>
             {
-                set_reason(original, "(BuildHIR::node.lowerReorderableExpression) Expression type `OptionalCallExpression` cannot be safely reordered");
+                set_reason(
+                    original,
+                    "(BuildHIR::node.lowerReorderableExpression) Expression type `OptionalCallExpression` cannot be safely reordered",
+                );
             }
             // `arguments` is a global like any other there
             "Implicit 'arguments' is not supported" => original.places.clear(),
@@ -547,6 +558,17 @@ impl<'c, 'a> Printer<'c, 'a> {
     ///
     /// @param `text` - What the crate says about the place, which tells what it points at.
     fn grow(&self, span: Span, text: &str, original: &Original, category: ErrorCategory) -> Span {
+        // The original marks the whole `function f() {}` there
+        if original.reason
+            == "Support functions with unreachable code that may contain hoisted declarations"
+        {
+            let mut kinds = self.ctx.nodes().iter().map(AstNode::kind);
+            let declaration = kinds.find(|kind| {
+                matches!(kind, AstKind::Function(it)
+                    if it.id.as_ref().is_some_and(|id| id.span == span))
+            });
+            return declaration.map_or(span, |it| it.span());
+        }
         // A declared name reaches to the end of its type, as in `const name: string = ''`
         let variables = &self.ctx.scope_manager().variables;
         let mut names = variables.iter().flat_map(|variable| &variable.identifiers);
@@ -584,7 +606,9 @@ impl<'c, 'a> Printer<'c, 'a> {
             {
                 captured_constant(span, self.ctx)
             }
-            ErrorCategory::StaticComponents if text == "The component is created during render here" => {
+            ErrorCategory::StaticComponents
+                if text == "The component is created during render here" =>
+            {
                 call_of(span, self.ctx).or_else(|| find(&is_function_here))
             }
             ErrorCategory::PreserveManualMemo => match text {
@@ -608,9 +632,6 @@ impl<'c, 'a> Printer<'c, 'a> {
                     statements.last().map(|statement| statement.span())
                 }
                 // The crate points at the variable of the loop
-                "Support functions with unreachable code that may contain hoisted declarations" => {
-                    find(&|kind| matches!(kind, AstKind::Function(it) if it.id.as_ref().is_some_and(|id| id.span == span)))
-                }
                 reason if reason.starts_with("Support non-trivial for..") => {
                     let kinds = self.ctx.nodes().iter().map(AstNode::kind);
                     let loops = kinds.filter(|kind| {

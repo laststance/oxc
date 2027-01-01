@@ -20,7 +20,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         estree_nodes::is_function, react_compiler_lint::is_react_name,
-        react_compiler_refs::constant_value,
+        react_compiler_refs::value_of,
     },
 };
 
@@ -43,7 +43,8 @@ pub fn function_with_head<'c, 'a>(head: Span, ctx: &'c LintContext<'a>) -> Optio
 ///
 /// The original reports the first of these places, and the crate only says which function it is.
 pub fn kept_places(function: &AstNode<'_>, ctx: &LintContext<'_>) -> Vec<KeptFunction> {
-    let mut finder = KeptPlaces { ctx, owner: owner_of(function.id(), ctx), found: vec![], seen: vec![] };
+    let mut finder =
+        KeptPlaces { ctx, owner: owner_of(function.id(), ctx), found: vec![], seen: vec![] };
     match function.kind() {
         AstKind::Function(it) if it.is_declaration() => {
             if let Some(symbol) = it.id.as_ref().and_then(|id| id.symbol_id.get()) {
@@ -90,11 +91,12 @@ impl KeptPlaces<'_, '_> {
         let span = nodes.kind(value).span();
         match nodes.parent_kind(node) {
             AstKind::JSXExpressionContainer(_) | AstKind::JSXSpreadAttribute(_) => self.keep(span),
-            AstKind::ReturnStatement(_) => self.follow_return(span),
             AstKind::ExpressionStatement(_) if is_arrow_body(node, self.ctx) => {
                 self.follow_return(span);
             }
-            AstKind::ArrowFunctionExpression(_) => self.follow_return(span),
+            AstKind::ReturnStatement(_) | AstKind::ArrowFunctionExpression(_) => {
+                self.follow_return(span);
+            }
             AstKind::CallExpression(call) => {
                 let Some(name) = hook_name(call) else { return };
                 let is_first = call.arguments.first().is_some_and(|it| it.node_id() == node);
@@ -213,7 +215,9 @@ pub fn callback_before(list: Span, ctx: &LintContext<'_>) -> Option<Span> {
     ctx.nodes().iter().find_map(|node| {
         let AstKind::CallExpression(call) = node.kind() else { return None };
         let [callback, dependencies, ..] = call.arguments.as_slice() else { return None };
-        (argument_value(dependencies)?.span() == list).then(|| argument_value(callback))?.map(GetSpan::span)
+        (argument_value(dependencies)?.span() == list)
+            .then(|| argument_value(callback))?
+            .map(GetSpan::span)
     })
 }
 
@@ -253,7 +257,9 @@ pub fn member_ending_at(property: Span, ctx: &LintContext<'_>) -> Option<Span> {
         AstKind::ComputedMemberExpression(it) => Some(it.span),
         _ => None,
     });
-    members.filter(|it| it.end == property.end && it.start < property.start).min_by_key(|it| it.size())
+    members
+        .filter(|it| it.end == property.end && it.start < property.start)
+        .min_by_key(|it| it.size())
 }
 
 /// Finds the name in `const a = 1, b = 2;` that a function gives another value.
@@ -284,12 +290,9 @@ pub fn is_negated_ref(place: Span, ctx: &LintContext<'_>) -> bool {
         it.operator.is_not()
             && value.span() == place
             && match value {
-                Expression::Identifier(id) => ctx
-                    .scoping()
-                    .get_reference(id.reference_id())
-                    .symbol_id()
-                    .and_then(|symbol| constant_value(symbol, ctx))
-                    .is_some_and(|value| is_current(value.get_inner_expression())),
+                Expression::Identifier(id) => {
+                    value_of(id, ctx).is_some_and(|value| is_current(value.get_inner_expression()))
+                }
                 value => is_current(value),
             }
     })
@@ -359,7 +362,10 @@ pub fn declaration_of(read: Span, ctx: &LintContext<'_>) -> Option<Span> {
 pub fn place_lost_error(error: &mut LintDiagnostic, unit: Span, ctx: &LintContext<'_>) -> bool {
     let message = error.diagnostic.message.to_string();
     let code = || {
-        ctx.nodes().iter().map(AstNode::kind).filter(move |kind| unit.contains_inclusive(kind.span()))
+        ctx.nodes()
+            .iter()
+            .map(AstNode::kind)
+            .filter(move |kind| unit.contains_inclusive(kind.span()))
     };
     let new_message: &str;
     let mut help = None;
@@ -456,7 +462,8 @@ fn is_local_target(left: &ForStatementLeft<'_>, ctx: &LintContext<'_>) -> bool {
         ForStatementLeft::AssignmentTargetIdentifier(id) => {
             ctx.scoping().get_reference(id.reference_id()).symbol_id().is_some()
         }
-        ForStatementLeft::ArrayAssignmentTarget(_) | ForStatementLeft::ObjectAssignmentTarget(_) => true,
+        ForStatementLeft::ArrayAssignmentTarget(_)
+        | ForStatementLeft::ObjectAssignmentTarget(_) => true,
         _ => false,
     }
 }
