@@ -255,11 +255,15 @@ fn is_refused(ctx: &LintContext<'_>) -> bool {
             )
     };
     let has_wrong_syntax = ctx.nodes().iter().any(|node| match node.kind() {
-        // Hermes knows the types of Flow, and Flow has neither of these
-        AstKind::TSNonNullExpression(_) | AstKind::TSSatisfiesExpression(_) => !is_typescript,
-        AstKind::StaticBlock(_) => !is_typescript,
+        // Hermes knows the types of Flow, and Flow has none of these. It also reads no `static { }`
+        AstKind::TSNonNullExpression(_)
+        | AstKind::TSSatisfiesExpression(_)
+        | AstKind::TSNamespaceDeclaration(_)
+        | AstKind::TSTemplateLiteralType(_)
+        | AstKind::StaticBlock(_) => !is_typescript,
         // Babel only reads them with a plugin that the original does not turn on
-        AstKind::Decorator(_) | AstKind::AccessorProperty(_) => true,
+        // It takes `<any>a` for JSX in a `.ts` file too
+        AstKind::Decorator(_) | AstKind::AccessorProperty(_) | AstKind::TSTypeAssertion(_) => true,
         // `{ 1n: 2 }`
         AstKind::BigIntLiteral(literal) if !is_typescript => {
             let key = match ctx.nodes().parent_kind(node.id()) {
@@ -294,8 +298,6 @@ fn is_refused(ctx: &LintContext<'_>) -> bool {
             };
             target == cast.span
         }
-        // Babel reads `<any>a` as JSX in a `.ts` file too
-        AstKind::TSTypeAssertion(_) => true,
         // `()` and `=>` in two lines. Hermes accepts that behind `async`, and Babel only with types
         AstKind::ArrowFunctionExpression(it) => {
             let is_accepted = it.r#async
@@ -306,7 +308,6 @@ fn is_refused(ctx: &LintContext<'_>) -> bool {
             !is_accepted && before_arrow.any(|text| text.contains(is_line_break))
         }
         // Flow has none of these
-        AstKind::TSNamespaceDeclaration(_) | AstKind::TSTemplateLiteralType(_) => !is_typescript,
         AstKind::TSTypeOperator(it) => {
             !is_typescript && it.operator == TSTypeOperatorOperator::Readonly
         }
