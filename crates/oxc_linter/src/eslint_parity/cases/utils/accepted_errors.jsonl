@@ -523,6 +523,8 @@
 {"input":{"code":"abstract enum E {}","path":"file.ts"},"want":"refused\n"}
 {"input":{"code":"abstract type T = 1;","path":"file.ts"},"want":"refused\n"}
 {"input":{"code":"@d default class C {}","path":"file.ts"},"want":"read\n"}
+{"input":{"code":"@d( a ) default class C {}","path":"file.ts"},"want":"read\n"}
+{"input":{"code":"@a.b /* c */ default abstract class C {}","path":"file.ts"},"want":"read\n"}
 {"input":{"code":"class A { constructor(abstract a) {} }","path":"file.ts"},"want":"refused\n"}
 {"input":{"code":"class A { m(readonly a) {} }","path":"file.ts"},"want":"refused\n"}
 {"input":{"code":"function f(private a) {}","path":"file.ts"},"want":"refused\n"}

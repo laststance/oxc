@@ -143,6 +143,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:31-1:34 'min' is assigned a value but never used.
 1:5-1:6 'a' is assigned a value but never used.
 1:43-1:44 'a' is defined but never used.
+1:47-1:55 'a' is defined but never used.
+1:61-1:74 'c' is defined but never used.
 1:15-1:16 'b' is assigned a value but never used.
 1:26-1:29 'bar' is defined but never used.
 1:17-1:24 'message' is defined but never used. Allowed unused caught errors must match /foo/u.

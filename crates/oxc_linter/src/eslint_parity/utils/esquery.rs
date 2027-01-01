@@ -396,9 +396,8 @@ impl<'j> EsTree<'j> {
             "Identifier" | "ObjectPattern" | "ArrayPattern" => {
                 if let Some(Value::Array(decorators)) = self.field(index, "decorators")
                     && let Some(&Value::Node(last)) = decorators.last()
-                    && let end = self.nodes[last].span.end
-                    && self.nodes[index].span.start < end
                 {
+                    let end = self.nodes[last].span.end;
                     let name = skip_trivia(&self.source_text[end as usize..]);
                     #[expect(clippy::cast_possible_truncation, reason = "files are under 4 GiB")]
                     let start = (self.source_text.len() - name.len()) as u32;

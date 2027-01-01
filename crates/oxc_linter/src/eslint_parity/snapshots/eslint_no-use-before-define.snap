@@ -151,6 +151,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:20-2:23 'key' was used before it was defined.
 2:11-2:12 'C' was used before it was defined.
 1:1-1:2 'a' was used before it was defined.
+1:14-1:17 'Map' was used before it was defined.
 1:10-1:11 'a' was used before it was defined.
 1:35-1:36 'C' was used before it was defined.
 1:19-1:20 'a' was used before it was defined.

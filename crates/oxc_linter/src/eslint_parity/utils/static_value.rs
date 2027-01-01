@@ -54,7 +54,8 @@ pub enum Value {
     /// `None` is a hole.
     Array(Vec<Option<Value>>),
     Object(Vec<(Key, Value)>),
-    RegExp(String, String),
+    /// Source, flags and the literal, if there is one. The original reads the same object from a literal each time.
+    RegExp(String, String, Option<NodeId>),
     Map(Vec<(Value, Value)>),
     Set(Vec<Value>),
     /// Milliseconds since 1970, or `NaN`.
@@ -107,7 +108,7 @@ impl Value {
         }
     }
 
-    /// `===`. Two objects are never equal, since each evaluation makes a new one.
+    /// `===`. Two objects are never equal, since each evaluation makes a new one, except for a literal such as `/a/`.
     pub fn is_strictly_equal(&self, other: &Self) -> bool {
         match (self, other) {
             (Self::Undefined, Self::Undefined) | (Self::Null, Self::Null) => true,
@@ -117,6 +118,7 @@ impl Value {
             (Self::BigInt(a), Self::BigInt(b)) | (Self::String(a), Self::String(b)) => a == b,
             (Self::Symbol(a), Self::Symbol(b)) => a == b,
             (Self::Builtin(a), Self::Builtin(b)) => a == b,
+            (Self::RegExp(.., Some(a)), Self::RegExp(.., Some(b))) => a == b,
             _ => false,
         }
     }
@@ -363,7 +365,7 @@ fn own_property(value: &Value, key: &Key) -> Option<Value> {
         Value::Symbol(symbol) if name == "description" => Some(Value::text(&symbol.description)),
         Value::Map(entries) if name == "size" => Some(Value::count(entries.len())),
         Value::Set(values) if name == "size" => Some(Value::count(values.len())),
-        Value::RegExp(source, flags) => Some(match name.as_str() {
+        Value::RegExp(source, flags, _) => Some(match name.as_str() {
             "source" => Value::text(source),
             "flags" => Value::text(flags),
             "global" => Value::Boolean(flags.contains('g')),
@@ -599,7 +601,12 @@ impl<'a> Evaluator<'a, '_> {
             AstKind::NullLiteral(_) => Value::Null,
             AstKind::BigIntLiteral(it) => Value::BigInt(it.value.to_string()),
             AstKind::RegExpLiteral(it) => {
-                regexp(&it.regex.pattern.text, &it.regex.flags.to_inline_string())?
+                match regexp(&it.regex.pattern.text, &it.regex.flags.to_inline_string())? {
+                    Value::RegExp(source, flags, _) => {
+                        Value::RegExp(source, flags, Some(it.node_id()))
+                    }
+                    value => value,
+                }
             }
             AstKind::TemplateLiteral(it) => {
                 let mut text = Value::String(String::new());
@@ -941,7 +948,7 @@ fn join(values: &[Option<Value>], separator: &str) -> Evaluation {
 fn to_primitive(value: &Value, hint: &str) -> Evaluation<Value> {
     Ok(match value {
         Value::Array(values) => join(values, ",")?,
-        Value::RegExp(source, flags) => Value::String(format!("/{source}/{flags}")),
+        Value::RegExp(source, flags, _) => Value::String(format!("/{source}/{flags}")),
         Value::Date(time) if hint == "number" => Value::Number(*time),
         Value::Date(time) => Value::String(date_text(*time)),
         Value::Boxed(value) => (**value).clone(),
@@ -1274,7 +1281,7 @@ fn regexp(source: &str, flags: &str) -> Evaluation {
     EcmaRegex::new(source, flags).map_err(|_| Throws)?;
     let mut flags: Vec<char> = flags.chars().collect();
     flags.sort_unstable();
-    Ok(Value::RegExp(regex_source(source), flags.into_iter().collect()))
+    Ok(Value::RegExp(regex_source(source), flags.into_iter().collect(), None))
 }
 
 /// Calls a built-in that the original allows.
@@ -1407,7 +1414,7 @@ fn run_builtin(path: &'static str, this: &Value, arguments: &[Value]) -> Evaluat
         "RegExp" | "new RegExp" => {
             let (source, own_flags) = match first {
                 Value::Undefined => (String::new(), String::new()),
-                Value::RegExp(source, flags) => (source.clone(), flags.clone()),
+                Value::RegExp(source, flags, _) => (source.clone(), flags.clone()),
                 value => (text_of(value)?, String::new()),
             };
             match argument(1) {
@@ -1695,6 +1702,10 @@ fn array_method(method: &str, this: &Value, arguments: &[Value]) -> Evaluation {
     // Only a built-in can be a callback here
     let test = |index: usize| -> Evaluation<bool> {
         let Value::Builtin(path) = needle else { return Err(Throws) };
+        // These give a new array or symbol, which counts as true
+        if matches!(*path, "Array" | "Symbol") {
+            return Ok(true);
+        }
         let value = values[index].clone().unwrap_or(Value::Undefined);
         let arguments = [value, Value::count(index), this.clone()];
         Ok(call_builtin(path, second.unwrap_or(&Value::Undefined), &arguments)?.is_truthy())

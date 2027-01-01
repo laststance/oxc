@@ -5,11 +5,13 @@
 
 use std::ops::Range;
 
+use rustc_hash::FxHashSet;
+
 use oxc_allocator::Allocator;
 use oxc_ast::{
     Comment,
     ast::{
-        ChainElement, Expression, Program, ReturnStatement, TSUnionType, TemplateElement,
+        Program, ReturnStatement, StaticMemberExpression, TSUnionType, TemplateElement,
         ThrowStatement, YieldExpression,
     },
 };
@@ -48,7 +50,7 @@ impl Layout<'_> {
     ///   "first" | "second";
     /// ```
     fn move_unions(&self, text: String, source_type: SourceType) -> String {
-        if !text.lines().any(|line| line.trim_start().starts_with("| ")) {
+        if !text.split(self.line_ending).any(|line| line.trim_start().starts_with("| ")) {
             return text;
         }
         let allocator = Allocator::default();
@@ -76,13 +78,23 @@ impl Layout<'_> {
         let last = union.types.last()?.span();
         flat.push_str(&text[offset(last.start)..offset(last.end)]);
         // A member with a line break, or a comment that reaches to the end of its line
-        if flat.contains(self.line_ending) || flat.contains("//") && has_line_comment(text, union) {
+        if flat.contains(self.line_ending)
+            || flat.contains("//") && self.has_line_comment(text, union)
+        {
             return None;
         }
         let rest = text[offset(last.end)..].split(self.line_ending).next().unwrap_or_default();
         let line = format!("{indent}{flat}{}", before_next_break(rest));
         (text_width(&line, self.options.indent_width) <= u32::from(self.options.line_width.value()))
             .then(|| (line_start + indent.len()..offset(last.end), flat))
+    }
+
+    /// Whether `//` in a union starts a comment, and is not the part of a string.
+    fn has_line_comment(&self, text: &str, union: &TSUnionType<'_>) -> bool {
+        text[offset(union.span.start)..offset(union.span.end)].split(self.line_ending).any(|line| {
+            let behind_strings = line.rfind(['"', '\'', '`']).map_or(line, |at| &line[at..]);
+            behind_strings.contains("//")
+        })
     }
 
     /// Puts parentheses around what a `return`, `throw` or `yield` has behind it, if a comment stands
@@ -95,7 +107,7 @@ impl Layout<'_> {
     /// );
     /// ```
     fn wrap_arguments_with_comments(&self, text: String, source_type: SourceType) -> String {
-        let mut lines = text.lines().map(str::trim_start);
+        let mut lines = text.split(self.line_ending).map(str::trim_start);
         // A comment that ends its line, and a member behind it
         let is_comment = |line: &str| line.starts_with("//") || line.ends_with("*/");
         let mut is_behind_comment = false;
@@ -110,24 +122,26 @@ impl Layout<'_> {
         }
         let allocator = Allocator::default();
         let Some(program) = read(&text, source_type, &allocator) else { return text };
-        let mut arguments =
-            Arguments { text: &text, comments: &program.comments, found: vec![], fixed: vec![] };
+        let blocks = program.comments.iter().filter(|comment| comment.is_block());
+        let mut arguments = Arguments {
+            text: &text,
+            comments: &program.comments,
+            found: vec![],
+            commented: FxHashSet::default(),
+            fixed: blocks.map(|comment| comment.span).collect(),
+        };
         arguments.visit_program(program);
         let mut edits = vec![];
         for argument in arguments.found {
-            self.wrap(&text, argument, &program.comments, &arguments.fixed, &mut edits);
+            // The member stands on the left edge of the argument
+            if arguments.commented.contains(&argument.start) {
+                self.wrap(&text, argument, &arguments.fixed, &mut edits);
+            }
         }
         apply(&text, edits)
     }
 
-    fn wrap(
-        &self,
-        text: &str,
-        argument: Span,
-        comments: &[Comment],
-        fixed: &[Span],
-        edits: &mut Vec<Edit>,
-    ) {
+    fn wrap(&self, text: &str, argument: Span, fixed: &[Span], edits: &mut Vec<Edit>) {
         let (start, end) = (offset(argument.start), offset(argument.end));
         let line_start = text[..start].rfind(['\n', '\r']).map_or(0, |at| at + 1);
         let line = &text[line_start..start];
@@ -139,10 +153,8 @@ impl Layout<'_> {
         edits.push((start..start, format!("({}{indent}{step}", self.line_ending)));
         for (at, _) in text[start..end].match_indices(self.line_ending) {
             let at = start + at + self.line_ending.len();
-            let is_inside = |span: &Span| offset(span.start) < at && at <= offset(span.end);
-            // Text of a template literal and of a comment stays where it is
-            let is_fixed = fixed.iter().any(is_inside)
-                || comments.iter().any(|comment| comment.is_block() && is_inside(&comment.span));
+            let is_fixed =
+                fixed.iter().any(|span| (offset(span.start)..=offset(span.end)).contains(&at));
             if !is_fixed && !text[at..].starts_with(self.line_ending) {
                 edits.push((at..at, step.clone()));
             }
@@ -167,22 +179,14 @@ fn read<'a>(
 
 /// Splits `  | /* c */ ` into its indentation and what stands behind the `| `.
 fn split_pipe(line: &str) -> Option<(&str, &str)> {
-    let rest = line.trim_start_matches([' ', '\t']);
-    Some((&line[..line.len() - rest.len()], rest.strip_prefix("| ")?))
+    let (indent, rest) = line.split_at(line.find(|char| !matches!(char, ' ' | '\t'))?);
+    Some((indent, rest.strip_prefix("| ")?))
 }
 
 /// The part of a line up to the place where Prettier can break it next. Only that part has to fit.
 fn before_next_break(rest: &str) -> &str {
     let rest = rest.split(" //").next().unwrap_or_default();
     rest.find(['=', '(', '{', '[']).map_or(rest, |at| &rest[..=at])
-}
-
-/// Whether `//` in a union starts a comment, and is not the part of a string.
-fn has_line_comment(text: &str, union: &TSUnionType<'_>) -> bool {
-    text[offset(union.span.start)..offset(union.span.end)].lines().any(|line| {
-        let behind_strings = line.rfind(['"', '\'', '`']).map_or(line, |at| &line[at..]);
-        behind_strings.contains("//")
-    })
 }
 
 fn apply(text: &str, mut edits: Vec<Edit>) -> String {
@@ -217,97 +221,42 @@ impl<'a> Visit<'a> for Unions<'_> {
 struct Arguments<'t> {
     text: &'t str,
     comments: &'t [Comment],
+    /// What stands behind each `return`, `throw` and `yield`.
     found: Vec<Span>,
-    /// Text that cannot move, such as the one in template literals.
+    /// Where the expressions start that have a comment on a line of its own before a `.`.
+    commented: FxHashSet<u32>,
+    /// Template literals and comments, whose text stays where it is.
     fixed: Vec<Span>,
-}
-
-impl Arguments<'_> {
-    fn check(&mut self, argument: &Expression<'_>) {
-        if self.has_comment_before_member(argument) {
-            self.found.push(argument.span());
-        }
-    }
-
-    /// Whether a comment has a line of its own before the `.` of a member on the left edge.
-    fn has_comment_before_member(&self, expression: &Expression<'_>) -> bool {
-        let mut next = Some(expression);
-        while let Some(expression) = next {
-            let member = match expression {
-                Expression::StaticMemberExpression(it) => Some((&it.object, it.property.span)),
-                Expression::ChainExpression(it) => match &it.expression {
-                    ChainElement::StaticMemberExpression(it) => {
-                        Some((&it.object, it.property.span))
-                    }
-                    _ => None,
-                },
-                _ => None,
-            };
-            if let Some((object, property)) = member
-                && self.has_own_line_comment(object.span().end, property.start)
-            {
-                return true;
-            }
-            next = left_of(expression);
-        }
-        false
-    }
-
-    fn has_own_line_comment(&self, start: u32, end: u32) -> bool {
-        let first = self.comments.partition_point(|comment| comment.span.start < start);
-        self.comments[first..].iter().take_while(|comment| comment.span.end <= end).any(|comment| {
-            let before = self.text[..offset(comment.span.start)].trim_end_matches([' ', '\t']);
-            let behind = self.text[offset(comment.span.end)..].trim_start_matches([' ', '\t']);
-            before.ends_with(['\n', '\r']) && behind.starts_with(['\n', '\r'])
-        })
-    }
-}
-
-/// The expression that an expression starts with.
-fn left_of<'e, 'a>(expression: &'e Expression<'a>) -> Option<&'e Expression<'a>> {
-    Some(match expression {
-        Expression::SequenceExpression(it) => it.expressions.first()?,
-        Expression::StaticMemberExpression(it) => &it.object,
-        Expression::ComputedMemberExpression(it) => &it.object,
-        Expression::PrivateFieldExpression(it) => &it.object,
-        Expression::TaggedTemplateExpression(it) => &it.tag,
-        Expression::CallExpression(it) => &it.callee,
-        Expression::ConditionalExpression(it) => &it.test,
-        Expression::TSAsExpression(it) => &it.expression,
-        Expression::TSSatisfiesExpression(it) => &it.expression,
-        Expression::TSNonNullExpression(it) => &it.expression,
-        Expression::TSInstantiationExpression(it) => &it.expression,
-        Expression::BinaryExpression(it) => &it.left,
-        Expression::LogicalExpression(it) => &it.left,
-        Expression::ChainExpression(it) => match &it.expression {
-            ChainElement::CallExpression(it) => &it.callee,
-            ChainElement::TSNonNullExpression(it) => &it.expression,
-            ChainElement::StaticMemberExpression(it) => &it.object,
-            ChainElement::ComputedMemberExpression(it) => &it.object,
-            ChainElement::PrivateFieldExpression(it) => &it.object,
-        },
-        _ => return None,
-    })
 }
 
 impl<'a> Visit<'a> for Arguments<'_> {
     fn visit_return_statement(&mut self, it: &ReturnStatement<'a>) {
-        if let Some(argument) = &it.argument {
-            self.check(argument);
-        }
+        self.found.extend(it.argument.as_ref().map(GetSpan::span));
         walk::walk_return_statement(self, it);
     }
 
     fn visit_throw_statement(&mut self, it: &ThrowStatement<'a>) {
-        self.check(&it.argument);
+        self.found.push(it.argument.span());
         walk::walk_throw_statement(self, it);
     }
 
     fn visit_yield_expression(&mut self, it: &YieldExpression<'a>) {
-        if let Some(argument) = &it.argument {
-            self.check(argument);
-        }
+        self.found.extend(it.argument.as_ref().map(GetSpan::span));
         walk::walk_yield_expression(self, it);
+    }
+
+    fn visit_static_member_expression(&mut self, it: &StaticMemberExpression<'a>) {
+        let before_name = Span::new(it.object.span().end, it.property.span.start);
+        let has_own_line = |comment: &Comment| {
+            let before = self.text[..offset(comment.span.start)].trim_end_matches([' ', '\t']);
+            let behind = self.text[offset(comment.span.end)..].trim_start_matches([' ', '\t']);
+            before.ends_with(['\n', '\r']) && behind.starts_with(['\n', '\r'])
+        };
+        let mut comments = self.comments.iter();
+        if comments.any(|it| before_name.contains_inclusive(it.span) && has_own_line(it)) {
+            self.commented.insert(it.span.start);
+        }
+        walk::walk_static_member_expression(self, it);
     }
 
     fn visit_template_element(&mut self, it: &TemplateElement<'a>) {
