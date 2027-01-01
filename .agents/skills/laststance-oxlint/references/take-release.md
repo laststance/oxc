@@ -71,7 +71,7 @@ An open issue `<tag> was not published` keeps the workflow away. If there is non
 
    Run cargo as `npm/laststance-oxlint/upstream-cargo.sh`, for example `npm/laststance-oxlint/upstream-cargo.sh check -p oxc_linter`.
 4. `git add` the files, then run `npm/laststance-oxlint/merge-upstream.sh --finish`. It commits and prints `chore: merge upstream <tag>`. If it refuses, the end of its output says what to change.
-5. Run the checks in `SKILL.md`, and push. If the release brought new crates, cargo needs the network once: `cargo fetch`. If the release changed `oxc_formatter` or `oxc_react_compiler`, rules in `neverEqual` of `originals.json` can differ in other cases than before. `node tasks/eslint_parity/compare.mjs --accept` writes those down. Look at the number of ids in the diff, then run steps 6 and 7 of "Port one rule" in `AGENTS.md` for the rules that changed. The branch only holds attempts, so an older one may go:
+5. Run the checks in `SKILL.md`, and push. If the release brought new crates, cargo needs the network once: `cargo fetch`. If the release changed `oxc_formatter` or `oxc_react_compiler`, rules in `runsCore` of `originals.json` can differ in other cases than before. The script has moved those into `tasks/eslint_parity/core-differences.json` and says how many in the commit message. If the number is high, look at some of them, and fix on our side what a whole class of programs needs. The branch only holds attempts, so an older one may go:
    ```sh
    git push --force origin upstream/<tag>
    gh workflow run laststance_checks.yml --repo laststance/oxc --ref upstream/<tag> -f deep=false

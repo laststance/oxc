@@ -14,7 +14,7 @@
  * `--upstream` turns `eslintParity` off, which shows how upstream Oxlint differs. Where upstream has no such rule,
  * ours still answers. `--no-longer-needed` only runs ports that upstream has a rule for. It lists those where
  * upstream gives the answer of the original in every recorded case, and in the programs of three property tests.
- * `--accept` writes the cases of rules in `neverEqual` that differ to `core-differences.json`. Do that after a merge
+ * `--accept` writes the cases of rules in `runsCore` that differ to `core-differences.json`. Do that after a merge
  * of upstream changed `oxc_formatter` or `oxc_react_compiler`, and look at the number of ids in the diff.
  *
  * A plugin can ship one rule under two names. The tests use one name, so the other runs on the
@@ -24,7 +24,8 @@ import { spawnSync } from "node:child_process";
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { findAliases } from "./original-rules.mjs";
-import { NEVER_REPORT, isFlow, problems, readCoreDifferences, readNotSupported, runnerEnvironment, toRunnerCase, writeCoreDifferences } from "./runner-case.mjs";
+import { problems, readCoreDifferences, writeCoreDifferences } from "./core-differences.mjs";
+import { NEVER_REPORT, isFlow, readNotSupported, runnerEnvironment, toRunnerCase } from "./runner-case.mjs";
 
 const LINTER = join(import.meta.dirname, "../../crates/oxc_linter/src");
 
@@ -58,7 +59,7 @@ const ORIGINALS = JSON.parse(readFileSync(join(ROOT, "originals.json"), "utf8"))
 
 const table = {};
 const totals = { rules: 0, passing: 0, documented: 0, differing: 0, missing: 0, "no port": 0, cases: 0, equal: 0, flow: 0, unparsed: 0 };
-for (const [name, { plugin, secondNames, neverEqual = [] }] of Object.entries(ORIGINALS)) {
+for (const [name, { plugin, secondNames, runsCore = [] }] of Object.entries(ORIGINALS)) {
   if (onlyPackage && onlyPackage !== name) continue;
   const file = join(ROOT, "out/expected", `${name.replace("/", "__")}.jsonl`);
   if (!existsSync(file)) continue;
@@ -109,7 +110,7 @@ for (const [name, { plugin, secondNames, neverEqual = [] }] of Object.entries(OR
     const kinds = result.config ? [/not found|Unknown plugin/.test(result.config) ? "missing" : "config"] : result.panic !== undefined ? ["panic"] : problems(testCase.expected.reports, result.reports);
     if (kinds.length === 0) return void row.equal++;
     if (isNotSupported(testCase)) row.notSupported++;
-    else if (neverEqual.includes(testCase.rule)) {
+    else if (runsCore.includes(testCase.rule)) {
       (coreDifferences[testCase.rule] ??= []).push(testCase.id);
       if (accept || isCoreDifference(testCase)) row.notSupported++;
     }
@@ -123,7 +124,7 @@ for (const [name, { plugin, secondNames, neverEqual = [] }] of Object.entries(OR
     delete row.shown;
     const proves = row.reported > 0 || NEVER_REPORT.has(rule);
     // Its recorded cases can all be equal, but real code still shows known differences
-    const isKnownToDiffer = neverEqual.includes(rule) || isNotSupported.rules.has(rule);
+    const isKnownToDiffer = isNotSupported.rules.has(rule);
     row.state = row.differences.missing ? "missing"
       : !hasPort(rule) ? "no port"
       : proves && row.equal === row.cases && !isKnownToDiffer ? "pass"
@@ -174,8 +175,9 @@ if (checkAt >= 0) {
   const asked = onlyPackage ? [onlyPackage] : Object.keys(ORIGINALS);
   broken.push(...asked.filter((name) => Object.keys(table[name] ?? {}).length === 0).map((name) => `${name}: no recorded case`));
   if (broken.length > 0) console.log(`rules that are not done:\n${broken.join("\n")}`);
-  // The READMEs and the rule search take the causes from that file
-  const unexplained = Object.entries(table).flatMap(([name, rules]) => Object.entries(rules).filter(([, row]) => row.state === "documented" && !row.hasCause).map(([rule]) => `${name}/${rule}`));
+  // The READMEs and the rule search take the causes from that file. For a rule that runs a core crate, they have a
+  // text of their own, because a merge of upstream can make one differ while nobody is there
+  const unexplained = Object.entries(table).flatMap(([name, rules]) => Object.entries(rules).filter(([rule, row]) => row.state === "documented" && !row.hasCause && !(ORIGINALS[name].runsCore ?? []).includes(rule)).map(([rule]) => `${name}/${rule}`));
   if (unexplained.length > 0) console.log(`rules that differ without a cause in not-supported.jsonl:\n${unexplained.join("\n")}`);
   process.exit(broken.length + unexplained.length === 0 ? 0 : 1);
 }

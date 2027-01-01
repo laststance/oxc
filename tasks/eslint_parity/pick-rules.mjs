@@ -5,7 +5,7 @@
  * picks the rules that changed since then, and those that use a changed helper. `--most` takes a
  * random part of a longer list, so a push stays cheap. Without a base it picks every rule.
  *
- * Rules in `neverEqual` of `originals.json` stay out: they run `oxc_formatter` or `oxc_react_compiler`, which differ
+ * Rules in `runsCore` of `originals.json` stay out: they run `oxc_formatter` or `oxc_react_compiler`, which differ
  * from Prettier and from the published React Compiler on purpose, so every run would find a program that differs.
  */
 import { execFileSync } from "node:child_process";
@@ -56,11 +56,11 @@ const coreChanged = changed.some((file) => file.startsWith("crates/") && !file.s
 
 const table = JSON.parse(readFileSync(join(ROOT, "out/result.json"), "utf8"));
 let rules = [];
-for (const [name, { plugin, neverEqual = [] }] of Object.entries(ORIGINALS)) {
+for (const [name, { plugin, runsCore = [] }] of Object.entries(ORIGINALS)) {
   for (const rule of Object.keys(table[name] ?? {})) {
     const module = rule.replaceAll(/[-/]/g, "_");
     const file = [`${FOLDER}/rules/${plugin}/${module}.rs`, `${FOLDER}/rules/${plugin}/${module}/mod.rs`].find((path) => existsSync(join(REPOSITORY, path)));
-    if (!file || neverEqual.includes(rule)) continue;
+    if (!file || runsCore.includes(rule)) continue;
     if (!base || coreChanged || changed.includes(file) || uses(sourceOf(file), touched)) rules.push([name, rule]);
   }
 }

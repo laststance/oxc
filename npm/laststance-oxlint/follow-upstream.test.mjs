@@ -17,6 +17,11 @@ const SCHEMA = "npm/oxlint/configuration_schema.json";
 const CONFIG_TYPES = "apps/oxlint/src-js/package/config.generated.ts";
 const SKILL = ".agents/skills/laststance-oxlint/SKILL.md";
 
+const CORE_LIST = "tasks/eslint_parity/core-differences.json";
+const CORE_CASES = "crates/oxc_linter/src/eslint_parity/cases/react/refs.jsonl";
+/** The recorded case of a rule that runs the React Compiler. */
+const CASE = { id: "0123456789abcdef", plugin: "react", rule: "refs", code: "a", expected: [{ message: "A ref", line: 1, column: 1 }] };
+
 /** What `website_linter rule-data` says about the one rule of the fork. */
 const ruleData = (inOxlint) => JSON.stringify({ plugin: "react", name: "jsx-no-bind", eslintParity: true, inOxlint, description: "", docs: "", category: "Perf", version: "1.100.0", source: "eslint_parity/rules/react/jsx_no_bind.rs" });
 
@@ -67,9 +72,9 @@ const fakeProgram = (name, text) => {
   chmodSync(join(place, "bin", name), 0o755);
 };
 /** `breaks` is a `case` pattern for the cargo commands that fail. */
-const fakeDocker = (breaks = "nothing", inOxlint = false) => fakeProgram("docker", `#!/bin/bash
+const fakeDocker = (breaks = "nothing", inOxlint = false, answer = CASE) => fakeProgram("docker", `#!/bin/bash
 printf '%s\\n' "$@" >> '${join(place, "docker.txt")}'
-case "$*" in ${breaks}) exit 101 ;; *" rule-data") echo '${ruleData(inOxlint)}' ;; esac
+case "$*" in ${breaks}) exit 101 ;; *" rule-data") echo '${ruleData(inOxlint)}' ;; *" run -q -p eslint_parity"*) cat > /dev/null; echo '{"reports":${JSON.stringify(answer.expected)}}' ;; esac
 `);
 const release = (tag_name, more = {}) => ({ tag_name, draft: false, prerelease: false, ...more });
 
@@ -122,6 +127,10 @@ beforeEach(() => {
   write(fork, "website/laststance/generated/rules.json", JSON.stringify({ rules: [{ plugin: "react", name: "jsx-no-bind", original: { package: "eslint-plugin-react", version: "7.37.5" } }] }));
   for (const readme of READMES) write(fork, readme, `# Title\n${["rules", "differences"].map((name) => `<!-- ${name}:start, written by npm/laststance-oxlint/write-rule-list.mjs -->\n<!-- ${name}:end -->\n`).join("")}`);
   write(fork, "tasks/eslint_parity/not-supported.jsonl", '{"package":"eslint-plugin-react","rule":"jsx-key","code":"a","cause":"Some cause."}\n');
+  write(fork, "tasks/eslint_parity/originals.json", '{ "eslint-plugin-react-hooks": { "plugin": "react", "runsCore": ["refs"] } }\n');
+  cpSync(join(import.meta.dirname, "../../tasks/eslint_parity/core-differences.mjs"), join(fork, "tasks/eslint_parity/core-differences.mjs"));
+  write(fork, CORE_CASES, `${JSON.stringify(CASE)}\n`);
+  write(fork, CORE_LIST, '{ "eslint-plugin-react-hooks": { "refs": ["fedcba9876543210"] } }\n');
   write(fork, "target/rule-data.jsonl", ruleData(false));
   for (const script of ["refresh-rule-data.mjs", "write-rule-list.mjs"]) execFileSync("node", [`npm/laststance-oxlint/${script}`, "target/rule-data.jsonl"], { cwd: fork });
   commit(fork, "feat: our additions");
@@ -391,6 +400,33 @@ test("merge-upstream.sh takes the parser of upstream without a question, also wh
   assert.equal(git(fork, "ls-tree", "-r", "--name-only", "HEAD", "--", "crates/oxc_parser"), "crates/oxc_parser/src/lib.rs");
 });
 
+test("merge-upstream.sh accepts a case that a new React Compiler answers in another way, and says so", () => {
+  // Arrange
+  releaseUpstream({ "crates/oxc_react_compiler/src/lib.rs": "compiler of 1.101.0\n" });
+  fakeDocker("nothing", false, { ...CASE, expected: [] });
+
+  // Act
+  const result = run("merge-upstream.sh", "oxlint_v1.101.0");
+
+  // Assert
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.deepEqual(JSON.parse(git(fork, "show", `HEAD:${CORE_LIST}`)), { "eslint-plugin-react-hooks": { refs: ["0123456789abcdef", "fedcba9876543210"] } });
+  assert.equal(git(fork, "show", `HEAD:${CORE_CASES}`), "");
+  assert.match(git(fork, "log", "-1", "--format=%B"), /1 of 1 recorded cases have another answer now/);
+});
+
+test("merge-upstream.sh keeps every case when the React Compiler answers as before", () => {
+  // Arrange
+  releaseUpstream({ "crates/oxc_react_compiler/src/lib.rs": "compiler of 1.101.0\n" });
+
+  // Act
+  const result = run("merge-upstream.sh", "oxlint_v1.101.0");
+
+  // Assert
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.equal(git(fork, "show", `HEAD:${CORE_CASES}`), JSON.stringify(CASE));
+});
+
 test("merge-upstream.sh --finish refuses a change to the parser that somebody made to end a conflict", () => {
   // Arrange
   releaseUpstream({ "crates/oxc_linter/src/rules.rs": "rules of 1.101.0\n" });
@@ -593,6 +629,36 @@ for (const [what, path] of [
   test(`push-merge.sh pushes nothing when the merge changed ${what}`, () => {
     // Arrange
     const { origin, bundle } = packMerge({ [path]: "changed\n" });
+
+    // Act
+    const result = run("push-merge.sh", "oxlint_v1.101.0", bundle);
+
+    // Assert
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /::error::the merge changed/);
+    assert.equal(git(origin, "for-each-ref"), "");
+  });
+}
+
+test("push-merge.sh pushes a merge that moved a case of the React Compiler into the list", () => {
+  // Arrange
+  const { merge, bundle } = packMerge({ [CORE_CASES]: "", [CORE_LIST]: '{ "eslint-plugin-react-hooks": { "refs": ["0123456789abcdef", "fedcba9876543210"] } }\n' });
+
+  // Act
+  const result = run("push-merge.sh", "oxlint_v1.101.0", bundle);
+
+  // Assert
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, `${merge}\n`);
+});
+
+for (const [what, change] of [
+  ["changed the answer that a case of the React Compiler expects", { [CORE_CASES]: `${JSON.stringify({ ...CASE, expected: [] })}\n` }],
+  ["took a case out of the list", { [CORE_LIST]: "{}\n" }],
+]) {
+  test(`push-merge.sh pushes nothing when the merge ${what}`, () => {
+    // Arrange
+    const { origin, bundle } = packMerge(change);
 
     // Act
     const result = run("push-merge.sh", "oxlint_v1.101.0", bundle);

@@ -27,6 +27,12 @@ test("a README without the marks is an error, not a README without a list", () =
   assert.throws(() => withList("# Title", "rules", "list"), /marks/);
 });
 
+test("the README names a rule that only differs since a merge, without an empty example", () => {
+  const rule = { plugin: "react-hooks", name: "use-memo", original: { package: "eslint-plugin-react-hooks" } };
+  const list = differenceList([rule], [{ package: "eslint-plugin-react-hooks", rule: "use-memo", code: "", cause: "Some cause." }]);
+  assert.match(list, /- `use-memo`\n  - Some cause\.\n/);
+});
+
 test("the README names every cause of a rule that differs, and no rule that is equal", () => {
   // Arrange
   const rule = (name) => ({ plugin: "react-hooks", name, original: { package: "eslint-plugin-react-hooks" } });

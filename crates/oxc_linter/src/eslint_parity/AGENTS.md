@@ -143,7 +143,7 @@ Some originals of `@typescript-eslint` and `@eslint-react` call the TypeScript c
 
 ## Rules that run a core crate
 
-The rules of `eslint-plugin-react-hooks` in `rules/react/` that report errors of the React Compiler run `crates/oxc_react_compiler`, and `prettier/prettier` runs `crates/oxc_formatter`. Both crates belong to upstream and differ from the published compiler and from Prettier on purpose. `CLAUDE.md` forbids a change to them, so the rules that can differ are in `neverEqual` of `tasks/eslint_parity/originals.json`.
+The rules of `eslint-plugin-react-hooks` in `rules/react/` that report errors of the React Compiler run `crates/oxc_react_compiler`, and `prettier/prettier` runs `crates/oxc_formatter`. Both crates belong to upstream and differ from the published compiler and from Prettier on purpose. `CLAUDE.md` forbids a change to them, so the rules that can differ are in `runsCore` of `tasks/eslint_parity/originals.json`.
 
 - Handle a difference on our side if that works for a whole class of programs. `utils/react_compiler_lint.rs` sets the options of the compiler and drops files that the original cannot read, and `utils/react_compiler_printer.rs` puts the errors into the words of the original. `utils/prettier_layout.rs` changes the formatted text where Prettier has another layout.
 - Do not write a second copy of a pass of the compiler or of a printer.

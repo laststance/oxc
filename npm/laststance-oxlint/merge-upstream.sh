@@ -51,6 +51,21 @@ regenerate_and_build() {
     node npm/laststance-oxlint/write-rule-list.mjs
 }
 
+# A rule that runs the formatter or the React Compiler of upstream can answer some recorded cases in another way after a
+# release. CLAUDE.md accepts that, so those cases move into a list, and only theirs. `push-merge.sh` checks that
+accept_core_differences() {
+  # Bash forgets `-e` in `$( )`
+  set -e
+  local core=tasks/eslint_parity/core-differences.mjs
+  "$cargo" build -q -p eslint_parity --bin eslint_parity
+  node "$core" --input > target/core-cases.jsonl
+  "$cargo" run -q -p eslint_parity --bin eslint_parity < target/core-cases.jsonl > target/core-answers.jsonl
+  node "$core" --take target/core-answers.jsonl
+  # The snapshots of these rules lose the same cases
+  # shellcheck disable=SC2046
+  "$cargo" --config 'env.INSTA_UPDATE="always"' test -q -p oxc_linter --lib -- $(node "$core" --tests) >&2
+}
+
 if [ "$1" != "--finish" ]; then
   tag="$1"
   # `zdiff3` also shows what a conflicting place was before both sides changed it
@@ -94,7 +109,14 @@ if ! git diff --quiet "oxlint_v$upstream" -- crates/oxc_linter/src/rules crates/
   echo "crates/oxc_linter/src/rules differs from oxlint_v$upstream, take its files with:"
   echo "git restore --source=oxlint_v$upstream --staged --worktree -- crates/oxc_linter/src/rules crates/oxc_linter/src/rules.rs" && exit 1
 fi
+accepted=""
+if ! git diff --quiet HEAD -- crates ':!crates/oxc_linter' || ! git diff --cached --quiet HEAD -- crates ':!crates/oxc_linter'; then
+  accepted=$(accept_core_differences)
+  echo "$accepted"
+  # Both READMEs name a rule that differs now
+  node npm/laststance-oxlint/write-rule-list.mjs
+fi
 git add -A
 npm/laststance-oxlint/check-core.sh
-git commit -q -m "chore: merge upstream oxlint_v$upstream"
+git commit -q -m "chore: merge upstream oxlint_v$upstream" ${accepted:+-m "$accepted"}
 git log --oneline -1

@@ -10,7 +10,7 @@ cd "$(dirname "$0")/../.."
 
 mkdir -p target/container
 # The volume keeps the toolchain and the crates for the next call. The image comes without rustfmt
-exec docker run --rm --user "$(id -u):$(id -g)" --env HOME=/tmp --env CARGO_TARGET_DIR=target/container --workdir /oxc \
+exec docker run --rm --interactive --user "$(id -u):$(id -g)" --env HOME=/tmp --env CARGO_TARGET_DIR=target/container --workdir /oxc \
   --volume "$PWD:/oxc:ro" --volume "$PWD/crates:/oxc/crates" --volume "$PWD/apps:/oxc/apps" --volume "$PWD/napi:/oxc/napi" \
   --volume "$PWD/tasks:/oxc/tasks" --volume "$PWD/Cargo.lock:/oxc/Cargo.lock" --volume "$PWD/target/container:/oxc/target/container" \
   --volume "$PWD/npm/oxlint/configuration_schema.json:/oxc/npm/oxlint/configuration_schema.json" \

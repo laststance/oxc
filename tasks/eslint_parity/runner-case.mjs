@@ -3,7 +3,7 @@
  *
  * `compare.mjs` and `write-cases.mjs` share it, so the table and `cargo test` see the same cases.
  */
-import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import ts from "typescript";
 import { FILES_ROOT, filesFolderOf, ignoresCasing } from "./case-files.mjs";
@@ -209,33 +209,6 @@ export const PROJECTS = {
   "@eslint-react/eslint-plugin": "testing/samples",
 };
 
-/** Written by `compare.mjs --accept`. The ids of recorded cases per package and rule. */
-const CORE_DIFFERENCES = join(import.meta.dirname, "core-differences.json");
-
-/**
- * Recorded cases that differ because a crate of upstream gives another result than the original's library.
- *
- * Only rules in `neverEqual` of `originals.json` have some: they run `oxc_formatter` or `oxc_react_compiler`,
- * which this repository never changes. One line per cause in `not-supported.jsonl` explains them. A case that is
- * not in the file still has to be equal, so a mistake on our side shows up.
- *
- * @param name - npm name of the original plugin.
- * @returns A function that tells whether a recorded case is one of them.
- */
-export function readCoreDifferences(name) {
-  const rules = existsSync(CORE_DIFFERENCES) ? (JSON.parse(readFileSync(CORE_DIFFERENCES, "utf8"))[name] ?? {}) : {};
-  return ({ rule, id }) => rules[rule]?.includes(id) ?? false;
-}
-
-/** Writes the ids for one package, and keeps the other packages. A rule without ids gets no entry. */
-export function writeCoreDifferences(name, rules) {
-  const all = existsSync(CORE_DIFFERENCES) ? JSON.parse(readFileSync(CORE_DIFFERENCES, "utf8")) : {};
-  const entries = Object.entries(rules).filter(([, ids]) => ids.length > 0).sort(([a], [b]) => (a < b ? -1 : 1));
-  all[name] = Object.fromEntries(entries.map(([rule, ids]) => [rule, ids.sort()]));
-  if (entries.length === 0) delete all[name];
-  writeFileSync(CORE_DIFFERENCES, `${JSON.stringify(all, null, 1)}\n`);
-}
-
 export const programKey = (rule, code, options) => JSON.stringify([rule, code, options ?? []]);
 
 /**
@@ -264,21 +237,3 @@ export function readNotSupported(name) {
  * `component-hook-factories` is empty and deprecated.
  */
 export const NEVER_REPORT = new Set(["jsx-uses-react", "jsx-uses-vars", "fbt", "memoized-effect-dependencies", "config", "component-hook-factories"]);
-
-/** @returns The parts in which two lists of reports differ, such as `message` and `fix`. */
-export const problems = (expected, actual) => {
-  if (expected.length !== actual.length) return ["count"];
-  const found = new Set();
-  expected.forEach((want, index) => {
-    const got = actual[index];
-    if (want.message !== got.message) found.add("message");
-    if (want.line !== got.line || want.column !== got.column) found.add("start");
-    // An original that reports only a start has no end to compare
-    if (want.endLine !== undefined && (want.endLine !== got.endLine || want.endColumn !== got.endColumn)) found.add("end");
-    if ((want.fixed ?? null) !== (got.fixed ?? null)) found.add("fix");
-    if (JSON.stringify(want.suggestions ?? []) !== JSON.stringify(got.suggestions ?? [])) found.add("suggestions");
-    // Two fixes run in one pass if they do not touch, so a shorter edit can break code together with another rule
-    if (JSON.stringify(want.ranges ?? []) !== JSON.stringify(got.ranges ?? [])) found.add("range of a fix");
-  });
-  return [...found];
-};

@@ -48,10 +48,13 @@ export function ruleList({ oxlintVersion, rules }) {
   ].join("\n");
 }
 
+/** For a rule that only differs since a merge of upstream, when nobody has looked for the cause yet. */
+const CAUSE_IN_CORE = "The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.";
+
 /** A program behind its cause, if it fits into the line. */
 function example(code) {
   const text = code.trim();
-  if (text.includes("\n") || text.length > 90) return "";
+  if (text === "" || text.includes("\n") || text.length > 90) return "";
   return text.includes("`") ? ` Example: \`\` ${text} \`\`` : ` Example: \`${text}\``;
 }
 
@@ -99,6 +102,9 @@ export function withList(readme, name, list) {
 export function withCurrentLists(readme) {
   const data = JSON.parse(readFileSync(join(ROOT, "website/laststance/generated/rules.json"), "utf8"));
   const programs = readFileSync(join(ROOT, "tasks/eslint_parity/not-supported.jsonl"), "utf8").trim().split("\n").map((line) => JSON.parse(line));
+  const isExplained = (name, rule) => programs.some((it) => it.package === name && it.rule === rule);
+  const differing = Object.entries(JSON.parse(readFileSync(join(ROOT, "tasks/eslint_parity/core-differences.json"), "utf8")));
+  for (const [name, rules] of differing) for (const rule of Object.keys(rules)) if (!isExplained(name, rule)) programs.push({ package: name, rule, code: "", cause: CAUSE_IN_CORE });
   // The rule search also has the rules that only follow upstream, and nobody compares those with ESLint
   const compared = data.rules.filter((rule) => rule.parity !== "upstream behavior only");
   return withList(withList(readme, "rules", ruleList(data)), "differences", differenceList(compared, programs));

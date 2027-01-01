@@ -408,8 +408,8 @@ async function main() {
   }
   console.log(`total ${Object.entries(totals).map(([key, value]) => `${key} ${value}`).join("  ")}`);
   for (const [rule, count] of Object.entries(byRule).sort(([, a], [, b]) => b - a)) console.log(`  ${rule}: ${count}`);
-  // A rule that is known to differ only shows its counts
-  const isKnown = (rule) => Object.entries(originals).some(([name, { neverEqual = [] }]) => neverEqual.some((other) => rule === `${name}/${other}`));
+  // A rule that runs a core crate only shows its counts
+  const isKnown = (rule) => Object.entries(originals).some(([name, { runsCore = [] }]) => runsCore.some((other) => rule === `${name}/${other}`));
   const known = Object.entries(byRule).filter(([rule]) => isKnown(rule)).reduce((sum, [, count]) => sum + count, 0);
   process.exitCode = totals.differences === known ? 0 : 1;
 }

@@ -129,7 +129,7 @@ These are the differences with `"options": { "eslintParity": true }`. Without it
 
 <!-- differences:start, written by npm/laststance-oxlint/write-rule-list.mjs -->
 
-35 rules of 983 can differ from ESLint for the code below. To stay close to upstream, this package never changes the core of Oxlint, such as its parser, its formatter and its React Compiler. Where a rule cannot make up for that, the difference stays.
+50 rules of 983 can differ from ESLint for the code below. To stay close to upstream, this package never changes the core of Oxlint, such as its parser, its formatter and its React Compiler. Where a rule cannot make up for that, the difference stays.
 
 <details>
 <summary><code>typescript</code>: 13 rules of <code>@typescript-eslint/eslint-plugin</code></summary>
@@ -247,17 +247,47 @@ These are the differences with `"options": { "eslintParity": true }`. Without it
 
 </details>
 <details>
-<summary><code>react</code>: 4 rules of <code>eslint-plugin-react-hooks</code></summary>
+<summary><code>react</code>: 19 rules of <code>eslint-plugin-react-hooks</code></summary>
 
+- `capitalized-calls`
+  - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
+- `error-boundaries`
+  - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
+- `exhaustive-effect-dependencies`
+  - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
 - `gating`
   - In a JavaScript file, the original reads the code with Hermes, where the directives end at one with an escape sequence. `oxc_react_compiler` reads the ones behind it too. Example: `function A() { '\x41'; 'use memo if(true)'; return <p />; }`
 - `globals`
   - The second `b` gets another name in the published compiler, because the loop has one too. Babel renames only the last `b` of `[b, b] = 1`, and the first one is then an unknown global. `oxc_react_compiler` finds variables by their symbol, so both stay the same one. Example: `function C() { for (const b in 1) { } let { p: { b } } = 1; [b, b] = 1; }`
+- `hooks`
+  - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
 - `immutability`
   - Babel refuses a TypeScript file with an error that only strict mode has, and the original then reports nothing. Oxc reads the file. `tsc` refuses each of them too: `with`, a name such as `eval` or `interface`, two parameters with one name, and a function without a block in `if` or behind a label. Example: `import a from "a"; function C(p) { with (p) { x } foo.b = 1; return <a />; }`
+- `incompatible-library`
+  - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
+- `invariant`
+  - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
+- `memo-dependencies`
+  - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
+- `preserve-manual-memoization`
+  - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
+- `purity`
+  - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
+- `refs`
+  - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
+- `set-state-in-render`
+  - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
+- `static-components`
+  - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
+- `syntax`
+  - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
 - `todo`
   - The original compares the source locations of the code that the compiler writes. `oxc_react_compiler` writes no code in lint mode, so it has none to compare.
   - `oxc_react_compiler` refuses a chain of more than 500 members, because later steps take quadratic time and memory for it. The published compiler has no such limit.
+- `unsupported-syntax`
+  - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
+- `void-use-memo`
+  - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
 
 </details>
 

@@ -19,7 +19,8 @@ import { spawnSync } from "node:child_process";
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { lintWithOriginal } from "./lint-original.mjs";
-import { isFlow, readCoreDifferences, readNotSupported, runnerEnvironment, toRunnerCase } from "./runner-case.mjs";
+import { readCoreDifferences } from "./core-differences.mjs";
+import { isFlow, readNotSupported, runnerEnvironment, toRunnerCase } from "./runner-case.mjs";
 
 const ROOT = import.meta.dirname;
 const RULES = join(ROOT, "../../crates/oxc_linter/src/eslint_parity/rules");

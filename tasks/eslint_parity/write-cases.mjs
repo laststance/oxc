@@ -7,7 +7,8 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 import { FILES_ROOT } from "./case-files.mjs";
-import { MOCK_CWD, PROJECTS, isFlow, readCoreDifferences, readNotSupported, toRunnerCase } from "./runner-case.mjs";
+import { readCoreDifferences } from "./core-differences.mjs";
+import { MOCK_CWD, PROJECTS, isFlow, readNotSupported, toRunnerCase } from "./runner-case.mjs";
 
 const ROOT = import.meta.dirname;
 const SOURCE = join(ROOT, "../../crates/oxc_linter/src/eslint_parity");
@@ -38,7 +39,7 @@ function copyProject(name, root) {
 }
 
 const written = new Map();
-for (const [name, { plugin }] of Object.entries(ORIGINALS)) {
+for (const [name, { plugin, runsCore = [] }] of Object.entries(ORIGINALS)) {
   if (onlyPackage && name !== onlyPackage) continue;
   const lines = readFileSync(join(ROOT, "out/expected", `${name.replace("/", "__")}.jsonl`), "utf8").split("\n").filter(Boolean);
   const isNotSupported = readNotSupported(name);
@@ -61,7 +62,7 @@ for (const [name, { plugin }] of Object.entries(ORIGINALS)) {
     if (!written.has(file)) written.set(file, []);
     // `compare.mjs` compares the ranges of fixes, and the files stay shorter without them
     const reports = testCase.expected.reports?.map(({ ranges: _ranges, ...report }) => report);
-    written.get(file).push({ id: testCase.id, line: JSON.stringify({ ...rest, expected: reports ?? null }) });
+    written.get(file).push({ id: testCase.id, line: JSON.stringify({ ...(runsCore.includes(testCase.rule) && { id: testCase.id }), ...rest, expected: reports ?? null }) });
   }
 }
 for (const [file, cases] of written) {

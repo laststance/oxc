@@ -14,7 +14,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { lintWithOriginal } from "./lint-original.mjs";
-import { problems, programKey, PROJECTS, runnerEnvironment, toRunnerCase } from "./runner-case.mjs";
+import { problems } from "./core-differences.mjs";
+import { programKey, PROJECTS, runnerEnvironment, toRunnerCase } from "./runner-case.mjs";
 import { needsTypes } from "./target-files.mjs";
 
 const ROOT = import.meta.dirname;
