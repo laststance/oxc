@@ -1,6 +1,12 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+1:72-1:79 Invariant: Unexpected mismatch between StartMemoize and FinishMemoize
+
+Encountered StartMemoize id=0 followed by FinishMemoize id=1.
+
+> 1 | function C(p) { while (useMemo(() => p, [p])) { } return useCallback?.(() => 1); }
+    |                                                                        ^^^^^^^ Unexpected mismatch between StartMemoize and FinishMemoize
 5:28-5:34 Invariant: [InferMutationAliasingEffects] Expected value kind to be initialized
 
 <unknown> testId$3.
@@ -692,6 +698,10 @@ react.tsx:20:10
 
 > 1 | function C({ ["a"]: a }) { const f = () => { a.x = 1; }; f(); return 1; }
     |                                              ^ this is uninitialized
+1:62-1:69 Invariant: Unexpected FinishMemoize in codegenInstructionValue
+
+> 1 | function C(p) { do { useMemo(() => p, [p]); } while (useMemo(() => p, [p])); return 1; }
+    |                                                              ^^^^^^^ Unexpected FinishMemoize in codegenInstructionValue
 5:7-5:34 Invariant: [Codegen] Internal error: MethodCall::property must be an unpromoted + unmemoized MemberExpression
 
 react.tsx:5:7

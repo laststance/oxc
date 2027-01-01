@@ -1239,6 +1239,36 @@ Modifying a value returned from 'useContext()' is not allowed..
   4 |   return context.value;
   5 | }
   6 |
+1:42-1:43 Error: Cannot reassign variable after render completes
+
+Reassigning `x` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function C(p) { let x; const a = () => { x = 1; }; useA(a); const g = async () => { x = 2; }; return g; }
+    |                                          ^ Cannot reassign `x` after render completes
+1:57-1:58 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `x` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function C(p) { let x; const a = () => { x = 1; }; useA(a); const g = async () => { x = 2; }; return g; }
+    |                                                         ^ This function may (indirectly) reassign or modify `x` after render
+
+> 1 | function C(p) { let x; const a = () => { x = 1; }; useA(a); const g = async () => { x = 2; }; return g; }
+    |                                          ^ This modifies `x`
+1:85-1:86 Error: This value cannot be modified
+
+Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook.
+
+> 1 | function C(p) { let x; const a = () => { x = 1; }; useA(a); const g = async () => { x = 2; }; return g; }
+    |                                                                                     ^ `x` cannot be modified
+1:102-1:103 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `x` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function C(p) { let x; const a = () => { x = 1; }; useA(a); const g = async () => { x = 2; }; return g; }
+    |                                                                                                      ^ This function may (indirectly) reassign or modify `x` after render
+
+> 1 | function C(p) { let x; const a = () => { x = 1; }; useA(a); const g = async () => { x = 2; }; return g; }
+    |                                                                                     ^ This modifies `x`
 19:19-19:27 Error: Cannot access variable before it is declared
 
 `setState` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
@@ -1258,6 +1288,21 @@ Modifying a value returned from 'useContext()' is not allowed..
   22 |   return <Stringify state={state} />;
   23 | }
   24 |
+1:29-1:108 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `x` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function C(p) { let x; useA(async () => { x = 1; const T = () => <a b={() => (x = 2)} />; await f(<T />); }); }
+    |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ This function may (indirectly) reassign or modify `x` after render
+
+> 1 | function C(p) { let x; useA(async () => { x = 1; const T = () => <a b={() => (x = 2)} />; await f(<T />); }); }
+    |                                           ^ This modifies `x`
+1:43-1:44 Error: Cannot reassign variable in async function
+
+Reassigning a variable in an async function can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function C(p) { let x; useA(async () => { x = 1; const T = () => <a b={() => (x = 2)} />; await f(<T />); }); }
+    |                                           ^ Cannot reassign `x`
 4:3-4:4 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
