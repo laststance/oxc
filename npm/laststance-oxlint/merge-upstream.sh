@@ -24,12 +24,25 @@ generated=(
   tasks/website_linter/src/snapshots
 )
 
+# Git keeps a plugin twice that both sides have. The script that writes the whole file needs an npm package, which is
+# missing here. The checks run that one and compare
+write_plugin_names() {
+  node -e '
+    const { readFileSync, writeFileSync } = require("node:fs");
+    const file = "apps/oxlint/src-js/package/config.generated.ts";
+    const names = require("./npm/oxlint/configuration_schema.json").definitions.LintPluginOptionsSchema.enum;
+    const union = names.map((name) => "\n  | " + JSON.stringify(name)).join("");
+    writeFileSync(file, readFileSync(file, "utf8").replace(/(?<=type LintPluginOptionsSchema =)[^;]+/, () => union));
+  '
+}
+
 regenerate_and_build() {
   # `set -e` does nothing in a function that is called with `||`
   "$cargo" run -q -p oxc_linter_codegen &&
     "$cargo" fmt --all &&
     "$cargo" check -q -p oxlint -p oxc_linter -p eslint_parity --all-targets &&
     "$cargo" run -q -p website_linter schema-json &&
+    write_plugin_names &&
     "$cargo" --config 'env.INSTA_UPDATE="always"' test -q -p website_linter &&
     # The rule search and the list in both READMEs say which rules Oxlint has
     "$cargo" run -q -p website_linter rule-data > target/rule-data.jsonl &&

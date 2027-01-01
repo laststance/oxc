@@ -13,6 +13,8 @@ import { afterEach, beforeEach, test } from "node:test";
 
 const SCRIPTS = ["find-release.sh", "open-issue.sh", "take-merge.sh", "merge-upstream.sh", "push-merge.sh", "upstream-cargo.sh", "refresh-rule-data.mjs", "write-rule-list.mjs"];
 const READMES = [".github/README.md", "npm/laststance-oxlint/README.md"];
+const SCHEMA = "npm/oxlint/configuration_schema.json";
+const CONFIG_TYPES = "apps/oxlint/src-js/package/config.generated.ts";
 const SKILL = ".agents/skills/laststance-oxlint/SKILL.md";
 
 /** What `website_linter rule-data` says about the one rule of the fork. */
@@ -110,6 +112,8 @@ beforeEach(() => {
   symlinkSync("../../.agents/skills/laststance-oxlint", join(fork, ".claude/skills/laststance-oxlint"));
   write(fork, ".gitignore", "target\n");
   write(fork, "npm/oxlint/package.json", '{ "version": "1.100.0" }\n');
+  write(fork, SCHEMA, '{ "definitions": { "LintPluginOptionsSchema": { "enum": ["eslint", "storybook", "vue"] } } }\n');
+  write(fork, CONFIG_TYPES, 'export type LintPluginOptionsSchema =\n  | "eslint"\n  | "storybook"\n  | "vue";\nexport type LintPlugins = LintPluginOptionsSchema[];\n');
   write(fork, "website/laststance/generated/rules.json", JSON.stringify({ rules: [{ plugin: "react", name: "jsx-no-bind", original: { package: "eslint-plugin-react", version: "7.37.5" } }] }));
   for (const readme of READMES) write(fork, readme, "# Title\n<!-- rules:start, written by npm/laststance-oxlint/write-rule-list.mjs -->\n<!-- rules:end -->\n");
   write(fork, "target/rule-data.jsonl", ruleData(false));
@@ -363,6 +367,21 @@ test("merge-upstream.sh takes a rule off the list in both READMEs once Oxlint ha
   for (const readme of before) assert.match(readme, /adds 1 rule [^]*`jsx-no-bind`/);
   for (const readme of after) assert.match(readme, /adds 0 rules /);
   for (const readme of after) assert.doesNotMatch(readme, /jsx-no-bind/);
+});
+
+test("merge-upstream.sh names a plugin once in the types of a config when Oxlint ships one that we had", () => {
+  // Arrange
+  releaseUpstream({ [CONFIG_TYPES]: 'export type LintPluginOptionsSchema =\n  | "eslint"\n  | "vue"\n  | "storybook";\nexport type LintPlugins = LintPluginOptionsSchema[];\n' });
+  run("merge-upstream.sh", "oxlint_v1.101.0");
+  write(fork, CONFIG_TYPES, 'export type LintPluginOptionsSchema =\n  | "eslint"\n  | "storybook"\n  | "vue"\n  | "storybook";\nexport type LintPlugins = LintPluginOptionsSchema[];\n');
+  git(fork, "add", CONFIG_TYPES);
+
+  // Act
+  const result = run("merge-upstream.sh", "--finish");
+
+  // Assert
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.equal(git(fork, "show", `HEAD:${CONFIG_TYPES}`), 'export type LintPluginOptionsSchema =\n  | "eslint"\n  | "storybook"\n  | "vue";\nexport type LintPlugins = LintPluginOptionsSchema[];');
 });
 
 test("merge-upstream.sh keeps our instructions for agents when a release brings other ones", () => {
