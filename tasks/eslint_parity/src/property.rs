@@ -378,7 +378,7 @@ impl Oracle {
     }
 
     fn ask(&mut self, package: &str, case: &Value) -> Value {
-        self.send(&json!({ "package": package, "case": case }))
+        self.send(&json!({ "package": package, "case": case, "isGenerated": true }))
     }
 
     /// Whether TypeScript 6 and 7 can give a typed program other types, so it says nothing about a

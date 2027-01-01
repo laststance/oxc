@@ -18,6 +18,7 @@ import { addCounterexample } from "./case-files.mjs";
 import { kill, portOf } from "./library-ports.mjs";
 import { lintWithOriginal } from "./lint-original.mjs";
 import { writeSeeds } from "./property-seeds.mjs";
+import { differsByParser } from "./reads-as-name.mjs";
 
 const ROOT = import.meta.dirname;
 const BINARY = join(ROOT, "out/mutants/bin/eslint_parity_property");
@@ -121,7 +122,7 @@ for (const [rule, programs] of catches) {
     const testCase = await programAt(seedFile, best.index);
     const { id: _id, kind: _kind, from: _from, ...identity } = testCase;
     // Without an answer of the original the program is no case
-    if (!(await lintWithOriginal(name, identity)).reports) continue;
+    if (differsByParser(identity) || !(await lintWithOriginal(name, identity)).reports) continue;
     addCounterexample(name, identity, "kill-mutants.mjs");
     recorded++;
     best.ids.forEach((mutant) => caught.add(mutant));
