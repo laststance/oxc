@@ -140,7 +140,7 @@ if (!onlyPackage || outName !== "result") writeFileSync(join(ROOT, `out/${outNam
 if (onlyBoth) {
   const replaced = Object.entries(table).flatMap(([name, rules]) =>
     Object.entries(rules).filter(([, row]) => row.state === "pass").map(([rule]) => [name, rule]));
-  // The recorded cases of a rule are few next to what people write
+  // The recorded cases of a rule are few, and hardly one has a disable comment. Only ports read those like ESLint
   const isEqual = ([name, rule]) => ["1", "2", "3"].every((seed) => {
     const run = spawnSync(process.execPath, [join(ROOT, "property.mjs"), name, rule, "--upstream", "--seed", seed], { encoding: "utf8", maxBuffer: 1 << 28 });
     if (run.stderr) throw new Error(run.stderr);

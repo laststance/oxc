@@ -20,7 +20,6 @@ use std::{
     thread,
 };
 
-use cow_utils::CowUtils;
 use proptest::{
     collection::vec,
     prelude::any,
@@ -326,10 +325,6 @@ fn build(seeds: &[Seed], seed: Index, options: Index, changes: &[Change]) -> (Ca
             code = changed;
             places = Some(next);
         }
-    }
-    // `--upstream` of `property.mjs`. Upstream reads disable comments in another way, whichever rule runs
-    if !seed.runner.eslint_parity {
-        code = code.cow_replace("eslint-", "").into_owned();
     }
     // Keep the seed's own options half of the time, they are the ones that fit its code
     let options =
