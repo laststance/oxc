@@ -13,6 +13,7 @@ mkdir -p target/container
 exec docker run --rm --user "$(id -u):$(id -g)" --env HOME=/tmp --env CARGO_TARGET_DIR=target/container --workdir /oxc \
   --volume "$PWD:/oxc:ro" --volume "$PWD/crates:/oxc/crates" --volume "$PWD/apps:/oxc/apps" --volume "$PWD/napi:/oxc/napi" \
   --volume "$PWD/tasks:/oxc/tasks" --volume "$PWD/Cargo.lock:/oxc/Cargo.lock" --volume "$PWD/target/container:/oxc/target/container" \
+  --volume "$PWD/npm/oxlint/configuration_schema.json:/oxc/npm/oxlint/configuration_schema.json" \
   --volume laststance-upstream-rust:/usr/local \
   rust:1.101.0-bookworm@sha256:2c873f08f668851095c2df73442a1a3097ba696d5a3ad46b05b52b69cf6b2e19 \
   bash -c 'rustup component add rustfmt 2> /dev/null; exec cargo "$@"' cargo "$@"

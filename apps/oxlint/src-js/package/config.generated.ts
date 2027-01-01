@@ -43,6 +43,15 @@ export type ExternalPluginEntry =
 export type GlobSet = string[];
 export type LintPluginOptionsSchema =
   | "eslint"
+  | "@eslint-react"
+  | "@laststance/react-next"
+  | "browser-security"
+  | "expo"
+  | "prettier"
+  | "react-you-might-not-need-an-effect"
+  | "sort-keys-custom-order"
+  | "sort-keys-fix"
+  | "storybook"
   | "react"
   | "unicorn"
   | "typescript"
@@ -56,16 +65,7 @@ export type LintPluginOptionsSchema =
   | "react-perf"
   | "promise"
   | "node"
-  | "vue"
-  | "@eslint-react"
-  | "@laststance/react-next"
-  | "browser-security"
-  | "expo"
-  | "prettier"
-  | "react-you-might-not-need-an-effect"
-  | "sort-keys-custom-order"
-  | "sort-keys-fix"
-  | "storybook";
+  | "vue";
 export type LintPlugins = LintPluginOptionsSchema[];
 export type RuleNoConfig = AllowWarnDeny | [AllowWarnDeny];
 export type Mode2 = "as-needed" | "always" | "never";

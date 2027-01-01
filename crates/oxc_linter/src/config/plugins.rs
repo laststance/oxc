@@ -89,6 +89,26 @@ bitflags! {
     pub struct LintPlugins: u32 {
         /// Not really a plugin. Included for completeness.
         const ESLINT = 0;
+        // The plugins that only this fork has. Upstream adds its own at the end and takes the next free bit, so these
+        // stand at the start and count down from the last one.
+        /// `@eslint-react/eslint-plugin`
+        const ESLINT_REACT = 1 << 31;
+        /// `@laststance/react-next-eslint-plugin`
+        const LASTSTANCE_REACT_NEXT = 1 << 30;
+        /// `eslint-plugin-browser-security`
+        const BROWSER_SECURITY = 1 << 29;
+        /// `eslint-plugin-expo`
+        const EXPO = 1 << 28;
+        /// `eslint-plugin-prettier`
+        const PRETTIER = 1 << 27;
+        /// `eslint-plugin-react-you-might-not-need-an-effect`
+        const REACT_YOU_MIGHT_NOT_NEED_AN_EFFECT = 1 << 26;
+        /// `eslint-plugin-sort-keys-custom-order`
+        const SORT_KEYS_CUSTOM_ORDER = 1 << 25;
+        /// `eslint-plugin-sort-keys-fix`
+        const SORT_KEYS_FIX = 1 << 24;
+        /// `eslint-plugin-storybook`
+        const STORYBOOK = 1 << 23;
         /// `eslint-plugin-react`, plus `eslint-plugin-react-hooks`
         const REACT = 1 << 0;
         /// `eslint-plugin-unicorn`
@@ -117,24 +137,6 @@ bitflags! {
         const NODE = 1 << 12;
         /// `eslint-plugin-vue`
         const VUE = 1 << 13;
-        /// `@eslint-react/eslint-plugin`
-        const ESLINT_REACT = 1 << 14;
-        /// `@laststance/react-next-eslint-plugin`
-        const LASTSTANCE_REACT_NEXT = 1 << 15;
-        /// `eslint-plugin-browser-security`
-        const BROWSER_SECURITY = 1 << 16;
-        /// `eslint-plugin-expo`
-        const EXPO = 1 << 17;
-        /// `eslint-plugin-prettier`
-        const PRETTIER = 1 << 18;
-        /// `eslint-plugin-react-you-might-not-need-an-effect`
-        const REACT_YOU_MIGHT_NOT_NEED_AN_EFFECT = 1 << 19;
-        /// `eslint-plugin-sort-keys-custom-order`
-        const SORT_KEYS_CUSTOM_ORDER = 1 << 20;
-        /// `eslint-plugin-sort-keys-fix`
-        const SORT_KEYS_FIX = 1 << 21;
-        /// `eslint-plugin-storybook`
-        const STORYBOOK = 1 << 22;
     }
 }
 
@@ -239,6 +241,15 @@ impl TryFrom<&str> for LintPlugins {
 impl From<LintPlugins> for &'static str {
     fn from(value: LintPlugins) -> Self {
         match value {
+            LintPlugins::ESLINT_REACT => "@eslint-react",
+            LintPlugins::LASTSTANCE_REACT_NEXT => "@laststance/react-next",
+            LintPlugins::BROWSER_SECURITY => "browser-security",
+            LintPlugins::EXPO => "expo",
+            LintPlugins::PRETTIER => "prettier",
+            LintPlugins::REACT_YOU_MIGHT_NOT_NEED_AN_EFFECT => "react-you-might-not-need-an-effect",
+            LintPlugins::SORT_KEYS_CUSTOM_ORDER => "sort-keys-custom-order",
+            LintPlugins::SORT_KEYS_FIX => "sort-keys-fix",
+            LintPlugins::STORYBOOK => "storybook",
             LintPlugins::REACT => "react",
             LintPlugins::UNICORN => "unicorn",
             LintPlugins::TYPESCRIPT => "typescript",
@@ -253,15 +264,6 @@ impl From<LintPlugins> for &'static str {
             LintPlugins::PROMISE => "promise",
             LintPlugins::NODE => "node",
             LintPlugins::VUE => "vue",
-            LintPlugins::ESLINT_REACT => "@eslint-react",
-            LintPlugins::LASTSTANCE_REACT_NEXT => "@laststance/react-next",
-            LintPlugins::BROWSER_SECURITY => "browser-security",
-            LintPlugins::EXPO => "expo",
-            LintPlugins::PRETTIER => "prettier",
-            LintPlugins::REACT_YOU_MIGHT_NOT_NEED_AN_EFFECT => "react-you-might-not-need-an-effect",
-            LintPlugins::SORT_KEYS_CUSTOM_ORDER => "sort-keys-custom-order",
-            LintPlugins::SORT_KEYS_FIX => "sort-keys-fix",
-            LintPlugins::STORYBOOK => "storybook",
             _ => "",
         }
     }
@@ -319,6 +321,17 @@ impl JsonSchema for LintPlugins {
         #[expect(dead_code)]
         enum LintPluginOptionsSchema {
             Eslint,
+            #[serde(rename = "@eslint-react")]
+            EslintReact,
+            #[serde(rename = "@laststance/react-next")]
+            LaststanceReactNext,
+            BrowserSecurity,
+            Expo,
+            Prettier,
+            ReactYouMightNotNeedAnEffect,
+            SortKeysCustomOrder,
+            SortKeysFix,
+            Storybook,
             React,
             Unicorn,
             Typescript,
@@ -333,17 +346,6 @@ impl JsonSchema for LintPlugins {
             Promise,
             Node,
             Vue,
-            #[serde(rename = "@eslint-react")]
-            EslintReact,
-            #[serde(rename = "@laststance/react-next")]
-            LaststanceReactNext,
-            BrowserSecurity,
-            Expo,
-            Prettier,
-            ReactYouMightNotNeedAnEffect,
-            SortKeysCustomOrder,
-            SortKeysFix,
-            Storybook,
         }
 
         let enum_schema = r#gen.subschema_for::<LintPluginOptionsSchema>();
@@ -371,6 +373,8 @@ impl JsonSchema for LintPlugins {
 
 #[cfg(test)]
 mod tests {
+    use bitflags::Flags as _;
+
     use super::*;
 
     #[test]
@@ -393,6 +397,41 @@ mod tests {
         assert_eq!(<&'static str>::from(LintPlugins::REACT), "react");
         assert_eq!(<&'static str>::from(LintPlugins::JEST), "jest");
         assert_eq!(<&'static str>::from(LintPlugins::ESLINT), "");
+    }
+
+    /// Two constants with the same bit compile without a word, and one plugin then turns on the other.
+    #[test]
+    fn every_plugin_has_a_bit_of_its_own() {
+        let mut taken = LintPlugins::ESLINT;
+        for plugin in LintPlugins::FLAGS.iter().filter(|plugin| plugin.name() != "ESLINT") {
+            let (name, bit) = (plugin.name(), *plugin.value());
+            assert_eq!(bit.bits().count_ones(), 1, "`{name}` has to be one bit");
+            assert!(!taken.intersects(bit), "`{name}` has the bit of a plugin above it");
+            taken |= bit;
+        }
+    }
+
+    /// `plugins` reads the names, `--print-config` writes them, and an editor completes them.
+    #[test]
+    fn every_plugin_is_in_all_lists_of_names() {
+        // Arrange
+        let plugins: Vec<LintPlugins> = LintPlugins::all().iter().collect();
+        let schema = serde_json::to_value(schemars::schema_for!(LintPlugins)).unwrap();
+
+        // Act
+        let mut names: Vec<&str> = plugins.iter().map(|plugin| (*plugin).into()).collect();
+        let read: Vec<_> = names.iter().map(|name| LintPlugins::from_config_name(name)).collect();
+        let mut completed: Vec<String> = serde_json::from_value(
+            schema["definitions"]["LintPluginOptionsSchema"]["enum"].clone(),
+        )
+        .unwrap();
+
+        // Assert
+        assert_eq!(read, plugins.into_iter().map(Some).collect::<Vec<_>>());
+        names.push("eslint");
+        names.sort_unstable();
+        completed.sort_unstable();
+        assert_eq!(completed, names);
     }
 
     #[test]

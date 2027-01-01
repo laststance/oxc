@@ -11,7 +11,9 @@
  *
  * A rule without a version of its own here is `no port`. Upstream's version answers then, and the
  * property test found differences in each one of those, also if all recorded cases are equal.
- * `--upstream` turns `eslintParity` off, which shows how upstream Oxlint differs.
+ * `--upstream` turns `eslintParity` off, which shows how upstream Oxlint differs. Where upstream has no such rule,
+ * ours still answers. `--no-longer-needed` only runs ports that upstream has a rule for. It lists those where
+ * upstream gives the answer of the original in every recorded case, and in the programs of three property tests.
  * `--accept` writes the cases of rules in `neverEqual` that differ to `core-differences.json`. Do that after a merge
  * of upstream changed `oxc_formatter` or `oxc_react_compiler`, and look at the number of ids in the diff.
  *
@@ -24,7 +26,7 @@ import { join } from "node:path";
 import { findAliases } from "./original-rules.mjs";
 import { NEVER_REPORT, isFlow, problems, readCoreDifferences, readNotSupported, runnerEnvironment, toRunnerCase, writeCoreDifferences } from "./runner-case.mjs";
 
-const RULES = join(import.meta.dirname, "../../crates/oxc_linter/src/eslint_parity/rules");
+const LINTER = join(import.meta.dirname, "../../crates/oxc_linter/src");
 
 const ROOT = import.meta.dirname;
 const args = process.argv.slice(2);
@@ -35,10 +37,14 @@ const flag = (name) => {
 const show = Number(flag("--show") ?? 0);
 const binary = flag("--bin") ?? join(ROOT, "../../target/debug/eslint_parity");
 if (!existsSync(binary)) throw new Error(`${binary} is missing, run \`cargo build -p eslint_parity\` first`);
-const outName = flag("--out") ?? "result";
+const neededAt = args.indexOf("--no-longer-needed");
+const onlyBoth = neededAt >= 0;
+if (onlyBoth) args.splice(neededAt, 1);
+// `rule-data.mjs` reads `result.json`, which has to hold the answers of our rules
+const outName = flag("--out") ?? (onlyBoth ? "no-longer-needed" : "result");
 const upstreamAt = args.indexOf("--upstream");
-const parity = upstreamAt < 0;
-if (!parity) args.splice(upstreamAt, 1);
+const parity = upstreamAt < 0 && !onlyBoth;
+if (upstreamAt >= 0) args.splice(upstreamAt, 1);
 // `--check` is for CI: a rule that does not match its original fails the run
 const checkAt = args.indexOf("--check");
 if (checkAt >= 0) args.splice(checkAt, 1);
@@ -58,10 +64,24 @@ for (const [name, { plugin, secondNames, neverEqual = [] }] of Object.entries(OR
   if (!existsSync(file)) continue;
   const recorded = readFileSync(file, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)).filter(({ expected }) => expected?.reports);
   const aliases = await findAliases(name, new Set(recorded.map(({ rule }) => rule)), secondNames);
+  const firstNames = new Map([...aliases].flatMap(([first, others]) => others.map((other) => [other, first])));
+  const sourceOf = (folder, rule) => {
+    const file = join(LINTER, folder, rule.replaceAll(/[-/]/g, "_"));
+    return [`${file}.rs`, join(file, "mod.rs")].find(existsSync);
+  };
+  const hasPort = (rule) => sourceOf(`eslint_parity/rules/${plugin}`, firstNames.get(rule) ?? rule) !== undefined;
+  // A rule with `tsgolint` runs in a package that the users of this one do not have to install
+  const canReplace = (rule) => {
+    // Upstream has one version for `import` and `import-x`, and no second names
+    const source = sourceOf(`rules/${plugin === "import_x" ? "import" : plugin}`, rule);
+    return source !== undefined && !/\(tsgolint\)/.test(readFileSync(source, "utf8"));
+  };
   const cases = recorded.flatMap((testCase) => {
     const names = [testCase.rule, ...(aliases.get(testCase.rule) ?? [])];
     // Asking for a rule also shows its second name
-    return (!onlyRule || onlyRule === testCase.rule ? names : names.filter((rule) => rule === onlyRule)).map((rule) => ({ ...testCase, rule }));
+    return (!onlyRule || onlyRule === testCase.rule ? names : names.filter((rule) => rule === onlyRule))
+      .filter((rule) => !onlyBoth || (hasPort(rule) && canReplace(rule)))
+      .map((rule) => ({ ...testCase, rule }));
   });
   const input = cases.map((testCase) => JSON.stringify({ ...toRunnerCase(name, plugin, testCase), eslint_parity: parity })).join("\n");
   // Through a file, because the runner sometimes waited forever for the end of a pipe
@@ -78,11 +98,6 @@ for (const [name, { plugin, secondNames, neverEqual = [] }] of Object.entries(OR
   const isNotSupported = readNotSupported(name);
   const isCoreDifference = readCoreDifferences(name);
   const coreDifferences = {};
-  const firstNames = new Map([...aliases].flatMap(([first, others]) => others.map((other) => [other, first])));
-  const hasPort = (rule) => {
-    const file = join(RULES, plugin, (firstNames.get(rule) ?? rule).replaceAll(/[-/]/g, "_"));
-    return existsSync(`${file}.rs`) || existsSync(join(file, "mod.rs"));
-  };
   const rules = {};
   cases.forEach((testCase, index) => {
     const result = results[index];
@@ -136,12 +151,28 @@ console.log(`total: rules ${totals.rules}, pass ${totals.passing}, documented ${
 mkdirSync(join(ROOT, "out"), { recursive: true });
 if (!onlyPackage || outName !== "result") writeFileSync(join(ROOT, `out/${outName}.json`), JSON.stringify(table, null, 2));
 
+if (onlyBoth) {
+  const replaced = Object.entries(table).flatMap(([name, rules]) =>
+    Object.entries(rules).filter(([, row]) => row.state === "pass").map(([rule]) => [name, rule]));
+  // The recorded cases of a rule are few, and hardly one has a disable comment. Only ports read those like ESLint
+  const isEqual = ([name, rule]) => ["1", "2", "3"].every((seed) => {
+    const run = spawnSync(process.execPath, [join(ROOT, "property.mjs"), name, rule, "--upstream", "--seed", seed], { encoding: "utf8", maxBuffer: 1 << 28 });
+    if (run.stderr) throw new Error(run.stderr);
+    if (run.status !== 0) console.log(`${name}/${rule} is still needed, every recorded case is equal but a generated program is not:\n${run.stdout.split("\n--- ")[0].trim()}`);
+    return run.status === 0;
+  });
+  const notNeeded = replaced.filter(isEqual).map((port) => port.join("/"));
+  console.log(notNeeded.length > 0 ? `ports that are no longer needed:\n${notNeeded.join("\n")}` : "every port is still needed");
+}
 if (checkAt >= 0) {
   const broken = Object.entries(table).flatMap(([name, rules]) =>
     Object.entries(rules)
       .filter(([, row]) => !["pass", "documented"].includes(row.state))
       .map(([rule, row]) => `${name}/${rule}: ${row.state}, ${row.equal} of ${row.cases} cases equal`),
   );
+  // `tests` in `originals.json` can match no test file, and nothing compared looks like nothing wrong
+  const asked = onlyPackage ? [onlyPackage] : Object.keys(ORIGINALS);
+  broken.push(...asked.filter((name) => Object.keys(table[name] ?? {}).length === 0).map((name) => `${name}: no recorded case`));
   if (broken.length > 0) console.log(`rules that are not done:\n${broken.join("\n")}`);
   // The READMEs and the rule search take the causes from that file
   const unexplained = Object.entries(table).flatMap(([name, rules]) => Object.entries(rules).filter(([, row]) => row.state === "documented" && !row.hasCause).map(([rule]) => `${name}/${rule}`));

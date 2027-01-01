@@ -18,7 +18,7 @@ import { basename, dirname, join, relative, resolve } from "node:path";
 import { performance } from "node:perf_hooks";
 import { parseArgs } from "node:util";
 import { loadRules } from "./original-rules.mjs";
-import { PLUGIN_NAMES } from "./runner-case.mjs";
+import { configNameOf } from "./runner-case.mjs";
 import { filesOf, needsTypes, prefixOf } from "./target-files.mjs";
 
 const ROOT = import.meta.dirname;
@@ -90,11 +90,11 @@ const severityOf = (plugin, rule) => ["error", ...(REQUIRED_OPTIONS[`${plugin}/$
 /** Writes one config for each linter with the same rules. */
 function writeConfigs() {
   writeFileSync(join(place, "oxlintrc.json"), JSON.stringify({
-  plugins: [...new Set(enabled.filter(({ rules }) => rules.length > 0).map(({ plugin }) => PLUGIN_NAMES[plugin] ?? plugin))].filter((plugin) => plugin !== "eslint"),
+  plugins: [...new Set(enabled.filter(({ rules }) => rules.length > 0).map(({ plugin }) => configNameOf(plugin)))].filter((plugin) => plugin !== "eslint"),
   // Without this, the rules that Oxlint turns on by itself run as well
   categories: { correctness: "off" },
   options: { eslintParity: true, ...(withTypes && { typeAware: true }) },
-  rules: Object.fromEntries(enabled.flatMap(({ plugin, rules }) => rules.map((rule) => [`${PLUGIN_NAMES[plugin] ?? plugin}/${rule}`, severityOf(plugin, rule)]))),
+  rules: Object.fromEntries(enabled.flatMap(({ plugin, rules }) => rules.map((rule) => [`${configNameOf(plugin)}/${rule}`, severityOf(plugin, rule)]))),
 }));
 
 writeFileSync(join(place, "eslint.config.mjs"), `

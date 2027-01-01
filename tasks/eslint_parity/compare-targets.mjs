@@ -30,7 +30,7 @@ import { Worker, isMainThread, parentPort, workerData } from "node:worker_thread
 import ts from "typescript";
 import { NEEDS_ESLINT_9, aliasesMemberOfRequire, realEnd, reportOfThrow } from "./lint-original.mjs";
 import { loadRules } from "./original-rules.mjs";
-import { PLUGIN_NAMES } from "./runner-case.mjs";
+import { configNameOf } from "./runner-case.mjs";
 import { filesOf, needsTypes, prefixOf } from "./target-files.mjs";
 
 const ROOT = import.meta.dirname;
@@ -177,7 +177,7 @@ async function runOriginal({ name, rules, typed }, options, files, folder, again
 
 function runPort({ plugin, rules, typed }, options, files, folder) {
   const config = join(ROOT, "out", `target-config-${process.pid}.json`);
-  const configName = PLUGIN_NAMES[plugin] ?? plugin;
+  const configName = configNameOf(plugin);
   writeFileSync(config, JSON.stringify({
     plugins: [configName], categories: {}, options: { eslintParity: true },
     rules: Object.fromEntries(rules.map((rule) => [`${configName}/${rule}`, ["error", ...options]])),

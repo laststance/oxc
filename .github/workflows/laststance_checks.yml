@@ -46,7 +46,7 @@ jobs:
       - uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad # v2.87.26
         with:
           tool: cargo-nextest
-      - run: cargo nextest run --no-fail-fast -p oxc_linter -p oxlint
+      - run: cargo nextest run --no-fail-fast -p oxc_linter -p oxlint -p website_linter
       # `tsrs_core` brings another `unicode-id-start`, so cargo needs the version of ours
       - name: Clippy has no warnings in our crates
         run: cargo clippy -p oxc_linter -p oxc_type_aware -p eslint_parity -p unicode-id-start@1.4.0 --all-targets -- -D warnings
@@ -57,10 +57,16 @@ jobs:
         run: |
           rustup target add armv7-unknown-linux-gnueabihf s390x-unknown-linux-gnu
           cargo check -p oxlint --target armv7-unknown-linux-gnueabihf --target s390x-unknown-linux-gnu
-      - name: Generated rule lists match the source
+      - name: Generated files match the source
         run: |
           cargo lintgen
+          cargo run -p website_linter schema-json
+          pnpm --filter oxlint-app generate-config-types
+          cargo run -p website_linter rule-data > target/rule-data.jsonl
+          node npm/laststance-oxlint/refresh-rule-data.mjs target/rule-data.jsonl
           git diff --exit-code
+      - name: The core of Oxlint is the one of upstream
+        run: npm/laststance-oxlint/check-core.sh
       - name: Crates of upstream have the versions of upstream
         run: node npm/laststance-oxlint/check-lockfile.mjs
       - name: The scripts that follow upstream and release
