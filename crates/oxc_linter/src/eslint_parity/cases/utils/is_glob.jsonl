@@ -25,3 +25,10 @@
 {"input":{"text":"\\{{a}"},"want":"false\n"}
 {"input":{"text":"\\!(=)["},"want":"false\n"}
 {"input":{"text":"(|!|)@\\@"},"want":"false\n"}
+{"input":{"text":"(:[(?:![.)(|"},"want":"false\n"}
+{"input":{"text":"@( )"},"want":"false\n"}
+{"input":{"text":"@( )"},"want":"false\n"}
+{"input":{"text":"@(\n)"},"want":"false\n"}
+{"input":{"text":"@(\r)"},"want":"false\n"}
+{"input":{"text":"\\é!"},"want":"true\n"}
+{"input":{"text":"\\😀!"},"want":"false\n"}

@@ -47,7 +47,7 @@ fn is_word(char: char) -> bool {
 }
 
 /// Whether the text has `export type` anywhere, which the original leaves to a parser.
-fn has_type_export(text: &str) -> bool {
+pub fn has_type_export(text: &str) -> bool {
     text.match_indices("export").any(|(at, _)| {
         let rest = &text[at + 6..];
         let next = rest.trim_start_matches(is_space);
@@ -61,7 +61,7 @@ fn has_type_export(text: &str) -> bool {
 /// Whether a line or a statement starts with `export` and something that the lexer cannot read.
 ///
 /// The original looks at the text alone, so a comment such as `// export it` counts as well.
-fn has_other_export(text: &str) -> bool {
+pub fn has_other_export(text: &str) -> bool {
     text.match_indices("export").any(|(at, _)| {
         let before =
             text[..at].trim_end_matches(|char| is_space(char) && !matches!(char, '\n' | '\r'));

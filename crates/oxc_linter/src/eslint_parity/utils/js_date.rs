@@ -238,7 +238,11 @@ impl DateParser {
             let second = self.fixed(2, 0, 59)?;
             self.time.push(second);
             if self.skip('.') {
-                self.time.push(milliseconds(self.tokens.next()?)?);
+                let fraction = self.tokens.next()?;
+                // At 24:00, the digits behind the milliseconds have to be zeros too
+                let is_zero = matches!(fraction, DateToken::Number { value: 0, .. });
+                (hour < 24 || is_zero).then_some(())?;
+                self.time.push(milliseconds(fraction)?);
             }
         }
         match self.tokens.next() {

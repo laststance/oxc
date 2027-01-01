@@ -15,3 +15,12 @@
 {"pattern": "a\\u002a", "flags": "", "texts": ["a*", "aa"]}
 {"pattern": "\\u0061", "flags": "i", "texts": ["a", "A"]}
 {"pattern": "[|{}()^$+*?.\\-]", "flags": "", "texts": ["-", "|"]}
+{"pattern":">\\P{Lu}*","flags":"iv","texts":[">\\P{Lu}I","{Z)","**>",">\\P{Lu}"]}
+{"pattern":"^\\P{Lu}$","flags":"iv","texts":["P","p","-","ſ"]}
+{"pattern":"^\\P{Lu}$","flags":"iu","texts":["P","p","-","ſ"]}
+{"pattern":"^\\P{Lu}$","flags":"v","texts":["P","p"]}
+{"pattern":"^\\p{Lu}$","flags":"iv","texts":["P","p","-"]}
+{"pattern":"^(?-i:a)b$","flags":"i","texts":["ab","aB","Ab","AB"]}
+{"pattern":"^(?i:a)b$","flags":"","texts":["ab","aB","Ab","AB"]}
+{"pattern":"^(?m:a)b$","flags":"i","texts":["ab","AB","ſ"]}
+{"pattern":"^(?m:ı)$","flags":"i","texts":["ı","I"]}

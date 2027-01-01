@@ -13,7 +13,7 @@ use oxc_ecmascript::BoundNames;
 use oxc_span::GetSpan;
 
 use super::{
-    broken_module::keep_module_statements,
+    broken_module::{has_other_export, has_type_export, keep_module_statements},
     import::Original,
     import_babel::has_default_from,
     import_default_name,
@@ -184,7 +184,7 @@ impl ImportContext<'_, '_> {
 fn is_lexed(path: &str, text: &str, imports: &ImportContext) -> bool {
     matches!(node_path::extname(path), ".js" | ".mjs" | ".cjs")
         && imports.settings.alternate_parser(path).is_none()
-        && !has_default_from(text)
+        && !has_type_export(text)
         // The lexer loses imports after these two characters
         && !text.contains(['\u{2028}', '\u{2029}'])
 }
@@ -195,12 +195,20 @@ fn read(path: &str, text: &str, reader: Reader, imports: &ImportContext) -> Opti
         // The lexer only takes JavaScript, and accepts most mistakes
         let build =
             |module: &ParsedModule| (Builder::build(path, module, imports, true), module.is_broken);
-        let lexed = parse(path, text, Reader::Lexer, imports, build).ok().or_else(|| {
-            let kept = keep_module_statements(text)?;
-            parse(path, &kept, Reader::Lexer, imports, |it| build(&it.of_broken(text))).ok()
-        });
+        let lexed = parse(path, text, Reader::Lexer, imports, build)
+            .ok()
+            // In a file with a mistake, the lexer can stop where Oxc goes on, such as at `</b>`
+            .filter(|(_, is_broken)| !is_broken || keep_module_statements(text).is_some())
+            .or_else(|| {
+                let kept = keep_module_statements(text)?;
+                parse(path, &kept, Reader::Lexer, imports, |it| build(&it.of_broken(text))).ok()
+            });
         if let Some((info, is_broken)) = lexed {
             let mut info = info?;
+            let needs_parser = has_other_export(text) || (info.is_module && has_default_from(text));
+            if needs_parser {
+                return read_parsed(path, text, reader, imports);
+            }
             if is_broken
                 && let Ok(Some(parsed)) = parse(path, text, reader, imports, |module| {
                     Builder::build(path, module, imports, false)
@@ -211,6 +219,16 @@ fn read(path: &str, text: &str, reader: Reader, imports: &ImportContext) -> Opti
             return Some(info);
         }
     }
+    read_parsed(path, text, reader, imports)
+}
+
+/// @returns `None` for a file that is no module.
+fn read_parsed(
+    path: &str,
+    text: &str,
+    reader: Reader,
+    imports: &ImportContext,
+) -> Option<ModuleInfo> {
     if !is_maybe_module(text, Original::ImportX) {
         return None;
     }

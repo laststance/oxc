@@ -49,7 +49,7 @@ const STATEMENTS = [
   "export a from './c.js';", "export a from\"./c.js\"", "export  a  from  './c.js';", "export/**/a/**/from/**/'./c.js';", "export // b\n a // c\n from './c.js';", "export\ta\tfrom './c.js'", "/* export a from */",
   "export a, { c } from './c.js';", "export a,{c as b} from './c.js';", "export a /* b */ , /* c */ { c } from './c.js';", "export from from './c.js';", "export é from './c.js';", "export a from './none.js';",
   "const x = 'export a from \"b\"';", "const reexport = 1;", "const x = { export: 1 }.export;", "export { c as from } from './c.js';", "export { c } from './c.js';", "export { none as b } from './c.js';", "export const a = 1;", "export default class b {}", "export * from './c.js';",
-  "  export a from './c.js';", "export const b = 1; export a from './c.js';", "export const b = 1; /*\nexport a from './c.js' */", "/*\n\texport a\nfrom\n\"./c.js\" */ export const b = 1;", "/*\nexport a, from './c.js' */ export const b = 1;", "/*\nexport a from */ export const b = 1;",
+  "  export a from './c.js';", "export const b = 1; export a from './c.js';", "export const b = 1; /*\nexport a from './c.js' */", "/*\n\texport a\nfrom\n\"./c.js\" */ export const b = 1;", "/*\nexport a, from './c.js' */ export const b = 1;", "/*\nexport a from */ export const b = 1;", "/*\nexport default from './c.js' */", "/* ;export type T */", "/*\nexport it */", "import('./c.js');",
   // The lexer of `eslint-plugin-import-x` accepts the `return`, and its parser does not
   "/*\nexport a from './c.js' */ export const b = 1; return;", "export const b = 1;\nreturn;", "/* export a from './c.js' */ export const b = 1; return;", "export a from './c.js' // ;\nexport const b = 1;\nreturn;",
   // Words that hold another one

@@ -10,6 +10,7 @@ use oxc_regular_expression::{
     LiteralParser, Options,
     ast::{
         Character, CharacterClass, CharacterClassContents, CharacterClassEscapeKind, CharacterKind,
+        IgnoreGroup, Modifier, UnicodePropertyEscape,
     },
     visit::{Visit, walk},
 };
@@ -47,25 +48,28 @@ impl EcmaRegex {
             .parse()
             .map_err(|error| invalid(&error))?;
 
-        let mut halves = Halves(false);
-        halves.visit_pattern(&parsed);
-        let names_half = halves.0;
+        let mut facts = Facts::default();
+        facts.visit_pattern(&parsed);
+        let Facts { names_half, changes_case } = facts;
         let is_unicode = flags.contains(['u', 'v']);
         let mut ignores_case = false;
         let regex = if is_unicode {
-            let mut words = NegatedWords::default();
-            // Without the flag `i`, `\W` needs no other text
+            let mut escapes =
+                NegatedEscapes { pattern, has_nested_classes: flags.contains('v'), edits: vec![] };
+            // Without the flag `i`, they need no other text
             if flags.contains('i') {
-                words.visit_pattern(&parsed);
+                escapes.visit_pattern(&parsed);
             }
-            let pattern = words.rewrite(pattern, flags.contains('v'));
+            let pattern = escapes.rewrite();
             let mut flags = regress::Flags::from(flags);
             // `regress` does not know that `v` also means what `u` does
             flags.unicode = true;
             regress::Regex::with_flags(&pattern, flags)
         } else {
+            // One form of the text cannot serve a part with `(?-i:…)` as well
+            let ignores_case_everywhere = flags.contains('i') && !changes_case;
             let mut rewriter =
-                Rewriter { ignores_case: flags.contains('i'), ..Rewriter::default() };
+                Rewriter { ignores_case: ignores_case_everywhere, ..Rewriter::default() };
             rewriter.visit_pattern(&parsed);
             ignores_case = rewriter.ignores_case;
             let mut flags = regress::Flags::from(flags);
@@ -160,12 +164,24 @@ impl EcmaRegex {
     }
 }
 
-/// Whether a character of the pattern is half a surrogate pair.
-struct Halves(bool);
+#[derive(Default)]
+struct Facts {
+    /// Whether a character of the pattern is half a surrogate pair.
+    names_half: bool,
+    /// Whether a group turns the flag `i` on or off for its part, such as `(?-i:a)`.
+    changes_case: bool,
+}
 
-impl Visit<'_> for Halves {
+impl<'a> Visit<'a> for Facts {
     fn visit_character(&mut self, it: &Character) {
-        self.0 |= (0xD800..0xE000).contains(&it.value);
+        self.names_half |= (0xD800..0xE000).contains(&it.value);
+    }
+
+    fn visit_ignore_group(&mut self, it: &IgnoreGroup<'a>) {
+        if let Some(modifiers) = &it.modifiers {
+            self.changes_case |= (modifiers.enabling | modifiers.disabling).contains(Modifier::I);
+        }
+        walk::walk_ignore_group(self, it);
     }
 }
 
@@ -183,46 +199,62 @@ fn canonicalize(unit: u16) -> u16 {
     }
 }
 
-/// Finds each `\W` in a class of a pattern with the flags `i` and `u` or `v`.
+/// Finds the negated escapes that `regress` reads in another way with the flags `i` and `u` or `v`.
 ///
-/// `ſ` and the Kelvin sign are word characters there. `regress` puts them into such a class, and
-/// with them `s` and `k`.
-#[derive(Default)]
-struct NegatedWords(Vec<Span>);
+/// `ſ` and the Kelvin sign are word characters there. `regress` puts them into a class with `\W`, and
+/// with them `s` and `k`. With `v`, `\P{Lu}` has no letter that is another case of one in `\p{Lu}`.
+/// `regress` only reads `[^\p{Lu}]` that way.
+struct NegatedEscapes<'p> {
+    pattern: &'p str,
+    /// The flag `v`.
+    has_nested_classes: bool,
+    /// Places in the pattern with their new text.
+    edits: Vec<(Span, Cow<'static, str>)>,
+}
 
-impl NegatedWords {
-    fn rewrite(mut self, pattern: &str, has_nested_classes: bool) -> Cow<'_, str> {
-        const OTHERS: &str = r"\u{0}-\u{2F}\u{3A}-\u{40}\u{5B}-\u{5E}\u{60}\u{7B}-\u{17E}\u{180}-\u{2129}\u{212B}-\u{10FFFF}";
-        if self.0.is_empty() {
-            return Cow::Borrowed(pattern);
+impl<'p> NegatedEscapes<'p> {
+    fn rewrite(mut self) -> Cow<'p, str> {
+        if self.edits.is_empty() {
+            return Cow::Borrowed(self.pattern);
         }
         // A class comes before the classes in it, but `\W` can also stand behind them
-        self.0.sort_unstable_by_key(|span| span.start);
-        let mut rewritten = String::with_capacity(pattern.len() + OTHERS.len());
+        self.edits.sort_unstable_by_key(|(span, _)| span.start);
+        let mut rewritten = String::with_capacity(self.pattern.len() * 2);
         let mut end = 0;
-        for span in self.0 {
-            rewritten.push_str(&pattern[end..span.start as usize]);
-            // An operator such as `--` takes one operand
-            let (open, close) = if has_nested_classes { ("[", "]") } else { ("", "") };
-            rewritten.extend([open, OTHERS, close]);
+        for (span, text) in self.edits {
+            rewritten.push_str(&self.pattern[end..span.start as usize]);
+            rewritten.push_str(&text);
             end = span.end as usize;
         }
-        rewritten.push_str(&pattern[end..]);
+        rewritten.push_str(&self.pattern[end..]);
         Cow::Owned(rewritten)
     }
 }
 
-impl<'a> Visit<'a> for NegatedWords {
+impl<'a> Visit<'a> for NegatedEscapes<'_> {
     fn visit_character_class(&mut self, it: &CharacterClass<'a>) {
-        self.0.extend(it.body.iter().filter_map(|content| match content {
-            CharacterClassContents::CharacterClassEscape(it)
-                if it.kind == CharacterClassEscapeKind::NegativeW =>
+        const OTHERS: &str = r"\u{0}-\u{2F}\u{3A}-\u{40}\u{5B}-\u{5E}\u{60}\u{7B}-\u{17E}\u{180}-\u{2129}\u{212B}-\u{10FFFF}";
+        for content in &it.body {
+            if let CharacterClassContents::CharacterClassEscape(it) = content
+                && it.kind == CharacterClassEscapeKind::NegativeW
             {
-                Some(it.span)
+                // An operator such as `--` takes one operand
+                let text = if self.has_nested_classes {
+                    Cow::Owned(format!("[{OTHERS}]"))
+                } else {
+                    Cow::Borrowed(OTHERS)
+                };
+                self.edits.push((it.span, text));
             }
-            _ => None,
-        }));
+        }
         walk::walk_character_class(self, it);
+    }
+
+    fn visit_unicode_property_escape(&mut self, it: &UnicodePropertyEscape<'a>) {
+        if it.negative && self.has_nested_classes {
+            let name = &self.pattern[it.span.start as usize + 2..it.span.end as usize];
+            self.edits.push((it.span, Cow::Owned(format!(r"[^\p{name}]"))));
+        }
     }
 }
 
