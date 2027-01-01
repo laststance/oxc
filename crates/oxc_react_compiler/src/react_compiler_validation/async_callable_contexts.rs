@@ -559,7 +559,6 @@ pub(super) struct AsyncInvocation {
     pub context_values: Rc<Captures>,
 }
 
-#[derive(Default)]
 pub(super) struct AsyncCallables {
     pub identifiers: FxHashSet<IdentifierId>,
     pub invocations: FxHashMap<InstructionId, Vec<AsyncInvocation>>,

@@ -741,10 +741,15 @@ fn get_context_reassignment(
     let mut captured_contexts = CapturedContexts::default();
     let mut returned_captured_contexts = CapturedContexts::default();
     let mut returned_loaded_contexts = CapturedContexts::default();
-    // The published compiler goes through the instructions once. It only knows what came before, and
-    // a variable that once had such a function keeps it
+    // The published compiler goes through the instructions once, and ends at the first function that
+    // it reports. It only knows what came before, and a variable that once had such a function keeps
+    // it. The loop below does the same, and nothing behind it runs then
     let follow_published_compiler = env.config.follow_published_compiler;
     let mut reassigning_so_far: FxHashMap<IdentifierId, Place> = FxHashMap::default();
+    let end_with = |place: Place| ReassignmentResult {
+        reassignment: Some(place),
+        ..ReassignmentResult::default()
+    };
     let (initial_context_values, context_values_by_block, hoisted_function_values) =
         if follow_published_compiler {
             Default::default()
@@ -788,6 +793,35 @@ fn get_context_reassignment(
 
             match &instr.value {
                 InstructionValue::FunctionExpression { lowered_func, .. }
+                | InstructionValue::ObjectMethod { lowered_func, .. }
+                    if follow_published_compiler =>
+                {
+                    let inner_function = &functions[lowered_func.func];
+                    let inner_is_async = is_async || inner_function.is_async;
+                    let inner = get_context_reassignment(
+                        inner_function,
+                        identifiers,
+                        functions,
+                        env,
+                        context_variables,
+                        true,
+                        inner_is_async,
+                        diagnostics,
+                    );
+                    let mut captured = inner_function.context.iter();
+                    let reassignment = inner.reassignment.or_else(|| {
+                        captured.find_map(|it| reassigning_so_far.get(&it.identifier).copied())
+                    });
+                    if let Some(place) = reassignment {
+                        if inner_is_async {
+                            record_async_reassignment(place, identifiers, diagnostics);
+                            return ReassignmentResult::default();
+                        }
+                        seeds.push((instr.lvalue.identifier, place));
+                    }
+                }
+
+                InstructionValue::FunctionExpression { lowered_func, .. }
                 | InstructionValue::ObjectMethod { lowered_func, .. } => {
                     let inner_function = &functions[lowered_func.func];
                     let inner_is_async = is_async || inner_function.is_async;
@@ -800,15 +834,10 @@ fn get_context_reassignment(
                         env,
                         context_variables,
                         true,
-                        inner_is_async && (!inner_function.generator || follow_published_compiler),
+                        inner_is_async && !inner_function.generator,
                         diagnostics,
                     );
-                    if follow_published_compiler {
-                        let mut captured = inner_function.context.iter();
-                        reassignment.reassignment = reassignment.reassignment.or_else(|| {
-                            captured.find_map(|it| reassigning_so_far.get(&it.identifier).copied())
-                        });
-                    } else if inner_function.generator {
+                    if inner_function.generator {
                         reassignment.returned_callables.generator_reassignment =
                             reassignment.reassignment.map(|place| (place.identifier, place.span));
                     }
@@ -843,9 +872,6 @@ fn get_context_reassignment(
                     // their dependencies so a later context store is observed
                     // when the function value eventually escapes.
                     for context_place in &inner_function.context {
-                        if follow_published_compiler {
-                            break;
-                        }
                         captured_contexts
                             .entry(instr.lvalue.identifier)
                             .or_default()
@@ -916,15 +942,19 @@ fn get_context_reassignment(
                 InstructionValue::StoreContext { lvalue, value, .. } => {
                     if !is_function_expression {
                         context_variables.insert(lvalue.place.identifier);
+                    } else if follow_published_compiler
+                        && context_variables.contains(&lvalue.place.identifier)
+                    {
+                        return end_with(lvalue.place);
+                    }
+                    // The first entry wins, and the last function that the variable got counts
+                    if let Some(&place) = reassigning_so_far.get(&value.identifier) {
+                        seeds.insert(0, (lvalue.place.identifier, place));
                     }
                     propagation_edges
                         .entry(value.identifier)
                         .or_default()
                         .push(instr.lvalue.identifier);
-                    // The first entry wins, and the last function that the variable got counts
-                    if let Some(&place) = reassigning_so_far.get(&value.identifier) {
-                        seeds.insert(0, (lvalue.place.identifier, place));
-                    }
                     replace_context_value(
                         &mut context_values,
                         lvalue.place.identifier,
@@ -955,6 +985,11 @@ fn get_context_reassignment(
                             "Expected effects to be inferred prior to \
                              ValidateLocalsNotReassignedAfterRender"
                         );
+                        if operand.effect == Effect::Freeze
+                            && let Some(&place) = reassigning_so_far.get(&operand.identifier)
+                        {
+                            return end_with(place);
+                        }
                         if operand.effect != Effect::Freeze {
                             propagation_edges
                                 .entry(operand.identifier)
@@ -984,20 +1019,26 @@ fn get_context_reassignment(
                 ));
             }
         }
+
+        let mut operands = each_terminal_operand(&block.terminal).into_iter();
+        if let Some(&place) =
+            operands.find_map(|operand| reassigning_so_far.get(&operand.identifier))
+        {
+            return end_with(place);
+        }
+    }
+    if follow_published_compiler {
+        return ReassignmentResult::default();
     }
 
-    let async_callables = if follow_published_compiler {
-        Default::default()
-    } else {
-        infer_async_callable_contexts(
-            func,
-            &async_function_values,
-            &captured_contexts,
-            &hoisted_function_values,
-            &function_returns,
-            env,
-        )
-    };
+    let async_callables = infer_async_callable_contexts(
+        func,
+        &async_function_values,
+        &captured_contexts,
+        &hoisted_function_values,
+        &function_returns,
+        env,
+    );
     async_function_values = async_callables.identifiers;
     let async_invocations = async_callables.invocations;
     let no_alias_calls: Vec<_> = no_alias_calls
@@ -1223,14 +1264,12 @@ fn get_context_reassignment(
                     }
                 }
             }
-            if !follow_published_compiler {
-                update_context_values(
-                    &instr.value,
-                    &mut context_values,
-                    &hoisted_function_values,
-                    false,
-                );
-            }
+            update_context_values(
+                &instr.value,
+                &mut context_values,
+                &hoisted_function_values,
+                false,
+            );
         }
 
         // Leaving the function also allows pending async continuations to resume.
