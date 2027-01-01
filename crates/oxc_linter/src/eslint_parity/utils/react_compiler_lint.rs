@@ -330,12 +330,9 @@ fn is_refused(ctx: &LintContext<'_>) -> bool {
                     _ => false,
                 }
         }
-        // Hermes takes some of these, and espree none that Hermes refuses
         AstKind::FormalParameters(it) => {
-            is_typescript
-                && has_refused_parameters(it, ctx.nodes().parent_kind(node.id()), || {
-                    is_strict_at(node.id())
-                })
+            let parent = ctx.nodes().parent_kind(node.id());
+            has_refused_parameters(it, parent, is_typescript, || is_strict_at(node.id()))
         }
         // `delete name` in strict mode
         AstKind::UnaryExpression(it) => {
@@ -370,12 +367,13 @@ fn is_strict(kind: AstKind<'_>) -> bool {
     }
 }
 
-/// Whether Babel refuses these parameters, for example `([a], a) => a`.
+/// Whether the parser of the original refuses these parameters, for example `([a], a) => a`.
 ///
 /// `is_refused` calls it for each function and each type of one.
 fn has_refused_parameters(
     params: &FormalParameters<'_>,
     parent: AstKind<'_>,
+    is_typescript: bool,
     is_strict: impl FnOnce() -> bool,
 ) -> bool {
     let has_default = params.items.iter().any(|it| it.initializer.is_some());
@@ -392,8 +390,13 @@ fn has_refused_parameters(
     let is_simple = !has_default
         && params.rest.is_none()
         && params.items.iter().all(|it| it.pattern.is_binding_identifier());
-    // Sloppy code can say `function f(a, a) {}`, but no such method and no such arrow function
-    params.kind != FormalParameterKind::FormalParameter || !is_simple || is_strict()
+    // Sloppy code can say `function f(a, a) {}`. Hermes also takes such a method of an object
+    let can_repeat = match params.kind {
+        FormalParameterKind::FormalParameter => true,
+        FormalParameterKind::UniqueFormalParameters => !is_typescript,
+        _ => false,
+    };
+    !can_repeat || !is_simple || is_strict()
 }
 
 /// Whether Babel refuses the file because a name is declared twice.
