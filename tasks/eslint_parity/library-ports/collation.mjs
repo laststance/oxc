@@ -8,6 +8,9 @@
 const baseNumeric = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 
 export function want({ locale = "en", isBaseNumeric = false, pairs }) {
+  // ICU goes through UTF-16 units to find the start of a number, and the first unit of these digits does not tell it
+  // that they are some. So `1𝟙` is 1 and 1 for it, or 11, which depends on the name on the other side
+  if (isBaseNumeric && /[\u{1d7ce}-\u{1d7ff}\u{1fbf0}-\u{1fbf9}]/u.test(pairs.flat().join(""))) return undefined;
   if (isBaseNumeric) return `${pairs.map(([a, b]) => Math.sign(baseNumeric.compare(a, b))).join(" ")}\n`;
   // The plugins read `auto` as the locale of the machine, which is English where the originals run
   return `${pairs.map(([a, b]) => Math.sign(a.localeCompare(b, locale === "auto" ? "en" : locale))).join(" ")}\n`;
@@ -27,7 +30,7 @@ const LOCALES = [
 ];
 /** Pieces that some language reads as one letter. */
 const PIECES = ["aa", "Aa", "AA", "ll", "Ll", "ng", "dz", "Dž", "dž", "gy", "ny", "lj", "Nj", "sz", "gb", "rr", "å", "Å", "æ", "ø", "ö", "ü", "ß", "ç", "ğ", "ı", "I", "İ", "i", "ş", "ñ", "ł", "ő", "ű", "ć", "đ", "ę", "ż", "é", "ê", "ơ", "ư", "õ", "ä", "ک", "ی", "پ", "چ", "ا", "ب", "і", "ї", "ґ", "ў", "э", "я", "क", "ख", "ক", "க", "ක", "ა", "ბ", "ա", "բ", "ა", "가", "あ", "ア", "中", "一", "北", "ch", "Ch", "cH", "CH", "c", "h", "č", "ř", "š", "ž", "ä", "ô", "a", "d", "i", "o", "r", "s", "z", "ṧ", "ǟ", "ố", "ộ", "cḩ", "cħ"];
-const DIGITS = ["0", "0", "1", "2", "9", "10", "007", "1", "a", "A", "á", "b", " ", "-", ".", "²", "①", "１", "½", "٣", "\u0301", "\u200d", "เ", "ข", "ເ", "ຂ"];
+const DIGITS = ["0", "0", "1", "2", "9", "10", "007", "1", "a", "A", "á", "b", " ", "-", ".", "²", "①", "１", "½", "٣", "٠", "९", "\u{104a1}", "\u{11067}", "ł", "あ", "\u0301", "\u200d", "เ", "ข", "ເ", "ຂ"];
 
 export const seeds = () => [
   { pairs: [["a", "A"], ["a", "á"], ["á", "b"], ["ab", "a b"], ["a_", "a-"], ["_", "1"], ["1", "a"], ["é", "ß"], ["ñ", "ß"], ["æ", "ae"], ["ﬁ", "fi"], ["a\u0000", "a"], ["一", "丁"], ["a\u200d", "a"]] },

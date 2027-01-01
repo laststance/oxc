@@ -4,7 +4,7 @@
 //! version. The data inside of the crate `icu_collator` sorts Chinese characters by their numbers,
 //! where ICU goes by radical and stroke. `tasks/eslint_parity/record-collation.mjs` writes the file.
 
-use std::{borrow::Cow, cell::RefCell, cmp::Ordering, sync::LazyLock};
+use std::{cell::RefCell, cmp::Ordering};
 
 use icu_collator::{
     Collator, CollatorPreferences,
@@ -14,8 +14,6 @@ use icu_collator::{
 use icu_locale::{Locale, LocaleCanonicalizer, LocaleFallbacker};
 use icu_provider_adapters::fallback::LocaleFallbackProvider;
 use icu_provider_blob::BlobDataProvider;
-
-use super::ecma_regex::EcmaRegex;
 
 static DATA: &[u8] = include_bytes!("icu.postcard");
 
@@ -85,34 +83,7 @@ pub fn compare_base_numeric(one: &str, other: &str) -> Ordering {
             collator(preferences, &Locale::UNKNOWN, options)
         };
     }
-    COLLATOR.with(|collator| {
-        collator.as_borrowed().compare(&with_ascii_digits(one), &with_ascii_digits(other))
-    })
-}
-
-/// Writes the digits of every script as `0` to `9`, which counts the same here.
-///
-/// The crate ends a number where the script of its digits changes, and ICU does not.
-fn with_ascii_digits(text: &str) -> Cow<'_, str> {
-    static DIGIT: LazyLock<Option<EcmaRegex>> =
-        LazyLock::new(|| EcmaRegex::new(r"\p{Nd}", "u").ok());
-    let is_digit = |char: char| {
-        !char.is_ascii()
-            && DIGIT.as_ref().is_some_and(|digit| digit.is_match(char.encode_utf8(&mut [0; 4])))
-    };
-    if !text.contains(is_digit) {
-        return Cow::Borrowed(text);
-    }
-    let written = |char: char| {
-        if !is_digit(char) {
-            return char;
-        }
-        // Unicode has the ten digits of a script in a row
-        let before = (1..).map_while(|step| char::from_u32(u32::from(char) - step));
-        let value = before.take_while(|char| is_digit(*char)).count() % 10;
-        u8::try_from(value).map_or(char, |value| char::from(b'0' + value))
-    };
-    Cow::Owned(text.chars().map(written).collect())
+    COLLATOR.with(|collator| collator.as_borrowed().compare(one, other))
 }
 
 #[cfg(test)]
