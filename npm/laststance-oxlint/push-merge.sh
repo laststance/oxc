@@ -3,7 +3,8 @@
 #
 # `laststance_follow_upstream.yml` runs it in a job of its own, because it can write to the repository. The merge
 # comes as a bundle from a job without that right. Nothing of it runs here, Git only compares it. Claude can have
-# made it, and its own word is not proof.
+# made it, and its own word is not proof. If the merge accepted more new differences from ESLint than CLAUDE.md allows,
+# it pushes the branch and fails.
 #   push-merge.sh <tag> <bundle>
 set -euo pipefail
 
@@ -32,11 +33,10 @@ git diff --exit-code "$commit^1" "$commit" -- .github CLAUDE.md crates/oxc_linte
 # A recorded case may only go into the list, and never change or come back out of it
 added=$(git diff --numstat "$commit^1" "$commit" -- "${core[@]}" ':!*.snap' ':!*.json' | awk '{ sum += $1 } END { print sum + 0 }')
 if [ "$added" != 0 ]; then refuse "the merge changed a recorded case"; fi
-node -e '
-  const [before, after] = process.argv.slice(1).map((text) => JSON.parse(text));
-  const lost = Object.entries(before).flatMap(([name, rules]) => Object.entries(rules).flatMap(([rule, ids]) => ids.filter((id) => !after[name]?.[rule]?.includes(id))));
-  process.exit(lost.length);
-' "$(git show "$commit^1:tasks/eslint_parity/core-differences.json")" "$(git show "$commit:tasks/eslint_parity/core-differences.json")" || refuse "the merge changed the list of accepted cases"
+list=tasks/eslint_parity/core-differences.json
+growth=0
+grown=$(node tasks/eslint_parity/core-differences.mjs --growth "$(git show "$commit^1:$list")" "$(git show "$commit:$list")") || growth=$?
+if [ "$growth" != 0 ] && [ "$growth" != 3 ]; then refuse "the merge changed the list of accepted cases"; fi
 
 around_lists() { git show "$1" | sed -e '/<!-- rules:start/,/<!-- rules:end/d' -e '/<!-- differences:start/,/<!-- differences:end/d'; }
 for readme in "${lists[@]}"; do
@@ -45,4 +45,10 @@ done
 
 # An attempt before this one can have left the branch
 git push --quiet --force origin "$commit:refs/heads/upstream/$tag"
+# The branch is there for the owner to look at, and the issue of the workflow gets the numbers
+if [ "$growth" = 3 ]; then
+  { echo "reason<<END_OF_REASON" && echo "$grown" && echo END_OF_REASON; } >> "${GITHUB_OUTPUT:-/dev/null}"
+  echo "$grown" >&2
+  refuse "too many recorded cases have another answer, and CLAUDE.md leaves that to the owner"
+fi
 echo "$commit"

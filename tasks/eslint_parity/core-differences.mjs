@@ -13,11 +13,17 @@
  *   node core-differences.mjs --take <results>   reads its answers, and moves the cases that differ into the list
  *   node core-differences.mjs --tests            prints the names of the Rust tests whose snapshots can change
  *   node core-differences.mjs --files            prints the files that the two commands above can change
+ *   node core-differences.mjs --growth <old list> <new list>
+ *                                                prints how many cases each rule has more, for `push-merge.sh`. Exit code 3
+ *                                                means more than `LIMIT`, and 1 that the new list is wrong
  *
  * No import from npm here: the merge has no packages.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+
+/** Most cases that a merge may move into the list while nobody looks. `CLAUDE.md` has this rule of the owner. */
+const LIMIT = 50;
 
 const ROOT = import.meta.dirname;
 const LIST = join(ROOT, "core-differences.json");
@@ -115,12 +121,32 @@ function take(results) {
   console.log(`${moved} of ${total} recorded cases have another answer now`);
 }
 
+/**
+ * Compares two lists, and prints how many cases each rule has more.
+ *
+ * The new one can come from an agent, so only rules that we know may be in it, and no case may leave it.
+ *
+ * @returns The exit code.
+ */
+function growth(before, after) {
+  const known = new Set(coreRules().map(({ name, rule }) => `${name}/${rule}`));
+  const idsOf = (list) => new Map(Object.entries(list).flatMap(([name, rules]) => Object.entries(rules).map(([rule, ids]) => [`${name}/${rule}`, new Set(ids)])));
+  const [old, now] = [idsOf(before), idsOf(after)];
+  if ([...now.keys()].some((rule) => !known.has(rule))) return 1;
+  if ([...old].some(([rule, ids]) => [...ids].some((id) => !now.get(rule)?.has(id)))) return 1;
+  const more = [...now].map(([rule, ids]) => [rule, ids.size - (old.get(rule)?.size ?? 0)]).filter(([, count]) => count > 0);
+  const total = more.reduce((sum, [, count]) => sum + count, 0);
+  console.log([`${total} recorded cases have another answer now. A merge may accept ${LIMIT} by itself.`, ...more.map(([rule, count]) => `- ${rule}: ${count}`)].join("\n"));
+  return total > LIMIT ? 3 : 0;
+}
+
 if (process.argv[1] === import.meta.filename) {
-  const [command, results] = process.argv.slice(2);
+  const [command, results, after] = process.argv.slice(2);
   const rules = coreRules();
   if (command === "--input") for (const { cases } of rules) for (const line of linesOf(cases)) console.log(JSON.stringify({ ...JSON.parse(line), eslint_parity: true }));
   else if (command === "--take") take(results);
   else if (command === "--tests") console.log(rules.map(({ test }) => test).join("\n"));
   else if (command === "--files") console.log(["tasks/eslint_parity/core-differences.json", ...rules.flatMap(({ cases, snapshot }) => [cases, snapshot])].join("\n"));
-  else throw new Error("one of --input, --take <results>, --tests, --files");
+  else if (command === "--growth") process.exitCode = growth(JSON.parse(results), JSON.parse(after));
+  else throw new Error("one of --input, --take <results>, --tests, --files, --growth <old list> <new list>");
 }

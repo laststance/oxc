@@ -652,7 +652,27 @@ test("push-merge.sh pushes a merge that moved a case of the React Compiler into 
   assert.equal(result.stdout, `${merge}\n`);
 });
 
+for (const [cases, status] of [[50, 0], [51, 1], [256, 1]]) {
+  test(`push-merge.sh ${status === 0 ? "accepts" : "leaves it to the owner when"} ${cases} cases of the React Compiler ${status === 0 ? "with" : "have"} another answer`, () => {
+    // Arrange
+    const ids = Array.from({ length: cases }, (_, index) => `case${index}`);
+    const { origin, merge, bundle } = packMerge({ [CORE_LIST]: JSON.stringify({ "eslint-plugin-react-hooks": { refs: ["fedcba9876543210", ...ids] } }) });
+    env.GITHUB_OUTPUT = join(place, "output.txt");
+
+    // Act
+    const result = run("push-merge.sh", "oxlint_v1.101.0", bundle);
+
+    // Assert
+    assert.equal(result.status, status, result.stderr);
+    // The owner has to see the merge either way
+    assert.equal(git(origin, "for-each-ref", "--format=%(objectname)"), merge);
+    const reason = existsSync(env.GITHUB_OUTPUT) ? readFileSync(env.GITHUB_OUTPUT, "utf8") : "";
+    assert.equal(reason.includes(`- eslint-plugin-react-hooks/refs: ${cases}\n`), status !== 0);
+  });
+}
+
 for (const [what, change] of [
+  ["put a rule into the list that runs no core crate", { [CORE_LIST]: '{ "eslint-plugin-react-hooks": { "refs": ["fedcba9876543210"], "exhaustive-deps": ["a"] } }\n' }],
   ["changed the answer that a case of the React Compiler expects", { [CORE_CASES]: `${JSON.stringify({ ...CASE, expected: [] })}\n` }],
   ["took a case out of the list", { [CORE_LIST]: "{}\n" }],
 ]) {

@@ -118,6 +118,7 @@ jobs:
       contents: write
     outputs:
       commit: ${{ steps.push.outputs.commit }}
+      reason: ${{ steps.push.outputs.reason }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -185,10 +186,13 @@ jobs:
           TITLE: ${{ needs.find.outputs.tag && format('{0} was not published', needs.find.outputs.tag) || 'The search for a new oxlint release failed' }}
           RESULTS: "find ${{ needs.find.result }}, merge ${{ needs.merge.result }}, push ${{ needs.push.result }}, checks ${{ needs.checks.result }}, release ${{ needs.release.result }}"
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REASON: ${{ needs.push.outputs.reason }}
         run: |
           npm/laststance-oxlint/open-issue.sh "$TITLE" "The workflow \"Follow upstream oxlint\" stopped, so nothing was published.
 
           Results: $RESULTS
           Run: $RUN
+
+          $REASON
 
           The branch \`upstream/<tag>\` holds the merge, if it got that far. The workflow leaves this release alone while the issue is open. Close it, and the next run tries again within three hours."
