@@ -243,6 +243,21 @@ fn is_refused(ctx: &LintContext<'_>) -> bool {
         AstKind::JSXEmptyExpression(_) => {
             matches!(ctx.nodes().ancestor_kinds(node.id()).nth(1), Some(AstKind::JSXAttribute(_)))
         }
+        // Hermes takes no cast as the target of an assignment
+        AstKind::TSAsExpression(cast) if !is_typescript => {
+            let target = match ctx.nodes().parent_kind(node.id()) {
+                AstKind::AssignmentExpression(it) => it.left.span(),
+                AstKind::AssignmentTargetWithDefault(it) => it.binding.span(),
+                AstKind::AssignmentTargetPropertyProperty(it) => it.binding.span(),
+                AstKind::ForOfStatement(it) => it.left.span(),
+                AstKind::ForInStatement(it) => it.left.span(),
+                AstKind::UpdateExpression(_)
+                | AstKind::ArrayAssignmentTarget(_)
+                | AstKind::AssignmentTargetRest(_) => cast.span,
+                _ => return false,
+            };
+            target == cast.span
+        }
         // Babel reads `<any>a` as JSX in a `.ts` file too
         AstKind::TSTypeAssertion(_) => true,
         // `()` and `=>` in two lines. Hermes accepts that behind `async`, and Babel only with types
