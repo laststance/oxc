@@ -90,7 +90,7 @@ writeFileSync(join(main, "package.json"), `${JSON.stringify({
   ...manifest,
   name: NAME,
   version,
-  description: "Oxlint with Rust ports of popular ESLint plugins. Drop-in replacement for oxlint.",
+  description: "Oxlint plus the ESLint rules that it does not have yet, in Rust. Drop-in replacement for oxlint.",
   homepage,
   bugs,
   repository,

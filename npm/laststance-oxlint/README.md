@@ -1,6 +1,8 @@
 # @laststance/oxlint
 
-[Oxlint](https://oxc.rs/docs/guide/usage/linter) with popular ESLint plugins ported to Rust. It replaces the `oxlint` package. Your config, CLI flags, output and editor setup keep working.
+One package with [Oxlint](https://oxc.rs/docs/guide/usage/linter) and the ESLint rules that Oxlint does not have yet, all in Rust. It replaces the `oxlint` package. Your config, CLI flags, output and editor setup keep working.
+
+Oxlint takes in more ESLint plugins over time. Until it has the ones that you use, this package runs them next to the rules of Oxlint. Once Oxlint ships a rule, its version becomes the default here too, and an option keeps the behavior of ESLint.
 
 Find a rule: https://laststance.github.io/oxc/
 
