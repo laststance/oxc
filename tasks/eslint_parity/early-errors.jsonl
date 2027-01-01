@@ -681,6 +681,8 @@
 {"diagnostic": "modifier_cannot_be_used_here", "code": "abstract enum E {}"}
 {"diagnostic": "modifier_cannot_be_used_here", "code": "abstract type T = 1;"}
 {"diagnostic": "modifier_cannot_be_used_here", "code": "@d default class C {}"}
+{"diagnostic": "modifier_cannot_be_used_here", "code": "@d( a ) default class C {}"}
+{"diagnostic": "modifier_cannot_be_used_here", "code": "@a.b /* c */ default abstract class C {}"}
 {"diagnostic": "cannot_appear_on_a_parameter", "code": "class A { constructor(abstract a) {} }"}
 {"diagnostic": "cannot_appear_on_a_parameter", "code": "class A { m(readonly a) {} }"}
 {"diagnostic": "cannot_appear_on_a_parameter", "code": "function f(private a) {}"}

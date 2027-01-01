@@ -78,7 +78,7 @@ impl Rule for PreferRegexpExec {
         // With the `g` flag, `match` gives all matches at once
         match static_node_value(argument, ctx) {
             None if !has_no_global_flag(argument, ctx) => return,
-            Some(Value::RegExp(_, flags)) if flags.contains('g') => return,
+            Some(Value::RegExp(_, flags, _)) if flags.contains('g') => return,
             _ => {}
         }
 

@@ -47,6 +47,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:13-1:14 'a' is already defined.
 1:5-1:11 'Object' is already defined as a built-in global variable.
 1:11-1:12 'a' is already defined as a built-in global variable.
+1:11-1:14 'Map' is already defined as a built-in global variable.
+1:16-1:23 'Promise' is already defined as a built-in global variable.
 1:13-1:14 'a' is already defined.
 1:23-1:33 'globalThis' is already defined as a built-in global variable.
 1:5-1:11 'Object' is already defined as a built-in global variable.

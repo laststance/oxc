@@ -26,7 +26,7 @@ export function want({ code, type, selectors }) {
     },
   };
   const languageOptions = {
-    sourceType: type.endsWith("s") || type.endsWith("sx") ? "module" : type,
+    sourceType: type.startsWith("ts") || type === "jsx" ? "module" : type,
     ...(type.endsWith("sx") && { parserOptions: { ecmaFeatures: { jsx: true } } }),
     ...(type.startsWith("ts") && { parser: typescriptParser }),
   };

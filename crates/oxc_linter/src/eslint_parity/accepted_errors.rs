@@ -6,11 +6,11 @@
 use oxc_ast::{
     AstKind,
     ast::{
-        AccessorPropertyType, ArrowFunctionExpression, AssignmentTarget, ChainElement,
-        FunctionType, ImportPhase, Program, PropertyDefinitionType,
+        AccessorPropertyType, ArrowFunctionExpression, AssignmentTarget, ChainElement, Class,
+        ExportDeclaration, FunctionType, ImportPhase, Program, PropertyDefinitionType,
     },
 };
-use oxc_ast_visit::Visit;
+use oxc_ast_visit::{Visit, walk};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_span::{GetSpan, Span};
 use oxc_syntax::{
@@ -265,12 +265,10 @@ fn is_refused_here(error: &OxcDiagnostic, program: &Program) -> bool {
         return !starts_static_block(after);
     }
     if message.contains("'default' modifier cannot be used here") {
-        // Only `@d default class` is read. Oxc builds another tree for `export @d default class`
-        let mut words = before.split_whitespace().rev();
-        let has_decorator = words.next().is_some_and(|word| word.starts_with('@'));
-        return !(has_decorator
-            && words.next() != Some("export")
-            && first_word(after).0 == "class");
+        // Only `@d default class` is read
+        let mut finder = DecoratedDefault { before, is_found: false };
+        finder.visit_program(program);
+        return !finder.is_found;
     }
     if message.contains("Using declarations may not have binding patterns") {
         // Only `for (await using {} of x)` is read
@@ -379,6 +377,26 @@ fn starts_static_block(mut text: &str) -> bool {
         }
         text = rest;
     }
+}
+
+/// Finds the class in `@d default class C {}`, whose `default` comes right behind the last decorator.
+struct DecoratedDefault<'s> {
+    /// Text in front of the `default`.
+    before: &'s str,
+    is_found: bool,
+}
+
+impl<'a> Visit<'a> for DecoratedDefault<'_> {
+    fn visit_class(&mut self, class: &Class<'a>) {
+        let end = class.decorators.last().map(|last| last.span.end as usize);
+        self.is_found |= end
+            .and_then(|end| self.before.get(end..))
+            .is_some_and(|between| skip_trivia(between).is_empty());
+        walk::walk_class(self, class);
+    }
+
+    /// Oxc builds another tree for `export @d default class C {}`.
+    fn visit_export_declaration(&mut self, _: &ExportDeclaration<'a>) {}
 }
 
 /// Whether typescript-eslint reads the keyword with an escape at `keyword`.

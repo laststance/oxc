@@ -3,9 +3,11 @@
  *
  * The property tests keep one of these running per thread. Each request is one JSON line
  * `{ package, case }`, and each answer is one JSON line from `lintWithOriginal`. With
- * `asksForVersion: true` the answer is `{ dependsOnVersion }` from `dependsOnTypeScriptVersion`.
+ * `asksForVersion: true` the answer is `{ dependsOnVersion }` from `dependsOnTypeScriptVersion`. With
+ * `isGenerated: true` a program that `differsByParser` knows gets no reports, like one with a syntax error.
  */
 import { dependsOnTypeScriptVersion, lintWithOriginal } from "./lint-original.mjs";
+import { differsByParser } from "./reads-as-name.mjs";
 
 // Plugins print warnings, which would break the one-line-per-answer format
 console.log = console.warn = console.error = console.info = () => {};
@@ -22,10 +24,12 @@ async function* requests() {
 }
 
 for await (const line of requests()) {
-  const { package: name, case: testCase, asksForVersion } = JSON.parse(line);
+  const { package: name, case: testCase, asksForVersion, isGenerated } = JSON.parse(line);
   let answer;
   try {
-    answer = asksForVersion ? { dependsOnVersion: await dependsOnTypeScriptVersion(testCase) } : await lintWithOriginal(name, testCase);
+    if (asksForVersion) answer = { dependsOnVersion: await dependsOnTypeScriptVersion(testCase) };
+    else if (isGenerated && differsByParser(testCase)) answer = { fatal: "the parser of the original reads a name that Oxc does not" };
+    else answer = await lintWithOriginal(name, testCase);
   } catch (error) {
     answer = { crash: String(error.message).split("\n")[0] };
   }
