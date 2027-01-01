@@ -71,6 +71,14 @@ pub fn codegen_function<'a: 'ir, 'ir>(
     fbt_operands: FxHashSet<IdentifierId>,
     opts: &PluginOptions,
 ) -> Result<crate::react_compiler::entrypoint::compile_result::CodegenFunction<'a>, OxcDiagnostic> {
+    if env.has_jsx_spread_child {
+        // Without a place, so that the function loses its other errors too
+        return Err(diagnostics::unsupported_in_published_compiler(
+            diagnostics::ErrorCategory::Invariant,
+            "Expected an expression, got JSXSpreadChild",
+            None,
+        ));
+    }
     codegen_function_impl(ast, func, env, scope, unique_identifiers, &fbt_operands, opts)
 }
 
@@ -1971,13 +1979,20 @@ fn ox_extract_for_in_of_lval<'a>(
                 oxc::VariableDeclarationKind::Let,
             ));
         }
-        InstructionValue::StoreGlobal { span, .. } if cx.env.config.follow_published_compiler => {
+        InstructionValue::StoreGlobal { span, .. } | InstructionValue::Primitive { span, .. }
+            if cx.env.config.follow_published_compiler =>
+        {
+            let is_global = matches!(instr_value, InstructionValue::StoreGlobal { .. });
             return Err(diagnostics::unsupported_in_published_compiler(
                 diagnostics::ErrorCategory::Invariant,
                 "Expected a StoreLocal or Destructure to be assigned to the collection",
                 *span,
             )
-            .with_help("Found StoreGlobal"));
+            .with_help(if is_global {
+                "Found StoreGlobal"
+            } else {
+                "Found UnsupportedNode"
+            }));
         }
         _ => {
             return Err(diagnostics::unexpected_collection_instruction(
@@ -2606,20 +2621,12 @@ fn ox_codegen_instruction_value<'a: 'ir, 'ir>(
                         expressions.push(es.unbox().expression);
                     }
                     oxc::Statement::VariableDeclaration(declaration) => {
-                        let declarator = &declaration.declarations[0];
-                        cx.record_error(if cx.env.config.follow_published_compiler {
-                            let name = match &declarator.id {
-                                oxc::BindingPattern::BindingIdentifier(id) => id.name.as_str(),
-                                _ => "undefined",
-                            };
-                            diagnostics::unsupported_in_published_compiler(
-                                diagnostics::ErrorCategory::Todo,
-                                format!("(CodegenReactiveFunction::codegenInstructionValue) Cannot declare variables in a value block, tried to declare '{name}'"),
-                                Some(declarator.span),
-                            )
+                        let error = if cx.env.config.follow_published_compiler {
+                            published_declaration_in_value_block(&declaration.declarations[0])
                         } else {
                             diagnostics::todo_codegen_reactive_function_codegen_instruction_value_cannot_declare_variables_value_block()
-                        })?;
+                        };
+                        cx.record_error(error)?;
                         expressions.push(oxc_ast::ast::Expression::new_string_literal(
                             span,
                             "TODO handle declaration",
@@ -2667,6 +2674,20 @@ fn ox_codegen_instruction_value<'a: 'ir, 'ir>(
             ox_make_optional(cx, opt_value, *optional)
         }
     }
+}
+
+/// The error of the published compiler for `x = 1` as a declaration inside of an expression.
+///
+/// `ox_codegen_instruction_value` records it. The error has no place if the value has none.
+fn published_declaration_in_value_block(declarator: &oxc::VariableDeclarator<'_>) -> OxcDiagnostic {
+    let name = declarator.id.get_identifier_name().map_or("undefined", |name| name.as_str());
+    let message = format!(
+        "(CodegenReactiveFunction::codegenInstructionValue) Cannot declare variables in a value block, tried to declare '{name}'"
+    );
+    let id = declarator.id.span();
+    let end = declarator.init.as_ref().map_or(id, GetSpan::span).end;
+    let span = (id.end > 0 && end > 0).then(|| Span::new(id.start, end));
+    diagnostics::unsupported_in_published_compiler(diagnostics::ErrorCategory::Todo, message, span)
 }
 
 /// Strip a `ChainExpression` wrapper from a sub-expression so its inner element can
@@ -3002,6 +3023,13 @@ fn ox_codegen_base_instruction_value<'a: 'ir, 'ir>(
         }
         InstructionValue::StoreLocal { lvalue, value, span: instruction_span } => {
             if lvalue.kind != InstructionKind::Reassign {
+                if cx.env.config.follow_published_compiler {
+                    return Err(diagnostics::unsupported_in_published_compiler(
+                        diagnostics::ErrorCategory::Invariant,
+                        "Unexpected StoreLocal in codegenInstructionValue",
+                        *instruction_span,
+                    ));
+                }
                 return Err(diagnostics::unexpected_store_local_codegen());
             }
             let lval = ox_codegen_lvalue(
@@ -3149,13 +3177,6 @@ fn ox_codegen_base_instruction_value<'a: 'ir, 'ir>(
                 fragment, &cx.ast,
             ))))
         }
-        InstructionValue::StartMemoize { span, .. } if cx.env.config.follow_published_compiler => {
-            Err(diagnostics::unsupported_in_published_compiler(
-                diagnostics::ErrorCategory::Invariant,
-                "Unexpected StartMemoize in codegenInstructionValue",
-                *span,
-            ))
-        }
         InstructionValue::StartMemoize { .. }
         | InstructionValue::FinishMemoize { .. }
         | InstructionValue::Debugger { .. }
@@ -3165,6 +3186,23 @@ fn ox_codegen_base_instruction_value<'a: 'ir, 'ir>(
         | InstructionValue::Destructure { .. }
         | InstructionValue::ObjectMethod { .. }
         | InstructionValue::StoreContext { .. } => {
+            if cx.env.config.follow_published_compiler {
+                let kind = match iv {
+                    InstructionValue::StartMemoize { .. } => "StartMemoize",
+                    InstructionValue::FinishMemoize { .. } => "FinishMemoize",
+                    InstructionValue::Debugger { .. } => "Debugger",
+                    InstructionValue::DeclareLocal { .. } => "DeclareLocal",
+                    InstructionValue::DeclareContext { .. } => "DeclareContext",
+                    InstructionValue::Destructure { .. } => "Destructure",
+                    InstructionValue::ObjectMethod { .. } => "ObjectMethod",
+                    _ => "StoreContext",
+                };
+                return Err(diagnostics::unsupported_in_published_compiler(
+                    diagnostics::ErrorCategory::Invariant,
+                    format!("Unexpected {kind} in codegenInstructionValue"),
+                    iv.span().copied(),
+                ));
+            }
             Err(diagnostics::unexpected_codegen_instruction(std::mem::discriminant(iv)))
         }
     }
@@ -4051,6 +4089,24 @@ fn ox_codegen_object_expression<'a: 'ir, 'ir>(
                         ));
                     }
                     ObjectPropertyType::Method => {
+                        // The published compiler throws for `{ [a.b]() {} }`, and the function then
+                        // loses its other errors too
+                        if cx.env.config.follow_published_compiler
+                            && key.is_expression()
+                            && !matches!(
+                                key,
+                                oxc::PropertyKey::Identifier(_)
+                                    | oxc::PropertyKey::StringLiteral(_)
+                                    | oxc::PropertyKey::NumericLiteral(_)
+                                    | oxc::PropertyKey::BigIntLiteral(_)
+                            )
+                        {
+                            return Err(diagnostics::unsupported_in_published_compiler(
+                                diagnostics::ErrorCategory::Invariant,
+                                "Expected the key of a method to be a name or a literal",
+                                None,
+                            ));
+                        }
                         let Some(&method_fn_id) = cx.object_methods.get(&obj_prop.place.identifier)
                         else {
                             return Err(diagnostics::invariant_expected_object_method_instruction(

@@ -121,6 +121,9 @@ pub fn validate_static_components<'a>(
             InstructionValue::MethodCall { property, span, .. } => {
                 known_dynamic_components.insert(lvalue_id, place_of(property.span, *span));
             }
+            // The published compiler does not follow a variable that a function changes
+            InstructionValue::LoadContext { .. } | InstructionValue::StoreContext { .. }
+                if follow_published_compiler => {}
             InstructionValue::LoadLocal { place, .. }
             | InstructionValue::LoadContext { place, .. } => {
                 if let Some(span) = known_dynamic_components.get(&place.identifier) {
