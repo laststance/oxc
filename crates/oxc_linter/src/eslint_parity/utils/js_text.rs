@@ -81,11 +81,10 @@ pub fn from_units(units: impl IntoIterator<Item = u16>) -> String {
         .collect()
 }
 
-/// Whether the text holds half an emoji.
-pub fn has_halves(text: &str) -> bool {
-    // The first byte of these characters, which hardly any text has
+/// Whether the text can hold half an emoji, which hardly any text does.
+pub fn may_have_halves(text: &str) -> bool {
+    // All characters that stand for a half start with this byte
     memchr::memchr(0xF4, text.as_bytes()).is_some()
-        && text.chars().any(|char| half_of(char).is_some())
 }
 
 /// The text as a message shows it, with the number of each half of an emoji, such as `\ud83d`.
@@ -93,7 +92,7 @@ pub fn has_halves(text: &str) -> bool {
 /// `show_halves` calls it for every report, so a rule can quote any text of this module.
 /// `JSStr::display` writes the same.
 pub fn with_numbers_of_halves(text: &str) -> Cow<'_, str> {
-    if !has_halves(text) {
+    if !may_have_halves(text) {
         return Cow::Borrowed(text);
     }
     let mut shown = String::with_capacity(text.len() + 2);
@@ -108,7 +107,7 @@ pub fn with_numbers_of_halves(text: &str) -> Cow<'_, str> {
 
 /// The text as a file holds it, with U+FFFD for each half of an emoji.
 pub fn without_halves(text: &str) -> Cow<'_, str> {
-    if !has_halves(text) {
+    if !may_have_halves(text) {
         return Cow::Borrowed(text);
     }
     let whole = |char| if half_of(char).is_some() { char::REPLACEMENT_CHARACTER } else { char };
@@ -149,7 +148,7 @@ pub fn from_typescript(text: &str) -> Cow<'_, str> {
 
 /// The text as the TypeScript checker holds it, to ask it for a name.
 pub fn to_typescript(text: &str) -> Cow<'_, str> {
-    if !has_halves(text) {
+    if !may_have_halves(text) {
         return Cow::Borrowed(text);
     }
     let encode = |char| encode_js_string_rune(half_of(char).map_or(char.into(), u32::from));

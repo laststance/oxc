@@ -8,7 +8,12 @@ use serde_json::{Map, Value, json};
 
 use oxc_ecmascript::StringToNumber;
 
-use super::{js_text::from_units, json_error::describe_json_error};
+use super::{
+    ecma_regex::EcmaRegex,
+    js_date::{parse_date, time_clip},
+    js_text::from_units,
+    json_error::describe_json_error,
+};
 use crate::eslint_parity::source_code::is_whitespace;
 
 /// Gives the rules that a comment configures.
@@ -101,8 +106,8 @@ fn parse_loosely(text: &str) -> Option<Map<String, Value>> {
     let mut tokens = Tokens(tokens_of(text));
     let has_braces = tokens.next_is("{");
     let fields = tokens.fields(has_braces)?;
-    match tokens.0.is_empty().then(|| fields.into_value()) {
-        Some(Value::Object(fields)) => Some(fields),
+    match fields.into_value()? {
+        Value::Object(fields) if tokens.0.is_empty() => Some(fields),
         _ => None,
     }
 }
@@ -232,14 +237,19 @@ impl Tokens<'_> {
 impl Node {
     /// `levn` picks the first type that fits. `undefined`, `NaN`, a date and a regular expression are
     /// `null` here, because no option takes them.
-    fn into_value(self) -> Value {
-        match self {
-            Self::List(elements) => elements.into_iter().map(Self::into_value).collect(),
+    ///
+    /// # Returns
+    /// `None` for a regular expression that JavaScript refuses.
+    fn into_value(self) -> Option<Value> {
+        Some(match self {
+            Self::List(elements) => {
+                elements.into_iter().map(Self::into_value).collect::<Option<_>>()?
+            }
             Self::Fields(fields) => Value::Object(
                 fields
                     .into_iter()
-                    .map(|(key, value)| (unquote(&key).into_owned(), value.into_value()))
-                    .collect(),
+                    .map(|(key, value)| Some((unquote(&key).into_owned(), value.into_value()?)))
+                    .collect::<Option<_>>()?,
             ),
             Self::Text(text) => match text.as_str() {
                 "undefined" | "null" | "NaN" => Value::Null,
@@ -249,21 +259,35 @@ impl Node {
                     let number = text.string_to_number();
                     if !number.is_nan() {
                         json!(number)
-                    } else if is_date_or_regular_expression(text) {
+                    } else if is_date(text) {
+                        Value::Null
+                    } else if let Some((pattern, flags)) = regular_expression(text) {
+                        EcmaRegex::new(pattern, flags).ok()?;
                         Value::Null
                     } else {
                         Value::String(unquote(text).into_owned())
                     }
                 }
             },
-        }
+        })
     }
 }
 
-fn is_date_or_regular_expression(text: &str) -> bool {
-    let is_date = text.len() > 1 && text.starts_with('#') && text.ends_with('#');
-    let before_flags = text.trim_end_matches(['g', 'i', 'm', 'y']);
-    is_date || before_flags.len() > 1 && text.starts_with('/') && before_flags.ends_with('/')
+/// Whether `new Date(+date || date)` is a date for the text between `#` and `#`.
+fn is_date(text: &str) -> bool {
+    let date = text.strip_prefix('#').and_then(|text| text.strip_suffix('#'));
+    date.is_some_and(|date| {
+        let number = date.string_to_number();
+        let is_number = number != 0.0 && !number.is_nan();
+        let time = if is_number { time_clip(number) } else { parse_date(date) };
+        !time.is_nan()
+    })
+}
+
+/// The pattern and the flags of `/a/g`.
+fn regular_expression(text: &str) -> Option<(&str, &str)> {
+    let (pattern, flags) = text.strip_prefix('/')?.rsplit_once('/')?;
+    flags.chars().all(|flag| matches!(flag, 'g' | 'i' | 'm' | 'y')).then_some((pattern, flags))
 }
 
 fn unquote(text: &str) -> Cow<'_, str> {

@@ -16,7 +16,7 @@ use oxc_regular_expression::{
 use oxc_span::Span;
 use serde::Deserialize;
 
-use super::js_text::{half_of, has_halves, units};
+use super::js_text::{half_of, may_have_halves, units};
 
 /// A compiled pattern. It works like `new RegExp(pattern, flags)`.
 #[derive(Debug, Clone)]
@@ -93,7 +93,7 @@ impl EcmaRegex {
     pub fn find(&self, text: &str) -> Option<Range<usize>> {
         let has_astral = || text.bytes().any(|byte| byte >= 0xF0);
         let is_plain = !self.ignores_case && !self.is_sticky && !self.names_half;
-        if is_plain && if self.is_unicode { !has_halves(text) } else { !has_astral() } {
+        if is_plain && if self.is_unicode { !may_have_halves(text) } else { !has_astral() } {
             return self.regex.find(text).map(|found| found.range());
         }
         let found = self.find_units(units(text), 0)?;

@@ -128,7 +128,7 @@ function settingsFor({ settings, expected, mockedFile, resolved, hidesPackageJso
     ...(readsFiles && parserOptions.tsconfigRootDir && { tsconfigRootDir: parserOptions.tsconfigRootDir }),
     ...Object.fromEntries(PARSER_OPTIONS.filter((key) => key in parserOptions).map((key) => [key, parserOptions[key]])),
     ...jsxOptionsOfProject(typed, parserOptions),
-    ...(readsProject && { project: parserOptions.project }),
+    ...(readsProject && { project: parserOptions.project, projectService: parserOptions.projectService }),
   };
   const languageOptions = {
     ...(typeof ecmaVersion === "number" && { ecmaVersion }),
@@ -162,8 +162,9 @@ export function toRunnerCase(name, plugin, testCase) {
   // The same for the names in the tests of `eslint-plugin-prettier`. A longer one finds the same config
   const path = readsFiles && testCase.filename && !extname(testCase.filename) ? `${testCase.filename}.ts` : /\.(md|qqq|txt)$/.test(testCase.filename) ? `${testCase.filename}.js` : pathFor(testCase);
   const typed = typedProjectOf(testCase);
-  // A rule without types looks for this file itself. `case.rs` adds the folder of the project
-  const readsProject = typed && typeof testCase.language.parserOptions.project === "string" && !needsTypes(plugin, testCase.rule);
+  // A rule without types looks for this file itself. `case.rs` adds the folder of the project. Few cases bring
+  // their own project, and all others with `projectService` would repeat that here for nothing
+  const readsProject = typed && (typeof testCase.language.parserOptions.project === "string" || testCase.project) && !needsTypes(plugin, testCase.rule);
   // Babel reads Flow types in imports, and TypeScript writes most of them the same way
   const holdsTypes = readsFiles && /babel/.test(testCase.language.parser ?? "") && /\b(type|interface)\b/.test(testCase.code);
   return {

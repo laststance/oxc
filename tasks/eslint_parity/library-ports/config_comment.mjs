@@ -19,7 +19,8 @@ export function want({ comment }) {
   const directive = parser.parseDirective(comment);
   if (directive?.label !== "eslint") return "null\n";
   const { ok, config, error } = parser.parseJSONLikeConfig(directive.value);
-  if (ok && sortsKeys(config)) return undefined;
+  // `serde_json` refuses a number over 1.8e308, and JavaScript reads `Infinity`
+  if ((ok && sortsKeys(config)) || /\de3\d\d/.test(comment)) return undefined;
   return `${JSON.stringify(ok ? { rules: plain(config) } : { error: error.message })}\n`;
 }
 
@@ -29,13 +30,15 @@ export const seeds = () => [
   "eslint a/b: [2, { \"max\": 1.0, c: null, d: [true, false], e: \"\\\"\", f: '\\u0041\\n' }]", "eslint @a/b: 2", "eslint { semi: 2 }", "eslint semi: (2, a)", "eslint semi: [2, /a/g, #1#, undefined, NaN]", "eslint semi: ",
 ].map((comment) => ({ comment }));
 
-const PIECES = ["semi", "curly", "a/b", "@a/b", "\"semi\"", "'curly'", ":", ":", ":", ": ", ",", ", ", " ", "\n", "[", "]", "{", "}", "(", ")", "0", "1", "2", "3", "1.0", "1e3", "0x2", "-1", "off", "warn", "error", "\"off\"", "\"error\"", "'warn'", "true", "false", "null", "always", "\"a b\"", "\"", "'", "\\", "\\\"", "\\n", "\\u0041", "\\u00", "-", " -- ", "--", "_", ".", "é", "\u00a0", "😀", "a:", "\"a\":"];
+const PIECES = ["2\"curly\":2", "] \"semi\": 2", "/", "#", "/a, b/", "#a, b#", "semi", "curly", "a/b", "@a/b", "\"semi\"", "'curly'", ":", ":", ":", ": ", ",", ", ", " ", "\n", "[", "]", "{", "}", "(", ")", "0", "1", "2", "3", "1.0", "1e3", "0x2", "-1", "off", "warn", "error", "\"off\"", "\"error\"", "'warn'", "true", "false", "null", "always", "\"a b\"", "\"", "'", "\\", "\\\"", "\\n", "\\u0041", "\\u00", "-", " -- ", "--", "_", ".", "é", "\u00a0", "😀", "a:", "\"a\":"];
 
 export function generate({ pick, chance, some }) {
   const value = (depth) => {
     if (depth > 0 && chance(20)) return `[${some(3, () => value(depth - 1)).join(pick([",", ", ", " , "]))}]`;
     if (depth > 0 && chance(20)) return `{${some(3, () => `${pick(["a", "\"a\"", "'b c'", "max"])}${pick([":", ": ", " : "])}${value(depth - 1)}`).join(pick([",", ", "]))}}`;
-    return pick(["0", "1", "2", "3", "1.0", "0x1F", "off", "error", "\"warn\"", "'off'", "true", "false", "null", "always", "\"a b\"", "'\\''", "\"\\\"\"", "\"\\n\\u0041\"", "a b", "é", ""]);
+    return pick(["0", "1", "2", "3", "1.0", "0x1F", "off", "error", "\"warn\"", "'off'", "true", "false", "null", "always", "\"a b\"", "'\\''", "\"\\\"\"", "\"\\n\\u0041\"", "a b", "é", "",
+      // These hold signs that otherwise end a token
+      "\"a, b\"", "'[a]: {'", "\"a\\\", b\"", "\"a\\\", b", "/a,b/g", "/[a]/", "/a\\/, b/", "/a/x", "/", "/a", "#a, b#", "#1#2#", "#", "#a", "\"a'b\"", "\""]);
   };
   const setting = () => (chance(50) ? pick(["0", "1", "2", "off", "warn", "\"error\"", "3"]) : `[${[pick(["0", "1", "2", "off", "\"error\""]), ...some(2, () => value(2))].join(pick([",", ", "]))}]`);
   const rules = () => some(3, () => `${pick(["semi", "\"curly\"", "a/b", "@a/b", "'quotes'"])}${pick([":", ": ", " :"])}${setting()}`, 1).join(pick([",", ", ", ",\n", " "]));

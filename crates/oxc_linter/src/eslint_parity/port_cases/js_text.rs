@@ -12,7 +12,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::js_text::{
         compare_text, contains_ignoring_case, from_typescript, from_units, half_of,
-        is_lower_case_of, js_trim, jsx_child_text, literal_value, units,
+        is_lower_case_of, js_trim, jsx_child_text, literal_value, units, without_halves,
     },
 };
 
@@ -48,6 +48,7 @@ fn compare(one: &str, other: &str) -> String {
         .map(|char| encode_js_string_rune(half_of(char).map_or(u32::from(char), u32::from)))
         .collect();
     let _ = writeln!(log, "typescript {}", hex(&from_typescript(&typescript)));
+    let _ = writeln!(log, "written {}", hex(&without_halves(one)));
     log
 }
 
