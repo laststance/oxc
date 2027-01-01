@@ -176,6 +176,7 @@ fn find_referenced_identifiers<'a>(
                         )
                         && value_may_throw(&instr.value))
                     || !pruneable_value(&instr.value, &state, env)
+                    || env.is_unsupported_node(instr.lvalue.identifier)
                 {
                     reference(&mut state, &env.identifiers, instr.lvalue.identifier);
 

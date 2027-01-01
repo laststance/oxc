@@ -50,6 +50,8 @@ pub fn outline_functions<'a>(
     }
 
     let mut actions: Vec<Action> = Vec::new();
+    // The published compiler also moves functions with a hook, a directive or an outer variable
+    let follow_published_compiler = env.config.follow_published_compiler;
 
     for block in func.body.blocks.values() {
         for &instr_id in &block.instructions {
@@ -63,7 +65,8 @@ pub fn outline_functions<'a>(
                 _ => continue,
             };
             let inner_func = &env.functions[function_id];
-            if !opts.ignore_use_no_forget
+            if !follow_published_compiler
+                && !opts.ignore_use_no_forget
                 && find_directive_disabling_memoization(
                     inner_func.directives.iter().filter_map(|directive| directive.value.as_str()),
                     opts.custom_opt_out_directives.as_deref(),
@@ -75,10 +78,12 @@ pub fn outline_functions<'a>(
 
             if can_outline
                 && inner_func.context.is_empty()
-                && (!inner_func.has_outer_lexical_reference || env.allow_outer_lexical_outlining)
+                && (!inner_func.has_outer_lexical_reference
+                    || env.allow_outer_lexical_outlining
+                    || follow_published_compiler)
                 && inner_func.id.is_none()
                 && !fbt_operands.contains(&instr.lvalue.identifier)
-                && !contains_hook_or_use(inner_func, env)?
+                && (follow_published_compiler || !contains_hook_or_use(inner_func, env)?)
             {
                 actions
                     .push(Action::RecurseAndOutline { instr_idx: instr_id.index(), function_id });

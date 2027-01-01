@@ -43,6 +43,12 @@ Modifying component props or hook arguments is not allowed. Consider using a loc
 
 > 1 | function C([foo, ...rest]) { foo = 1; rest += 2; return <a b={() => foo + rest} />; }
     |                              ^^^ `foo` cannot be modified
+1:121-1:122 Error: This value cannot be modified
+
+Modifying a value used previously in an effect function or as an effect dependency is not allowed. Consider moving the modification before calling useEffect().
+
+> 1 | function C(p) { let y = {}; for (const c in y) { useCallback(() => { y = d; }); } do { useEffect(() => y); } while (y); y.p++; }
+    |                                                                                                                         ^ value cannot be modified
 1:24-1:25 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -484,6 +490,18 @@ This argument is a function which may reassign or mutate `local` after render, w
    9 |   };
   10 |
   11 |   const callback = newValue => {
+1:32-1:33 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+> 1 | function C(p) { if (y ??= 1) { p.a = 1; } else { p.b = 1; } }
+    |                                ^ value cannot be modified
+1:50-1:51 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+> 1 | function C(p) { if (y ??= 1) { p.a = 1; } else { p.b = 1; } }
+    |                                                  ^ value cannot be modified
 1:48-1:49 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -659,6 +677,12 @@ Reassigning `x` after render has completed can cause inconsistent behavior on su
   5 |   };
   6 | }
   7 |
+1:69-1:70 Error: Cannot reassign variable after render completes
+
+Reassigning `z` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function C(p) { let x; let f = () => { x = 1; }; let z; f = () => { z = 1; }; return <a b={() => f()} />; }
+    |                                                                     ^ Cannot reassign `z` after render completes
 2:20-2:21 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -762,6 +786,12 @@ Modifying component props or hook arguments is not allowed. Consider using a loc
   1 | const f = async <T,>(a: T)
 > 2 | => 1; function A(p) { p.b = 1; return <a />; }
     |                       ^ value cannot be modified
+1:42-1:43 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+> 1 | function C(p) { try { y++; } catch (e) { p.a = 1; } }
+    |                                          ^ value cannot be modified
 3:3-3:4 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -857,6 +887,12 @@ This argument is a function which may reassign or mutate `x` after render, which
 
 > 1 | function A({ a }) { const x = {}; const g = () => { x.a = 1; }; const h = g; useB(h); return <p a={g} />; }
     |                                                     ^ This modifies `x`
+1:43-1:44 Error: Cannot reassign variable after render completes
+
+Reassigning `x` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function C() { let x = 1; let f = () => { x = 2; }; f = null; return <a b={() => f} />; }
+    |                                           ^ Cannot reassign `x` after render completes
 3:3-3:4 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -1102,6 +1138,33 @@ Modifying component props or hook arguments is not allowed. Consider using a loc
     |   ^ value cannot be modified
   5 | }
   6 |
+1:59-1:60 Error: Cannot reassign variable in async function
+
+Reassigning a variable in an async function can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function C(p) { let x = 1; const f = async function* () { x = 2; }; return <a b={f} />; }
+    |                                                           ^ Cannot reassign `x`
+1:82-1:83 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `x` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function C(p) { let x = 1; const f = async function* () { x = 2; }; return <a b={f} />; }
+    |                                                                                  ^ This function may (indirectly) reassign or modify `x` after render
+
+> 1 | function C(p) { let x = 1; const f = async function* () { x = 2; }; return <a b={f} />; }
+    |                                                           ^ This modifies `x`
+1:17-1:18 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+> 1 | function C(p) { p = 1; p = 2; return () => p; }
+    |                 ^ `p` cannot be modified
+1:17-1:18 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+> 1 | function C(p) { p = 1; p = 2; return () => p; }
+    |                 ^ `p` cannot be modified
 12:5-12:15 Error: This value cannot be modified
 
 Modifying a value returned from 'useContext()' is not allowed..
@@ -1176,6 +1239,36 @@ Modifying a value returned from 'useContext()' is not allowed..
   4 |   return context.value;
   5 | }
   6 |
+1:42-1:43 Error: Cannot reassign variable after render completes
+
+Reassigning `x` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function C(p) { let x; const a = () => { x = 1; }; useA(a); const g = async () => { x = 2; }; return g; }
+    |                                          ^ Cannot reassign `x` after render completes
+1:57-1:58 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `x` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function C(p) { let x; const a = () => { x = 1; }; useA(a); const g = async () => { x = 2; }; return g; }
+    |                                                         ^ This function may (indirectly) reassign or modify `x` after render
+
+> 1 | function C(p) { let x; const a = () => { x = 1; }; useA(a); const g = async () => { x = 2; }; return g; }
+    |                                          ^ This modifies `x`
+1:85-1:86 Error: This value cannot be modified
+
+Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook.
+
+> 1 | function C(p) { let x; const a = () => { x = 1; }; useA(a); const g = async () => { x = 2; }; return g; }
+    |                                                                                     ^ `x` cannot be modified
+1:102-1:103 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `x` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function C(p) { let x; const a = () => { x = 1; }; useA(a); const g = async () => { x = 2; }; return g; }
+    |                                                                                                      ^ This function may (indirectly) reassign or modify `x` after render
+
+> 1 | function C(p) { let x; const a = () => { x = 1; }; useA(a); const g = async () => { x = 2; }; return g; }
+    |                                                                                     ^ This modifies `x`
 19:19-19:27 Error: Cannot access variable before it is declared
 
 `setState` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
@@ -1195,6 +1288,21 @@ Modifying a value returned from 'useContext()' is not allowed..
   22 |   return <Stringify state={state} />;
   23 | }
   24 |
+1:29-1:108 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `x` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function C(p) { let x; useA(async () => { x = 1; const T = () => <a b={() => (x = 2)} />; await f(<T />); }); }
+    |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ This function may (indirectly) reassign or modify `x` after render
+
+> 1 | function C(p) { let x; useA(async () => { x = 1; const T = () => <a b={() => (x = 2)} />; await f(<T />); }); }
+    |                                           ^ This modifies `x`
+1:43-1:44 Error: Cannot reassign variable in async function
+
+Reassigning a variable in an async function can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function C(p) { let x; useA(async () => { x = 1; const T = () => <a b={() => (x = 2)} />; await f(<T />); }); }
+    |                                           ^ Cannot reassign `x`
 4:3-4:4 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -1261,6 +1369,12 @@ Modifying a value returned from 'useState()', which should not be modified direc
   7 |   return state;
   8 | }
   9 |
+1:108-1:109 Error: This value cannot be modified
+
+Modifying a value used previously in JSX is not allowed. Consider moving the modification before the JSX.
+
+> 1 | function useC(p) { for (const a in 1) { p = q; } while (<Tag><Foo.Bar p={p}></Foo.Bar></Tag>) { p = 1(); } p[1] = 1; }
+    |                                                                                                            ^ value cannot be modified
 1:17-1:18 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -1331,6 +1445,12 @@ Modifying a value used previously in JSX is not allowed. Consider moving the mod
   5 |   return x;
   6 | }
   7 |
+1:75-1:76 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+> 1 | function C({ a: x = () => y, y }) { while (y) { function x() { [x] = x; } y = x; } }
+    |                                                                           ^ `y` cannot be modified
 13:5-13:10 Error: Cannot access variable before it is declared
 
 `later` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
@@ -1843,6 +1963,18 @@ Modifying component props or hook arguments is not allowed. Consider using a loc
 
 > 1 | function C({foo}) { return <a b={() => { foo = 1; }} />; }
     |                                          ^^^ `foo` cannot be modified
+1:17-1:18 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+> 1 | function C(p) { p = () => { p = 1; }; return p; }
+    |                 ^ `p` cannot be modified
+1:29-1:30 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+> 1 | function C(p) { p = () => { p = 1; }; return p; }
+    |                             ^ `p` cannot be modified
 13:3-13:4 Error: This value cannot be modified
 
 Modifying a value used previously in JSX is not allowed. Consider moving the modification before the JSX.
@@ -1888,6 +2020,45 @@ Modifying a value used previously in JSX is not allowed. Consider moving the mod
   6 |   return x;
   7 | }
   8 |
+1:48-1:49 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+> 1 | function useC({ a }) { function g() { (() => { a.current = 1; })(); } f(g); }
+    |                                                ^ `a` cannot be modified
+1:55-1:56 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+a.tsx:1:55
+> 1 | function C(p) { function g(): void; useEffect(g, []); p.a = 1; }
+    |                                                       ^ value cannot be modified
+2:44-2:45 Error: Cannot access variable before it is declared
+
+`g` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+react.tsx:2:44
+  1 | import {useIdentity} from 'shared-runtime';
+> 2 | function C() { const f = useIdentity(() => g()); g = () => 'a'; function g() { return 'b'; } return f; }
+    |                                            ^ `g` accessed before it is declared
+
+react.tsx:2:50
+  1 | import {useIdentity} from 'shared-runtime';
+> 2 | function C() { const f = useIdentity(() => g()); g = () => 'a'; function g() { return 'b'; } return f; }
+    |                                                  ^ `g` is declared here
+2:44-2:45 Error: Cannot access variable before it is declared
+
+`g` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+react.tsx:2:44
+  1 | import {useIdentity} from 'shared-runtime';
+> 2 | function C() { const f = useIdentity(() => g()); g = () => 'a'; function g() { return 'b'; } return f; }
+    |                                            ^ `g` accessed before it is declared
+
+react.tsx:2:50
+  1 | import {useIdentity} from 'shared-runtime';
+> 2 | function C() { const f = useIdentity(() => g()); g = () => 'a'; function g() { return 'b'; } return f; }
+    |                                                  ^ `g` is declared here
 5:3-5:6 Error: This value cannot be modified
 
 This modifies a variable that React considers immutable.
