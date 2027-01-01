@@ -328,8 +328,16 @@ fn property_of(value: &Value, key: &Key) -> Evaluation {
     if let Value::Object(entries) = value
         && let Some((_, prototype)) = entries.iter().find(|(key, _)| *key == Key::Prototype)
     {
+        let has_getters = match prototype {
+            Value::Map(_) | Value::Set(_) => true,
+            Value::RegExp(..) => *key != name("lastIndex"),
+            _ => false,
+        };
         return if prototype.is_nullish() {
             Ok(Value::Undefined)
+        } else if has_getters && own_property(prototype, key).is_some() {
+            // Such a getter only works on a regular expression, a map or a set itself
+            Err(Throws)
         } else {
             property_of(prototype, key)
         };

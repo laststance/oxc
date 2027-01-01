@@ -48,3 +48,8 @@
 {"input":{"code":"x = /\\/'/; export const c = 1 2"},"want":"own c\n"}
 {"input":{"code":"x = /'/gi; export const c = 1 2"},"want":"own c\n"}
 {"input":{"code":"import a;'./x' 1 2"},"want":"import './x' at 9\n"}
+{"input":{"code":"'a'(\nexport const { of } = function () { return { a: 1 } }\nimport.meta.url\nimport * as n1 from './x'\nif (a) { a}; a; } else 'a'"},"want":""}
+{"input":{"code":"f(import.meta.url; }"},"want":""}
+{"input":{"code":"f(import.meta.url; }\n/*\nexport it */"},"want":"refused\n"}
+{"input":{"code":"import.meta.url; f( }"},"want":"refused\n"}
+{"input":{"code":"f( }\n/*\nexport it */"},"want":""}

@@ -56,3 +56,7 @@
 {"input":{"number":"5e-324","method":"toString","argument":"36"},"want":"0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003\n"}
 {"input":{"number":"0.5555555555555555","method":"toString","argument":"3"},"want":"0.12\n"}
 {"input":{"text":"2000000000000100001","radix":16},"want":"9.444732965739293e+21 2000000000000100000\n"}
+{"input":{"number":"1e-7","method":"toFixed","argument":"6"},"want":"0.000000\n"}
+{"input":{"number":"1e-7","method":"toFixed","argument":"7"},"want":"0.0000001\n"}
+{"input":{"number":"6e-7","method":"toFixed","argument":"6"},"want":"0.000001\n"}
+{"input":{"number":"0.001","method":"toFixed","argument":"2"},"want":"0.00\n"}

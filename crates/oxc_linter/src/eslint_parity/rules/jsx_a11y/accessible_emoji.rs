@@ -99,7 +99,7 @@ impl Rule for AccessibleEmoji {
                 last_index.set(0);
                 continue;
             }
-            if EMOJI.test_units(units(&text), &last_index) {
+            if EMOJI.test_units(&units(&text), &last_index) {
                 check(element, ctx);
             }
         }

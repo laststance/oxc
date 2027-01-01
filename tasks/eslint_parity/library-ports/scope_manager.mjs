@@ -27,7 +27,7 @@ function describe(manager) {
     for (const variable of variables) {
       const definitions = variable.defs.map((definition) => `${definition.type.replace(/^TS/, "Ts").replace("TsEnumMemberName", "TsEnumMember")}@${range(definition.name)}(${range(definition.node)})`);
       const setting = variable.writeable === undefined ? "-" : variable.writeable ? "writable" : "readonly";
-      lines.push(` var ${variable.name} global ${setting} defs ${definitions.join(",")} ids ${variable.identifiers.map(range).join(",")} refs ${variable.references.map((reference) => range(reference.identifier)).join(",")}`);
+      lines.push(` var ${variable.name.toWellFormed()} global ${setting} defs ${definitions.join(",")} ids ${variable.identifiers.map(range).join(",")} refs ${variable.references.map((reference) => range(reference.identifier)).join(",")}`);
     }
     for (const reference of scope.references) {
       const { identifier, resolved, writeExpr } = reference;

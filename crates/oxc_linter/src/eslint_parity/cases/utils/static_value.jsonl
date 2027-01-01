@@ -394,3 +394,9 @@
 {"input":{"code":"use(new Date() > 1);"},"want":"true"}
 {"input":{"code":"const a = /a/; const b = new RegExp(a); use([a === a, [a].includes(a), b === b, b === a, /a/ === /a/]);"},"want":"[true, true, false, false, false]"}
 {"input":{"code":"use([[0, \"a\"].filter(Array), [0].every(Symbol)]);"},"want":"[[0, \"a\"], true]"}
+{"input":{"code":"const d = { __proto__: /a/gi };\nuse(d.flags);"},"want":"none"}
+{"input":{"code":"const d = { __proto__: /a/gi };\nuse(d.lastIndex);"},"want":"0"}
+{"input":{"code":"const d = { __proto__: /a/gi };\nuse(typeof d.test);"},"want":"\"function\""}
+{"input":{"code":"const d = { __proto__: new Map([[1, 2]]) };\nuse(d.size);"},"want":"none"}
+{"input":{"code":"const d = { __proto__: new Set([1]) };\nuse(d.size);"},"want":"none"}
+{"input":{"code":"const d = { __proto__: [1, 2] };\nuse(d.length);"},"want":"2"}

@@ -24,3 +24,15 @@
 {"pattern":"^(?i:a)b$","flags":"","texts":["ab","aB","Ab","AB"]}
 {"pattern":"^(?m:a)b$","flags":"i","texts":["ab","AB","ſ"]}
 {"pattern":"^(?m:ı)$","flags":"i","texts":["ı","I"]}
+{"pattern":".[^^&]?","flags":"gv","texts":[".&",".]]","Z.0."]}
+{"pattern":"^[a^&!#$%*+,.:;<=>?@`~]$","flags":"v","texts":["^","&","`","~","b","\\"]}
+{"pattern":"^[!&-)]$","flags":"v","texts":["!","&","(","a"]}
+{"pattern":"^&!$","flags":"v","texts":["&!"]}
+{"pattern":"^[^&]$","flags":"u","texts":["^","&"]}
+{"pattern":"^[\\P{Ll}1]$","flags":"iv","texts":["P","p","-","1"]}
+{"pattern":"^(?<𝒜>a)\\k<𝒜>$","flags":"","texts":["aa","a"]}
+{"pattern":"^(?<𝒜>a)\\k<𝒜>$","flags":"i","texts":["aA","a"]}
+{"pattern":"^(?<\\u0061>a)\\k<a>$","flags":"","texts":["aa","a"]}
+{"pattern":"^(?:(?:ba*?)+)*x$","flags":"","texts":["bax"]}
+{"pattern":"^(?:(?:b?)*a)*c","flags":"","texts":["babab"]}
+{"pattern":"^(?<a>\\ud83d)\\udc4d$","flags":"","texts":["👍","a"]}

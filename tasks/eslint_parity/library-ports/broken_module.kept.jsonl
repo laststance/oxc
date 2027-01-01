@@ -19,3 +19,8 @@
 {"code":"import a from ;\nx = 'y'"}
 {"code":"import a.b from './w'\nexport const c = 1 2"}
 {"code": "import a ;\nimport './x'\nexport { a }"}
+{"code":"'a'(\nexport const { of } = function () { return { a: 1 } }\nimport.meta.url\nimport * as n1 from './x'\nif (a) { a}; a; } else 'a'"}
+{"code":"f(import.meta.url; }"}
+{"code":"f(import.meta.url; }\n/*\nexport it */"}
+{"code":"import.meta.url; f( }"}
+{"code":"f( }\n/*\nexport it */"}

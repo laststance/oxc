@@ -11,7 +11,10 @@ use super::with_context;
 use crate::{
     config::GlobalValue,
     context::LintContext,
-    eslint_parity::utils::scope_manager::{ScopeManager, VariableIndex},
+    eslint_parity::utils::{
+        js_text::without_halves,
+        scope_manager::{ScopeManager, VariableIndex},
+    },
 };
 
 /// Offsets as ESLint counts them.
@@ -149,6 +152,6 @@ fn describe_variable(
     let _ = writeln!(
         log,
         " var {} global {setting} defs {definitions} ids {identifiers} refs {references}",
-        variable.name
+        without_halves(variable.name)
     );
 }

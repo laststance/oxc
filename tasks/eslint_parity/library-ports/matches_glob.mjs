@@ -82,8 +82,8 @@ export function generate(random) {
     () => `${chance(30) ? "a/" : ""}{${some(3, steps, 2).join(",")}}${chance(30) ? "/b" : ""}`,
     () => some(2, () => some(3, () => (chance(60) ? lists(random, 3) : pick(["a", "b", "*", "?", ".", "[ab]"])), 1).join(""), 1).join("/"),
   ])().toLowerCase();
-  // A list that repeats around another list can keep the `regress` of the port busy for ever, for
-  // example `*(*(b|)a)`. The seeds have such lists
+  // A list that repeats around another list, such as `*(*(a|b)|a)`, takes V8 seconds and a debug build of the port
+  // minutes. The seeds have such lists
   const pattern = /[+*]\(.*\(/.test(made) ? made.replace(/[+*]\(/g, "@(") : made;
   // Many places for each list take V8 minutes, too
   const isNested = /\(.*\(/.test(pattern);

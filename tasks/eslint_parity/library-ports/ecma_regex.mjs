@@ -4,68 +4,53 @@
  *
  * `library-ports.mjs` calls it.
  */
+import { Script, createContext } from "node:vm";
 import escapeStringRegexp from "escape-string-regexp";
 import { patternOf, seeds as patterns } from "./regexpp.mjs";
 
 /** A byte index cannot name the middle of an emoji, so texts with one only say whether they match. */
 const hasAstral = (text) => [...text].some((char) => char.length > 1);
 
-/** What the `regress` crate under the port reads in another way than V8. No rule option needs these. */
-const BEYOND_REGRESS = [
-  // Counts beyond any text
-  /\{\d{9,}|,\d{9,}\}/,
-  // A name of a group with a character of two units
-  /\(\?<[^>]*[\u{10000}-\u{10ffff}]/u,
-  // Two groups with one name
-  /\(\?<([^>=!]+)>.*\(\?<\1>/s,
-  // `\uD83D` and `\u{DC4D}` stay two characters
-  /\\u[dD][89abAB][0-9a-fA-F]{2}\\u\{/,
-];
-
-/** Whether `\P{…}` stands inside of `[…]`. */
-function hasNegatedPropertyInClass(pattern) {
-  let depth = 0;
-  for (const [token] of pattern.matchAll(/\\[^]|[^]/g)) {
-    if (token === "[") depth += 1;
-    else if (token === "]") depth -= 1;
-    else if (token === "\\P" && depth > 0) return true;
-  }
-  return false;
-}
+/** What a pattern finds in each text. `want` runs it with a time limit, which only `node:vm` has. */
+const SEARCH = new Script(`
+  (() => {
+    const { pattern, flags, texts } = input;
+    const found = texts.map((text) => {
+      const match = new RegExp(pattern, flags).exec(text);
+      return match && [match.index, match.index + match[0].length];
+    });
+    // One object remembers where it was with the flags \`g\` and \`y\`
+    const shared = new RegExp(pattern, flags);
+    return { found, tested: texts.map((text) => Number(shared.test(text))).join("") };
+  })()
+`);
+const context = createContext({ input: undefined });
 
 export function want({ pattern, flags = "", texts }) {
-  // A name can hold escapes: `(?<\u0061>…)` is a group `a`
-  const named = pattern.replace(/\\u\{([0-9a-fA-F]{1,6})\}|\\u([0-9a-fA-F]{4})/g, (all, long, short) => (Number.parseInt(long ?? short, 16) < 0x80 ? String.fromCodePoint(Number.parseInt(long ?? short, 16)) : all));
-  if (BEYOND_REGRESS.some((limit) => limit.test(pattern) || limit.test(named))) return undefined;
-  // `regress` adds the other case of each letter to a class after it took the complement, not before
-  if (/i.*v|v.*i/.test(flags) && hasNegatedPropertyInClass(pattern)) return undefined;
+  // Oxc refuses a count beyond any text, such as `a{99999999999999999999}`
+  if (/\{\d{9,}|,\d{9,}\}/.test(pattern)) return undefined;
   // V8 also finds `\B` between the two halves of an emoji, in spite of the flag `u`
   if (/[uv]/.test(flags) && pattern.includes("\\B") && texts.some(hasAstral)) return undefined;
-  // Set operations and strings in a class of the `v` flag
-  if (flags.includes("v") && /--|&&|\\q/.test(pattern)) return undefined;
+  // V8 finds no `ſ` and no Kelvin sign for `\p{ASCII}` with the flags `i` and `v`, but it does for `[a-z]`
+  if (/i.*v|v.*i/.test(flags) && pattern.includes("{ASCII}") && texts.some((text) => /[ſ\u212a]/.test(text))) return undefined;
   let shared;
   try {
     shared = new RegExp(pattern, flags);
   } catch {
     return "error\n";
   }
-  let found;
-  let tested;
+  let result;
   try {
-    found = texts.map((text) => {
-      const match = new RegExp(pattern, flags).exec(text);
-      if (!match) return "0";
-      return hasAstral(text) ? "1" : `1 ${match.index}-${match.index + match[0].length}`;
-    });
-    // One object remembers where it was with the flags `g` and `y`
-    tested = texts.map((text) => Number(shared.test(text))).join("");
+    context.input = { pattern, flags, texts };
+    result = SEARCH.runInContext(context, { timeout: 1000 });
   } catch (error) {
-    // Some patterns backtrack until the stack of V8 is full
-    if (error instanceof RangeError) return undefined;
+    // Some patterns backtrack until the stack of V8 is full, and others for hours
+    if (error.name === "RangeError" || error.code === "ERR_SCRIPT_EXECUTION_TIMEOUT") return undefined;
     throw error;
   }
+  const found = result.found.map((range, index) => (!range ? "0" : hasAstral(texts[index]) ? "1" : `1 ${range.join("-")}`));
   const written = [`source ${JSON.stringify(shared.source)}`, `escaped ${JSON.stringify(escapeStringRegexp(pattern))}`];
-  return [...found, `test ${tested}`, ...written].map((line) => `${line}\n`).join("");
+  return [...found, `test ${result.tested}`, ...written].map((line) => `${line}\n`).join("");
 }
 
 const CHARACTERS = ["a", "b", "c", "A", "B", "z", "Z", "0", "1", "9", "_", "-", " ", "\n", "\r", "\u2028", "\u2029", "\u00a0", "\ufeff", "é", "É", "ß", "ẞ", "ſ", "s", "S", "k", "K", "\u212a", "i", "I", "İ", "ı", "µ", "μ", "Μ", "ǅ", "ǆ", "Σ", "σ", "ς", "ﬁ", "👍", "𝒜", "𐐨", "𐐀", ".", "/", "(", ")", "[", "]", "{", "}", "*", "+", "?", "^", "$", "|", "\\"];
@@ -94,6 +79,14 @@ const WRITTEN = [
   // With `v`, the complement comes after the folding, so it has no letter with two cases
   ["^\\P{Lu}$", "iv", ["P", "p", "-", "ſ"]],
   ["^\\P{Lu}$", "iu", ["P", "p", "-", "ſ"]],
+  ["^[\\P{Ll}1]$", "iv", ["P", "p", "-", "1"]],
+  ["^[\\p{L}--\\p{Lu}]$", "v", ["P", "p"]],
+  ["^[\\q{ab|c}]$", "v", ["ab", "c", "a"]],
+  ["^(?<𝒜>a)\\k<𝒜>$", "", ["aa", "a"]],
+  ["^(?<\\u0061>a)\\k<a>$", "", ["aa", "a"]],
+  ["^(?:(?<a>x)|(?<a>y))\\k<a>$", "", ["xx", "yy", "xy"]],
+  ["^(?:(?:ba*?)+)*x$", "", ["bax"]],
+  ["^(?:(?:b?)*a)*c", "", ["babab"]],
   ["^(?-i:a)b$", "i", ["ab", "aB", "Ab", "AB"]],
   ["^(?i:a)b$", "", ["ab", "aB", "Ab", "AB"]],
   ["ǅ", "i", ["ǆ", "Ǆ", "ǅ"]],

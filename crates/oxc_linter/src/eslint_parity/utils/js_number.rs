@@ -218,8 +218,9 @@ fn fixed(number: f64, places: usize) -> String {
         return if places == 0 { "0".to_string() } else { format!("0.{}", "0".repeat(places)) };
     }
     let wide = i32::try_from(places).unwrap_or(0) + 1;
-    // A number such as 0.001 has no digit before that place
-    let (digits, exponent) = if format!("{number:e}")
+    // A number such as 0.001 has no digit before that place. The exact digits count, because `1e-7` is
+    // a little less than that
+    let (digits, exponent) = if format!("{number:.1100e}")
         .split_once('e')
         .and_then(|(_, exponent)| exponent.parse::<i32>().ok())
         .is_some_and(|exponent| exponent + wide < 0)

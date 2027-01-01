@@ -689,7 +689,7 @@ impl<'g> Parser<'g> {
                 let source = token.source();
                 self.source += if source.is_empty() { &token.value } else { source };
             }
-            self.push(Kind::Brace, r"\}", None);
+            self.push(Kind::Brace, r"\}", Some(r"\}"));
         }
         self.groups.pop();
     }

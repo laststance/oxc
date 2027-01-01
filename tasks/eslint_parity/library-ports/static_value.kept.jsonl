@@ -276,3 +276,9 @@
 {"code": "use(new Date() > 1);"}
 {"code": "const a = /a/; const b = new RegExp(a); use([a === a, [a].includes(a), b === b, b === a, /a/ === /a/]);"}
 {"code": "use([[0, \"a\"].filter(Array), [0].every(Symbol)]);"}
+{"code":"const d = { __proto__: /a/gi };\nuse(d.flags);"}
+{"code":"const d = { __proto__: /a/gi };\nuse(d.lastIndex);"}
+{"code":"const d = { __proto__: /a/gi };\nuse(typeof d.test);"}
+{"code":"const d = { __proto__: new Map([[1, 2]]) };\nuse(d.size);"}
+{"code":"const d = { __proto__: new Set([1]) };\nuse(d.size);"}
+{"code":"const d = { __proto__: [1, 2] };\nuse(d.length);"}

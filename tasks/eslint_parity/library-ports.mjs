@@ -49,6 +49,8 @@ const isWellFormed = (value) => (typeof value === "string" ? value.isWellFormed(
 const ask = (binary, port, inputs, mutant, timeout) => new Promise((done) => {
   const child = spawn(binary, [], { env: { ...process.env, ESLINT_PARITY_MUTANT: String(mutant), RAYON_NUM_THREADS: "1" }, stdio: ["pipe", "pipe", "ignore"] });
   let text = "";
+  // A character can be cut in two at the end of a piece
+  child.stdout.setEncoding("utf8");
   child.stdout.on("data", (data) => (text += data));
   const timer = setTimeout(() => child.kill("SIGKILL"), timeout);
   child.on("close", () => {
@@ -89,7 +91,8 @@ function firstDifference(want, got) {
 /** @returns How many inputs differ. */
 export async function compare(port, count, seed, show = 5) {
   const cases = [...(await candidates(port, count, seed, true)), ...usableCases(port)];
-  const answers = await ask(BINARY, port, cases.map(({ input }) => input), 0, 600_000);
+  // Some ports write files for each input, which takes long while other programs use the disk
+  const answers = await ask(BINARY, port, cases.map(({ input }) => input), 0, 600_000 + cases.length * 100);
   if (answers.length !== cases.length) throw new Error(`${port}: ${cases.length} inputs, ${answers.length} answers`);
   // Both parsers have to refuse a program for it to be equal
   const refused = cases.filter((_, index) => answers[index] === "parse error").length;

@@ -150,7 +150,7 @@ function classes(random) {
 
 export function generate(random) {
   const made = anyInput(random);
-  // Wildcards in a list that repeats have many places in a long path, and the `regress` of the port tries all
+  // Wildcards in a list that repeats have many places in a long path, and both sides try all
   if (!/[+*]\([^)]*[*(]/.test(made.pattern)) return made;
   return { ...made, paths: made.paths.filter((path) => path.length < 9) };
 }

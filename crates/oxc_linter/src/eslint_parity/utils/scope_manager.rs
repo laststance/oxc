@@ -13,12 +13,13 @@
 //! Building it walks the whole program, so a rule creates it once per file, and only after it found
 //! something to check.
 
-use std::cell::OnceCell;
+use std::{borrow::Cow, cell::OnceCell};
 
 use javascript_globals::GLOBALS;
 use rustc_hash::FxHashMap;
 use smallvec::SmallVec;
 
+use oxc_allocator::Allocator;
 use oxc_ast::{AstKind, ast::*};
 use oxc_ast_visit::{Visit, walk};
 use oxc_index::{IndexVec, define_index_type, index_vec};
@@ -34,6 +35,7 @@ use crate::{
         utils::{
             comments::directive,
             estree_nodes::{estree_span, is_commonjs, is_module},
+            js_text::js_text,
         },
     },
 };
@@ -238,6 +240,7 @@ impl<'a> ScopeManager<'a> {
                 variables_of_node: FxHashMap::default(),
                 inline_globals: inline_globals(ctx),
             },
+            allocator: ctx.allocator(),
             current: Self::GLOBAL,
             infer_scope: None,
             is_typescript: ctx.source_type().is_typescript(),
@@ -1055,6 +1058,7 @@ fn asserted_identifier<'p, 'a>(
 
 struct Builder<'a> {
     manager: ScopeManager<'a>,
+    allocator: &'a Allocator,
     current: ScopeIndex,
     /// Scope that `infer T` declares its type in.
     infer_scope: Option<ScopeIndex>,
@@ -1974,10 +1978,14 @@ impl<'a> Visit<'a> for Builder<'a> {
                 TSEnumMemberName::Identifier(id) => {
                     Some(Identifier { name: id.name.as_str(), span: id.span, node: id.node_id() })
                 }
-                TSEnumMemberName::String(id) | TSEnumMemberName::ComputedString(id) => id
-                    .value
-                    .as_str()
-                    .map(|name| Identifier { name, span: id.span, node: id.node_id() }),
+                TSEnumMemberName::String(id) | TSEnumMemberName::ComputedString(id) => {
+                    let name = match js_text(id.value) {
+                        Cow::Borrowed(name) => name,
+                        // A name with half an emoji
+                        Cow::Owned(name) => self.allocator.alloc_str(&name),
+                    };
+                    Some(Identifier { name, span: id.span, node: id.node_id() })
+                }
                 TSEnumMemberName::ComputedTemplateString(_) => None,
             };
             if let Some(identifier) = identifier {

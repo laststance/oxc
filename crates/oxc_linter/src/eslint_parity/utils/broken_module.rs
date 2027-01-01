@@ -25,17 +25,15 @@ pub fn keep_module_statements(text: &str) -> Option<String> {
         before: Before::Start,
         has_statement: false,
         has_meta: false,
+        has_outer_meta: false,
         has_nameless: false,
         is_in_value: false,
     };
     while reader.at < text.len() {
         reader.step()?;
     }
-    let is_unreadable = if reader.has_statement {
-        has_other_export(text)
-    } else {
-        reader.has_meta || reader.has_nameless
-    };
+    let is_unreadable = ((reader.has_statement || reader.has_meta) && has_other_export(text))
+        || (!reader.has_statement && (reader.has_outer_meta || reader.has_nameless));
     if !reader.open.is_empty() || is_unreadable || has_type_export(text) {
         return None;
     }
@@ -128,6 +126,8 @@ struct Reader<'t> {
     has_statement: bool,
     /// Whether there is an `import.meta`.
     has_meta: bool,
+    /// Whether one stands outside of brackets, where the lexer for CommonJS refuses it.
+    has_outer_meta: bool,
     /// Whether there is an `export const = 1`.
     has_nameless: bool,
     /// Whether an `import()` belongs to the value of the statement that was kept last.
@@ -259,6 +259,7 @@ impl<'t> Reader<'t> {
             }
             b'.' => {
                 self.has_meta = true;
+                self.has_outer_meta |= self.open.is_empty();
                 Some(())
             }
             _ if !self.open.is_empty() => Some(()),
