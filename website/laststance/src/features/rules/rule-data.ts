@@ -35,6 +35,8 @@ export interface Rule {
   cases: { total: number; equal: number } | null;
   notSupported: { code: string; options: unknown[]; cause: string } | null;
   pluginOnByDefault: boolean;
+  /** Whether `oxlint` runs a rule of its own for this name. */
+  inOxlint: boolean;
   source: { upstream: string | null; eslintParity: string | null };
 }
 

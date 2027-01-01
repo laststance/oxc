@@ -114,8 +114,10 @@ jobs:
       - name: Install the type-aware process
         working-directory: tasks/eslint_parity/type-aware-process
         run: pnpm install --ignore-scripts --frozen-lockfile
-      - run: cargo build -p eslint_parity
+      - run: cargo build -p eslint_parity -p oxlint
       - run: node tasks/eslint_parity/compare.mjs --check --show 5
+      - name: Each rule runs under the names that users of ESLint write
+        run: node tasks/eslint_parity/config-names.mjs
       - name: Every difference that the docs name is still there
         run: node tasks/eslint_parity/check-not-supported.mjs
       # Most upstream releases change the parser. A new error there turns every rule off for that code

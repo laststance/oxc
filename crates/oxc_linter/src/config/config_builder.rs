@@ -466,11 +466,18 @@ impl ConfigStoreBuilder {
         F: Fn(&&RuleEnum) -> bool,
     {
         let plugins = self.config.plugins;
-        let rules_to_configure = RULES.iter().filter(query).filter(|rule| {
+        let rules_to_configure = RULES.iter().filter(&query).filter(|rule| {
             plugins.is_all()
                 || LintPlugins::try_from(rule.plugin_name())
                     .is_ok_and(|plugin| plugins.contains(plugin))
         });
+        // `RULES` lacks the rules that only this fork has. A filter never turns one on, but it sets
+        // the severity of one that the config turned on
+        for (rule, config) in &mut self.rules {
+            if rule.is_eslint_parity() && query(&rule) {
+                config.severity = severity;
+            }
+        }
         for rule in rules_to_configure {
             // If the rule is already in the list, just update its severity.
             // Otherwise, add it to the map.
@@ -1924,6 +1931,68 @@ mod test {
                 Err("Rule 'no-such-rule' not found in plugin 'import'".to_string())
             );
         }
+    }
+
+    #[test]
+    fn rule_name_without_a_plugin_means_the_core_rule_with_eslint_parity() {
+        let config = |eslint_parity: bool| {
+            json!({
+                "plugins": ["typescript", "unicorn", "node"],
+                "categories": {},
+                "options": { "eslintParity": eslint_parity },
+                "rules": { "consistent-return": "error", "no-process-exit": "error", "no-sync": "error" },
+            })
+        };
+        let sorted = |config| {
+            let mut rules = rules_of(config, &[]).unwrap();
+            rules.sort_unstable();
+            rules
+        };
+
+        assert_eq!(
+            sorted(config(false)),
+            ["node/no-sync", "typescript/consistent-return", "unicorn/no-process-exit"]
+        );
+        assert_eq!(
+            sorted(config(true)),
+            ["eslint/consistent-return", "eslint/no-process-exit", "eslint/no-sync"]
+        );
+    }
+
+    #[test]
+    fn eslint_parity_keeps_a_core_rule_off_while_its_typescript_version_is_on() {
+        let config = json!({
+            "plugins": ["typescript"],
+            "categories": {},
+            "options": { "eslintParity": true },
+            "rules": { "@typescript-eslint/dot-notation": "error", "dot-notation": "off" },
+        });
+
+        assert_eq!(rules_of(config, &[]), Ok(vec!["typescript/dot-notation".to_string()]));
+    }
+
+    #[test]
+    fn cli_filter_sets_the_severity_of_an_added_rule_but_does_not_turn_one_on() {
+        // Arrange
+        let config: Oxlintrc = serde_json::from_value(json!({
+            "categories": {},
+            "rules": { "array-bracket-spacing": "warn" },
+        }))
+        .unwrap();
+        let deny = |rule| LintFilter::new(AllowWarnDeny::Deny, rule).unwrap();
+        let mut plugins = ExternalPluginStore::default();
+
+        // Act
+        let config = ConfigStoreBuilder::from_oxlintrc(true, config, None, &mut plugins, None)
+            .unwrap()
+            .with_filters(&[deny("array-bracket-spacing"), deny("array-bracket-newline")])
+            .build(&mut plugins)
+            .unwrap();
+
+        // Assert
+        let rules: Vec<_> =
+            config.rules().iter().map(|(rule, config)| (rule.name(), config.severity)).collect();
+        assert_eq!(rules, [("array-bracket-spacing", AllowWarnDeny::Deny)]);
     }
 
     fn config_store_from_path(path: &str) -> Config {

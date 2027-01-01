@@ -57,7 +57,8 @@ node check-not-supported.mjs 2>/dev/null | tail -20
 # The site does not deploy when a rule has no page
 node rule-data.mjs | tail -1
 cd ../..
+node npm/laststance-oxlint/write-rule-list.mjs
 INSTA_UPDATE=always nice -n 2 "$cargo" test -q -p oxc_linter --lib 2>&1 | tail -4
-git add -A crates tasks website/laststance/generated Cargo.toml Cargo.lock
+git add -A crates tasks website/laststance/generated npm .github/README.md Cargo.toml Cargo.lock
 git commit -q -m "merge: ESLint parity rules from port/$name"
 git log --oneline -1
