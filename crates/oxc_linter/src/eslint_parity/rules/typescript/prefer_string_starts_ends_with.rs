@@ -14,7 +14,7 @@ use crate::{
     AstNode,
     context::LintContext,
     eslint_parity::utils::{
-        js_text::json_text,
+        js_text::{json_text, units},
         static_value::{Value, static_node_value},
         type_utils::get_type_name,
         typescript::{
@@ -195,7 +195,7 @@ impl PreferStringStartsEndsWith {
         }
         // Another length would never be equal to one character
         let is_character = matches!(access.value(access.right()),
-            Some(Value::String(text)) if text.encode_utf16().count() == 1);
+            Some(Value::String(text)) if units(&text).len() == 1);
         access.report(place, is_character.then(|| access.fix_with_right(place)));
     }
 }
@@ -246,7 +246,7 @@ impl<'a> Access<'a, '_> {
             }
             _ => {
                 let Some(Value::String(text)) = self.value(text) else { return false };
-                let length = u32::try_from(text.encode_utf16().count()).unwrap_or(u32::MAX);
+                let length = u32::try_from(units(&text).len()).unwrap_or(u32::MAX);
                 return self
                     .value(node)
                     .is_some_and(|it| it.is_strictly_equal(&Value::Number(f64::from(length))));

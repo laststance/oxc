@@ -162,16 +162,11 @@ pub fn lint<'a>(
     let mut options = options;
     options.no_emit = true;
 
-    // The published compiler finds a few errors only while it writes the new code
-    let result = if options.environment.follow_published_compiler {
-        run_compiler::<true>(program, semantic, allocator, options, None)
-    } else {
-        run_compiler::<false>(program, semantic, allocator, options, None)
-    };
-    let (diagnostics, fatal) = match result {
-        CompileResult::Success { diagnostics, .. } => (diagnostics, false),
-        CompileResult::Fatal { diagnostics } => (diagnostics, true),
-    };
+    let (diagnostics, fatal) =
+        match run_compiler::<false>(program, semantic, allocator, options, None) {
+            CompileResult::Success { diagnostics, .. } => (diagnostics, false),
+            CompileResult::Fatal { diagnostics } => (diagnostics, true),
+        };
     let diagnostics = diagnostics.into_vec().into_iter().map(diagnostics::categorize).collect();
     LintResult { diagnostics, fatal }
 }

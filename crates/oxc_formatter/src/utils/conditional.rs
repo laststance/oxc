@@ -785,10 +785,8 @@ impl<'a> Format<'a, JsFormatContext<'a>> for FormatConditionalLike<'a, '_> {
             if !should_extra_indent
                 && !is_jsx_chain
                 && !is_block_in_parens
-                && (self.parent().is_member_object_span_with_breaking_parens(
-                    self.span(),
-                    f.options().prettier_exceptions,
-                ) || host_pipe::is_left_of_pipe(self.span(), self.parent(), f))
+                && (self.parent().is_member_object_span(self.span())
+                    || host_pipe::is_left_of_pipe(self.span(), self.parent(), f))
             {
                 write!(f, [soft_line_break()]);
             }

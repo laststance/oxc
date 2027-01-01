@@ -1144,7 +1144,6 @@ The shapes, each pinned by its fixture:
 - A blank line between an own-line comment and a following `else` is preserved like any other leading position; Prettier collapses it
   - `tests/fixtures/ts/comments/if.ts`
 - An `if` consequent's trailing line comment rides the line; Prettier's attachment marks the consequent multiline and breaks it onto its own line — only with an `else`: every sibling shape (plain statement, no-`else` `if`, `while`/`for` bodies) stays inline in both formatters (but for a suppression, AGENTS.md "Known issues")
-  - Option: `prettier_exceptions` gives the layout of Prettier (`tests/fixtures/ts/prettier-exceptions/exceptions.ts`)
   - `tests/fixtures/js/comments/head-body-blocks.js`
 - A multiline block comment before the `{` stays inline like any same-line block comment; Prettier own-lines it for while/do/else heads, and for if/for-in/for-of/with heads where it ends its line (#mid-line-block-comment), keeping it inline everywhere else
   - `tests/fixtures/js/comments/multiline-block-head.js`
@@ -1153,7 +1152,6 @@ The shapes, each pinned by its fixture:
 
 - Why: style-hold (oxc#25841)
 - Pin: `tests/fixtures/ts/union/annotation-flat-retry.ts`, `tests/fixtures/ts/union/alias-flat-retry.ts`
-- Option: `union_on_next_line` gives the layout of Prettier (`tests/fixtures/ts/union-on-next-line/positions.ts`)
 - Conformance:
   - `externals/appwrite-console/cardGrid.svelte`
   - `externals/appwrite-console/drop.svelte`
@@ -2214,7 +2212,6 @@ Prettier moves it before the object for `.b`, and after the `.` for `.#b`: in bo
 
 - Why: uniform-rule (same construct, same output: `(a + b).c` and `(await a)[c]`)
 - Pin: `tests/fixtures/js/parenthesis/computed-member-object-paren-break.js`
-- Option: `prettier_exceptions` gives the layout of Prettier (`tests/fixtures/ts/prettier-exceptions/exceptions.ts`)
 - Conformance:
   - `externals/prettier/js/ternaries/indent-after-paren.js`
 
@@ -2540,7 +2537,6 @@ type C<
 
 - Why: uniform-rule (same construct, same output: `x = a` + break + `// c` + break + `.b()`; a comment is no reason for parens; prettier/prettier#2513)
 - Pin: `tests/fixtures/js/comments/return-member-own-line-comment.js`, `tests/fixtures/js/yield/issue-16197.js`
-- Option: `prettier_exceptions` gives the layout of Prettier (`tests/fixtures/ts/prettier-exceptions/exceptions.ts`)
 - Conformance:
   - `externals/prettier/js/method-chain/comment.js`
   - `externals/prettier/js/optional-chaining/comments.js`
@@ -2580,7 +2576,6 @@ A comment before the argument itself still does, as the break behind it would en
 
 - Why: uniform-rule (same construct, same output: a sequence as an arrow's body, a `return`'s or a unary's argument; prettier/prettier#1749, prettier/prettier#2388)
 - Pin: `tests/fixtures/js/sequence-expression/indent-in-parens.js`, `tests/fixtures/js/sequence-expression/nested-sequence.js`
-- Option: `prettier_exceptions` gives the layout of Prettier (`tests/fixtures/ts/prettier-exceptions/exceptions.ts`)
 
 ```js
 // input (printWidth: 80)

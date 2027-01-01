@@ -6,7 +6,7 @@ use oxc_ast::{
     AstKind,
     ast::{
         CallExpression, Declaration, ExportSpecifier, Expression, Statement, StringLiteral,
-        TSModuleReference, TSNamespaceDeclaration, TSNamespaceDeclarationBody,
+        TSModuleReference, TSNamespaceDeclarationBody,
     },
 };
 use oxc_semantic::NodeId;
@@ -85,13 +85,22 @@ pub fn is_export(statement: &Statement) -> bool {
     )
 }
 
-/// Whether a namespace only holds types, so that it leaves nothing when the program runs.
-pub fn is_type_only_namespace(namespace: &TSNamespaceDeclaration) -> bool {
-    let block = match &namespace.body {
-        TSNamespaceDeclarationBody::TSNamespaceDeclaration(inner) => {
-            return is_type_only_namespace(inner);
+/// Whether a declaration is a namespace or `global {}` with types alone, so that it leaves nothing when the
+/// program runs.
+pub fn is_type_only_namespace(declaration: &Declaration) -> bool {
+    let block = match declaration {
+        Declaration::TSNamespaceDeclaration(namespace) => {
+            // `namespace A.B {}`
+            let mut last = namespace;
+            loop {
+                match &last.body {
+                    TSNamespaceDeclarationBody::TSNamespaceDeclaration(inner) => last = inner,
+                    TSNamespaceDeclarationBody::TSModuleBlock(block) => break &**block,
+                }
+            }
         }
-        TSNamespaceDeclarationBody::TSModuleBlock(block) => block,
+        Declaration::TSGlobalDeclaration(global) => &global.body,
+        _ => return false,
     };
     block.body.iter().all(|statement| {
         let (declaration, is_exported) = match statement {
@@ -102,7 +111,6 @@ pub fn is_type_only_namespace(namespace: &TSNamespaceDeclaration) -> bool {
             Some(
                 Declaration::TSInterfaceDeclaration(_) | Declaration::TSTypeAliasDeclaration(_),
             ) => true,
-            Some(Declaration::TSNamespaceDeclaration(inner)) => is_type_only_namespace(inner),
             Some(Declaration::TSImportEqualsDeclaration(import)) => {
                 !is_exported
                     && !matches!(
@@ -110,7 +118,7 @@ pub fn is_type_only_namespace(namespace: &TSNamespaceDeclaration) -> bool {
                         TSModuleReference::ExternalModuleReference(_)
                     )
             }
-            _ => false,
+            declaration => declaration.is_some_and(is_type_only_namespace),
         }
     })
 }

@@ -30,7 +30,7 @@ import { Worker, isMainThread, parentPort, workerData } from "node:worker_thread
 import ts from "typescript";
 import { NEEDS_ESLINT_9, aliasesMemberOfRequire, realEnd, reportOfThrow } from "./lint-original.mjs";
 import { loadRules } from "./original-rules.mjs";
-import { PLUGIN_NAMES } from "./runner-case.mjs";
+import { configNameOf } from "./runner-case.mjs";
 import { filesOf, needsTypes, prefixOf } from "./target-files.mjs";
 
 const ROOT = import.meta.dirname;
@@ -177,7 +177,7 @@ async function runOriginal({ name, rules, typed }, options, files, folder, again
 
 function runPort({ plugin, rules, typed }, options, files, folder) {
   const config = join(ROOT, "out", `target-config-${process.pid}.json`);
-  const configName = PLUGIN_NAMES[plugin] ?? plugin;
+  const configName = configNameOf(plugin);
   writeFileSync(config, JSON.stringify({
     plugins: [configName], categories: {}, options: { eslintParity: true },
     rules: Object.fromEntries(rules.map((rule) => [`${configName}/${rule}`, ["error", ...options]])),
@@ -408,8 +408,8 @@ async function main() {
   }
   console.log(`total ${Object.entries(totals).map(([key, value]) => `${key} ${value}`).join("  ")}`);
   for (const [rule, count] of Object.entries(byRule).sort(([, a], [, b]) => b - a)) console.log(`  ${rule}: ${count}`);
-  // A rule that is known to differ only shows its counts
-  const isKnown = (rule) => Object.entries(originals).some(([name, { neverEqual = [] }]) => neverEqual.some((other) => rule === `${name}/${other}`));
+  // A rule that runs a core crate only shows its counts
+  const isKnown = (rule) => Object.entries(originals).some(([name, { runsCore = [] }]) => runsCore.some((other) => rule === `${name}/${other}`));
   const known = Object.entries(byRule).filter(([rule]) => isKnown(rule)).reduce((sum, [, count]) => sum + count, 0);
   process.exitCode = totals.differences === known ? 0 : 1;
 }

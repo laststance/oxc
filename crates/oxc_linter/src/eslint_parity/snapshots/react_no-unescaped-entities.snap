@@ -6,6 +6,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:10-3:10 `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`.
 4:26-4:26 HTML entity, `&` , must be escaped.
 4:30-4:30 HTML entity, `&` , must be escaped.
+2:2-2:2 `'` can be escaped with `x`.
 2:30-2:30 `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.
 2:34-2:34 `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.
 2:30-2:30 `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`.
@@ -15,6 +16,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:30-4:30 HTML entity, `&` , must be escaped.
 4:25-4:25 `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`.
 4:25-4:25 `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`.
+2:1-2:1 `'` can be escaped with `x`.
+2:2-2:2 `'` can be escaped with `x`.
 4:25-4:25 `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`.
 4:30-4:30 HTML entity, `&` , must be escaped.
 4:30-4:30 `&` can be escaped with `&amp;`.

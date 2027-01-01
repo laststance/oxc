@@ -3,6 +3,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
 1:1-1:13 This module could be parsed as a valid script.
 1:1-2:1 This module could be parsed as a valid script.
+1:1-1:5 This module could be parsed as a valid script.
 1:9-1:10 This module could be parsed as a valid script.
 1:1-1:16 This module could be parsed as a valid script.
 1:1-1:24 This module could be parsed as a valid script.

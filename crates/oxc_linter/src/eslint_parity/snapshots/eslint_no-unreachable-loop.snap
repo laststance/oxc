@@ -195,6 +195,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:32 Invalid loop. Its body allows only one iteration.
 1:1-1:35 Invalid loop. Its body allows only one iteration.
 1:23-1:54 Invalid loop. Its body allows only one iteration.
+2:16-2:48 Invalid loop. Its body allows only one iteration.
 1:32-1:57 Invalid loop. Its body allows only one iteration.
 1:23-1:104 Invalid loop. Its body allows only one iteration.
 1:23-1:39 Invalid loop. Its body allows only one iteration.
@@ -566,6 +567,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:23-1:64 Invalid loop. Its body allows only one iteration.
 1:1-1:35 Invalid loop. Its body allows only one iteration.
 1:1-1:29 Invalid loop. Its body allows only one iteration.
+2:16-2:36 Invalid loop. Its body allows only one iteration.
 1:23-1:78 Invalid loop. Its body allows only one iteration.
 1:16-1:89 Invalid loop. Its body allows only one iteration.
 1:1-1:23 Invalid loop. Its body allows only one iteration.
@@ -806,6 +808,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:33-1:54 Invalid loop. Its body allows only one iteration.
 1:1-1:35 Invalid loop. Its body allows only one iteration.
 1:24-1:71 Invalid loop. Its body allows only one iteration.
+2:42-2:62 Invalid loop. Its body allows only one iteration.
 1:16-1:70 Invalid loop. Its body allows only one iteration.
 1:24-1:60 Invalid loop. Its body allows only one iteration.
 1:1-1:41 Invalid loop. Its body allows only one iteration.

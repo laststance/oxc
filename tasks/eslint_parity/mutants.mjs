@@ -71,11 +71,20 @@ function prepareCheckout() {
   run("rsync", ["-a", "--delete", "--checksum", ...skipped, ...["crates", "tasks", "Cargo.toml", "Cargo.lock"].map((path) => join(ROOT, path)), checkout]);
 }
 
+/**
+ * Lists the mutants of this run with their names.
+ *
+ * A name counts the mutants on a line. So all get theirs before a shard takes its part.
+ *
+ * @returns Two lists of the same length.
+ */
 function listMutants() {
-  const files = [`${TYPES}/**`, TYPED_PASS, `${PARITY}/rules/**`, `${PARITY}/utils/**`, `${PARITY}/source_code.rs`, `${PARITY}/disable_comments.rs`, `${PARITY}/accepted_errors.rs`].flatMap((glob) => ["-f", glob]);
+  const files = [`${TYPES}/**`, TYPED_PASS, `${PARITY}/rules/**`, `${PARITY}/utils/**`, `${PARITY}/source_code.rs`, `${PARITY}/disable_comments.rs`, `${PARITY}/inline_config.rs`, `${PARITY}/accepted_errors.rs`].flatMap((glob) => ["-f", glob]);
   const list = JSON.parse(run(cargo, ["mutants", "-p", "oxc_linter", "-p", "oxc_type_aware", ...files, "--list", "--json", ...(flags["in-diff"] ? ["--in-diff", resolve(flags["in-diff"])] : [])], { cwd: checkout }) || "[]");
   const [shard, shards] = (flags.shard ?? "0/1").split("/").map(Number);
-  return list.filter(({ file }) => !flags.file || flags.file.some((part) => file.includes(part))).filter((_, index) => index % shards === shard);
+  const named = nameMutants(list).map((name, index) => ({ name, mutant: list[index] }));
+  const picked = named.filter(({ mutant: { file } }) => !flags.file || flags.file.some((part) => file.includes(part))).filter((_, index) => index % shards === shard);
+  return { mutants: picked.map(({ mutant }) => mutant), names: picked.map(({ name }) => name) };
 }
 
 /** Names a mutant without its line number, which changes with every edit above it. */
@@ -243,12 +252,11 @@ const RESULTS = join(import.meta.dirname, "out/mutants.json");
 function startRun() {
   run(cargo, ["build", "-q", "-p", "eslint_parity", "--bin", "eslint_parity_mutate"], { cwd: ROOT });
   prepareCheckout();
-  const mutants = listMutants();
+  const { mutants, names } = listMutants();
   if (mutants.length === 0) {
     console.log("no mutants");
     process.exit(0);
   }
-  const names = nameMutants(mutants);
   const originals = new Map([...new Set(mutants.map(({ file }) => file)), `${TYPES}/lib.rs`].map((file) => [file, readFileSync(join(checkout, file), "utf8")]));
   const { unviable, left } = build(mutants);
   // `cargo mutants` needs the sources as they were

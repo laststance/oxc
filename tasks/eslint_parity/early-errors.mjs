@@ -53,11 +53,14 @@ function diagnosticsOf(file) {
   });
 }
 
-/** Whether ESLint reads a program with the parser of typescript-eslint, as it does a project's file. */
-function originalReads({ code, path }) {
+/**
+ * Whether ESLint reads a program with the parser of typescript-eslint, as it does a project's file, or with its
+ * own parser in one version of JavaScript.
+ */
+function originalReads({ code, path, ecmaVersion }) {
   const messages = new Linter({ cwd: "/" }).verify(code, [{
     files: ["**/*.*"],
-    languageOptions: { parser: typescriptParser, parserOptions: { ecmaFeatures: { jsx: path.endsWith("x") } } },
+    languageOptions: ecmaVersion ? { ecmaVersion } : { parser: typescriptParser, parserOptions: { ecmaFeatures: { jsx: path.endsWith("x") } } },
   }], { filename: `/${path}` });
   return !messages.some(({ fatal }) => fatal);
 }
@@ -96,6 +99,12 @@ function combinations() {
   ];
 }
 
+/** ES2015 alone lets a function with a default value say `"use strict"`. */
+const JAVASCRIPT = [
+  "function f(a = 1) { 'use strict'; }", "function f({ a }) { 'use strict'; }", "function f(a) { 'use strict'; }",
+  "let b; let b;", "function f(a = 1) { 'use strict'; } let b; let b;",
+].flatMap((code) => [2015, 2016, 2026].map((ecmaVersion) => ({ code, path: "file.js", ecmaVersion })));
+
 const rows = readFileSync(join(ROOT, "early-errors.jsonl"), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line));
 const diagnostics = new Map(DIAGNOSTIC_FILES.flatMap(diagnosticsOf).map((entry) => [entry.name, entry.patterns]));
 const failures = [];
@@ -133,6 +142,14 @@ programs.forEach((program, index) => {
   // Oxc has no error that `eslintParity` could keep or accept here
   else if (!diagnostic && messages.length === 0) lenient += 1;
   else failures.push(`only Oxlint reads: ${shown}, Oxc says ${JSON.stringify(messages)}`);
+});
+
+// `--rules` leaves these out, because each needs its own version
+const lintedJavaScript = runRunner([], JAVASCRIPT.map(({ ecmaVersion, ...program }) => ({ plugin: "eslint", rule: "no-debugger", ...program, options: [], settings: { languageOptions: { ecmaVersion } }, cwd: "/", eslint_parity: true })));
+JAVASCRIPT.forEach((program, index) => {
+  const original = originalReads(program);
+  if (original === (lintedJavaScript[index].fatal === undefined)) cases.push({ input: program, want: original ? "read\n" : "refused\n" });
+  else failures.push(`only ${original ? "ESLint" : "Oxlint"} reads: ${JSON.stringify(program)}`);
 });
 
 console.log(`${diagnostics.size} diagnostics, ${programs.length} programs: both read ${accepted.length}, both refuse ${refused}, the parser of Oxc stops in ${stops.length}, Oxc reads without an error what the original refuses in ${lenient}`);

@@ -209,9 +209,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                 self.parse_function_declaration(self.cur_start(), /* async */ false, stmt_ctx)
             }
             Kind::At => self.parse_decorated_statement(stmt_ctx),
-            Kind::Let if !self.cur_token().escaped() && !self.options.let_is_identifier => {
-                self.parse_let(stmt_ctx)
-            }
+            Kind::Let if !self.cur_token().escaped() => self.parse_let(stmt_ctx),
             Kind::Async => self.parse_async_statement(self.cur_start(), stmt_ctx),
             Kind::Import => self.parse_import_statement(stmt_ctx),
             Kind::Const => self.parse_const_statement(stmt_ctx),
@@ -458,7 +456,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                     r#await,
                 );
             }
-            Kind::Let if !self.cur_token().escaped() && !self.options.let_is_identifier => {
+            Kind::Let if !self.cur_token().escaped() => {
                 // `for (let`
                 let decl_start = self.cur_start();
                 // disallow `for (let in ...`

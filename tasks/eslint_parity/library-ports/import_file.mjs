@@ -16,11 +16,16 @@ import fs, { chmodSync, mkdirSync, mkdtempSync, realpathSync, rmSync, utimesSync
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import * as typescriptParser from "@typescript-eslint/parser";
 import { Linter } from "eslint-9";
 import importPlugin from "eslint-plugin-import";
 import importXPlugin from "eslint-plugin-import-x";
 
 const PLUGINS = { import: importPlugin, "import-x": importXPlugin };
+
+/** What `@babel/eslint-parser` needs, in case the settings name it for imported files. */
+const presets = ["@babel/preset-react", "@babel/preset-flow"].map((name) => createRequire(import.meta.url).resolve(name));
+export const BABEL_OPTIONS = { ecmaFeatures: { jsx: true }, requireConfigFile: false, babelOptions: { babelrc: false, configFile: false, presets, parserOpts: { plugins: ["exportDefaultFrom"] } } };
 
 /** `fileExistsWithCaseSync` of both plugins, in copies that found `reSOLVE.js` when they loaded. */
 const require = createRequire(realpathSync(join(import.meta.dirname, "../node_modules/eslint-plugin-import/package.json")));
@@ -71,7 +76,7 @@ export function want(input) {
     if (input.paths) return wantCasing(folder, JSON.parse(JSON.stringify(input).replaceAll("$FOLDER", folder)));
     const { plugin, rule, options, settings, path, code, runs, unlisted } = JSON.parse(JSON.stringify(input).replaceAll("$FOLDER", folder));
     const linter = new Linter({ cwd: folder, configType: "flat" });
-    const config = [{ plugins: { [plugin]: PLUGINS[plugin] }, rules: { [`${plugin}/${rule}`]: ["error", ...options] }, settings }];
+    const config = [{ plugins: { [plugin]: PLUGINS[plugin] }, rules: { [`${plugin}/${rule}`]: ["error", ...options] }, settings, files: ["**/*.*"], languageOptions: { ...(path.endsWith(".ts") && { parser: typescriptParser }), parserOptions: BABEL_OPTIONS } }];
     return runs.map((files, run) => {
       writeFiles(folder, files, run);
       if (unlisted) chmodSync(join(folder, unlisted), 0o311);

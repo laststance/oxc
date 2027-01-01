@@ -1,17 +1,17 @@
 /**
- * Writes the list of rules that Oxlint does not have into both READMEs.
+ * Writes two lists into both READMEs: the rules that Oxlint does not have, and the known differences from ESLint.
  *
- * It reads the data of the rule search, which `tasks/eslint_parity/merge-worktree.sh` writes before it calls this.
- * A test in `write-rule-list.test.mjs` fails when a README has an old list.
+ * It reads the data of the rule search, which `tasks/eslint_parity/merge-worktree.sh` writes before it calls this,
+ * and `tasks/eslint_parity/not-supported.jsonl`. A test in `write-rule-list.test.mjs` fails when a README has an old list.
  *
  * `node npm/laststance-oxlint/write-rule-list.mjs`
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { unexplainedDifferences } from "../../tasks/eslint_parity/core-differences.mjs";
 
 const ROOT = join(import.meta.dirname, "../..");
-const START = "<!-- rules:start, written by npm/laststance-oxlint/write-rule-list.mjs -->";
-const END = "<!-- rules:end -->";
+const marks = (name) => [`<!-- ${name}:start, written by npm/laststance-oxlint/write-rule-list.mjs -->`, `<!-- ${name}:end -->`];
 
 /** The front page on GitHub and the page on npm. */
 export const READMES = [".github/README.md", "npm/laststance-oxlint/README.md"].map((file) => join(ROOT, file));
@@ -49,16 +49,64 @@ export function ruleList({ oxlintVersion, rules }) {
   ].join("\n");
 }
 
-/** Puts a new list between the marks. */
-export function withList(readme, list) {
-  const [before, rest] = readme.split(START);
-  if (rest === undefined || !rest.includes(END)) throw new Error("the marks around the list of rules are missing");
-  return `${before}${START}\n\n${list}\n\n${END}${rest.slice(rest.indexOf(END) + END.length)}`;
+/** A program behind its cause, if it fits into the line. */
+function example(code) {
+  const text = code.trim();
+  if (text === "" || text.includes("\n") || text.length > 90) return "";
+  return text.includes("`") ? ` Example: \`\` ${text} \`\`` : ` Example: \`${text}\``;
 }
 
-export const currentList = () => ruleList(JSON.parse(readFileSync(join(ROOT, "website/laststance/generated/rules.json"), "utf8")));
+/**
+ * The rules that report something else than ESLint for some code, with every cause that we know.
+ *
+ * @param rules - The rules of the rule search, for the name that a config uses.
+ * @param programs - The lines of `not-supported.jsonl`.
+ */
+export function differenceList(rules, programs) {
+  const byRule = Map.groupBy(programs, (it) => `${it.package} ${it.rule}`);
+  const sections = Map.groupBy(rules.filter((rule) => byRule.has(`${rule.original.package} ${rule.name}`)), (rule) => rule.original.package);
+  const entry = (rule) => {
+    const causes = Map.groupBy(byRule.get(`${rule.original.package} ${rule.name}`), ({ cause }) => cause.trim());
+    return [`- \`${rule.name}\``, ...[...causes].map(([cause, [{ code }]]) => `  - ${cause}${example(code)}`)].join("\n");
+  };
+  const total = [...sections.values()].flat().length;
+  return [
+    `${count(total, "rule")} of ${rules.length} can differ from ESLint for the code below. To stay close to upstream, this package never changes the core of Oxlint, such as its parser, its formatter and its React Compiler. Where a rule cannot make up for that, the difference stays.`,
+    "",
+    [...sections]
+      .sort(([a], [b]) => a.localeCompare(b, "en"))
+      .map(([original, list]) =>
+        ["<details>", `<summary><code>${list[0].plugin}</code>: ${count(list.length, "rule")} of <code>${original}</code></summary>`, "", list.map(entry).join("\n"), "", "</details>"].join("\n"),
+      )
+      .join("\n"),
+    "",
+    "The [rule search](https://laststance.github.io/oxc/?parity=not-supported) has a program for each of these rules. The parser and the CLI also differ from ESLint for some code, whatever the rule is: [known differences of the parser and the CLI](https://github.com/laststance/oxc/blob/laststance/oxlint/tasks/eslint_parity/KNOWN-DIFFERENCES.md).",
+  ].join("\n");
+}
 
-if (import.meta.main) {
-  for (const file of READMES) writeFileSync(file, withList(readFileSync(file, "utf8"), currentList()));
-  console.log(currentList().split("\n")[0]);
+/**
+ * Puts a new list between its marks.
+ *
+ * @param name - The word in the marks, `rules` or `differences`.
+ */
+export function withList(readme, name, list) {
+  const [start, end] = marks(name);
+  const [before, rest] = readme.split(start);
+  if (rest === undefined || !rest.includes(end)) throw new Error(`the marks around the list "${name}" are missing`);
+  return `${before}${start}\n\n${list}\n\n${end}${rest.slice(rest.indexOf(end) + end.length)}`;
+}
+
+/** A README with both lists as the data is today. */
+export function withCurrentLists(readme) {
+  const data = JSON.parse(readFileSync(join(ROOT, "website/laststance/generated/rules.json"), "utf8"));
+  const programs = readFileSync(join(ROOT, "tasks/eslint_parity/not-supported.jsonl"), "utf8").trim().split("\n").map((line) => JSON.parse(line));
+  programs.push(...unexplainedDifferences(programs));
+  // The rule search also has the rules that only follow upstream, and nobody compares those with ESLint
+  const compared = data.rules.filter((rule) => rule.parity !== "upstream behavior only");
+  return withList(withList(readme, "rules", ruleList(data)), "differences", differenceList(compared, programs));
+}
+
+if (process.argv[1] === import.meta.filename) {
+  for (const file of READMES) writeFileSync(file, withCurrentLists(readFileSync(file, "utf8")));
+  console.log("wrote the added rules and the known differences into both READMEs");
 }

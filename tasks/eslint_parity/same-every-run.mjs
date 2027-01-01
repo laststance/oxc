@@ -23,7 +23,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync,
 import { availableParallelism, tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { parseArgs } from "node:util";
-import { PLUGIN_NAMES, runnerEnvironment } from "./runner-case.mjs";
+import { configNameOf, runnerEnvironment } from "./runner-case.mjs";
 
 const ROOT = import.meta.dirname;
 const CASES = join(ROOT, "../../crates/oxc_linter/src/eslint_parity/cases");
@@ -159,7 +159,7 @@ function readRules() {
       const cases = readFileSync(join(CASES, plugin, file), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line));
       if (cases.length === 0) continue;
       const { rule } = cases[0];
-      rules.set(plugin === "eslint" ? rule : `${PLUGIN_NAMES[plugin] ?? plugin}/${rule}`, cases);
+      rules.set(plugin === "eslint" ? rule : `${configNameOf(plugin)}/${rule}`, cases);
     }
   }
   return rules;

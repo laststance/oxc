@@ -396,20 +396,20 @@
 {"diagnostic": "identifier_generator", "code": "(function* yield() {});"}
 {"diagnostic": "identifier_expected", "code": "export {}; import { 'a' } from 'b';"}
 {"diagnostic": "identifier_reserved_word", "code": "let if = 1;"}
-{"diagnostic": "this_parameter_first", "code": "function f(this, this) {}"}
-{"diagnostic": "this_parameter_first", "code": "z(function (x, this: T) {});"}
-{"diagnostic": "this_parameter_first", "code": "function f(a, this) {}"}
-{"diagnostic": "this_parameter_first", "code": "z((x, this: T) => {});"}
-{"diagnostic": "this_parameter_first", "code": "z((x, this) => {});"}
-{"diagnostic": "this_parameter_first", "code": "z(async (x, this) => {});"}
-{"diagnostic": "this_parameter_first", "code": "z(async (x, this: T) => {});"}
-{"diagnostic": "this_parameter_first", "code": "class A { m(x, this: T) {} }"}
-{"diagnostic": "this_parameter_first", "code": "class A { constructor(x, this: T) {} }"}
-{"diagnostic": "this_parameter_first", "code": "type F = (x, this: T) => void;"}
-{"diagnostic": "this_parameter_first", "code": "interface A { m(x, this: T); new (x, this: T); (x, this: T); }"}
-{"diagnostic": "this_parameter_first", "code": "declare function f(x, this: T): void;"}
-{"diagnostic": "this_parameter_first", "code": "z(function (x, this?: T) {});"}
-{"diagnostic": "this_parameter_first", "code": "z(function (x, this = 1) {});"}
+{"diagnostic": "identifier_reserved_word", "code": "function f(this, this) {}"}
+{"diagnostic": "identifier_reserved_word", "code": "z(function (x, this: T) {});"}
+{"diagnostic": "identifier_reserved_word", "code": "function f(a, this) {}"}
+{"diagnostic": "expect_closing_or_separator", "code": "z((x, this: T) => {});"}
+{"diagnostic": "invalid_arrow_function_parameter", "code": "z((x, this) => {});"}
+{"diagnostic": "invalid_arrow_function_parameter", "code": "z(async (x, this) => {});"}
+{"diagnostic": "expect_closing_or_separator", "code": "z(async (x, this: T) => {});"}
+{"diagnostic": "identifier_reserved_word", "code": "class A { m(x, this: T) {} }"}
+{"diagnostic": "identifier_reserved_word", "code": "class A { constructor(x, this: T) {} }"}
+{"diagnostic": "identifier_reserved_word", "code": "type F = (x, this: T) => void;"}
+{"diagnostic": "identifier_reserved_word", "code": "interface A { m(x, this: T); new (x, this: T); (x, this: T); }"}
+{"diagnostic": "identifier_reserved_word", "code": "declare function f(x, this: T): void;"}
+{"diagnostic": "identifier_reserved_word", "code": "z(function (x, this?: T) {});"}
+{"diagnostic": "identifier_reserved_word", "code": "z(function (x, this = 1) {});"}
 {"diagnostic": "unexpected_token", "code": "z((x, this?: T) => {});"}
 {"diagnostic": "identifier_reserved_word", "code": "z(function (x, @a this) {});"}
 {"diagnostic": "identifier_reserved_word", "code": "class A { constructor(x, private this) {} }"}
@@ -554,12 +554,12 @@
 {"diagnostic": "enum_member_cannot_have_numeric_name", "code": "enum E { 1n }"}
 {"diagnostic": "enum_member_cannot_have_numeric_name", "code": "enum E { ['1'] }"}
 {"diagnostic": "index_signature_one_parameter", "code": "interface I { [a: string, b: string]: number }"}
-{"diagnostic": "index_signature_one_parameter", "code": "interface Foo { []; }"}
-{"diagnostic": "index_signature_one_parameter", "code": "interface Foo { []: number; }"}
-{"diagnostic": "index_signature_one_parameter", "code": "class Foo { []: number; }"}
-{"diagnostic": "index_signature_one_parameter", "code": "class Foo { []; }"}
-{"diagnostic": "index_signature_one_parameter", "code": "interface Foo { readonly []: number; }"}
-{"diagnostic": "index_signature_one_parameter", "code": "interface Foo { [](): void; }"}
+{"diagnostic": "unexpected_token", "code": "interface Foo { []; }"}
+{"diagnostic": "unexpected_token", "code": "interface Foo { []: number; }"}
+{"diagnostic": "unexpected_token", "code": "class Foo { []: number; }"}
+{"diagnostic": "unexpected_token", "code": "class Foo { []; }"}
+{"diagnostic": "unexpected_token", "code": "interface Foo { readonly []: number; }"}
+{"diagnostic": "unexpected_token", "code": "interface Foo { [](): void; }"}
 {"diagnostic": "unexpected_token", "code": "interface Foo { [...a]: number; }"}
 {"diagnostic": "unexpected_token", "code": "interface Foo { [a,]: number; }"}
 {"diagnostic": "index_signature_parameter_type", "code": "interface I { [a: boolean]: number }"}
@@ -580,8 +580,8 @@
 {"diagnostic": "index_signature_type_annotation", "code": "class Foo { static [key: string] }"}
 {"diagnostic": "index_signature_type_annotation", "code": "type A = { [key: string] };"}
 {"diagnostic": "index_signature_type_annotation", "code": "type A = { readonly [key: string], b: 1 };"}
-{"diagnostic": "index_signature_type_annotation", "code": "class Foo { [] = 1; }"}
-{"diagnostic": "index_signature_type_annotation", "code": "class Foo { [](){} }"}
+{"diagnostic": "unexpected_token", "code": "class Foo { [] = 1; }"}
+{"diagnostic": "unexpected_token", "code": "class Foo { [](){} }"}
 {"diagnostic": "abstract_method_cannot_have_implementation", "code": "abstract class A { abstract m() {} }"}
 {"diagnostic": "abstract_property_cannot_have_initializer", "code": "abstract class A { abstract x = 1; }"}
 {"diagnostic": "abstract_property_cannot_have_initializer", "code": "abstract class A { abstract accessor x = 1; }"}
@@ -696,8 +696,8 @@
 {"diagnostic": "decorator_arguments_outside_parentheses", "unreachable": "only checked in JavaScript files"}
 {"diagnostic": "module_code", "unreachable": "only checked in JavaScript files"}
 {"diagnostic": "return_statement_only_in_function_body", "unreachable": "the linter lets `return` stand outside of functions"}
-{"diagnostic": "index_signature_one_parameter", "code": "interface I { []; }"}
-{"diagnostic": "index_signature_one_parameter", "code": "interface I { []: number }"}
+{"diagnostic": "unexpected_token", "code": "interface I { []; }"}
+{"diagnostic": "unexpected_token", "code": "interface I { []: number }"}
 {"diagnostic": "invalid_lhs_assignment", "code": "a<b> = 1;"}
 {"diagnostic": "constructor_accessor", "code": "class A { accessor 'constructor'; }"}
 {"diagnostic": "definite_assignment_assertion_not_permitted", "code": "class A { static accessor a!: number; }"}
@@ -789,6 +789,6 @@
 {"diagnostic": "ts_arrow_function_this_parameter", "code": "z(<A,>(this: A) => {});"}
 {"diagnostic": "ts_arrow_function_this_parameter", "code": "z((this: T = 1) => {});"}
 {"diagnostic": "ts_arrow_function_this_parameter", "code": "a ? (this: T) => 1 : 2;"}
-{"diagnostic": "this_parameter_first", "code": "z(async (x, this): T => {});"}
-{"diagnostic": "this_parameter_first", "code": "z((x, this): T => {});"}
-{"diagnostic": "this_parameter_first", "code": "z((x, this: T = 1) => {});"}
+{"diagnostic": "expect_closing_or_separator", "code": "z(async (x, this): T => {});"}
+{"diagnostic": "expect_closing_or_separator", "code": "z((x, this): T => {});"}
+{"diagnostic": "expect_closing_or_separator", "code": "z((x, this: T = 1) => {});"}

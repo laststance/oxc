@@ -59,20 +59,20 @@ pub fn apply_config_comments(
 }
 
 /// The setting of one rule in a comment.
-struct InlineRule {
+pub(super) struct InlineRule {
     name: String,
     setting: Value,
 }
 
 impl InlineRule {
-    fn new(name: String, mut setting: Value) -> Self {
+    pub(super) fn new(name: String, mut setting: Value) -> Self {
         read_numbers_like_javascript(&mut setting);
         Self { name, setting }
     }
 
     /// # Errors
     /// Returns the error of ESLint for a setting that it refuses.
-    fn apply(
+    pub(super) fn apply(
         self,
         state: &mut ResolvedLinterState,
         configured: &mut FxHashSet<String>,

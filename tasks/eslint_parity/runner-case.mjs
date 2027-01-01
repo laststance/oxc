@@ -31,17 +31,17 @@ export function typedRootOf({ language: { typed, parserOptions } }) {
 /** Oxc does not parse Flow. These cases are counted apart, never as a pass. */
 export const isFlow = ({ code, language }) => /@flow/.test(code) || /hermes/.test(language.parser ?? "");
 
-/** Names each plugin the way a config lists it in `plugins`. */
-export const PLUGIN_NAMES = {
-  browser_security: "browser-security",
-  eslint_react: "@eslint-react",
-  import_x: "import-x",
-  jsx_a11y: "jsx-a11y",
-  laststance_react_next: "@laststance/react-next",
-  react_you_might_not_need_an_effect: "react-you-might-not-need-an-effect",
-  sort_keys_custom_order: "sort-keys-custom-order",
-  sort_keys_fix: "sort-keys-fix",
-};
+/** These have a scope, which the name of a folder leaves out. */
+const SCOPED = { eslint_react: "@eslint-react", laststance_react_next: "@laststance/react-next" };
+
+/**
+ * Names a plugin the way a config lists it in `plugins`.
+ *
+ * `plugin_name` in `tasks/linter_codegen/src/rules_enum.rs` does the same for the Rust side.
+ *
+ * @param plugin - Folder of the plugin in `eslint_parity/rules/`, as in `originals.json`.
+ */
+export const configNameOf = (plugin) => SCOPED[plugin] ?? plugin.replaceAll("_", "-");
 
 /**
  * Describes the project of a typed case for the runner.
@@ -128,7 +128,7 @@ function settingsFor({ settings, expected, mockedFile, resolved, hidesPackageJso
     ...(readsFiles && parserOptions.tsconfigRootDir && { tsconfigRootDir: parserOptions.tsconfigRootDir }),
     ...Object.fromEntries(PARSER_OPTIONS.filter((key) => key in parserOptions).map((key) => [key, parserOptions[key]])),
     ...jsxOptionsOfProject(typed, parserOptions),
-    ...(readsProject && { project: parserOptions.project }),
+    ...(readsProject && { project: parserOptions.project, projectService: parserOptions.projectService }),
   };
   const languageOptions = {
     ...(typeof ecmaVersion === "number" && { ecmaVersion }),
@@ -162,12 +162,13 @@ export function toRunnerCase(name, plugin, testCase) {
   // The same for the names in the tests of `eslint-plugin-prettier`. A longer one finds the same config
   const path = readsFiles && testCase.filename && !extname(testCase.filename) ? `${testCase.filename}.ts` : /\.(md|qqq|txt)$/.test(testCase.filename) ? `${testCase.filename}.js` : pathFor(testCase);
   const typed = typedProjectOf(testCase);
-  // A rule without types looks for this file itself. `case.rs` adds the folder of the project
-  const readsProject = typed && typeof testCase.language.parserOptions.project === "string" && !needsTypes(plugin, testCase.rule);
+  // A rule without types looks for this file itself. `case.rs` adds the folder of the project. Few cases bring
+  // their own project, and all others with `projectService` would repeat that here for nothing
+  const readsProject = typed && (typeof testCase.language.parserOptions.project === "string" || testCase.project) && !needsTypes(plugin, testCase.rule);
   // Babel reads Flow types in imports, and TypeScript writes most of them the same way
   const holdsTypes = readsFiles && /babel/.test(testCase.language.parser ?? "") && /\b(type|interface)\b/.test(testCase.code);
   return {
-    plugin: PLUGIN_NAMES[plugin] ?? plugin,
+    plugin: configNameOf(plugin),
     rule: testCase.rule,
     ...(testCase.also && { also: testCase.also }),
     code: testCase.code,
@@ -236,21 +237,3 @@ export function readNotSupported(name) {
  * `component-hook-factories` is empty and deprecated.
  */
 export const NEVER_REPORT = new Set(["jsx-uses-react", "jsx-uses-vars", "fbt", "memoized-effect-dependencies", "config", "component-hook-factories"]);
-
-/** @returns The parts in which two lists of reports differ, such as `message` and `fix`. */
-export const problems = (expected, actual) => {
-  if (expected.length !== actual.length) return ["count"];
-  const found = new Set();
-  expected.forEach((want, index) => {
-    const got = actual[index];
-    if (want.message !== got.message) found.add("message");
-    if (want.line !== got.line || want.column !== got.column) found.add("start");
-    // An original that reports only a start has no end to compare
-    if (want.endLine !== undefined && (want.endLine !== got.endLine || want.endColumn !== got.endColumn)) found.add("end");
-    if ((want.fixed ?? null) !== (got.fixed ?? null)) found.add("fix");
-    if (JSON.stringify(want.suggestions ?? []) !== JSON.stringify(got.suggestions ?? [])) found.add("suggestions");
-    // Two fixes run in one pass if they do not touch, so a shorter edit can break code together with another rule
-    if (JSON.stringify(want.ranges ?? []) !== JSON.stringify(got.ranges ?? [])) found.add("range of a fix");
-  });
-  return [...found];
-};

@@ -19,6 +19,7 @@ import { spawnSync } from "node:child_process";
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { lintWithOriginal } from "./lint-original.mjs";
+import { readCoreDifferences } from "./core-differences.mjs";
 import { isFlow, readNotSupported, runnerEnvironment, toRunnerCase } from "./runner-case.mjs";
 
 const ROOT = import.meta.dirname;
@@ -93,8 +94,9 @@ const totals = {};
 for (const [name, { plugin }] of Object.entries(originals)) {
   if (onlyPackage && name !== onlyPackage) continue;
   const isNotSupported = readNotSupported(name);
+  const isCoreDifference = readCoreDifferences(name);
   const cases = readFileSync(join(ROOT, "out/expected", `${name.replace("/", "__")}.jsonl`), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line))
-    .filter((testCase) => testCase.expected?.reports && !isFlow(testCase) && !isNotSupported(testCase) && isPorted(plugin, testCase.rule) && (!onlyRule || testCase.rule === onlyRule));
+    .filter((testCase) => testCase.expected?.reports && !isFlow(testCase) && !isNotSupported(testCase) && !isCoreDifference(testCase) && isPorted(plugin, testCase.rule) && (!onlyRule || testCase.rule === onlyRule));
   if (cases.length === 0) continue;
   const configName = toRunnerCase(name, plugin, cases[0]).plugin;
   const ruleNames = [...new Set(cases.map(({ rule }) => rule))];

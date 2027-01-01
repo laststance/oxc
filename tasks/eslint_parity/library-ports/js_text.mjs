@@ -14,7 +14,7 @@ function compared([one, other]) {
   const [a, b] = [one, other].map((text) => String.fromCharCode(...text));
   const isAscii = [...one, ...other].every((unit) => unit < 0x80);
   const holds = () => new RegExp(b.replace(/[^\w\0-\x1f]/g, "\\$&"), "i").test(a);
-  return `order ${a < b ? -1 : Number(a > b)}\nlower ${a.toLowerCase() === b}\n${isAscii ? `holds ${holds()}\n` : ""}typescript ${units(a)}\n`;
+  return `order ${a < b ? -1 : Number(a > b)}\nlower ${a.toLowerCase() === b}\n${isAscii ? `holds ${holds()}\n` : ""}typescript ${units(a)}\nwritten ${units(Buffer.from(a).toString())}\n`;
 }
 
 export function want({ code, type, texts }) {

@@ -481,7 +481,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
 
     fn is_unambiguously_index_signature(&mut self) -> bool {
         let mut kind = self.lexer.next_token().kind();
-        if kind == Kind::Dot3 || kind == Kind::RBrack && self.options.recover_like_typescript {
+        if kind == Kind::Dot3 {
             return true;
         }
         if kind.is_modifier_kind() {

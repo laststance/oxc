@@ -29,6 +29,8 @@ export const LIBRARY_PORTS = {
   config_comment: ["@eslint/plugin-kit", "levn", "type-check"],
   ecma_regex: [],
   esquery: ["esquery"],
+  // Our own code but for one pattern of the plugin. It looks for what `@babel/eslint-parser` reads
+  import_babel: ["eslint-plugin-import-x"],
   import_default_name: ["eslint-plugin-import-x"],
   import_doc: ["comment-parser", "doctrine"],
   import_file: ["eslint-plugin-import", "eslint-plugin-import-x", "eslint-import-resolver-node", "eslint-import-resolver-typescript", "resolve"],

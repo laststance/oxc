@@ -321,17 +321,6 @@ pub fn declare_oxc_lint(metadata: LintRuleMeta) -> TokenStream {
 
     let canonical_name = rule_name_converter().convert(name.to_string());
     let plugin = plugin.to_string(); // ToDo: validate plugin name
-    // Plugins without an upstream version keep the name an ESLint config uses for them
-    let plugin = match plugin.as_str() {
-        "browser_security" => "browser-security",
-        "eslint_react" => "@eslint-react",
-        "import_x" => "import-x",
-        "laststance_react_next" => "@laststance/react-next",
-        "react_you_might_not_need_an_effect" => "react-you-might-not-need-an-effect",
-        "sort_keys_custom_order" => "sort-keys-custom-order",
-        "sort_keys_fix" => "sort-keys-fix",
-        plugin => plugin,
-    };
 
     let category = match category.to_string().as_str() {
         "correctness" => quote! { RuleCategory::Correctness },

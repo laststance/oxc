@@ -19,7 +19,6 @@ use super::{
 };
 use crate::{
     Context, ParserConfig as Config, ParserImpl, diagnostics,
-    diagnostics::ParserDiagnostic,
     lexer::{Kind, parse_big_int, parse_float, parse_int},
     modifiers::Modifiers,
 };
@@ -535,15 +534,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
 
     pub(crate) fn parse_literal_regexp(&mut self) -> ArenaBox<'a, RegExpLiteral<'a>> {
         let (pattern_end, flags) = self.read_regex();
-        let recovers = self.options.recover_like_typescript
-            && self.lexer.errors.iter().all(|error| {
-                matches!(
-                    error,
-                    ParserDiagnostic::reg_exp_flag { .. }
-                        | ParserDiagnostic::reg_exp_flag_twice { .. }
-                )
-            });
-        if !self.lexer.errors.is_empty() && !recovers {
+        if !self.lexer.errors.is_empty() {
             return self.unexpected();
         }
         let span = self.cur_token().span();
@@ -2042,11 +2033,7 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         {
             self.error(diagnostics::assignment_is_not_simple(lhs.span()));
         }
-        let left = if self.options.recover_like_typescript {
-            self.recover_assignment_target(lhs)
-        } else {
-            AssignmentTarget::cover(lhs, self)
-        };
+        let left = AssignmentTarget::cover(lhs, self);
         if left_parenthesized_span.is_some() && self.lexer.trivia_builder.unassigned_comments != 0 {
             self.attach_parenthesized_target_comments(start, &left);
         }

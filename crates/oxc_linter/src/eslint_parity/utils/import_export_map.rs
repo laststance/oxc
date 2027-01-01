@@ -308,9 +308,7 @@ impl<'a> Builder<'_, '_, 'a> {
                 }
                 return;
             }
-            Declaration::TSImportEqualsDeclaration(_) | Declaration::TSGlobalDeclaration(_) => {
-                return;
-            }
+            Declaration::TSImportEqualsDeclaration(_) => return,
             declaration => {
                 if self.module.is_opaque_type(start) {
                     return;
@@ -391,6 +389,10 @@ impl<'a> Builder<'_, '_, 'a> {
 
 /// Name of a declaration, or `None` for one without a plain name such as `namespace a.b {}`.
 pub fn name_of_declaration<'d>(declaration: &'d Declaration<'_>) -> Option<&'d str> {
+    // `export declare global {}` exports this name for the originals
+    if matches!(declaration, Declaration::TSGlobalDeclaration(_)) {
+        return Some("global");
+    }
     id_of_declaration(declaration).map(|id| id.name.as_str())
 }
 

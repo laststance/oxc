@@ -64,6 +64,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:17-1:19 Multiple spaces found before 'a'.
 1:4-1:6 Multiple spaces found before '1'.
 1:28-1:30 Multiple spaces found before 'a'.
+1:17-1:19 Multiple spaces found before 'c'.
 1:11-1:13 Multiple spaces found before '/* multiline...*/'.
 1:19-1:21 Multiple spaces found before ''b''.
 1:28-1:30 Multiple spaces found before 'a'.

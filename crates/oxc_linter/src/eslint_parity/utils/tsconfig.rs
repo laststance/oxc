@@ -2,9 +2,11 @@
 
 use std::sync::Arc;
 
+use serde_json::Value;
+
 use oxc_resolver::{ResolveOptions, Resolver, TsConfig, TsconfigDiscovery};
 
-use super::scope_manager::language_option;
+use super::{is_glob::is_glob, scope_manager::language_option};
 use crate::context::LintContext;
 
 /// The project that typescript-eslint lints the file with.
@@ -16,13 +18,13 @@ use crate::context::LintContext;
 /// `None` if the file is linted without types.
 pub fn tsconfig_of(ctx: &LintContext) -> Option<Arc<TsConfig>> {
     let option = |name: &str| language_option(ctx, &format!("/parserOptions/{name}"));
-    let is_on = |name: &str| option(name).is_some_and(|it| !it.is_null() && it != false);
+    let is_on = |name: &str| !matches!(option(name), None | Some(Value::Null | Value::Bool(false)));
     if !is_on("project") && !is_on("projectService") {
         return None;
     }
-    let project = option("project").and_then(|project| project.as_str());
-    if let Some(project) = project.filter(|it| !it.contains(['*', '{']) && !is_on("projectService"))
-    {
+    let project = option("project").and_then(Value::as_str);
+    // typescript-eslint refuses a config with both options
+    if let Some(project) = project.filter(|it| !is_glob(it)) {
         let root = option("tsconfigRootDir").and_then(|root| root.as_str()).unwrap_or(".");
         let resolver = Resolver::new(ResolveOptions::default());
         return resolver.resolve_tsconfig(ctx.cwd().join(root).join(project)).ok();

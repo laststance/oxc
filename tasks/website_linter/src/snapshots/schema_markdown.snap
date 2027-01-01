@@ -636,7 +636,7 @@ omitted, the base config's plugins are used.
 
 ##### overrides[n].plugins[n]
 
-type: `"eslint" | "react" | "unicorn" | "typescript" | "oxc" | "import" | "jsdoc" | "jest" | "vitest" | "jsx-a11y" | "nextjs" | "react-perf" | "promise" | "node" | "vue" | "@eslint-react" | "@laststance/react-next" | "browser-security" | "expo" | "prettier" | "react-you-might-not-need-an-effect" | "sort-keys-custom-order" | "sort-keys-fix" | "storybook"`
+type: `"eslint" | "@eslint-react" | "@laststance/react-next" | "browser-security" | "expo" | "prettier" | "react-you-might-not-need-an-effect" | "sort-keys-custom-order" | "sort-keys-fix" | "storybook" | "react" | "unicorn" | "typescript" | "oxc" | "import" | "jsdoc" | "jest" | "vitest" | "jsx-a11y" | "nextjs" | "react-perf" | "promise" | "node" | "vue"`
 
 
 
@@ -666,7 +666,7 @@ The `plugins` array should reflect all of the plugins you want to use.
 
 ### plugins[n]
 
-type: `"eslint" | "react" | "unicorn" | "typescript" | "oxc" | "import" | "jsdoc" | "jest" | "vitest" | "jsx-a11y" | "nextjs" | "react-perf" | "promise" | "node" | "vue" | "@eslint-react" | "@laststance/react-next" | "browser-security" | "expo" | "prettier" | "react-you-might-not-need-an-effect" | "sort-keys-custom-order" | "sort-keys-fix" | "storybook"`
+type: `"eslint" | "@eslint-react" | "@laststance/react-next" | "browser-security" | "expo" | "prettier" | "react-you-might-not-need-an-effect" | "sort-keys-custom-order" | "sort-keys-fix" | "storybook" | "react" | "unicorn" | "typescript" | "oxc" | "import" | "jsdoc" | "jest" | "vitest" | "jsx-a11y" | "nextjs" | "react-perf" | "promise" | "node" | "vue"`
 
 
 

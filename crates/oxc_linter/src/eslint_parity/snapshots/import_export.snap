@@ -41,6 +41,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:37-1:38 Multiple exports of name 'a'.
 1:1-1:26 Multiple default exports.
 1:27-1:56 Multiple default exports.
+1:16-1:22 Multiple exports of name 'global'.
+2:14-2:20 Multiple exports of name 'global'.
 1:17-1:18 Multiple exports of name 'a'.
 1:33-1:34 Multiple exports of name 'a'.
 1:52-1:55 Multiple exports of name 'a'.

@@ -11,7 +11,7 @@ use std::{ffi::OsStr, path::PathBuf, sync::Arc, sync::mpsc};
 
 use cow_utils::CowUtils;
 use rayon::ThreadPoolBuilder;
-use rustc_hash::FxHashMap;
+use rustc_hash::{FxHashMap, FxHashSet};
 use serde_json::{Value, json};
 
 use oxc_diagnostics::{DiagnosticService, Error, reporter::Info};
@@ -19,10 +19,12 @@ use oxc_diagnostics::{DiagnosticService, Error, reporter::Info};
 use super::{
     LINT_THREAD_STACK_SIZE,
     case::{MemoryFileSystem, read_config},
+    inline_config::InlineRule,
 };
 use crate::{
-    AllowWarnDeny, ConfigStore, LintOptions, LintRunner, LintServiceOptions, Linter,
-    create_unused_directives_messages, suppression::DiffManager,
+    AllowWarnDeny, ConfigStore, ExternalOptionsId, ExternalPluginStore, LintOptions, LintRunner,
+    LintServiceOptions, Linter, config::ResolvedLinterState, create_unused_directives_messages,
+    suppression::DiffManager,
 };
 
 /// Every test of this file. The compiler warns about one that is missing here, because nothing calls it
@@ -37,8 +39,11 @@ pub const PROJECT_RUNS: &[fn()] = &[
     name_at_the_top_of_a_cjs_file_is_global,
     file_that_eslint_cannot_parse_gets_only_the_syntax_error,
     types_in_a_js_file_do_not_stop_the_rules_that_read_types,
-    wrong_flag_of_a_regular_expression_does_not_stop_the_rules,
+    code_that_only_tsc_refuses_does_not_stop_the_rules,
     rule_for_the_whole_project_reports_only_the_hook_with_one_user,
+    tsconfig_says_nothing_about_jsx_if_the_config_names_no_project,
+    comment_sets_the_severity_of_the_js_plugin_rule_that_it_names,
+    comment_with_options_that_the_rule_does_not_know_is_refused,
 ];
 
 const STRICT: &str = r#"{ "compilerOptions": { "strict": true, "target": "esnext", "module": "esnext", "types": [] } }"#;
@@ -66,7 +71,7 @@ impl Project {
     /// @param `rules` - `rules` of the config.
     fn new(name: &str, files: &[(&str, &str)], rules: &Value) -> Self {
         let config = json!({
-            "plugins": ["typescript", "@laststance/react-next"],
+            "plugins": ["typescript", "@laststance/react-next", "@eslint-react"],
             "categories": {},
             "options": { "eslintParity": true },
             "rules": rules,
@@ -425,13 +430,16 @@ fn types_in_a_js_file_do_not_stop_the_rules_that_read_types() {
 }
 
 #[cfg_attr(test, test)]
-fn wrong_flag_of_a_regular_expression_does_not_stop_the_rules() {
+fn code_that_only_tsc_refuses_does_not_stop_the_rules() {
     // Arrange
     let project = Project::new(
-        "wrong-flag",
+        "only-tsc-refuses",
         &[
             ("tsconfig.json", STRICT),
-            ("main.ts", "const names = ['a'];\ndelete names[0];\n/a/gg;\nexport {};\n"),
+            (
+                "main.ts",
+                "const names = ['a'];\ndelete names[0];\nclass A { a() {} a() {} }\nexport {};\n",
+            ),
         ],
         &json!({ "typescript/no-array-delete": "error" }),
     );
@@ -487,4 +495,109 @@ export function UserPanel() { useUser(); return null }
     ];
     assert_eq!(with_one_thread, expected);
     assert_eq!(with_four_threads, expected);
+}
+
+/// The parser of typescript-eslint then does not look for the `tsconfig.json`, and the original takes the newer
+/// kind of JSX.
+#[cfg_attr(test, test)]
+fn tsconfig_says_nothing_about_jsx_if_the_config_names_no_project() {
+    // Arrange
+    let project = Project::new(
+        "jsx-without-a-project",
+        &[
+            ("tsconfig.json", r#"{ "compilerOptions": { "jsx": "react" } }"#),
+            ("main.tsx", "const a = <b {...c} key=\"d\" />;\n"),
+        ],
+        &json!({ "@eslint-react/jsx-no-key-after-spread": "error" }),
+    );
+
+    // Act
+    let reports = project.lint(&["main.tsx"], 1);
+
+    // Assert
+    assert_eq!(
+        reports,
+        [
+            "main.tsx:1:21 Placing 'key' after spread props causes deoptimization when using the automatic JSX runtime. Put 'key' before any spread props."
+        ]
+    );
+}
+
+/// A comment can name a rule of a JS plugin, and no recorded case has such a plugin.
+#[cfg_attr(test, test)]
+fn comment_sets_the_severity_of_the_js_plugin_rule_that_it_names() {
+    // Arrange
+    let mut plugins = ExternalPluginStore::new(true);
+    let names = vec!["one".to_string(), "two".to_string()];
+    plugins.register_plugin("plugin.js".into(), "custom".to_string(), 0, names);
+    let [one, two] = ["one", "two"].map(|rule| plugins.lookup_rule_id("custom", rule).unwrap());
+    let none = ExternalOptionsId::NONE;
+    let mut state = ResolvedLinterState {
+        rules: Arc::from([]),
+        config: Arc::default(),
+        external_rules: Arc::from([
+            (one, none, AllowWarnDeny::Warn),
+            (two, none, AllowWarnDeny::Warn),
+        ]),
+        react_compiler_env_options: Arc::default(),
+    };
+
+    // Act
+    let result = InlineRule::new("custom/two".to_string(), json!("error")).apply(
+        &mut state,
+        &mut FxHashSet::default(),
+        &plugins,
+    );
+
+    // Assert
+    assert!(result.is_ok());
+    assert_eq!(
+        *state.external_rules,
+        [(one, none, AllowWarnDeny::Warn), (two, none, AllowWarnDeny::Deny)]
+    );
+}
+
+#[cfg_attr(test, test)]
+fn comment_turns_off_only_the_rule_that_it_names() {
+    // Arrange
+    let project = Project::new(
+        "comment-turns-off",
+        &[("main.js", "/* eslint no-empty: 0 */\ndebugger;\nif (a) {}\n")],
+        &json!({ "no-debugger": "error", "no-empty": "error" }),
+    );
+
+    // Act
+    let reports = project.lint(&["main.js"], 1);
+
+    // Assert
+    assert_eq!(reports, ["main.js:2:1 Unexpected 'debugger' statement."]);
+}
+
+/// The report names the rule. What follows is the text of our own check of the options, which is not the one of
+/// ESLint, so no recorded case can hold it.
+#[cfg_attr(test, test)]
+fn comment_with_options_that_the_rule_does_not_know_is_refused() {
+    // Arrange
+    let mut state = ResolvedLinterState {
+        rules: Arc::from([]),
+        config: Arc::default(),
+        external_rules: Arc::from([]),
+        react_compiler_env_options: Arc::default(),
+    };
+
+    // Act
+    let result = InlineRule::new("yoda".to_string(), json!([2, "x"])).apply(
+        &mut state,
+        &mut FxHashSet::default(),
+        &ExternalPluginStore::new(false),
+    );
+
+    // Assert
+    let error = result.unwrap_err();
+    assert!(
+        error.message.starts_with("Inline configuration for rule \"yoda\" is invalid:\n\t"),
+        "{}",
+        error.message
+    );
+    assert!(state.rules.is_empty());
 }

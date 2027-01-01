@@ -18,3 +18,22 @@
 {"input":{"comment":"eslint { semi: 2 }"},"want":"{\"rules\":{\"semi\":2}}\n"}
 {"input":{"comment":"eslint semi: (2, a)"},"want":"{\"rules\":{\"semi\":[2,\"a\"]}}\n"}
 {"input":{"comment":"eslint semi: [2, /a/g, #1#, undefined, NaN]"},"want":"{\"rules\":{\"semi\":[2,null,null,null,null]}}\n"}
+{"input":{"comment":"eslint semi: 2 - b"},"want":"{\"error\":\"Failed to parse JSON from '\\\"semi\\\": 2 - b': Expected ',' or '}' after property value in JSON at position 11 (line 1 column 12)\"}\n"}
+{"input":{"comment":"eslint semi: 2 --b"},"want":"{\"error\":\"Failed to parse JSON from '\\\"semi\\\": 2 --b': Expected ',' or '}' after property value in JSON at position 11 (line 1 column 12)\"}\n"}
+{"input":{"comment":"eslint semi: 2 -x"},"want":"{\"error\":\"Failed to parse JSON from '\\\"semi\\\": 2 -x': Expected ',' or '}' after property value in JSON at position 11 (line 1 column 12)\"}\n"}
+{"input":{"comment":"eslint semi: 2\"curly\": 2"},"want":"{\"error\":\"Failed to parse JSON from '\\\"semi\\\": 2\\\"curly\\\": 2': Expected ',' or '}' after property value in JSON at position 10 (line 1 column 11)\"}\n"}
+{"input":{"comment":"eslint semi: 2, x: a \"curly\": 2"},"want":"{\"error\":\"Failed to parse JSON from '\\\"semi\\\": 2, \\\"x\\\": a \\\"curly\\\": 2': Unexpected token 'a', ...\\\": 2, \\\"x\\\": a \\\"curly\\\":\\\"... is not valid JSON\"}\n"}
+{"input":{"comment":"eslint { semi: 2 } }"},"want":"{\"error\":\"Failed to parse JSON from '{ \\\"semi\\\": 2 } }': Expected property name or '}' in JSON at position 1 (line 1 column 2)\"}\n"}
+{"input":{"comment":"eslint semi: [2, \"a, b\"]"},"want":"{\"rules\":{\"semi\":[2,\"a, b\"]}}\n"}
+{"input":{"comment":"eslint semi: [2, 'a]: {']"},"want":"{\"rules\":{\"semi\":[2,\"a]: {\"]}}\n"}
+{"input":{"comment":"eslint semi: [2, /a, b/]"},"want":"{\"rules\":{\"semi\":[2,null]}}\n"}
+{"input":{"comment":"eslint semi: [2, /a, b/gi]"},"want":"{\"rules\":{\"semi\":[2,null]}}\n"}
+{"input":{"comment":"eslint semi: [2, #a, b#]"},"want":"{\"rules\":{\"semi\":[2,\"#a, b#\"]}}\n"}
+{"input":{"comment":"eslint semi: [2, #1, 2#]"},"want":"{\"rules\":{\"semi\":[2,null]}}\n"}
+{"input":{"comment":"eslint semi: [2, #1#]"},"want":"{\"rules\":{\"semi\":[2,null]}}\n"}
+{"input":{"comment":"eslint semi: [2, #2020#]"},"want":"{\"rules\":{\"semi\":[2,null]}}\n"}
+{"input":{"comment":"eslint semi: [2, ##]"},"want":"{\"rules\":{\"semi\":[2,\"##\"]}}\n"}
+{"input":{"comment":"eslint semi: [2, /(/]"},"want":"{\"error\":\"Failed to parse JSON from '\\\"semi\\\": [2, /(/]': Unexpected token '/', \\\"{\\\"semi\\\": [2, /(/]}\\\" is not valid JSON\"}\n"}
+{"input":{"comment":"eslint semi: [2, # a]"},"want":"{\"rules\":{\"semi\":[2,\"# a\"]}}\n"}
+{"input":{"comment":"eslint semi: [2, #a# b]"},"want":"{\"rules\":{\"semi\":[2,\"#a#b\"]}}\n"}
+{"input":{"comment":"eslint semi: [2, \"a\\\" b]"},"want":"{\"rules\":{\"semi\":[2,\"\\\"a\\\\\\\"b\"]}}\n"}

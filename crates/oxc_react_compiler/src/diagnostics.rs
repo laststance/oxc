@@ -873,18 +873,6 @@ where
     .with_labels(labels)
 }
 
-/// An error of the published compiler for code that this port supports.
-///
-/// `follow_published_compiler` asks for it.
-#[cold]
-pub fn unsupported_in_published_compiler(
-    category: ErrorCategory,
-    message: impl AsRef<str>,
-    span: Option<Span>,
-) -> OxcDiagnostic {
-    diagnostic(category, message).with_labels(span.map(primary_label))
-}
-
 #[cold]
 pub fn todo_build_hir_lower_expression_handle_big_int_literal_expressions<L, T>(
     labels: T,
@@ -2160,7 +2148,6 @@ pub fn known_mutable_function(
     variable_name: &str,
     function_span: Option<Span>,
     value_span: Option<Span>,
-    follow_published_compiler: bool,
 ) -> OxcDiagnostic {
     let mut diagnostic = diagnostic(
         ErrorCategory::Immutability,
@@ -2179,8 +2166,7 @@ pub fn known_mutable_function(
     diagnostic.labels.extend(
         function_span
             .filter(|function_span| {
-                follow_published_compiler
-                    || value_span.is_none_or(|value_span| {
+                value_span.is_none_or(|value_span| {
                     function_span.start > value_span.start || function_span.end < value_span.end
                 })
             })

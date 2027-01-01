@@ -124,9 +124,7 @@ impl DefaultExportRule {
                             Declaration::TSTypeAliasDeclaration(_)
                             | Declaration::TSInterfaceDeclaration(_),
                         ) => return,
-                        Some(Declaration::TSNamespaceDeclaration(namespace))
-                            if is_import_x && is_type_only_namespace(namespace) =>
-                        {
+                        Some(declaration) if is_import_x && is_type_only_namespace(declaration) => {
                             return;
                         }
                         Some(Declaration::VariableDeclaration(declaration)) => {

@@ -333,7 +333,7 @@ fn build(seeds: &[Seed], seed: Index, options: Index, changes: &[Change]) -> (Ca
     original["code"] = json!(code);
     original["options"] = json!(options);
     let path = seed.plain.clone();
-    let runner = Case { code, options, path, eslint_parity: true, ..seed.runner.clone() };
+    let runner = Case { code, options, path, ..seed.runner.clone() };
     (runner, original)
 }
 

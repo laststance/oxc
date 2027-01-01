@@ -1504,7 +1504,7 @@ impl Runtime {
                 parse_regular_expression: true,
                 allow_return_outside_function: true,
                 build_module_record: true,
-                ..self.linter.parity_parse_options(path, section_source.source_type)
+                ..ParseOptions::default()
             },
             RuntimeParserConfig::new(collect_tokens),
         );

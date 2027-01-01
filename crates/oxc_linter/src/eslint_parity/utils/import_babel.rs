@@ -148,9 +148,18 @@ fn rewrite_opaque_type(text: &str, at: usize, bytes: &mut [u8]) {
                 }
                 return;
             }
-            ';' if depth == 0 => return,
+            // `declare opaque type A: B;`, which leaves the word `declare`
+            ';' if depth == 0 => {
+                bytes[at..from + index].fill(b' ');
+                return;
+            }
             _ => {}
         }
         before = char;
     }
+}
+
+#[test]
+fn test() {
+    crate::eslint_parity::port_cases::test("import_babel");
 }

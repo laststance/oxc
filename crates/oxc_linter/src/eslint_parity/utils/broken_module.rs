@@ -25,12 +25,17 @@ pub fn keep_module_statements(text: &str) -> Option<String> {
         before: Before::Start,
         has_statement: false,
         has_meta: false,
+        has_nameless: false,
         is_in_value: false,
     };
     while reader.at < text.len() {
         reader.step()?;
     }
-    let is_unreadable = if reader.has_statement { has_other_export(text) } else { reader.has_meta };
+    let is_unreadable = if reader.has_statement {
+        has_other_export(text)
+    } else {
+        reader.has_meta || reader.has_nameless
+    };
     if !reader.open.is_empty() || is_unreadable || has_type_export(text) {
         return None;
     }
@@ -123,6 +128,8 @@ struct Reader<'t> {
     has_statement: bool,
     /// Whether there is an `import.meta`.
     has_meta: bool,
+    /// Whether there is an `export const = 1`.
+    has_nameless: bool,
     /// Whether an `import()` belongs to the value of the statement that was kept last.
     is_in_value: bool,
 }
@@ -353,13 +360,19 @@ impl<'t> Reader<'t> {
                 }
             }
             "const" | "let" | "var" => {
-                self.keep(start, self.at);
-                self.write(self.at, "var");
+                let end = self.at;
                 self.at += word.len();
                 self.skip_blanks()?;
                 if self.word() == "enum" {
                     return None;
                 }
+                // `export const = 1` has no name to export
+                if self.word().is_empty() && !matches!(self.peek(), Some(b'{' | b'[')) {
+                    self.has_nameless = true;
+                    return Some(());
+                }
+                self.keep(start, end);
+                self.write(end, "var");
                 self.declarators()?;
             }
             // The original leaves `export enum` and the like to a parser
