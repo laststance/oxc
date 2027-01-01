@@ -113,7 +113,11 @@ impl OxlintRules {
         let builtin_rules = builtin_rules.iter().map(|(rule, config)| ESLintRule {
             plugin_name: rule.plugin_name().to_string(),
             rule_name: rule.name().to_string(),
-            is_import_x: rule.plugin_name() == "import-x",
+            written_plugin: match rule.plugin_name() {
+                "eslint" => WrittenPlugin::None,
+                "import-x" => WrittenPlugin::ImportX,
+                _ => WrittenPlugin::Other,
+            },
             severity: config.severity,
             config: config.options.as_deref().unwrap_or_default().iter().cloned().collect(),
         });
@@ -123,7 +127,7 @@ impl OxlintRules {
             ESLintRule {
                 plugin_name: plugin_name.to_string(),
                 rule_name: rule_name.to_string(),
-                is_import_x: false,
+                written_plugin: WrittenPlugin::Other,
                 severity: *severity,
                 config: external_plugin_store
                     .resolve_rule_options(*options_id)
@@ -145,6 +149,18 @@ impl OxlintRules {
     }
 }
 
+/// The plugin in front of a rule name in a config, where upstream reads two names as one.
+///
+/// `OxlintRules` sets it for each entry, and `override_rules_with` picks the ESLint original by it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WrittenPlugin {
+    /// `no-sync`, which upstream takes for `node/no-sync`. In ESLint it is always a core rule.
+    None,
+    /// `import-x/first`, which upstream takes for `import/first`.
+    ImportX,
+    Other,
+}
+
 /// A fully qualified rule name.
 ///
 /// e.g. `eslint/no-console` or `react/rule-of-hooks`.
@@ -156,9 +172,8 @@ pub struct ESLintRule {
     pub plugin_name: String,
     /// Name of the rule: `no-console`, `prefer-const`, etc.
     pub rule_name: String,
-    /// Whether the config wrote `import-x`. Upstream has one version for `import` and `import-x`,
-    /// so `plugin_name` is `import` for both. Only `eslintParity` tells them apart.
-    pub is_import_x: bool,
+    /// What the config wrote in front of the name. Only `eslintParity` looks at it.
+    pub written_plugin: WrittenPlugin,
     /// Severity of the rule: `off`, `warn`, `error`, etc.
     pub severity: AllowWarnDeny,
     /// JSON configuration for the rule, if any.
@@ -212,13 +227,15 @@ impl OxlintRules {
                 .collect::<FxHashMap<_, _>>();
 
             for rule_config in rule_configs {
-                let (rule_name, plugin_name) = if eslint_parity
+                let (rule_name, plugin_name) = if eslint_parity && rule_config.is_core_rule() {
+                    (rule_config.rule_name.as_str(), "eslint")
+                } else if eslint_parity
                     && rule_config.plugin_name == "typescript"
                     && find_rule("typescript", &rule_config.rule_name, true).is_some()
                 {
                     // Unlike Oxlint, typescript-eslint has its own version of some core rules
                     (rule_config.rule_name.as_str(), rule_config.plugin_name.as_str())
-                } else if rule_config.is_import_x
+                } else if rule_config.written_plugin == WrittenPlugin::ImportX
                     && let Some(rule) = find_import_x_rule(&rule_config.rule_name, eslint_parity)
                 {
                     (rule_config.rule_name.as_str(), rule.plugin_name())
@@ -726,12 +743,15 @@ impl<'de> Deserialize<'de> for OxlintRules {
                 while let Some((key, value)) = map.next_entry::<String, serde_json::Value>()? {
                     let (plugin_name, rule_name) = parse_rule_key(&key);
                     let (severity, config) = parse_rule_value(value).map_err(de::Error::custom)?;
-                    let is_import_x =
-                        key.split_once('/').is_some_and(|(plugin, _)| is_import_x(plugin));
+                    let written_plugin = match key.split_once('/') {
+                        None => WrittenPlugin::None,
+                        Some((plugin, _)) if is_import_x(plugin) => WrittenPlugin::ImportX,
+                        Some(_) => WrittenPlugin::Other,
+                    };
                     rules.push(ESLintRule {
                         plugin_name,
                         rule_name,
-                        is_import_x,
+                        written_plugin,
                         severity,
                         config,
                     });
@@ -847,6 +867,15 @@ fn failed_to_parse_rule_value(value: &str, err: &str) -> OxcDiagnostic {
 }
 
 impl ESLintRule {
+    /// Whether ESLint reads the name as one of its own rules.
+    ///
+    /// Upstream takes `dot-notation` for the rule of `typescript`, as it has no core version. With
+    /// `eslintParity`, configs and config comments ask this first.
+    pub(crate) fn is_core_rule(&self) -> bool {
+        self.written_plugin == WrittenPlugin::None
+            && find_rule("eslint", &self.rule_name, true).is_some()
+    }
+
     /// Returns `<plugin_name>/<rule_name>` for non-eslint rules. For eslint rules, returns
     /// `<rule_name>`.
     // This is effectively the inverse operation for `parse_rule_key`.

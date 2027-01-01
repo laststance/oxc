@@ -50,6 +50,10 @@ Run every command from the repository root.
    INSTA_UPDATE=no cargo test -p oxc_linter --lib eslint_parity
    ```
    With dashes the filter finds 0 tests, and cargo still says `ok`.
+   These commands pick the rule without a config. The next one turns it on in `.oxlintrc.json`, by each name that users of ESLint write:
+   ```sh
+   cargo build -p oxlint && node tasks/eslint_parity/config-names.mjs <rule>
+   ```
 7. Run `cargo fmt`, and `cargo clippy -p oxc_linter` until it has no warning in your files.
 8. Check that the recorded cases notice changes in your code:
    ```sh
