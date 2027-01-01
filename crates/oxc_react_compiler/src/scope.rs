@@ -404,7 +404,9 @@ impl<'s> ScopeResolver<'s> {
         if self.follow_published_compiler {
             // Babel makes a binding for `declare const a`, but not for these
             return match self.decl_kind(symbol_id) {
-                DeclKind::FunctionDeclaration | DeclKind::ClassDeclaration => is_ambient,
+                // `function f(): void;` without a body has none either
+                DeclKind::FunctionDeclaration => !self.scoping().has_runtime_declaration(symbol_id),
+                DeclKind::ClassDeclaration => is_ambient,
                 kind => kind == DeclKind::TSModuleDeclaration,
             };
         }
