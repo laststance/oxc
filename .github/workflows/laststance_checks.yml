@@ -65,6 +65,8 @@ jobs:
           cargo run -p website_linter rule-data > target/rule-data.jsonl
           node npm/laststance-oxlint/refresh-rule-data.mjs target/rule-data.jsonl
           git diff --exit-code
+      - name: The core of Oxlint is the one of upstream
+        run: npm/laststance-oxlint/check-core.sh
       - name: Crates of upstream have the versions of upstream
         run: node npm/laststance-oxlint/check-lockfile.mjs
       - name: The scripts that follow upstream and release

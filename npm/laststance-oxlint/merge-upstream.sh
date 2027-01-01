@@ -12,7 +12,7 @@ cargo=npm/laststance-oxlint/upstream-cargo.sh
 
 # What runs on GitHub with a token, and what tells an agent how to merge, stays as it is here. GitHub also refuses a
 # push from Actions that changes a workflow
-ours=(.github npm/laststance-oxlint .agents/skills/laststance-oxlint .claude/skills/laststance-oxlint ':!npm/laststance-oxlint/version.json')
+ours=(.github CLAUDE.md npm/laststance-oxlint .agents/skills/laststance-oxlint .claude/skills/laststance-oxlint ':!npm/laststance-oxlint/version.json')
 # Both hold the list of rules that Oxlint lacks. `push-merge.sh` checks that nothing else in them changed
 lists=(.github/README.md npm/laststance-oxlint/README.md)
 
@@ -66,6 +66,7 @@ if [ "$1" != "--finish" ]; then
     const { writeFileSync } = require("node:fs");
     writeFileSync("npm/laststance-oxlint/version.json", JSON.stringify({ upstream: process.argv[1].replace("oxlint_v", ""), revision: 0 }, null, 2) + "\n");
   ' "$tag"
+  npm/laststance-oxlint/check-core.sh --take
   if [ -n "$(git diff --name-only --diff-filter=U)" ]; then exit 2; fi
   regenerate_and_build || exit 2
 fi
@@ -92,5 +93,6 @@ if ! git diff --quiet "oxlint_v$upstream" -- crates/oxc_linter/src/rules crates/
   echo "crates/oxc_linter/src/rules differs from oxlint_v$upstream" && exit 1
 fi
 git add -A
+npm/laststance-oxlint/check-core.sh
 git commit -q -m "chore: merge upstream oxlint_v$upstream"
 git log --oneline -1
