@@ -307,7 +307,7 @@ fn is_refused(ctx: &LintContext<'_>) -> bool {
             let mut before_arrow = between.split("=>").take(1);
             !is_accepted && before_arrow.any(|text| text.contains(is_line_break))
         }
-        // Flow has none of these
+        // Flow has none of these either
         AstKind::TSTypeOperator(it) => {
             !is_typescript && it.operator == TSTypeOperatorOperator::Readonly
         }

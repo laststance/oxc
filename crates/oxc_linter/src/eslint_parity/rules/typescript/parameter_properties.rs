@@ -196,11 +196,13 @@ impl ParameterProperties {
                 _ => {}
             }
         }
+        // The type with its `:`, as it stands in the code
+        let type_text = |annotation: &TSTypeAnnotation| ctx.source_range(annotation.span);
         for (name, found) in names {
             if let Found { property: Some(property), is_assigned: true, parameter: Some(parameter) } =
                 found
-                && type_text(property.type_annotation.as_deref(), ctx)
-                    == type_text(parameter.type_annotation.as_deref(), ctx)
+                && property.type_annotation.as_deref().map(type_text)
+                    == parameter.type_annotation.as_deref().map(type_text)
             {
                 report(property.span, name, "parameter", ctx);
             }
@@ -249,11 +251,6 @@ fn assigned_name<'a>(statement: &Statement<'a>) -> Option<&'a str> {
     };
     let is_this = matches!(member.object().without_parentheses(), Expression::ThisExpression(_));
     if is_name && is_this { identifier_name(&assignment.right) } else { None }
-}
-
-/// The type with its `:`, as it stands in the code.
-fn type_text<'a>(annotation: Option<&TSTypeAnnotation>, ctx: &LintContext<'a>) -> Option<&'a str> {
-    annotation.map(|annotation| ctx.source_range(annotation.span))
 }
 
 #[test]

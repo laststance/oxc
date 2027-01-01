@@ -7,6 +7,10 @@
     clippy::missing_errors_doc,
     clippy::match_same_arms
 )]
+#![expect(
+    clippy::semicolon_if_nothing_returned,
+    reason = "rustfmt puts a long match arm into braces, without a semicolon"
+)]
 #[cfg(feature = "ruledocs")]
 use crate::rule::RuleInfo;
 pub use crate::rules::eslint::accessor_pairs::AccessorPairs as EslintAccessorPairs;
@@ -28227,16 +28231,16 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityDetectMixedContent(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoAngularBypassSanitization(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityBrowserSecurityNoClickjacking(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoClientSideAuthLogic(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoCookieAuthTokens(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoCredentialsInQueryParams(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityBrowserSecurityNoDocumentCookie(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(rule) => rule.run(node, ctx),
@@ -28244,7 +28248,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoHttpUrls(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoIncompleteUrlSanitization(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityBrowserSecurityNoIneffectiveCspDirective(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoInnerhtml(rule) => rule.run(node, ctx),
@@ -28260,11 +28264,11 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoPermissiveCors(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityBrowserSecurityNoSensitiveCookieJs(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoSensitiveDataInAnalytics(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityBrowserSecurityNoSensitiveDataInCache(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityNoSensitiveIndexeddb(rule) => rule.run(node, ctx),
@@ -28287,10 +28291,10 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityRequireHttpsOnly(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityRequireMimeTypeValidation(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityBrowserSecurityRequireUrlValidation(rule) => rule.run(node, ctx),
             Self::EslintParityBrowserSecurityRequireWebsocketWss(rule) => rule.run(node, ctx),
@@ -28588,7 +28592,7 @@ impl RuleEnum {
             Self::EslintParityEslintYoda(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityEslintReactDomNoFindDomNode(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactDomNoFlushSync(rule) => rule.run(node, ctx),
@@ -28646,19 +28650,19 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoMisusedCaptureOwnerStack(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactNoNestedComponentDefinitions(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactNoNestedLazyComponentDeclarations(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityEslintReactNoSetStateInComponentDidMount(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactNoSetStateInComponentDidUpdate(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityEslintReactNoSetStateInComponentWillUpdate(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityEslintReactNoUnnecessaryUsePrefix(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactNoUnsafeComponentWillMount(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactNoUnsafeComponentWillReceiveProps(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityEslintReactNoUnsafeComponentWillUpdate(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactNoUnstableContextValue(rule) => rule.run(node, ctx),
@@ -28681,7 +28685,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactWebApiNoLeakedEventListener(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactWebApiNoLeakedFetch(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityEslintReactWebApiNoLeakedInterval(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(rule) => rule.run(node, ctx),
@@ -28814,13 +28818,13 @@ impl RuleEnum {
             Self::EslintParityJsxA11YNoAutofocus(rule) => rule.run(node, ctx),
             Self::EslintParityJsxA11YNoDistractingElements(rule) => rule.run(node, ctx),
             Self::EslintParityJsxA11YNoInteractiveElementToNoninteractiveRole(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityJsxA11YNoNoninteractiveElementInteractions(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityJsxA11YNoNoninteractiveElementToInteractiveRole(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityJsxA11YNoNoninteractiveTabindex(rule) => rule.run(node, ctx),
             Self::EslintParityJsxA11YNoOnchange(rule) => rule.run(node, ctx),
@@ -28843,33 +28847,33 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(rule) => rule.run(node, ctx),
             Self::EslintParityLaststanceReactNextNoMissingButtonType(rule) => rule.run(node, ctx),
             Self::EslintParityLaststanceReactNextNoMissingComponentDisplayName(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityLaststanceReactNextNoMissingKey(rule) => rule.run(node, ctx),
             Self::EslintParityLaststanceReactNextNoNestedComponentDefinitions(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityLaststanceReactNextNoPropDrilling(rule) => rule.run(node, ctx),
             Self::EslintParityLaststanceReactNextNoReactContext(rule) => rule.run(node, ctx),
             Self::EslintParityLaststanceReactNextNoSetStatePropDrilling(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityLaststanceReactNextNoSingleUseHookFile(rule) => rule.run(node, ctx),
             Self::EslintParityLaststanceReactNextNoUseReducer(rule) => rule.run(node, ctx),
             Self::EslintParityLaststanceReactNextPreferStableContextValue(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityLaststanceReactNextPreferUsememoMightWork(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityNextjsGoogleFontDisplay(rule) => rule.run(node, ctx),
             Self::EslintParityNextjsGoogleFontPreconnect(rule) => rule.run(node, ctx),
@@ -28878,7 +28882,7 @@ impl RuleEnum {
             Self::EslintParityNextjsNoAssignModuleVariable(rule) => rule.run(node, ctx),
             Self::EslintParityNextjsNoAsyncClientComponent(rule) => rule.run(node, ctx),
             Self::EslintParityNextjsNoBeforeInteractiveScriptOutsideDocument(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityNextjsNoCssTags(rule) => rule.run(node, ctx),
             Self::EslintParityNextjsNoDocumentImportInPage(rule) => rule.run(node, ctx),
@@ -28888,7 +28892,7 @@ impl RuleEnum {
             Self::EslintParityNextjsNoHtmlLinkForPages(rule) => rule.run(node, ctx),
             Self::EslintParityNextjsNoImgElement(rule) => rule.run(node, ctx),
             Self::EslintParityNextjsNoLocationAssignRelativeDestination(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityNextjsNoPageCustomFont(rule) => rule.run(node, ctx),
             Self::EslintParityNextjsNoScriptComponentInHead(rule) => rule.run(node, ctx),
@@ -29032,31 +29036,31 @@ impl RuleEnum {
             Self::EslintParityReactVoidDomElementsNoChildren(rule) => rule.run(node, ctx),
             Self::EslintParityReactVoidUseMemo(rule) => rule.run(node, ctx),
             Self::EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityReactYouMightNotNeedAnEffectNoDerivedState(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityReactYouMightNotNeedAnEffectNoEventHandler(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityReactYouMightNotNeedAnEffectNoInitializeState(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParitySortKeysCustomOrderExportObjectKeys(rule) => rule.run(node, ctx),
             Self::EslintParitySortKeysCustomOrderImportObjectKeys(rule) => rule.run(node, ctx),
@@ -29138,7 +29142,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoMixedEnums(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptNoNamespace(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptNoNonNullAssertedNullishCoalescing(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityTypescriptNoNonNullAssertedOptionalChain(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptNoNonNullAssertion(rule) => rule.run(node, ctx),
@@ -29151,15 +29155,15 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoThisAlias(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptNoTypeAlias(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptNoUnnecessaryBooleanLiteralCompare(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityTypescriptNoUnnecessaryCondition(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptNoUnnecessaryParameterPropertyAssignment(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityTypescriptNoUnnecessaryQualifier(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptNoUnnecessaryTemplateExpression(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityTypescriptNoUnnecessaryTypeAnnotations(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptNoUnnecessaryTypeArguments(rule) => rule.run(node, ctx),
@@ -29171,7 +29175,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoUnsafeAssignment(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptNoUnsafeCall(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptNoUnsafeClassInstanceAssignment(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityTypescriptNoUnsafeDeclarationMerging(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptNoUnsafeEnumAssignment(rule) => rule.run(node, ctx),
@@ -29184,7 +29188,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoUnsafeTypeAssertion(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptNoUnsafeUnaryMinus(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptNoUnusedDestructureTypeProperties(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityTypescriptNoUnusedExpressions(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptNoUnusedPrivateClassMembers(rule) => rule.run(node, ctx),
@@ -29236,7 +29240,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptUnboundMethod(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptUnifiedSignatures(rule) => rule.run(node, ctx),
             Self::EslintParityTypescriptUseUnknownInCatchCallbackVariable(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityEslintReactXErrorBoundaries(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXExhaustiveDeps(rule) => rule.run(node, ctx),
@@ -29264,34 +29268,34 @@ impl RuleEnum {
             Self::EslintParityEslintReactXNoImplicitRef(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoLeakedConditionalRendering(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoMissingComponentDisplayName(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityEslintReactXNoMissingContextDisplayName(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoMissingKey(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoMisusedCaptureOwnerStack(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoNestedComponentDefinitions(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoNestedLazyComponentDeclarations(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityEslintReactXNoSetStateInComponentDidMount(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityEslintReactXNoSetStateInComponentDidUpdate(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityEslintReactXNoSetStateInComponentWillUpdate(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityEslintReactXNoUnnecessaryUsePrefix(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoUnsafeComponentWillMount(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoUnsafeComponentWillReceiveProps(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityEslintReactXNoUnsafeComponentWillUpdate(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoUnstableContextValue(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoUnstableDefaultProps(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoUnusedClassComponentMembers(rule) => {
-                rule.run(node, ctx);
+                rule.run(node, ctx)
             }
             Self::EslintParityEslintReactXNoUnusedProps(rule) => rule.run(node, ctx),
             Self::EslintParityEslintReactXNoUnusedState(rule) => rule.run(node, ctx),
@@ -30216,14 +30220,14 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityDetectMixedContent(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoAllowArbitraryLoads(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoAngularBypassSanitization(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityBrowserSecurityNoClickjacking(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoClientSideAuthLogic(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoCookieAuthTokens(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoCredentialsInQueryParams(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoDisabledCertificateValidation(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityBrowserSecurityNoDocumentCookie(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoDynamicServiceWorkerUrl(rule) => rule.run_once(ctx),
@@ -30231,7 +30235,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoFilereaderInnerhtml(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoHttpUrls(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoIncompleteUrlSanitization(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityBrowserSecurityNoIneffectiveCspDirective(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoInnerhtml(rule) => rule.run_once(ctx),
@@ -30247,7 +30251,7 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityNoPermissiveCors(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoPostmessageInnerhtml(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoPostmessageWildcardOrigin(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityBrowserSecurityNoSensitiveCookieJs(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityNoSensitiveDataInAnalytics(rule) => rule.run_once(ctx),
@@ -30272,10 +30276,10 @@ impl RuleEnum {
             Self::EslintParityBrowserSecurityRequireHttpsOnly(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityRequireMimeTypeValidation(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityRequirePostmessageOriginCheck(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityBrowserSecurityRequireSubresourceIntegrity(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityBrowserSecurityRequireUrlValidation(rule) => rule.run_once(ctx),
             Self::EslintParityBrowserSecurityRequireWebsocketWss(rule) => rule.run_once(ctx),
@@ -30573,7 +30577,7 @@ impl RuleEnum {
             Self::EslintParityEslintYoda(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactDomNoDangerouslySetInnerhtml(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactDomNoDangerouslySetInnerhtmlWithChildren(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityEslintReactDomNoFindDomNode(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactDomNoFlushSync(rule) => rule.run_once(ctx),
@@ -30631,17 +30635,17 @@ impl RuleEnum {
             Self::EslintParityEslintReactNoMisusedCaptureOwnerStack(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactNoNestedComponentDefinitions(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactNoNestedLazyComponentDeclarations(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityEslintReactNoSetStateInComponentDidMount(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactNoSetStateInComponentDidUpdate(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactNoSetStateInComponentWillUpdate(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityEslintReactNoUnnecessaryUsePrefix(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactNoUnsafeComponentWillMount(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactNoUnsafeComponentWillReceiveProps(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityEslintReactNoUnsafeComponentWillUpdate(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactNoUnstableContextValue(rule) => rule.run_once(ctx),
@@ -30664,7 +30668,7 @@ impl RuleEnum {
             Self::EslintParityEslintReactWebApiNoLeakedEventListener(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactWebApiNoLeakedFetch(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactWebApiNoLeakedIntersectionObserver(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityEslintReactWebApiNoLeakedInterval(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactWebApiNoLeakedResizeObserver(rule) => rule.run_once(ctx),
@@ -30797,13 +30801,13 @@ impl RuleEnum {
             Self::EslintParityJsxA11YNoAutofocus(rule) => rule.run_once(ctx),
             Self::EslintParityJsxA11YNoDistractingElements(rule) => rule.run_once(ctx),
             Self::EslintParityJsxA11YNoInteractiveElementToNoninteractiveRole(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityJsxA11YNoNoninteractiveElementInteractions(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityJsxA11YNoNoninteractiveElementToInteractiveRole(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityJsxA11YNoNoninteractiveTabindex(rule) => rule.run_once(ctx),
             Self::EslintParityJsxA11YNoOnchange(rule) => rule.run_once(ctx),
@@ -30826,11 +30830,11 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextNoJsxWithoutReturn(rule) => rule.run_once(ctx),
             Self::EslintParityLaststanceReactNextNoMissingButtonType(rule) => rule.run_once(ctx),
             Self::EslintParityLaststanceReactNextNoMissingComponentDisplayName(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityLaststanceReactNextNoMissingKey(rule) => rule.run_once(ctx),
             Self::EslintParityLaststanceReactNextNoNestedComponentDefinitions(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityLaststanceReactNextNoPropDrilling(rule) => rule.run_once(ctx),
             Self::EslintParityLaststanceReactNextNoReactContext(rule) => rule.run_once(ctx),
@@ -30838,16 +30842,16 @@ impl RuleEnum {
             Self::EslintParityLaststanceReactNextNoSingleUseHookFile(rule) => rule.run_once(ctx),
             Self::EslintParityLaststanceReactNextNoUseReducer(rule) => rule.run_once(ctx),
             Self::EslintParityLaststanceReactNextPreferStableContextValue(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityLaststanceReactNextPreferUsecallbackForMemoizedComponent(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityLaststanceReactNextPreferUsecallbackMightWork(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityLaststanceReactNextPreferUsememoForMemoizedComponent(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityLaststanceReactNextPreferUsememoMightWork(rule) => rule.run_once(ctx),
             Self::EslintParityNextjsGoogleFontDisplay(rule) => rule.run_once(ctx),
@@ -30857,7 +30861,7 @@ impl RuleEnum {
             Self::EslintParityNextjsNoAssignModuleVariable(rule) => rule.run_once(ctx),
             Self::EslintParityNextjsNoAsyncClientComponent(rule) => rule.run_once(ctx),
             Self::EslintParityNextjsNoBeforeInteractiveScriptOutsideDocument(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityNextjsNoCssTags(rule) => rule.run_once(ctx),
             Self::EslintParityNextjsNoDocumentImportInPage(rule) => rule.run_once(ctx),
@@ -31009,31 +31013,31 @@ impl RuleEnum {
             Self::EslintParityReactVoidDomElementsNoChildren(rule) => rule.run_once(ctx),
             Self::EslintParityReactVoidUseMemo(rule) => rule.run_once(ctx),
             Self::EslintParityReactYouMightNotNeedAnEffectNoAdjustStateOnPropChange(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityReactYouMightNotNeedAnEffectNoChainStateUpdates(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityReactYouMightNotNeedAnEffectNoDerivedState(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityReactYouMightNotNeedAnEffectNoEventHandler(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityReactYouMightNotNeedAnEffectNoExternalStoreSubscription(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityReactYouMightNotNeedAnEffectNoInitializeState(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityReactYouMightNotNeedAnEffectNoPassDataToParent(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityReactYouMightNotNeedAnEffectNoPassLiveStateToParent(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityReactYouMightNotNeedAnEffectNoResetAllStateOnPropChange(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParitySortKeysCustomOrderExportObjectKeys(rule) => rule.run_once(ctx),
             Self::EslintParitySortKeysCustomOrderImportObjectKeys(rule) => rule.run_once(ctx),
@@ -31115,7 +31119,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoMixedEnums(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptNoNamespace(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptNoNonNullAssertedNullishCoalescing(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityTypescriptNoNonNullAssertedOptionalChain(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptNoNonNullAssertion(rule) => rule.run_once(ctx),
@@ -31128,11 +31132,11 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoThisAlias(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptNoTypeAlias(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptNoUnnecessaryBooleanLiteralCompare(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityTypescriptNoUnnecessaryCondition(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptNoUnnecessaryParameterPropertyAssignment(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityTypescriptNoUnnecessaryQualifier(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptNoUnnecessaryTemplateExpression(rule) => rule.run_once(ctx),
@@ -31157,7 +31161,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptNoUnsafeTypeAssertion(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptNoUnsafeUnaryMinus(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptNoUnusedDestructureTypeProperties(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityTypescriptNoUnusedExpressions(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptNoUnusedPrivateClassMembers(rule) => rule.run_once(ctx),
@@ -31209,7 +31213,7 @@ impl RuleEnum {
             Self::EslintParityTypescriptUnboundMethod(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptUnifiedSignatures(rule) => rule.run_once(ctx),
             Self::EslintParityTypescriptUseUnknownInCatchCallbackVariable(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityEslintReactXErrorBoundaries(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXExhaustiveDeps(rule) => rule.run_once(ctx),
@@ -31242,19 +31246,19 @@ impl RuleEnum {
             Self::EslintParityEslintReactXNoMisusedCaptureOwnerStack(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoNestedComponentDefinitions(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoNestedLazyComponentDeclarations(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityEslintReactXNoSetStateInComponentDidMount(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoSetStateInComponentDidUpdate(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityEslintReactXNoSetStateInComponentWillUpdate(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityEslintReactXNoUnnecessaryUsePrefix(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoUnsafeComponentWillMount(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoUnsafeComponentWillReceiveProps(rule) => {
-                rule.run_once(ctx);
+                rule.run_once(ctx)
             }
             Self::EslintParityEslintReactXNoUnsafeComponentWillUpdate(rule) => rule.run_once(ctx),
             Self::EslintParityEslintReactXNoUnstableContextValue(rule) => rule.run_once(ctx),
