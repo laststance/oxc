@@ -13,7 +13,7 @@ import { availableParallelism, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { FILES_ROOT, filesFolderOf, withRealPaths } from "./case-files.mjs";
-import { NEVER_REPORT, PLUGIN_NAMES } from "./runner-case.mjs";
+import { NEVER_REPORT, configNameOf } from "./runner-case.mjs";
 
 const ROOT = join(import.meta.dirname, "../..");
 const CASES = join(ROOT, "crates/oxc_linter/src/eslint_parity/cases");
@@ -29,7 +29,7 @@ const PREFIXES = {
   react: ["react/", "react-hooks/"],
   typescript: ["@typescript-eslint/", "typescript/"],
 };
-const prefixesOf = (folder) => PREFIXES[folder] ?? [`${PLUGIN_NAMES[folder] ?? folder}/`];
+const prefixesOf = (folder) => PREFIXES[folder] ?? [`${configNameOf(folder)}/`];
 
 const run = promisify(execFile);
 
@@ -59,7 +59,7 @@ async function lint(recorded, folder, name) {
       write("tsconfig.json", JSON.stringify({ compilerOptions, include: ["**/*"] }));
     }
     const config = {
-      plugins: [PLUGIN_NAMES[folder] ?? folder].filter((plugin) => plugin !== "eslint"),
+      plugins: [configNameOf(folder)].filter((plugin) => plugin !== "eslint"),
       categories: { correctness: "off" },
       options: { eslintParity: true, ...(testCase.typed && { typeAware: true }) },
       settings: { ...testCase.settings, eslintParityCase: undefined },
@@ -105,7 +105,7 @@ async function checkRule(folder, file) {
   if (cases.length === 0 && NEVER_REPORT.has(rule)) cases.push({ path: "test.js", code: ";", options: [], settings: {}, expected: [] });
   if (cases.length === 0) return { rule: `${folder}/${rule}`, state: "no case for a config" };
   const wrong = [];
-  const ruleNames = [rule, ...(SECOND_NAMES.get(`${PLUGIN_NAMES[folder] ?? folder}/${rule}`) ?? []).map(({ name }) => name)];
+  const ruleNames = [rule, ...(SECOND_NAMES.get(`${configNameOf(folder)}/${rule}`) ?? []).map(({ name }) => name)];
   for (const name of prefixesOf(folder).flatMap((prefix) => ruleNames.map((ruleName) => prefix + ruleName))) {
     names += 1;
     let first;
