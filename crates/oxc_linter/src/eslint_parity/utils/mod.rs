@@ -114,6 +114,7 @@ pub mod static_value;
 pub mod storybook;
 pub mod text_diff;
 pub mod ts_api_utils;
+pub mod ts_lib;
 pub mod tsconfig;
 pub mod type_readonly;
 pub mod type_utils;

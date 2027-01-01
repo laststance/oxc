@@ -516,7 +516,7 @@ pub fn parse<R>(
         text,
         original: imports.original,
         docstyle,
-        has_deprecation: parsed.diagnostics.is_empty() && has_deprecation(text, docstyle),
+        has_deprecation: has_deprecation(text, docstyle),
         is_broken: !parsed.diagnostics.is_empty(),
         is_babel: reader == Reader::Babel,
     }))

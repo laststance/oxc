@@ -147,11 +147,11 @@ impl Rewriter {
         let mut rewritten = Vec::with_capacity(pattern.len());
         let mut end = 0;
         for (span, text) in self.edits {
-            rewritten.extend(pattern[end..span.start as usize].encode_utf16().map(u32::from));
+            rewritten.extend(units(&pattern[end..span.start as usize]).into_iter().map(u32::from));
             rewritten.extend(text);
             end = span.end as usize;
         }
-        rewritten.extend(pattern[end..].encode_utf16().map(u32::from));
+        rewritten.extend(units(&pattern[end..]).into_iter().map(u32::from));
         rewritten
     }
 

@@ -5,7 +5,11 @@
 //! `.` or `..`, a slash at either end or a line break shows, because no file that is linted has one.
 //! The original also has short ways for common globs. Only the one for `**.js` matches other files.
 
-use super::{ecma_regex::EcmaRegex, js_text::js_trim, node_path};
+use super::{
+    ecma_regex::EcmaRegex,
+    js_text::{js_trim, unit_chars},
+    node_path,
+};
 
 /// Any part of a path, which is what `*` stands for.
 const STAR: &str = "[^/]*?";
@@ -33,7 +37,7 @@ impl Picomatch {
             return None;
         }
         let name = glob.strip_prefix("./").unwrap_or(glob);
-        let input: Vec<char> = name.chars().collect();
+        let input = unit_chars(name);
         // `**.js` also matches files in folders, other than `**a.js`
         let is_anywhere = name.strip_prefix("**.").is_some_and(|ends| {
             ends.split('.').all(|end| !end.is_empty() && end.chars().all(is_word))

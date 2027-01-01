@@ -129,15 +129,13 @@ These are the differences with `"options": { "eslintParity": true }`. Without it
 
 <!-- differences:start, written by npm/laststance-oxlint/write-rule-list.mjs -->
 
-48 rules of 983 can differ from ESLint for the code below. To stay close to upstream, this package never changes the core of Oxlint, such as its parser, its formatter and its React Compiler. Where a rule cannot make up for that, the difference stays.
+43 rules of 983 can differ from ESLint for the code below. To stay close to upstream, this package never changes the core of Oxlint, such as its parser, its formatter and its React Compiler. Where a rule cannot make up for that, the difference stays.
 
 <details>
-<summary><code>typescript</code>: 14 rules of <code>@typescript-eslint/eslint-plugin</code></summary>
+<summary><code>typescript</code>: 13 rules of <code>@typescript-eslint/eslint-plugin</code></summary>
 
 - `no-duplicate-type-constituents`
   - Nothing uses `T`, so TypeScript 6 gives `A<number>` and `A<string>` one type. TypeScript 7, which tsrs follows, keeps the arguments of an alias and gives two types. Example: `type A<T> = 1 | 2; type D = A<number> | A<string>;`
-- `no-redeclare`
-  - The case sets `parserOptions.lib` to `["dom"]`, which declares the DOM types as built-in globals. Oxlint has no such option. Example: `type NodeListOf = 1;`
 - `no-redundant-type-constituents`
   - The message holds a type that is too long. TypeScript 6 ends it with `| { ...; }; }`, and TypeScript 7, which tsrs follows, with `| ...; }`.
   - The message names the parts of `Planet`. TypeScript 6 names them in the order in which it met them, `"Venus" | "Mars"`, and version 7 in a fixed order. With `stableTypeOrdering` in the `tsconfig.json`, version 6 has the order of version 7, and the reports are equal.
@@ -170,7 +168,7 @@ These are the differences with `"options": { "eslintParity": true }`. Without it
 
 </details>
 <details>
-<summary><code>eslint</code>: 10 rules of <code>eslint</code></summary>
+<summary><code>eslint</code>: 9 rules of <code>eslint</code></summary>
 
 - `block-scoped-var`
   - With `ecmaVersion` 5, `let` is the name of a variable for ESLint. Oxc's parser always reads the newest JavaScript, where this `let` starts a declaration.
@@ -184,8 +182,6 @@ These are the differences with `"options": { "eslintParity": true }`. Without it
   - Oxc refuses the program with "A rest parameter must be last in a parameter list" and no rule runs. The TypeScript parser accepts it, and the original reports it. Example: `function f(...a, b, c, d) {}`
 - `no-alert`
   - With `ecmaVersion` 5, `let` is the name of a variable for ESLint. Oxc's parser always reads the newest JavaScript, where this `let` starts a declaration.
-- `no-irregular-whitespace`
-  - ESLint drops two byte order marks from the text that rules read, and its parser drops one. So places in the text and places of nodes differ by one there. Oxc has one text, which keeps the second mark. Example: `var a = 1;`
 - `no-misleading-character-class`
   - The original reads a pattern without the u flag in UTF-16 units, so a joined sequence starts and ends between the two halves of an emoji. An Oxc span counts UTF-8 bytes and cannot point there. Example: `var r = /[👨‍👩‍👦]/`
 - `no-undef`
@@ -234,18 +230,6 @@ These are the differences with `"options": { "eslintParity": true }`. Without it
   - Prettier lines the expressions of `(a, b)` up with the `(`. `oxc_formatter` puts them on lines of their own in the parentheses.
   - Prettier moves a line comment between an `if` body and its `else` into the body, and breaks the line before the body. `oxc_formatter` leaves the body on its line.
   - Prettier keeps the object of `(a ?? b)[c]` behind the `(`. `oxc_formatter` puts a broken one on lines of its own, as it does for `(a ?? b).c`. Example: `(aaa ?? b)?.[c];`
-
-</details>
-<details>
-<summary><code>react</code>: 3 rules of <code>eslint-plugin-react</code></summary>
-
-- `jsx-sort-props`
-  - The original compares names with `localeCompare`, which sorts `aa` behind `z` in Danish. The crate has no ICU collation tables and cargo runs offline, so the rule has the root order, which English locales use, and the `ch` of Czech and Slovak. Other locale tailorings and other scripts can differ the same way. Example: `<App aa b />;`
-  - With a `locale` option, the original sorts by the rules of that language. Swedish puts `ä` behind `z`. The port has the order that ICU uses for languages without rules of their own, such as English. Example: `<App ä z a />`
-- `require-default-props`
-  - Setting __proto__ on the plain object that holds the prop types changes its prototype, and reading __proto__ gives that prototype back. The port has no prototype for its list of prop types: it leaves the key out, as every other rule needs, and so finds no required prop here.
-- `sort-prop-types`
-  - With ignoreCase, the fix sorts with localeCompare, and ICU puts Chinese characters outside of the basic plane between the others by radical and stroke. The table in utils/collation leaves these characters out, because they would make it several times as long, so they come last. Only the order in the fix differs, not what is reported. Example: `A.propTypes = { "龠": P.any, "𠀀": P.any, a: P.any }`
 
 </details>
 <details>

@@ -136,7 +136,7 @@ fn is_builtin(name: &str, comment: Option<GlobalValue>, ctx: &LintContext) -> bo
         is_configured
     } else {
         // A variable from `lib.d.ts` keeps its own setting
-        ctx.source_type().is_typescript() && ScopeManager::lib_global(name).is_some()
+        ctx.source_type().is_typescript() && ctx.scope_manager().lib_global(name).is_some()
     }
 }
 

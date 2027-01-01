@@ -282,3 +282,11 @@
 {"code":"const d = { __proto__: new Map([[1, 2]]) };\nuse(d.size);"}
 {"code":"const d = { __proto__: new Set([1]) };\nuse(d.size);"}
 {"code":"const d = { __proto__: [1, 2] };\nuse(d.length);"}
+{"code":"use((0.2)[({ 1: -Infinity, toString: Number.isFinite, __proto__: new Date(-1, 0) })]);"}
+{"code":"use(String({ toString: Number.isFinite, __proto__: new Date(0) }));"}
+{"code":"use(+{ valueOf: Number.isFinite, __proto__: new Date(0) });"}
+{"code":"use({ toString: Number.isFinite, __proto__: new Date(0) } + 1);"}
+{"code":"use({ toString: Number.isFinite, __proto__: new Date(0) }[Symbol.toPrimitive]('number'));"}
+{"code":"use({ toString: Number.isFinite, __proto__: new Date(0) }[Symbol.toPrimitive]('default'));"}
+{"code":"use({ toString: Number.isFinite, __proto__: new Date(0) }[Symbol.toPrimitive]('x'));"}
+{"code":"use(({ __proto__: new Date(0) })[Symbol.toPrimitive]());"}

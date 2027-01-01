@@ -14,16 +14,19 @@ export function want({ locale = "en", isBaseNumeric = false, pairs }) {
 }
 
 const CHARACTERS = [..."abcdhzABCDHZ0129 _-.,:'\"!?()[]{}@*/\\&#%`^+<=>|~$;", ..."éÉèêëàâäÄåÅãõñÑöÖôÔüÜçÇčČřŘšŠžŽďťňľĺŕýÿøØæÆœŒßẞðþłŁđŧħı İǆǅ", ..."αβγΑάабвгБёйијĳﬁ½²①ⅠＡａ", "\u00a0", "\u00ad", "\u200b", "\u200c", "\u200d", "\u2060", "\ufeff", "\t", "\n", "\u0000", "\u0001", "\u007f", "\u{e0041}", "\u{1d165}", "一", "丁", "中", "龠", "あ", "ア", "가", "글", "ㅂ", "바", "㉯", "ก", "ข", "เ", "แ", "ກ", "ຂ", "ເ", "ﺑ", "ﺒ", "ǽ", "😀", "！", "€", "¥", "§", "©", "•", "—", "’", "“", "…", "×", "÷"];
-/**
- * Any character but an accent, which can end up behind a letter that has no form with it. `order.txt`
- * lacks Chinese outside of the basic plane.
- */
-function anyCharacter({ below }) {
-  const char = String.fromCodePoint(below(0x20000));
-  return /[\p{Cn}\p{Co}\p{Cs}\p{M}]|[\u{20000}-\u{3ffff}]/u.test(char.normalize("NFKD")) ? "あ" : char;
+/** Any character but an accent, which can end up behind a letter that has no form with it. */
+function anyCharacter({ below, chance }) {
+  const char = String.fromCodePoint(chance(25) ? 0x20000 + below(0x13500) : below(0x20000));
+  return /[\p{Cn}\p{Co}\p{Cs}\p{M}]/u.test(char.normalize("NFKD")) ? "あ" : char;
 }
-/** Pieces that Czech and Slovak read as one letter. */
-const PIECES = ["ch", "Ch", "cH", "CH", "c", "h", "č", "ř", "š", "ž", "ä", "ô", "a", "d", "i", "o", "r", "s", "z", "ṧ", "ǟ", "ố", "ộ", "cḩ", "cħ"];
+/** Languages with an order of their own, other names for some, and a few that Node.js has no order for. */
+const LOCALES = [
+  ..."af ar az be bg bn bs cs cy da de de-AT ee eo es et fa fi fil fo fr fr-CA gu ha haw he hi hr hsb hu hy ig is ja ka kk kl km kn ko ku ky lkt ln lo lt lv mk ml mn mr mt my nb nn no or pa pl ps ro ru se si sk sl smn sq sr sv ta te th tk to tr ug uk ur uz vi wo yo zh".split(" "),
+  ..."DA da-DK sv-SE cs-CZ SK nb-NO zh-TW zh-Hant zh-HK zh-CN sr-Latn bs-Cyrl uz-Cyrl az-Cyrl pa-Arab ja-JP ko-KR dan ces cmn mo sh tl iw yue yue-CN xx und en-GB".split(" "),
+  ..."de-u-co-phonebk es-u-co-trad zh-u-co-stroke zh-u-co-pinyin zh-u-co-zhuyin en-u-kn da-u-kf-upper en-u-kf-upper en-u-co-search".split(" "),
+];
+/** Pieces that some language reads as one letter. */
+const PIECES = ["aa", "Aa", "AA", "ll", "Ll", "ng", "dz", "Dž", "dž", "gy", "ny", "lj", "Nj", "sz", "gb", "rr", "å", "Å", "æ", "ø", "ö", "ü", "ß", "ç", "ğ", "ı", "I", "İ", "i", "ş", "ñ", "ł", "ő", "ű", "ć", "đ", "ę", "ż", "é", "ê", "ơ", "ư", "õ", "ä", "ک", "ی", "پ", "چ", "ا", "ب", "і", "ї", "ґ", "ў", "э", "я", "क", "ख", "ক", "க", "ක", "ა", "ბ", "ա", "բ", "ა", "가", "あ", "ア", "中", "一", "北", "ch", "Ch", "cH", "CH", "c", "h", "č", "ř", "š", "ž", "ä", "ô", "a", "d", "i", "o", "r", "s", "z", "ṧ", "ǟ", "ố", "ộ", "cḩ", "cħ"];
 const DIGITS = ["0", "0", "1", "2", "9", "10", "007", "1", "a", "A", "á", "b", " ", "-", ".", "²", "①", "１", "½", "٣", "\u0301", "\u200d", "เ", "ข", "ເ", "ຂ"];
 
 export const seeds = () => [
@@ -36,6 +39,9 @@ export const seeds = () => [
   { pairs: [..."가각힣글"].flatMap((syllable) => { const [first, ...rest] = syllable.normalize("NFD"); return [[syllable, [first, "\u00ad", ...rest].join("")], [`${syllable}a`, `${[first, "\u00ad", ...rest].join("")}b`]]; }) },
   // The first character behind the line breaks, two runs of Chinese that meet, and what comes last
   { pairs: [["\u0085", "\t"], ["\u0085", ""], ["\u2028", "\r"], ["\u4e0c", "\u4e90"], ["龠", "\ufffd"], ["龠", "\u{e1000}"], ["æ", "ǽ"], ["ﺑ", "ﺒ"], ["áe", "æ"]] },
+  // Names of languages, and languages with an order of their own
+  ...["da", "sv", "de", "tr", "pl", "es-u-co-trad", "zh-Hant", "dan", "yue", "uz-Cyrl", "sr-Latn", "xx"].map((locale) => ({ locale, pairs: [["aa", "z"], ["ä", "z"], ["ö", "p"], ["ı", "i"], ["I", "i"], ["ł", "m"], ["ch", "d"], ["ll", "lz"], ["一", "丁"], ["北", "上"], ["e", "è"], ["ć", "ch"], ["x", "q"]] })),
+  { pairs: [["龠", "𠀀"], ["a", "𠀀"], ["一", "𪛙"]] },
   // A combining mark behind its letter
   { pairs: [["e\u0301", "é"], ["e\u0301", "e"], ["e\u0301a", "eb"], ["a\u0323\u0302", "ậ"], ["a\u0302\u0323", "ậ"]] },
   { locale: "cs", pairs: [["c\u030cz", "czd"], ["c\u030c", "č"], ["c\u030ch", "ch"], ["ch\u030c", "cȟ"], ["s\u030ca", "sz"]] },
@@ -46,9 +52,8 @@ export const seeds = () => [
 
 export function generate(random) {
   const { pick, chance, some, below } = random;
-  // The port reads every other language as English
-  const locale = pick(["en", "en", "en", "en", "cs", "sk", "cs-CZ", "SK", "auto"]);
-  const alphabet = locale.toLowerCase().startsWith("cs") || locale.toLowerCase().startsWith("sk") ? [...PIECES, ...PIECES, ...CHARACTERS.slice(0, 40)] : CHARACTERS;
+  const locale = chance(40) ? "en" : chance(5) ? "auto" : pick(LOCALES);
+  const alphabet = locale === "en" || locale === "auto" ? CHARACTERS : [...PIECES, ...PIECES, ...CHARACTERS];
   const isBaseNumeric = locale === "en" && chance(35);
   // A letter and a combining mark count like the one character that stands for both. The port reads
   // them apart if a sign that nobody sees stands in between, so they are only taken apart at the end

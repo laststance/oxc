@@ -36,6 +36,7 @@ use crate::{
             comments::directive,
             estree_nodes::{estree_span, is_commonjs, is_module},
             js_text::js_text,
+            ts_lib::{LibGlobals, globals_of},
         },
     },
 };
@@ -217,6 +218,8 @@ pub struct ScopeManager<'a> {
     variables_of_node: FxHashMap<NodeId, Vec<VariableIndex>>,
     /// Globals from `/* global */` comments.
     inline_globals: FxHashMap<&'a str, GlobalValue>,
+    /// What the option `parserOptions.lib` declares, if the config has it.
+    lib: Option<LibGlobals>,
 }
 
 impl<'a> ScopeManager<'a> {
@@ -239,6 +242,9 @@ impl<'a> ScopeManager<'a> {
                 scope_around: OnceCell::new(),
                 variables_of_node: FxHashMap::default(),
                 inline_globals: inline_globals(ctx),
+                lib: language_option(ctx, "/parserOptions/lib")
+                    .and_then(|option| option.as_array())
+                    .map(|option| globals_of(option)),
             },
             allocator: ctx.allocator(),
             current: Self::GLOBAL,
@@ -375,8 +381,10 @@ impl<'a> ScopeManager<'a> {
     }
 
     /// Whether `lib.d.ts` of TypeScript declares the name, as a value and as a type.
-    pub fn lib_global(name: &str) -> Option<(bool, bool)> {
-        if TS_LIB_VALUES.binary_search(&name).is_ok() {
+    pub fn lib_global(&self, name: &str) -> Option<(bool, bool)> {
+        if let Some(lib) = &self.lib {
+            lib.get(name).copied()
+        } else if TS_LIB_VALUES.binary_search(&name).is_ok() {
             Some((true, true))
         } else {
             TS_LIB_TYPES.binary_search(&name).is_ok().then_some((false, true))
@@ -386,9 +394,7 @@ impl<'a> ScopeManager<'a> {
     /// Whether the global scope has a variable that is not declared in the code.
     pub fn has_undeclared_global(&self, name: &str, ctx: &LintContext<'a>) -> bool {
         self.configured_global(name, ctx).is_some()
-            || (ctx.source_type().is_typescript()
-                && (TS_LIB_VALUES.binary_search(&name).is_ok()
-                    || TS_LIB_TYPES.binary_search(&name).is_ok()))
+            || (ctx.source_type().is_typescript() && self.lib_global(name).is_some())
     }
 
     /// Resolves references to globals that the code does not declare.
@@ -396,14 +402,13 @@ impl<'a> ScopeManager<'a> {
         let is_typescript = ctx.source_type().is_typescript();
         // typescript-eslint declares each name of its `lib` as a read-only global, whatever
         // `ecmaVersion` says. The config can still make it writable.
-        let lib_global = |name: &str| {
-            Self::lib_global(name).filter(|_| is_typescript).map(|_| GlobalValue::Readonly)
-        };
         // `var Object` at the top of a script is still the built-in global
         for variable in self.scopes[Self::GLOBAL].variables.clone() {
             let name = self.variables[variable].name;
-            self.variables[variable].global =
-                self.configured_global(name, ctx).or_else(|| lib_global(name));
+            self.variables[variable].global = self.configured_global(name, ctx).or_else(|| {
+                let lib = self.lib_global(name).filter(|_| is_typescript);
+                lib.map(|_| GlobalValue::Readonly)
+            });
         }
         for reference in std::mem::take(&mut self.scopes[Self::GLOBAL].through) {
             let name = self.references[reference].identifier.name;
@@ -468,8 +473,7 @@ impl<'a> ScopeManager<'a> {
         let name = self.references[reference].identifier.name;
         // typescript-eslint has the names of `lib.d.ts` in the global scope before it reads the code. A
         // declaration there adds to such a variable, and `var Partial` does not make it a value.
-        let lib =
-            (is_typescript && scope == Self::GLOBAL).then(|| Self::lib_global(name)).flatten();
+        let lib = (is_typescript && scope == Self::GLOBAL).then(|| self.lib_global(name)).flatten();
         let index = match lib {
             Some(_) => self.variable(scope, name),
             None => self.variable_in(scope, name)?,

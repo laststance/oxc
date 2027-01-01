@@ -296,7 +296,7 @@ impl Check<'_, '_> {
         let variable = &self.manager.variables[variable];
         variable.scope == ScopeManager::GLOBAL
             && self.ctx.source_type().is_typescript()
-            && ScopeManager::lib_global(variable.name).is_some()
+            && self.manager.lib_global(variable.name).is_some()
     }
 
     fn is_used(&self, variable: VariableIndex) -> bool {
@@ -647,7 +647,7 @@ impl Check<'_, '_> {
                 if !seen.insert(name) || is_off {
                     continue;
                 }
-                if ctx.source_type().is_typescript() && ScopeManager::lib_global(name).is_some() {
+                if ctx.source_type().is_typescript() && manager.lib_global(name).is_some() {
                     continue;
                 }
                 // A comment global has no definition, so no pattern of an option applies to it

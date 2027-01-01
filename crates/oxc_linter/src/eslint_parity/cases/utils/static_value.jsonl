@@ -400,3 +400,11 @@
 {"input":{"code":"const d = { __proto__: new Map([[1, 2]]) };\nuse(d.size);"},"want":"none"}
 {"input":{"code":"const d = { __proto__: new Set([1]) };\nuse(d.size);"},"want":"none"}
 {"input":{"code":"const d = { __proto__: [1, 2] };\nuse(d.length);"},"want":"2"}
+{"input":{"code":"use((0.2)[({ 1: -Infinity, toString: Number.isFinite, __proto__: new Date(-1, 0) })]);"},"want":"undefined"}
+{"input":{"code":"use(String({ toString: Number.isFinite, __proto__: new Date(0) }));"},"want":"\"false\""}
+{"input":{"code":"use(+{ valueOf: Number.isFinite, __proto__: new Date(0) });"},"want":"0"}
+{"input":{"code":"use({ toString: Number.isFinite, __proto__: new Date(0) } + 1);"},"want":"1"}
+{"input":{"code":"use({ toString: Number.isFinite, __proto__: new Date(0) }[Symbol.toPrimitive]('number'));"},"want":"none"}
+{"input":{"code":"use({ toString: Number.isFinite, __proto__: new Date(0) }[Symbol.toPrimitive]('default'));"},"want":"none"}
+{"input":{"code":"use({ toString: Number.isFinite, __proto__: new Date(0) }[Symbol.toPrimitive]('x'));"},"want":"none"}
+{"input":{"code":"use(({ __proto__: new Date(0) })[Symbol.toPrimitive]());"},"want":"none"}

@@ -79,7 +79,7 @@ function pathFor({ filename, language, expected, project, cwd }) {
 }
 
 /** Options of the original's parser that change what a rule reports. */
-const PARSER_OPTIONS = ["emitDecoratorMetadata", "experimentalDecorators", "isolatedDeclarations", "jsxFragmentName", "jsxPragma"];
+const PARSER_OPTIONS = ["lib", "emitDecoratorMetadata", "experimentalDecorators", "isolatedDeclarations", "jsxFragmentName", "jsxPragma"];
 
 /**
  * The names that JSX stands for, as the parser of typescript-eslint takes them from the

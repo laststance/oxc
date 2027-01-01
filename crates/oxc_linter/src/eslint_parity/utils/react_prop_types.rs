@@ -7,6 +7,7 @@
 
 use std::{
     cell::{OnceCell, RefCell},
+    ops::{Deref, DerefMut},
     rc::Rc,
 };
 
@@ -22,7 +23,62 @@ use super::{
 };
 
 /// Declared props by name, in the order of the declaration.
-pub type PropTypes = IndexMap<CompactStr, PropType, FxBuildHasher>;
+#[derive(Debug, Clone, Default)]
+pub struct PropTypes {
+    props: IndexMap<CompactStr, PropType, FxBuildHasher>,
+    /// The prop with the name `__proto__`. Setting that key of a JavaScript object adds no property,
+    /// but changes the prototype, in which the object looks up every name that it lacks.
+    prototype: Option<Box<PropType>>,
+}
+
+impl PropTypes {
+    /// Whether the prop is required that `propTypes[name]` finds in the prop `__proto__`.
+    ///
+    /// That prop is an object of the plugin, whose own fields such as `fullName` count as props that
+    /// nobody requires. `react/require-default-props` asks this for a name without a prop.
+    ///
+    /// # Returns
+    /// `None` if there is nothing with the name.
+    pub fn is_inherited_required(&self, name: &str) -> Option<bool> {
+        let prototype = self.prototype.as_ref()?;
+        match name {
+            PROTOTYPE => Some(prototype.is_required),
+            "fullName" | "name" | "node" => Some(false),
+            "isRequired" => prototype.is_required.then_some(false),
+            "type" | "children" => prototype.shape.as_ref().map(|_| false),
+            _ => None,
+        }
+    }
+}
+
+impl Deref for PropTypes {
+    type Target = IndexMap<CompactStr, PropType, FxBuildHasher>;
+
+    fn deref(&self) -> &Self::Target {
+        &self.props
+    }
+}
+
+impl DerefMut for PropTypes {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        &mut self.props
+    }
+}
+
+impl<'p> IntoIterator for &'p PropTypes {
+    type Item = (&'p CompactStr, &'p PropType);
+    type IntoIter = indexmap::map::Iter<'p, CompactStr, PropType>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.props.iter()
+    }
+}
+
+impl FromIterator<(CompactStr, PropType)> for PropTypes {
+    fn from_iter<T: IntoIterator<Item = (CompactStr, PropType)>>(props: T) -> Self {
+        Self { props: props.into_iter().collect(), prototype: None }
+    }
+}
 
 /// What the plugin knows about one declared prop.
 #[derive(Debug, Clone)]
@@ -111,12 +167,14 @@ fn full_name(parent: &str, key: &JsValue) -> CompactStr {
     format!("{parent}.{}", key.to_joined()).into()
 }
 
-/// Setting this key of a JavaScript object changes its prototype and adds no property.
+/// The key that stands for the prototype of a JavaScript object, see [`PropTypes::prototype`].
 const PROTOTYPE: &str = "__proto__";
 
 /// Adds a declared prop like `declaredPropTypes[name] = prop`.
 fn add_prop(prop_types: &mut PropTypes, name: CompactStr, prop: PropType) {
-    if name != PROTOTYPE {
+    if name == PROTOTYPE {
+        prop_types.prototype = Some(Box::new(prop));
+    } else {
         prop_types.insert(name, prop);
     }
 }
@@ -1137,7 +1195,8 @@ impl<'c, 'a, 'o> Detector<'c, 'a, 'o> {
                 if !component.is_sure() || component.ignore_props_validation {
                     continue;
                 }
-                let declared = component.declared_prop_types.iter().flat_map(PropTypes::values);
+                let declared =
+                    component.declared_prop_types.iter().flat_map(|props| props.values());
                 validators.extend(declared.filter_map(|prop| {
                     let value = self.react.node(prop.node?).get("value")?;
                     value.kind().is_function_like_expression().then_some(value)

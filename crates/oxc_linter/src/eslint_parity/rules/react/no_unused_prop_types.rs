@@ -9,7 +9,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         react::{Kind, React, with_custom_validators},
-        react_prop_types::{PropShape, PropType, PropTypes, UsedProp},
+        react_prop_types::{PropShape, PropType, UsedProp},
     },
     rule::{DefaultRuleConfig, Rule},
 };
@@ -86,7 +86,7 @@ impl Rule for NoUnusedPropTypes {
                     continue;
                 }
                 let used = component.used_prop_types();
-                for prop in component.declared_prop_types.iter().flat_map(PropTypes::values) {
+                for prop in component.declared_prop_types.iter().flat_map(|props| props.values()) {
                     self.check(react, prop, &used);
                 }
             }
@@ -125,7 +125,7 @@ impl NoUnusedPropTypes {
                 }
             }
             _ => {
-                for prop in prop.children().into_iter().flat_map(PropTypes::values) {
+                for prop in prop.children().into_iter().flat_map(|props| props.values()) {
                     self.check(react, prop, used);
                 }
             }

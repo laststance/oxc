@@ -91,3 +91,8 @@
 {"input":{"glob":"a\\\\\\\\\\\\b/*.js","paths":["ab/a.js","a\\b/a.js","a\\\\b/a.js","a/a.js"]},"want":"path 0100\nname 0000\n"}
 {"input":{"glob":"{***}\"(\".js","paths":["a(.js","ab(.js","{a}(.js","{a}.js"]},"want":"path 0001\nname 0001\n"}
 {"input":{"glob":"1*(+(/****)\"\")..a.js","paths":["1/a..a.js","1..a.js"]},"want":"path 11\nname 01\n"}
+{"input":{"glob":"!?!(|\\\\\\👍\"*\"|-.x)/**/*.js","paths":["a.js","éb/aa/x.js"]},"want":"path 00\nname 00\n"}
+{"input":{"glob":"{\"b\"...z...[}\\\\\\\\👍.*","paths":["b\\\\👍.a",".z\\\\👍..a"]},"want":"path 00\nname 00\n"}
+{"input":{"glob":"(|\\👍\"*\")","paths":["a.a","👍*.a"]},"want":"path 00\nname 00\n"}
+{"input":{"glob":"{b..z}\\👍.a","paths":["b👍.a","b.a"]},"want":"path 00\nname 00\n"}
+{"input":{"glob":"[👍].a","paths":["👍.a","a.a"]},"want":"path 00\nname 00\n"}

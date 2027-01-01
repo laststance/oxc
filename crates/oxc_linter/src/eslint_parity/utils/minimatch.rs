@@ -392,11 +392,14 @@ fn escape_regex(text: &str) -> String {
 }
 
 fn unescape_glob(glob: &str) -> String {
-    let mut chars = glob.chars();
+    let mut chars = glob.chars().peekable();
     let mut result = String::with_capacity(glob.len());
     while let Some(char) = chars.next() {
-        // A backslash at the end stays
-        result.push(if char == '\\' { chars.next().unwrap_or('\\') } else { char });
+        // A backslash stays at the end of a line, because `.` in a regular expression finds no line break
+        let is_escape = char == '\\';
+        let escaped = chars
+            .next_if(|next| is_escape && !matches!(next, '\n' | '\r' | '\u{2028}' | '\u{2029}'));
+        result.push(escaped.unwrap_or(char));
     }
     result
 }

@@ -159,10 +159,12 @@ fn check_parameter(ctx: &LintContext, component: Node, prop_types: &PropTypes) {
     for property in parameter.nodes("properties").filter(|it| it.is(Kind::Property)) {
         // The original calls all keys without a name `undefined`, here and in the prop types
         let name = &*JsValue::of(property.get("key").and_then(Node::name)).to_text();
-        let is_required = match prop_types.get(name) {
-            Some(prop) => prop.is_required,
-            None if is_object_method(name) => false,
-            None => continue,
+        let declared = prop_types.get(name).map(|prop| prop.is_required);
+        let inherited = || prop_types.is_inherited_required(name);
+        let Some(is_required) =
+            declared.or_else(inherited).or_else(|| is_object_method(name).then_some(false))
+        else {
+            continue;
         };
         let has_default =
             property.get("value").is_some_and(|value| value.is(Kind::AssignmentPattern));

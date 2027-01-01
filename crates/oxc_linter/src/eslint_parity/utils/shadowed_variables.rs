@@ -38,7 +38,7 @@ pub fn find_outer_variable<'a>(
     let is_global =
         variable.is_none_or(|variable| manager.variables[variable].scope == ScopeManager::GLOBAL);
     let is_typescript = ctx.source_type().is_typescript();
-    let lib = (is_global && is_typescript).then(|| ScopeManager::lib_global(name)).flatten();
+    let lib = (is_global && is_typescript).then(|| manager.lib_global(name)).flatten();
     let is_configured = is_global && manager.configured_global(name, ctx).is_some();
     if variable.is_none() && lib.is_none() && !is_configured {
         return None;

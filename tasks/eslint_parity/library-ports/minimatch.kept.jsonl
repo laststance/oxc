@@ -58,3 +58,7 @@
 {"version":11,"pattern":"!(a).b","options":{"nonegate":true},"paths":[".b","a.b","c.b",".c.b"]}
 {"version":11,"pattern":"{a}..{1..2}}","paths":["{a}..1}","{a}..{1..2}}"]}
 {"version":11,"pattern":"{a}.{1..2}}","paths":["{a}.1}"]}
+{"version":3,"pattern":"a\\\nb","paths":["a\\\nb","a\nb"]}
+{"version":3,"pattern":"a\\\rb","paths":["a\\\rb"]}
+{"version":3,"pattern":"a\\\u2028b","paths":["a\\\u2028b"]}
+{"version":3,"pattern":"a\\\u2029b\\cd\\","paths":["a\\\u2029bcd\\","a\u2029bcd"]}

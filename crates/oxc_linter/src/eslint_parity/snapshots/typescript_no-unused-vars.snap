@@ -400,6 +400,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:184-1:185 'r' is assigned a value but never used.
 1:200-1:201 's' is assigned a value but never used.
 2:10-2:11 'f' is defined but never used.
+1:28-1:36 'document' is defined but never used.
 2:8-2:14 'Unused' is defined but never used.
 2:18-2:25 'Unused2' is defined but never used.
 2:11-2:13 '_b' is marked as ignored but is used. Used elements of array destructuring must not match /^_/u.

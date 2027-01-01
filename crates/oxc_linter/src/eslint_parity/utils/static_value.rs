@@ -975,9 +975,18 @@ fn object_to_primitive(value: &Value, hint: &str) -> Evaluation {
     let convert = property_of(value, &Key::Symbol(well_known_symbol("toPrimitive")))?;
     if !convert.is_nullish() {
         let Value::Builtin(path) = convert else { return Err(Throws) };
+        // An object can have a date as its prototype. The original calls this function for an operator only
+        if path == "Date.prototype.@@toPrimitive" {
+            return call_conversions(value, if hint == "number" { hint } else { "string" });
+        }
         let result = call_builtin(path, value, &[Value::text(hint)])?;
         return if result.is_object() { Err(Throws) } else { Ok(result) };
     }
+    call_conversions(value, hint)
+}
+
+/// `OrdinaryToPrimitive` of the specification.
+fn call_conversions(value: &Value, hint: &str) -> Evaluation {
     let names = if hint == "string" { ["toString", "valueOf"] } else { ["valueOf", "toString"] };
     for method in names {
         if let Value::Builtin(path) = property_of(value, &name(method))?

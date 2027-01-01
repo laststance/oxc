@@ -84,6 +84,25 @@ fn is_irregular(char: char) -> bool {
     is_irregular_space(char) || matches!(char, '\u{2028}' | '\u{2029}')
 }
 
+/// Moves each report of the first line one character to the left.
+///
+/// The parser of ESLint leaves the second byte order mark in, so the places of nodes count it. The
+/// places in the text that the rule reads do not.
+fn shift_first_line(text: &str, errors: &mut [Span]) {
+    let end = text.find(['\n', '\r', '\u{2028}', '\u{2029}']).unwrap_or(text.len());
+    #[expect(clippy::cast_possible_truncation, reason = "a character has four bytes at most")]
+    let before = |offset: u32| {
+        text[..offset as usize].chars().next_back().map_or(0, |char| char.len_utf8() as u32)
+    };
+    for error in errors.iter_mut().filter(|error| error.start as usize <= end) {
+        error.start -= before(error.start);
+        // A line separator ends at the start of the next line
+        if error.end as usize <= end {
+            error.end -= before(error.end);
+        }
+    }
+}
+
 impl NoIrregularWhitespace {
     /// The part of the file in which the options allow the characters, if the node has one.
     fn skipped(&self, kind: AstKind, ctx: &LintContext) -> Option<Span> {
@@ -106,8 +125,10 @@ impl Rule for NoIrregularWhitespace {
 
     fn run_once(&self, ctx: &LintContext) {
         let text = ctx.source_text();
-        // ESLint removes a byte order mark before it reads the file
-        let start = if text.starts_with('\u{feff}') { '\u{feff}'.len_utf8() } else { 0 };
+        // ESLint removes a byte order mark before it reads the file, and a second one from the text that
+        // rules get
+        let marks = text.chars().take(2).take_while(|char| *char == '\u{feff}').count();
+        let start = marks * '\u{feff}'.len_utf8();
         // Only two of the characters are ASCII, and most files are nothing else
         let is_clean = if text[start..].is_ascii() {
             memchr::memchr2(0x0B, 0x0C, text.as_bytes()).is_none()
@@ -137,6 +158,10 @@ impl Rule for NoIrregularWhitespace {
         #[expect(clippy::cast_possible_truncation, reason = "a file is not larger than 4 GB")]
         if let Some(run_start) = run_start {
             errors.push(Span::new(run_start, text.len() as u32));
+        }
+
+        if marks == 2 {
+            shift_first_line(text, &mut errors);
         }
 
         // The parts of the file that the options allow, in any order

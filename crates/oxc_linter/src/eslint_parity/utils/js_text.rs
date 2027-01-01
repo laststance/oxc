@@ -69,6 +69,17 @@ pub fn units(text: &str) -> Vec<u16> {
     units
 }
 
+/// The UTF-16 units of a text, each as a character.
+///
+/// A port calls it if its original goes through a text by these units, and cuts an emoji in two.
+pub fn unit_chars(text: &str) -> Vec<char> {
+    let to_char = |unit: u16| {
+        let unit = u32::from(unit);
+        char::from_u32(unit).or_else(|| char::from_u32(HALVES + unit - 0xD800))
+    };
+    units(text).into_iter().filter_map(to_char).collect()
+}
+
 /// The text of UTF-16 units.
 pub fn from_units(units: impl IntoIterator<Item = u16>) -> String {
     char::decode_utf16(units)
