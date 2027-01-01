@@ -40,8 +40,9 @@ use oxc_ast::ast::{Comment, CommentContent, CommentKind};
 use oxc_ast_visit::utf8_to_utf16::Utf8ToUtf16;
 #[cfg(all(target_pointer_width = "64", target_endian = "little"))]
 use oxc_estree_tokens::update_tokens_as_js;
+use oxc_parser::ParseOptions;
 #[cfg(all(target_pointer_width = "64", target_endian = "little"))]
-use oxc_parser::{ParseOptions, Source, Token};
+use oxc_parser::{Source, Token};
 #[cfg(all(target_pointer_width = "64", target_endian = "little"))]
 use oxc_span::Span;
 
