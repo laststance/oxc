@@ -201,6 +201,9 @@ jobs:
     if: ${{ !cancelled() && inputs.publish && needs.checks.result == 'success' && needs.package.result == 'success' }}
     name: Publish to npm
     runs-on: ubuntu-latest
+    # The settings of the repository give it to `laststance/oxlint` only. With its name in the trusted publisher
+    # settings of npm, a branch with an edited copy of this file cannot publish
+    environment: npm
     permissions:
       contents: write # for the release tag
       id-token: write # for npm trusted publishing
