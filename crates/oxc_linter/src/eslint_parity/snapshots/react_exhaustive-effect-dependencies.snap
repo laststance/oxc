@@ -92,15 +92,6 @@ Extra dependencies can cause an effect to fire more often than it should, result
      |       ^^^ Overly precise dependency `x.y`, use `x` instead
   24 | }
   25 |
-5:7-5:8 Error: Found extra effect dependencies
-
-Extra dependencies can cause an effect to fire more often than it should, resulting in performance problems such as excessive renders and side effects.
-
-  3 |   useEffect(() => {
-  4 |     bar(z);
-> 5 |   }, [y, foo, z]);
-    |       ^ Unnecessary dependency `y`
-  6 | }
 7:9-7:10 Error: Found missing effect dependencies
 
 Missing dependencies can cause an effect to fire less often than it should.
@@ -134,16 +125,6 @@ Missing dependencies can cause an effect to fire less often than it should.
   23 |   }, [x.y]);
   24 | }
   25 |
-4:9-4:10 Error: Found missing/extra effect dependencies
-
-Missing dependencies can cause an effect to fire less often than it should. Extra dependencies can cause an effect to fire more often than it should, resulting in performance problems such as excessive renders and side effects.
-
-  2 | function Component({x, y, z}) {
-  3 |   useEffect(() => {
-> 4 |     foo(z);
-    |         ^ Missing dependency `z`
-  5 |   }, [foo]);
-  6 | }
 16:7-16:18 Error: Found extra effect dependencies
 
 Extra dependencies can cause an effect to fire more often than it should, resulting in performance problems such as excessive renders and side effects.
@@ -176,24 +157,3 @@ Extra dependencies can cause an effect to fire more often than it should, result
      |       ^ Unnecessary dependency `y`
   27 | }
   28 |
-19:7-19:19 Error: Found extra effect dependencies
-
-Extra dependencies can cause an effect to fire more often than it should, resulting in performance problems such as excessive renders and side effects.
-
-  17 |   useEffect(() => {
-  18 |     effectEvent2(z);
-> 19 |   }, [effectEvent2, z]);
-     |       ^^^^^^^^^^^^ Functions returned from `useEffectEvent` must not be included in the dependency array. Remove `effectEvent2` from the dependencies.
-  20 |
-  21 |   // error - do not include effect event captured values in deps
-  22 |   useEffect(() => {
-24:7-24:8 Error: Found extra effect dependencies
-
-Extra dependencies can cause an effect to fire more often than it should, resulting in performance problems such as excessive renders and side effects.
-
-  22 |   useEffect(() => {
-  23 |     effectEvent2(z);
-> 24 |   }, [y, z]);
-     |       ^ Unnecessary dependency `y`
-  25 | }
-  26 |

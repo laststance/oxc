@@ -79,7 +79,7 @@ export function differenceList(rules, programs) {
       )
       .join("\n"),
     "",
-    "The [rule search](https://laststance.github.io/oxc/?parity=not-supported) has a program for each of these rules.",
+    "The [rule search](https://laststance.github.io/oxc/?parity=not-supported) has a program for each of these rules. The parser and the CLI also differ from ESLint for some code, whatever the rule is: [known differences of the parser and the CLI](https://github.com/laststance/oxc/blob/laststance/oxlint/tasks/eslint_parity/KNOWN-DIFFERENCES.md).",
   ].join("\n");
 }
 

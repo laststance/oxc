@@ -19,7 +19,7 @@ use oxc_syntax::{
 };
 
 /// Codes of TypeScript errors that typescript-eslint leaves to `tsc`.
-const CODES: [&str; 25] = [
+const CODES: [&str; 24] = [
     "1015",  // a parameter with a question mark and an initializer
     "1016",  // a required parameter after an optional one
     "1019",  // an index signature parameter with a question mark
@@ -42,7 +42,6 @@ const CODES: [&str; 25] = [
     "2371",  // a default value outside of an implementation
     "2390",  // a constructor without an implementation
     "2391",  // a function without an implementation
-    "2680",  // a `this` parameter behind another one
     "17000", // a JSX attribute with an empty expression
     "8020",  // a JSDoc type outside of a comment
 ];
@@ -502,14 +501,6 @@ impl<'a> Visit<'a> for RefusedConstruct<'_> {
             AstKind::Function(function) => {
                 function.declare && function.body.is_some()
                     || function.generator && function.r#type == FunctionType::TSDeclareFunction
-            }
-            // Only its type can follow `this`
-            AstKind::FormalParameter(parameter) => {
-                (parameter.initializer.is_some() || parameter.optional)
-                    && parameter
-                        .pattern
-                        .get_binding_identifier()
-                        .is_some_and(|name| name.name == "this")
             }
             AstKind::PropertyDefinition(property) => {
                 property.definite
