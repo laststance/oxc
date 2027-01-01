@@ -74,7 +74,7 @@ function prepareCheckout() {
 /**
  * Lists the mutants of this run with their names.
  *
- * A shard takes every twelfth mutant, so the names have to come first. They count the mutants on a line.
+ * A name counts the mutants on a line. So all get theirs before a shard takes its part.
  *
  * @returns Two lists of the same length.
  */
