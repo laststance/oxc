@@ -100,6 +100,8 @@ impl Rule for VarsOnTop {
             AstKind::FunctionBody(body) => is_on_top(span, &body.statements, true),
             AstKind::StaticBlock(block) => is_on_top(span, &block.body, false),
             AstKind::TSModuleBlock(block) if is_exported => is_on_top(span, &block.body, true),
+            // Only `tsc` reports an `export` in a block
+            AstKind::BlockStatement(block) if is_exported => is_on_top(span, &block.body, true),
             _ => false,
         };
         if !on_top {

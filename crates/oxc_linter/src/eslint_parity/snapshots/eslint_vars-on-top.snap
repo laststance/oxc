@@ -1,12 +1,14 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
+1:8-1:21 All 'var' declarations must be at the top of the function scope.
 4:9-4:15 All 'var' declarations must be at the top of the function scope.
 2:1-2:14 All 'var' declarations must be at the top of the function scope.
 4:8-4:22 All 'var' declarations must be at the top of the function scope.
 2:1-2:7 All 'var' declarations must be at the top of the function scope.
 7:8-7:22 All 'var' declarations must be at the top of the function scope.
 5:9-5:15 All 'var' declarations must be at the top of the function scope.
+1:23-1:36 All 'var' declarations must be at the top of the function scope.
 1:35-1:41 All 'var' declarations must be at the top of the function scope.
 6:12-6:26 All 'var' declarations must be at the top of the function scope.
 3:9-3:17 All 'var' declarations must be at the top of the function scope.
@@ -20,6 +22,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:1-2:14 All 'var' declarations must be at the top of the function scope.
 6:1-6:16 All 'var' declarations must be at the top of the function scope.
 5:8-5:25 All 'var' declarations must be at the top of the function scope.
+1:31-1:37 All 'var' declarations must be at the top of the function scope.
 4:13-4:19 All 'var' declarations must be at the top of the function scope.
 1:18-1:24 All 'var' declarations must be at the top of the function scope.
 4:13-4:19 All 'var' declarations must be at the top of the function scope.
@@ -28,5 +31,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:1-3:7 All 'var' declarations must be at the top of the function scope.
 4:8-4:22 All 'var' declarations must be at the top of the function scope.
 4:8-4:26 All 'var' declarations must be at the top of the function scope.
+1:25-1:38 All 'var' declarations must be at the top of the function scope.
 5:8-5:22 All 'var' declarations must be at the top of the function scope.
 1:188-1:201 All 'var' declarations must be at the top of the function scope.

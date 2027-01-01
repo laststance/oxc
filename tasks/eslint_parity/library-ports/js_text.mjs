@@ -17,8 +17,11 @@ function compared([one, other]) {
   return `order ${a < b ? -1 : Number(a > b)}\nlower ${a.toLowerCase() === b}\n${isAscii ? `holds ${holds()}\n` : ""}typescript ${units(a)}\nwritten ${units(Buffer.from(a).toString())}\n`;
 }
 
+/** A character that Node.js does not know yet. Rust can have a newer Unicode, with a lower case for it. */
+const NEWER = /(?!\p{Noncharacter_Code_Point})\p{Unassigned}/u;
+
 export function want({ code, type, texts }) {
-  if (texts) return compared(texts);
+  if (texts) return texts.some((text) => NEWER.test(String.fromCharCode(...text))) ? undefined : compared(texts);
   let tree;
   try {
     tree = type === "tsx" ? typescriptParser.parse(code, { jsx: true, range: true }) : espree.parse(code, { ecmaVersion: "latest", sourceType: "module", range: true, ecmaFeatures: { jsx: true } });
