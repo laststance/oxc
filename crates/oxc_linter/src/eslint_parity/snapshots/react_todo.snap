@@ -157,6 +157,13 @@ react.tsx:1:18
     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Support non-trivial for..in inits
 
 
+1:30-1:48 Todo: (BuildHIR::node.lowerReorderableExpression) Expression type `TSSatisfiesExpression` cannot be safely reordered
+
+react.tsx:1:30
+> 1 | function A(p) { let q; [q = (1 satisfies number)] = p.a; return <p>{q}</p>; }
+    |                              ^^^^^^^^^^^^^^^^^^ (BuildHIR::node.lowerReorderableExpression) Expression type `TSSatisfiesExpression` cannot be safely reordered
+
+
 6:3-15:4 Todo: (BuildHIR::lowerStatement) Handle TryStatement without a catch clause
 
    4 | function Component(props) {
@@ -212,6 +219,12 @@ react.tsx:1:18
 a.tsx:1:28
 > 1 | function C(p) { let x = 1; x! += p; return <a b={x} />; }
     |                            ^^ [FindContextIdentifiers] Cannot handle Object destructuring assignment target TSNonNullExpression
+
+
+1:17-1:58 Todo: Support non-trivial for..of inits
+
+> 1 | function A(p) { for (let a of p.a) { f(() => a); a = 1; } for (const b of p.b) { f(b); } return 1; }
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Support non-trivial for..of inits
 
 
 1:35-1:44 Todo: (BuildHIR::lowerExpression) Handle ||= operators in AssignmentExpression
@@ -655,6 +668,12 @@ react.tsx:4:15
     |                              ^^^^^^^^^ (BuildHIR::lowerStatement) Support ThrowStatement inside of try/catch
 
 
+1:27-1:35 Todo: (BuildHIR::lowerAssignment) Handle computed properties in ObjectPattern
+
+> 1 | function A(p) { let x; ({ ["a"]: x } = p); return <p>{x}</p>; }
+    |                           ^^^^^^^^ (BuildHIR::lowerAssignment) Handle computed properties in ObjectPattern
+
+
 6:12-6:21 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
 
   4 |   let counter = 2;
@@ -808,6 +827,13 @@ react.tsx:56:5
   63 |
 
 
+1:41-1:43 Todo: (BuildHIR::lowerExpression) Handle BigIntLiteral expressions
+
+react.tsx:1:41
+> 1 | function A(p) { p.b = 1; const x = { a: 1n }; return <a />; }
+    |                                         ^^ (BuildHIR::lowerExpression) Handle BigIntLiteral expressions
+
+
 1:16-1:72 Todo: (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
 
 react.tsx:1:16
@@ -896,6 +922,12 @@ Support `<fbt>` tags with multiple `<fbt:enum>` values.
   18 |
   19 |   // Error: reading ref during render
   20 |   const value = ref.current;
+
+
+1:17-1:58 Todo: Support non-trivial for..in inits
+
+> 1 | function A(p) { for (let a in p.a) { f(() => a); a = 1; } for (const b in p.b) { f(b); } return 1; }
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Support non-trivial for..in inits
 
 
 29:8-29:18 Todo: Support duplicate fbt tags

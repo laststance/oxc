@@ -10,6 +10,8 @@
 //! The crate only prints what it found if a list has an error. So [`Comparison::changes`] makes a copy with
 //! empty lists, and [`Comparison::update`] compares the answer with the lists of the file.
 
+use std::cmp::Ordering;
+
 use rustc_hash::{FxHashMap, FxHashSet};
 
 use oxc_ast::{
@@ -102,41 +104,20 @@ impl Comparison {
     }
 
     /// Changes the copy of the program so that the crate prints every dependency.
-    pub fn changes(&self, ctx: &LintContext<'_>, units: &[Span], changes: &mut Rewrites) {
+    pub fn changes(&self, ctx: &LintContext<'_>, changes: &mut Rewrites) {
         changes.empty_lists = self.lists.iter().map(|list| list.span).collect();
         let uses = FunctionUses::new(ctx);
         for node in ctx.nodes().iter() {
             match node.kind() {
-                AstKind::StaticMemberExpression(it)
-                    if is_unknown_current(it, ctx)
-                        && self
-                            .lists
-                            .iter()
-                            .any(|it_| it_.callback.contains_inclusive(it.span)) =>
-                {
+                AstKind::StaticMemberExpression(it) if is_unknown_current(it, ctx) => {
                     changes.add_unknown_name(it.property.span);
                 }
                 AstKind::JSXExpressionContainer(it) => {
                     let Some(value) = it.expression.as_expression() else { continue };
                     let value = value.without_parentheses();
-                    if (matches!(value, Expression::Identifier(_)) || is_function_expression(value))
-                        && units.iter().any(|unit| unit.contains_inclusive(value.span()))
-                    {
+                    if matches!(value, Expression::Identifier(_)) || is_function_expression(value) {
                         let names = uses.called_by(value);
                         changes.called_values.insert(value.span(), names);
-                    }
-                }
-                AstKind::CallExpression(call)
-                    if hook_name(call).is_some()
-                        && units.iter().any(|unit| unit.contains_inclusive(call.span)) =>
-                {
-                    let Some(function) = call.arguments.first().and_then(argument_value) else {
-                        continue;
-                    };
-                    // These two only keep the function
-                    if !matches!(hook_name(call), Some("useMemo" | "useCallback")) {
-                        let names = uses.called_by(function);
-                        changes.more_arguments.insert(call.span, names);
                     }
                 }
                 _ => {}
@@ -232,22 +213,14 @@ impl<'c, 'a> FunctionUses<'c, 'a> {
                 continue;
             }
             for &(symbol, value) in self.used.get(&called.node_id()).into_iter().flatten() {
-                if is_known_at(symbol, function.span(), self.ctx) {
-                    names.push(self.ctx.scoping().symbol_name(symbol).to_string());
-                    waiting.push(value);
-                }
+                names.push(self.ctx.scoping().symbol_name(symbol).to_string());
+                waiting.push(value);
             }
         }
         names.sort_unstable();
         names.dedup();
         names
     }
-}
-
-/// Whether a variable belongs to a function around a place.
-fn is_known_at(symbol: SymbolId, place: Span, ctx: &LintContext<'_>) -> bool {
-    function_around(ctx.scoping().symbol_declaration(symbol), ctx)
-        .is_some_and(|owner| ctx.nodes().kind(owner).span().contains_inclusive(place))
 }
 
 /// The function that a variable or a call of `useCallback` gives.
@@ -337,15 +310,12 @@ impl MemoList {
             }
             let has_current = |path: &Path| path.members.iter().any(|it| it.name == "current");
             let is_start = path.members.iter().zip(&listed.members).all(|(a, b)| a == b);
-            let (length, listed_length) = (path.members.len(), listed.members.len());
-            let difference = if !is_start {
-                1
-            } else if length == listed_length || length > listed_length && !has_current(path) {
-                return None;
-            } else if has_current(path) || has_current(listed) {
-                3
-            } else {
-                2
+            let difference = match path.members.len().cmp(&listed.members.len()) {
+                _ if !is_start => 1,
+                Ordering::Equal => return None,
+                Ordering::Greater if !has_current(path) => return None,
+                _ if has_current(path) || has_current(listed) => 3,
+                _ => 2,
             };
             closest = closest.max(difference);
         }

@@ -19,8 +19,7 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        estree_nodes::is_function, react_compiler_lint::is_react_name,
-        react_compiler_refs::value_of,
+        estree_nodes::is_function, react_compiler_lint::is_hook_name, react_compiler_refs::value_of,
     },
 };
 
@@ -96,9 +95,8 @@ impl KeptPlaces<'_, '_> {
             }
             AstKind::CallExpression(call) => {
                 let Some(name) = hook_name(call) else { return };
-                let is_first = call.arguments.first().is_some_and(|it| it.node_id() == node);
                 self.keep(span);
-                if name == "useCallback" && is_first {
+                if name == "useCallback" {
                     self.follow_value(nodes.parent_id(node));
                 }
             }
@@ -181,7 +179,7 @@ pub fn hook_name<'a>(call: &CallExpression<'a>) -> Option<&'a str> {
         Expression::StaticMemberExpression(member) => member.property.name.as_str(),
         _ => return None,
     };
-    (name.starts_with("use") && is_react_name(name)).then_some(name)
+    is_hook_name(name).then_some(name)
 }
 
 /// Finds the whole call of a function that the crate marks at its name.
@@ -251,7 +249,7 @@ pub fn member_ending_at(property: Span, ctx: &LintContext<'_>) -> Option<Span> {
         _ => None,
     });
     members
-        .filter(|it| it.end == property.end && it.start < property.start)
+        .filter(|it| it.end == property.end && it.contains_inclusive(property))
         .min_by_key(|it| it.size())
 }
 

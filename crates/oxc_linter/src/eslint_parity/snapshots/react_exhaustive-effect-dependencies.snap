@@ -144,6 +144,15 @@ Missing dependencies can cause an effect to fire less often than it should. Extr
     |         ^ Missing dependency `z`
   5 |   }, [foo]);
   6 | }
+1:47-1:50 Error: Found extra effect dependencies
+
+Extra dependencies can cause an effect to fire more often than it should, resulting in performance problems such as excessive renders and side effects.
+
+react.tsx:1:47
+> 1 | function A(p) { useEffect(() => { f(p.a); }, [p.b]); return <p />; }
+    |                                               ^^^ Unnecessary dependency `p.b`
+
+Inferred dependencies: `[p.a]`
 16:7-16:18 Error: Found extra effect dependencies
 
 Extra dependencies can cause an effect to fire more often than it should, resulting in performance problems such as excessive renders and side effects.

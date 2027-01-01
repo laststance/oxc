@@ -322,10 +322,6 @@ impl<'c, 'a> Printer<'c, 'a> {
             {
                 describe(original, PROPS_CANNOT_CHANGE);
             }
-            "UpdateExpression where argument is a global is not yet supported" => set_reason(
-                original,
-                "(BuildHIR::lowerExpression) Support UpdateExpression where argument is a global",
-            ),
             "Cannot access variable while it is being initialized" => {
                 let variable = quoted(&description);
                 set_reason(original, "Cannot access variable before it is declared");
@@ -601,14 +597,8 @@ impl<'c, 'a> Printer<'c, 'a> {
                 member_ending_at(span, self.ctx)
             }
             ErrorCategory::CapitalizedCalls => call_of(span, self.ctx),
-            ErrorCategory::Syntax
-                if original.reason == "Expected `const` declaration not to be reassigned" =>
-            {
-                captured_constant(span, self.ctx)
-            }
-            ErrorCategory::StaticComponents
-                if text == "The component is created during render here" =>
-            {
+            ErrorCategory::Syntax => captured_constant(span, self.ctx),
+            ErrorCategory::StaticComponents => {
                 call_of(span, self.ctx).or_else(|| find(&is_function_here))
             }
             ErrorCategory::PreserveManualMemo => match text {

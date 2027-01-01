@@ -73,8 +73,6 @@ pub struct Rewrites {
     /// Functions that the copy gives to a hook, `a` in `<p onClick={a} />`, with the names of others that it
     /// calls.
     pub called_values: FxHashMap<Span, Vec<String>>,
-    /// Names that the call of a hook gets too.
-    pub more_arguments: FxHashMap<Span, Vec<String>>,
     /// Async functions that the copy has without `async`.
     pub sync_functions: FxHashSet<Span>,
     /// Objects that stand for a ref or for its value.
@@ -260,7 +258,7 @@ pub fn find(ctx: &LintContext<'_>, units: &[Span]) -> Rewrites {
             AstKind::CatchParameter(it) if !it.pattern.is_binding_identifier() => {
                 found.caught_patterns.insert(it.pattern.span());
             }
-            AstKind::Class(it) if it.is_declaration() => {
+            AstKind::Class(it) => {
                 found.classes.insert(it.span);
             }
             AstKind::Function(it) if it.is_expression() && uses_itself(it, ctx) => {
@@ -298,59 +296,37 @@ pub fn find(ctx: &LintContext<'_>, units: &[Span]) -> Rewrites {
 ///
 /// The published compiler puts the code of every callback into the component. The crate keeps such a callback
 /// as a function of its own, and so does not see that the function outlives the render.
-pub fn find_shared_callbacks(ctx: &LintContext<'_>, units: &[Span]) -> FxHashSet<Span> {
-    let declarations = ctx.nodes().iter().filter(|node| {
-        matches!(node.kind(), AstKind::VariableDeclarator(_) | AstKind::Function(_))
-            && units.iter().any(|unit| unit.contains_inclusive(node.kind().span()))
+pub fn find_shared_callbacks(ctx: &LintContext<'_>) -> FxHashSet<Span> {
+    let callbacks = ctx.nodes().iter().filter_map(|node| {
+        let names = match node.kind() {
+            AstKind::VariableDeclarator(it) => it.id.get_binding_identifiers(),
+            AstKind::Function(it) => it.id.iter().collect(),
+            _ => return None,
+        };
+        let callback = function_around(node.id(), ctx)?;
+        let is_shared = names.iter().filter_map(|name| name.symbol_id.get()).any(|symbol| {
+            ctx.scoping()
+                .get_resolved_references(symbol)
+                .any(|reference| function_around(reference.node_id(), ctx) != Some(callback))
+        });
+        (is_shared && is_memo_callback(callback, ctx)).then(|| ctx.nodes().kind(callback).span())
     });
-    declarations
-        .filter_map(|node| {
-            let callback = function_around(node.id(), ctx)?;
-            (is_memo_callback(callback, ctx) && has_shared_name(node.kind(), callback, ctx))
-                .then(|| ctx.nodes().kind(callback).span())
-        })
-        .collect()
+    callbacks.collect()
 }
 
 /// Whether a function is the callback of `useMemo`.
 fn is_memo_callback(function: NodeId, ctx: &LintContext<'_>) -> bool {
-    let is_sync = match ctx.nodes().kind(function) {
-        AstKind::ArrowFunctionExpression(it) => !it.r#async && it.params.is_empty(),
-        AstKind::Function(it) => !it.r#async && !it.generator && it.params.is_empty(),
-        _ => false,
-    };
     let span = ctx.nodes().kind(function).span();
-    is_sync
-        && matches!(parent(function, ctx).kind(), AstKind::CallExpression(call)
-            if hook_name(call) == Some("useMemo")
-                && call.arguments.first().and_then(argument_value).is_some_and(|it| it.span() == span))
-}
-
-/// Whether a function in a callback reads or sets a name that a declaration in the callback has.
-fn has_shared_name(declaration: AstKind<'_>, callback: NodeId, ctx: &LintContext<'_>) -> bool {
-    let names = match declaration {
-        AstKind::VariableDeclarator(it) => it.id.get_binding_identifiers(),
-        AstKind::Function(it) if it.is_declaration() => it.id.iter().collect(),
-        _ => return false,
-    };
-    names.iter().filter_map(|name| name.symbol_id.get()).any(|symbol| {
-        ctx.scoping()
-            .get_resolved_references(symbol)
-            .any(|reference| function_around(reference.node_id(), ctx) != Some(callback))
-    })
+    matches!(parent(function, ctx).kind(), AstKind::CallExpression(call)
+        if hook_name(call) == Some("useMemo")
+            && call.arguments.first().and_then(argument_value).is_some_and(|it| it.span() == span))
 }
 
 /// Whether a function reads its own name, which only the function knows.
 fn uses_itself(function: &Function<'_>, ctx: &LintContext<'_>) -> bool {
     let symbol = function.id.as_ref().and_then(|id| id.symbol_id.get());
     symbol.is_some_and(|symbol| {
-        ctx.scoping().get_resolved_references(symbol).any(|reference| {
-            !reference.is_type()
-                && !matches!(
-                    ctx.nodes().parent_kind(reference.node_id()),
-                    AstKind::JSXOpeningElement(_) | AstKind::JSXClosingElement(_)
-                )
-        })
+        ctx.scoping().get_resolved_references(symbol).any(|reference| !reference.is_type())
     })
 }
 
@@ -412,23 +388,13 @@ pub fn is_context_variable(symbol: SymbolId, ctx: &LintContext<'_>) -> bool {
     let (mut is_set, mut is_captured) = (false, false);
     for reference in ctx.scoping().get_resolved_references(symbol) {
         let is_inside = function_around(reference.node_id(), ctx) != owner;
-        let is_target = reference.is_write() && is_assigned(reference.node_id(), ctx);
-        if is_inside && is_target {
+        if is_inside && reference.is_write() {
             return true;
         }
         is_captured |= is_inside && !reference.is_type();
-        is_set |= is_target;
+        is_set |= reference.is_write();
     }
     is_set && is_captured
-}
-
-/// Whether `a = 1`, `[a] = b` or `a++` sets a name. The head of a loop does not count.
-fn is_assigned(name: NodeId, ctx: &LintContext<'_>) -> bool {
-    ctx.nodes().ancestor_kinds(name).find_map(|kind| match kind {
-        AstKind::AssignmentExpression(_) | AstKind::UpdateExpression(_) => Some(true),
-        AstKind::ForInStatement(_) | AstKind::ForOfStatement(_) => Some(false),
-        _ => None,
-    }) == Some(true)
 }
 
 /// What the original reports for a function that the published compiler does not check.
@@ -519,7 +485,7 @@ pub fn find_early_functions(
     let nodes = ctx.nodes();
     let functions = nodes.iter().filter_map(|node| {
         let AstKind::Function(function) = node.kind() else { return None };
-        if !function.is_declaration() || !unit.contains_inclusive(function.span) {
+        if !function.is_declaration() {
             return None;
         }
         let owner = function_around(node.id(), ctx)?;
@@ -530,7 +496,7 @@ pub fn find_early_functions(
         let reads: Vec<(NodeId, Span)> = ctx
             .scoping()
             .get_resolved_references(name.symbol_id.get()?)
-            .filter(|read| read.is_read() && !read.is_type())
+            .filter(|read| !read.is_type())
             .map(oxc_semantic::Reference::node_id)
             .filter(|read| !changes.is_dropped(*read, ctx))
             .map(|read| (read, nodes.kind(read).span()))
@@ -694,7 +660,6 @@ fn cast_of(target: &SimpleAssignmentTarget<'_>) -> Option<LintDiagnostic> {
         SimpleAssignmentTarget::TSAsExpression(_) => "TSAsExpression",
         SimpleAssignmentTarget::TSSatisfiesExpression(_) => "TSSatisfiesExpression",
         SimpleAssignmentTarget::TSNonNullExpression(_) => "TSNonNullExpression",
-        SimpleAssignmentTarget::TSTypeAssertion(_) => "TSTypeAssertion",
         _ => return None,
     };
     let message = format!(
@@ -814,9 +779,6 @@ impl<'a> VisitMut<'a> for Rewriter<'_, 'a> {
 
     fn visit_call_expression(&mut self, call: &mut CallExpression<'a>) {
         walk_mut::walk_call_expression(self, call);
-        if let Some(names) = self.rewrites.more_arguments.get(&call.span) {
-            call.arguments.extend(self.new_names(names, call.span));
-        }
         // The values stay in the call, because they can change variables too
         let values = match call.arguments.get_mut(1).and_then(Argument::as_expression_mut) {
             Some(list)
@@ -858,19 +820,15 @@ impl<'a> VisitMut<'a> for Rewriter<'_, 'a> {
 
     fn visit_statements(&mut self, statements: &mut ArenaVec<'a, Statement<'a>>) {
         walk_mut::walk_statements(self, statements);
-        let is_numbered = |statement: &Statement<'a>| {
-            matches!(statement, Statement::ClassDeclaration(it)
-            if self.rewrites.classes.contains(&it.span))
-        };
-        let mut index = 0;
-        while let Some(statement) = statements.get(index) {
-            index += 1;
-            if is_numbered(statement) {
-                let span = statement.span();
+        for statement in statements.take_in(&self.builder) {
+            let class = match &statement {
+                Statement::ClassDeclaration(it) => Some(it.span),
+                _ => None,
+            };
+            statements.push(statement);
+            if let Some(span) = class.filter(|class| self.rewrites.classes.contains(class)) {
                 let value = Expression::new_null_literal(span, &self.builder);
-                statements
-                    .insert(index, Statement::new_expression_statement(span, value, &self.builder));
-                index += 1;
+                statements.push(Statement::new_expression_statement(span, value, &self.builder));
             }
         }
     }
