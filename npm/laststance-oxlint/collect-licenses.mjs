@@ -26,6 +26,7 @@ export const LIBRARY_PORTS = {
   broken_module: ["es-module-lexer"],
   code_path: ["eslint", "eslint-plugin-react-hooks"],
   collation: ["ICU and CLDR"],
+  config_comment: ["@eslint/plugin-kit", "levn", "type-check"],
   ecma_regex: [],
   esquery: ["esquery"],
   import_default_name: ["eslint-plugin-import-x"],
