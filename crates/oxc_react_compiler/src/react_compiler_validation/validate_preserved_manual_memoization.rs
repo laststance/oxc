@@ -84,6 +84,23 @@ pub fn validate_preserved_manual_memoization<'h>(
     state.error.map_or(Ok(()), Err)
 }
 
+/// Keeps the first error with which the published compiler stops in this check.
+///
+/// The visitor calls it where that compiler has an invariant. It does nothing without
+/// `follow_published_compiler`.
+fn stop_like_published(
+    state: &mut VisitorState<'_, '_>,
+    reason: &'static str,
+    help: String,
+    span: Option<Span>,
+) {
+    if state.env.config.follow_published_compiler && state.error.is_none() {
+        let category = diagnostics::ErrorCategory::Invariant;
+        let error = diagnostics::unsupported_in_published_compiler(category, reason, span);
+        state.error = Some(error.with_help(help));
+    }
+}
+
 fn is_named(ident: &Identifier) -> bool {
     matches!(ident.name, Some(IdentifierName::Named(_)))
 }
@@ -113,17 +130,16 @@ fn visit_statement<'h>(stmt: &ReactiveStatement<'h>, state: &mut VisitorState<'_
 
 fn visit_terminal<'h>(terminal: &ReactiveTerminalStatement<'h>, state: &mut VisitorState<'_, 'h>) {
     // Only the published compiler looks at memo calls in the head of a loop
-    let head = match &terminal.terminal {
-        _ if !state.env.config.follow_published_compiler => vec![],
-        ReactiveTerminal::For { init, test, update, .. } => {
-            [Some(init), Some(test), update.as_ref()].into_iter().flatten().collect()
-        }
-        ReactiveTerminal::ForOf { init, test, .. } => vec![init, test],
-        ReactiveTerminal::ForIn { init, .. } => vec![init],
-        ReactiveTerminal::While { test, .. } | ReactiveTerminal::DoWhile { test, .. } => vec![test],
-        _ => vec![],
+    let (before, after) = match &terminal.terminal {
+        _ if !state.env.config.follow_published_compiler => (vec![], None),
+        ReactiveTerminal::For { init, test, update, .. } => (vec![init, test], update.as_ref()),
+        ReactiveTerminal::ForOf { init, test, .. } => (vec![init, test], None),
+        ReactiveTerminal::ForIn { init, .. } => (vec![init], None),
+        ReactiveTerminal::While { test, .. } => (vec![test], None),
+        ReactiveTerminal::DoWhile { test, .. } => (vec![], Some(test)),
+        _ => (vec![], None),
     };
-    for value in head {
+    for value in before {
         record_deps_in_value(value, state);
     }
     match &terminal.terminal {
@@ -155,6 +171,9 @@ fn visit_terminal<'h>(terminal: &ReactiveTerminalStatement<'h>, state: &mut Visi
             visit_block(handler, state);
         }
         _ => {}
+    }
+    if let Some(value) = after {
+        record_deps_in_value(value, state);
     }
 }
 
@@ -212,16 +231,16 @@ fn visit_instruction<'h>(instr: &ReactiveInstruction<'h>, state: &mut VisitorSta
         }) => {
             // TS: Diagnostics.invariant(state.manualMemoState == null, ...)
             if let Some(outer) = &state.manual_memo_state {
-                if state.env.config.follow_published_compiler && state.error.is_none() {
-                    let ids = format!("{}, {manual_memo_id}", outer.manual_memo_id);
-                    let error = diagnostics::unsupported_in_published_compiler(
-                        diagnostics::ErrorCategory::Invariant,
-                        "Unexpected nested StartMemoize instructions",
-                        instr.span,
-                    );
-                    state.error =
-                        Some(error.with_help(format!("Bad manual memoization ids: {ids}")));
-                }
+                let help = format!(
+                    "Bad manual memoization ids: {}, {manual_memo_id}",
+                    outer.manual_memo_id
+                );
+                stop_like_published(
+                    state,
+                    "Unexpected nested StartMemoize instructions",
+                    help,
+                    instr.span,
+                );
                 return;
             }
 
@@ -268,8 +287,19 @@ fn visit_instruction<'h>(instr: &ReactiveInstruction<'h>, state: &mut VisitorSta
             }
 
             // TS: Diagnostics.invariant(state.manualMemoState.manualMemoId === value.manualMemoId, ...)
-            if state.manual_memo_state.as_ref().is_none_or(|s| s.manual_memo_id != *manual_memo_id)
+            if let Some(start) = &state.manual_memo_state
+                && start.manual_memo_id != *manual_memo_id
             {
+                let help = format!(
+                    "Encountered StartMemoize id={} followed by FinishMemoize id={manual_memo_id}",
+                    start.manual_memo_id
+                );
+                stop_like_published(
+                    state,
+                    "Unexpected mismatch between StartMemoize and FinishMemoize",
+                    help,
+                    instr.span,
+                );
                 state.manual_memo_state = None;
                 return;
             }
