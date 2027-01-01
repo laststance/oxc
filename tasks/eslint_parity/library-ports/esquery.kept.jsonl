@@ -25,3 +25,5 @@
 {"code": "with (a) b;", "type": "script", "selectors": ["*"]}
 {"code":"\ntype Fn = () => number;\ndeclare let a: unknown;\n[(a as Fn) = () => 1] = [];\n    ","type":"ts","selectors":[":matches(:pattern)"]}
 {"code":"class A { b(@a() c = 1, @a() [d]?: 2) {} }","type":"ts","selectors":["AssignmentPattern","[optional=true]"]}
+{"code": "function f(a = 1, b? = 2, c?: T = 3, { d } = 4) {}", "type": "ts", "selectors": ["Identifier[optional=true]", "AssignmentPattern[optional=true]", "[optional=false]", "ObjectPattern[optional]"]}
+{"code": "class C { constructor(@A() private a? = 1, @A() b = 2, @A()c, @A() /* d */ e?, @A() { f }, @A()[g], @A() public h) {} @A() i; @A() private j; }", "type": "ts", "selectors": ["Identifier", "ObjectPattern", "ArrayPattern", "[optional=true]"]}
