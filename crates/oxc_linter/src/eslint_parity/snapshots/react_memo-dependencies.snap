@@ -78,6 +78,18 @@ Missing dependencies can cause a value to update less often than it should, resu
 
 > 1 | function A(p) { const c = useCallback(() => { k(); function k() { f(); } }, []); return <p a={c} />; }
     |                                               ^ Missing dependency `k`
+1:62-1:63 Error: Found missing memoization dependencies
+
+Missing dependencies can cause a value to update less often than it should, resulting in stale UI.
+
+> 1 | function A() { const b = useCallback(() => { const f = () => v; var v = 1; return f(); }, []); return <p b={b} />; }
+    |                                                              ^ Missing dependency `v`
+1:76-1:77 Error: Found missing memoization dependencies
+
+Missing dependencies can cause a value to update less often than it should, resulting in stale UI.
+
+> 1 | function A({ a }) { const b = useCallback(() => { const f = () => { delete o.c; }; const o = a; f(); }, [a]); return <p b={b} />; }
+    |                                                                            ^ Missing dependency `o`
 1:70-1:71 Error: Found missing memoization dependencies
 
 Missing dependencies can cause a value to update less often than it should, resulting in stale UI.
@@ -91,6 +103,12 @@ a.tsx:1:65
     |                                                                 ^^^ Missing dependency `o.x`
 
 Inferred dependencies: `[a, o.x]`
+1:69-1:70 Error: Found missing memoization dependencies
+
+Missing dependencies can cause a value to update less often than it should, resulting in stale UI.
+
+> 1 | function A({ a }) { const b = useCallback(() => { const f = () => { o.c++; }; const o = a; f(); }, [a]); return <p b={b} />; }
+    |                                                                     ^ Missing dependency `o`
 1:55-1:56 Error: Found missing memoization dependencies
 
 Missing dependencies can cause a value to update less often than it should, resulting in stale UI.
@@ -120,6 +138,12 @@ react.tsx:39:14
   42 |   return useSyncExternalStore(subscribe, getSnapshot, read);
 
 Inferred dependencies: `[cached]`
+1:69-1:70 Error: Found missing memoization dependencies
+
+Missing dependencies can cause a value to update less often than it should, resulting in stale UI.
+
+> 1 | function A({ a }) { const b = useCallback(() => { const f = () => { o.c = 1; }; const o = a; f(); }, [a]); return <p b={b} />; }
+    |                                                                     ^ Missing dependency `o`
 1:62-1:63 Error: Found missing memoization dependencies
 
 Missing dependencies can cause a value to update less often than it should, resulting in stale UI.

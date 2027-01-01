@@ -231,7 +231,7 @@ fn function_value<'c, 'a>(
     match value.without_parentheses() {
         function if is_function_expression(function) => Some(function),
         Expression::Identifier(id) => function_value(value_of(id, ctx)?, ctx),
-        Expression::CallExpression(call) if hook_name(call) == Some("useCallback") => {
+        Expression::CallExpression(call) => {
             argument_value(call.arguments.first()?).filter(|it| is_function_expression(it))
         }
         _ => None,

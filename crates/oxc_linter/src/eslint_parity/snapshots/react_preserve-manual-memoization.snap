@@ -505,6 +505,12 @@ error.useCallback-property-call-dep.ts:5:22
     | ^^^^ Could not preserve existing manual memoization
   8 | }
   9 |
+1:59-1:82 Compilation Skipped: Existing memoization could not be preserved
+
+React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. The inferred dependencies did not match the manually specified dependencies, which could cause the value to change more or less frequently than expected. The inferred dependency was `r.current`, but the source dependencies were [r]. Differences in ref.current access.
+
+> 1 | function A() { const r = useMine(); const c = useCallback(() => { f(r.current); }, [r]); return <p onClick={c} />; }
+    |                                                           ^^^^^^^^^^^^^^^^^^^^^^^ Could not preserve existing manual memoization
 5:19-9:4 Compilation Skipped: Existing memoization could not be preserved
 
 React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. The inferred dependencies did not match the manually specified dependencies, which could cause the value to change more or less frequently than expected. The inferred dependency was `propA`, but the source dependencies were [propA.x]. Inferred less specific property than source.
@@ -711,6 +717,12 @@ React Compiler has skipped optimizing this component because the existing manual
 
 > 1 | function App({ a }) { const c = useCallback(() => { if (q) g(a.c?.d.e); }, []); return <p a={() => c()} />; }
     |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Could not preserve existing manual memoization
+1:50-1:115 Compilation Skipped: Existing memoization could not be preserved
+
+React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. The inferred dependencies did not match the manually specified dependencies, which could cause the value to change more or less frequently than expected. The inferred dependency was `box`, but the source dependencies were [props.a?.b.c, box.current, props.a]. Differences in ref.current access.
+
+> 1 | function App(props, box) { const m = useCallback(() => { g(box.current.v); props.a?.b.c.d(); return box.current; }, [props.a?.b.c, box.current, props.a]); return <p a={m} ref={box} />; }
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Could not preserve existing manual memoization
 7:26-18:4 Compilation Skipped: Existing memoization could not be preserved
 
 React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. The inferred dependencies did not match the manually specified dependencies, which could cause the value to change more or less frequently than expected. The inferred dependency was `x.a.b?.c`, but the source dependencies were [x.a.b?.c.d?.e]. Inferred less specific property than source.
@@ -795,6 +807,12 @@ React Compiler has skipped optimizing this component because the existing manual
 react.tsx:1:46
 > 1 | function A({ r, q }) { const c = useCallback(() => { f(r.current.a); f(r.current); f(q?.a.b); }, [r, (q?.a.b)!]); return <p onClick={c} />; }
     |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Could not preserve existing manual memoization
+1:59-1:82 Compilation Skipped: Existing memoization could not be preserved
+
+React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. The inferred dependencies did not match the manually specified dependencies, which could cause the value to change more or less frequently than expected. The inferred dependency was `r.current`, but the source dependencies were [r]. Differences in ref.current access.
+
+> 1 | function A() { const r = useMine(); const c = useCallback(() => { f(r.current); }, [r]); return <p onClick={c} />; }
+    |                                                           ^^^^^^^^^^^^^^^^^^^^^^^ Could not preserve existing manual memoization
 1:59-1:82 Compilation Skipped: Existing memoization could not be preserved
 
 React Compiler has skipped optimizing this component because the existing manual memoization could not be preserved. The inferred dependencies did not match the manually specified dependencies, which could cause the value to change more or less frequently than expected. The inferred dependency was `r.current`, but the source dependencies were [r]. Differences in ref.current access.

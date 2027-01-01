@@ -84,6 +84,21 @@ Modifying a value used previously in JSX is not allowed. Consider moving the mod
 
 > 1 | function A(p) { const e = <p a={() => go()} />; function go() { f(p.a); } return e; }
     |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^ `go` is declared here
+1:43-1:44 Error: Cannot reassign variable after render completes
+
+Reassigning `x` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function C(p) { let x = 1, f; f = () => { x = 2; }; return <a b={f} />; }
+    |                                           ^ Cannot reassign `x` after render completes
+1:66-1:67 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `x` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function C(p) { let x = 1, f; f = () => { x = 2; }; return <a b={f} />; }
+    |                                                                  ^ This function may (indirectly) reassign or modify `x` after render
+
+> 1 | function C(p) { let x = 1, f; f = () => { x = 2; }; return <a b={f} />; }
+    |                                           ^ This modifies `x`
 1:17-1:18 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -337,6 +352,21 @@ Modifying a value previously passed as an argument to a hook is not allowed. Con
   6 |   return <div>error</div>;
   7 | }
   8 |
+1:47-1:48 Error: Cannot reassign variable after render completes
+
+Reassigning `x` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function C(p) { let x = 1; let f; f = () => { x = 2; }; useEffect(f); return <a b={f} />; }
+    |                                               ^ Cannot reassign `x` after render completes
+1:67-1:68 Error: Cannot modify local variables after render completes
+
+This argument is a function which may reassign or mutate `x` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+> 1 | function C(p) { let x = 1; let f; f = () => { x = 2; }; useEffect(f); return <a b={f} />; }
+    |                                                                   ^ This function may (indirectly) reassign or modify `x` after render
+
+> 1 | function C(p) { let x = 1; let f; f = () => { x = 2; }; useEffect(f); return <a b={f} />; }
+    |                                               ^ This modifies `x`
 3:3-3:4 Error: This value cannot be modified
 
 Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
@@ -1433,6 +1463,12 @@ Modifying a value returned from 'useContext()' is not allowed..
   22 |   return <Stringify state={state} />;
   23 | }
   24 |
+1:36-1:37 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+> 1 | function C(p) { let f; f = () => { p.a = 1; }; useEffect(f); return p; }
+    |                                    ^ `p` cannot be modified
 1:36-1:37 Error: Cannot access variable before it is declared
 
 `x` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
@@ -1855,6 +1891,12 @@ This argument is a function which may reassign or mutate `local` after render, w
   7 |   };
   8 |
   9 |   const onClick = newValue => {
+1:17-1:18 Error: This value cannot be modified
+
+Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+
+> 1 | function A(p) { p.b = 1; const o = { m(a, a) {} }; return o; }
+    |                 ^ value cannot be modified
 1:35-1:37 Error: Cannot access variable before it is declared
 
 `go` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.

@@ -593,9 +593,7 @@ impl<'c, 'a> Printer<'c, 'a> {
             {
                 find(&is_function_here)
             }
-            ErrorCategory::Refs if text == "Cannot update ref value during render" => {
-                member_ending_at(span, self.ctx)
-            }
+            ErrorCategory::Refs => member_ending_at(span, self.ctx),
             ErrorCategory::CapitalizedCalls => call_of(span, self.ctx),
             ErrorCategory::Syntax => captured_constant(span, self.ctx),
             ErrorCategory::StaticComponents => {

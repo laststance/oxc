@@ -503,6 +503,12 @@ react.tsx:1:18
 
 > 1 | function C(props) { for (let {x} of props.a) { x = 1; foo(() => x); } return 1; }
     |                               ^
+1:23-1:26 Todo: (BuildHIR::lowerAssignment) Handle MemberExpression rest element in ObjectPattern
+
+> 1 | function A(p) { ({ ...A.c } = p); }
+    |                       ^^^ (BuildHIR::lowerAssignment) Handle MemberExpression rest element in ObjectPattern
+
+
 1:34-1:36 Todo: [FindContextIdentifiers] Cannot handle Object destructuring assignment target TSNonNullExpression
 
 a.tsx:1:34
@@ -840,6 +846,12 @@ react.tsx:1:16
 > 1 | function A() { try { Date.now(); } catch { } finally { Math.random(); } return <p /> }
     |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ (BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause
   2 |
+
+
+1:31-1:34 Todo: (BuildHIR::lowerAssignment) Handle MemberExpression rest element in ObjectPattern
+
+> 1 | function A(p) { () => { ({ ...p.c } = a); }; }
+    |                               ^^^ (BuildHIR::lowerAssignment) Handle MemberExpression rest element in ObjectPattern
 
 
 3:58-3:79 Todo: (BuildHIR::lowerExpression) Handle tagged template with interpolations
