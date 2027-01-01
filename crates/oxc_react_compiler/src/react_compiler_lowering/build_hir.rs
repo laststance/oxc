@@ -3515,9 +3515,9 @@ fn lower_function_declaration<'a>(
     {
         let ident_span = id_node.span;
         // Babel also renames the name of the function itself
-        let new_name = builder
-            .scope()
-            .resolve_binding_identifier(id_node)
+        let new_name = id_node
+            .symbol_id
+            .get()
             .filter(|_| builder.environment().config.follow_published_compiler)
             .and_then(|symbol_id| builder.name_after_rename(symbol_id))
             .unwrap_or(name);
