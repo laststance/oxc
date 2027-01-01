@@ -21,7 +21,7 @@ struct Lib {
 }
 
 static LIBS: LazyLock<FxHashMap<&'static str, Lib>> = LazyLock::new(|| {
-    let lines = include_str!("ts_lib.txt").lines();
+    let lines = include_str!("names.txt").lines();
     lines
         .filter_map(|line| {
             let mut parts = line.split('|');

@@ -1,5 +1,5 @@
 /**
- * Writes `utils/ts_lib.txt`: the names that each `lib` of TypeScript declares, as `@typescript-eslint/scope-manager`
+ * Writes `utils/ts_lib/names.txt`: the names that each `lib` of TypeScript declares, as `@typescript-eslint/scope-manager`
  * lists them.
  *
  * Usage: node record-ts-lib.mjs. Run it again after a change to the version of `@typescript-eslint/parser`.
@@ -19,4 +19,4 @@ const lines = [...lib].map(([name, { libs, variables }]) => {
   const names = (isType, isValue) => variables.filter(([, it]) => it.isTypeVariable === isType && it.isValueVariable === isValue).map(([it]) => it).join(" ");
   return [name, libs.map((it) => nameOf.get(it)).join(" "), names(true, true), names(true, false), names(false, true)].join("|");
 });
-writeFileSync(join(import.meta.dirname, "../../crates/oxc_linter/src/eslint_parity/utils/ts_lib.txt"), `${lines.join("\n")}\n`);
+writeFileSync(join(import.meta.dirname, "../../crates/oxc_linter/src/eslint_parity/utils/ts_lib/names.txt"), `${lines.join("\n")}\n`);
