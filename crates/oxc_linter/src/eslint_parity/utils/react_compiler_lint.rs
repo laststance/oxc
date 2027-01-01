@@ -317,13 +317,18 @@ fn is_refused(ctx: &LintContext<'_>) -> bool {
         AstKind::WithStatement(_) => is_typescript && is_strict_at(node.id()),
         // `if (a) function f() {}` and `a: function f() {}`
         AstKind::Function(it) => {
-            is_typescript
-                && it.is_declaration()
-                && matches!(
-                    ctx.nodes().parent_kind(node.id()),
-                    AstKind::IfStatement(_) | AstKind::LabeledStatement(_)
-                )
-                && is_strict_at(node.id())
+            it.is_declaration()
+                && match ctx.nodes().parent_kind(node.id()) {
+                    AstKind::IfStatement(_) => is_typescript && is_strict_at(node.id()),
+                    AstKind::LabeledStatement(_) => !is_typescript || is_strict_at(node.id()),
+                    // `for (;;) function f() {}`
+                    AstKind::ForStatement(_)
+                    | AstKind::ForInStatement(_)
+                    | AstKind::ForOfStatement(_)
+                    | AstKind::WhileStatement(_)
+                    | AstKind::DoWhileStatement(_) => true,
+                    _ => false,
+                }
         }
         AstKind::FormalParameters(it) => {
             let mut names = FxHashSet::default();
