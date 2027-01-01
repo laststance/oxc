@@ -171,7 +171,7 @@ The option also makes `eslint-disable` comments hide exactly what they hide in E
 
 <!-- differences:start, written by npm/laststance-oxlint/write-rule-list.mjs -->
 
-50 rules of 983 can differ from ESLint for the code below. To stay close to upstream, this package never changes the core of Oxlint, such as its parser, its formatter and its React Compiler. Where a rule cannot make up for that, the difference stays.
+47 rules of 983 can differ from ESLint for the code below. To stay close to upstream, this package never changes the core of Oxlint, such as its parser, its formatter and its React Compiler. Where a rule cannot make up for that, the difference stays.
 
 <details>
 <summary><code>typescript</code>: 13 rules of <code>@typescript-eslint/eslint-plugin</code></summary>
@@ -289,47 +289,55 @@ The option also makes `eslint-disable` comments hide exactly what they hide in E
 
 </details>
 <details>
-<summary><code>react</code>: 19 rules of <code>eslint-plugin-react-hooks</code></summary>
+<summary><code>react</code>: 16 rules of <code>eslint-plugin-react-hooks</code></summary>
 
 - `capitalized-calls`
-  - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
+  - The original reports no capitalized call in an `async` callback of `useMemo`. Oxlint's compiler does.
 - `error-boundaries`
-  - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
-- `exhaustive-effect-dependencies`
-  - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
+  - Nobody uses the element in the `try`. The original reports nothing for it then. Example: `function A() { let el; try { el = <div />; } catch { return null; } }`
 - `gating`
   - In a JavaScript file, the original reads the code with Hermes, where the directives end at one with an escape sequence. `oxc_react_compiler` reads the ones behind it too. Example: `function A() { '\x41'; 'use memo if(true)'; return <p />; }`
 - `globals`
   - The second `b` gets another name in the published compiler, because the loop has one too. Babel renames only the last `b` of `[b, b] = 1`, and the first one is then an unknown global. `oxc_react_compiler` finds variables by their symbol, so both stay the same one. Example: `function C() { for (const b in 1) { } let { p: { b } } = 1; [b, b] = 1; }`
+  - Oxlint's compiler knows other types for `Date`, `map`, `forEach` and a few others, or follows a value in another way. Example: `function A() { Date(() => { foo = 1 }); return <p/> }`
 - `hooks`
-  - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
+  - The original stops without a place for the error, so it reports nothing for the component. Example: `function A(p) { if (p.a) { useB(); } return <a>{...p.x}</a>; }`
+  - A hook is used as a template tag. Example: `` function A({ tag: useTag }) { return useTag`a`; } ``
 - `immutability`
   - Babel refuses a TypeScript file with an error that only strict mode has, and the original then reports nothing. Oxc reads the file. `tsc` refuses each of them too: `with`, a name such as `eval` or `interface`, two parameters with one name, and a function without a block in `if` or behind a label. Example: `import a from "a"; function C(p) { with (p) { x } foo.b = 1; return <a />; }`
+  - A function sets a destructured prop. The original says that it cannot read that, and words the other error in another way. Example: `function C({ foo }) { return <a b={() => { foo = 1; }} />; }`
+  - A function sets a variable or a prop. The original goes through such functions once, in the order of the code, and ends at the first report. Example: `function C(foo) { return <a b={() => { foo = 1; }} />; }`
 - `incompatible-library`
-  - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
+  - Oxlint's compiler also knows `useWindowVirtualizer`. The original only knows `useVirtualizer`, so it reports the call behind it.
 - `invariant`
-  - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
+  - An inner function sets an outer variable with a pattern. The original reports an internal error there, and we report nothing. Example: `function A(p) { let x = 1; const f = () => { [x] = p.a; }; return <p a={f} />; }`
+  - Memo calls or `a.b++` in the head of a loop or inside of an expression give another internal error. Example: `function C(p) { while (useMemo(() => p, [p])) { } return useCallback(() => 1); }`
+  - The internal error also prints the type of a variable. Example: `function A({ ["a"]: a }) { return a + 1; }`
+  - A function has no body. Example: `function A(p) { function g(): void; useEffect(g, []); return 1; }`
 - `memo-dependencies`
-  - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
+  - For `p.a?.b!()`, the original takes `p.a?.b` as the dependency. Oxlint's compiler only takes `p.a`, because the call reads `b` from it. Example: `function A(p) { const y = useCallback(() => p.a?.b!(), [p.a?.b]); return <p>{y}</p> }`
 - `preserve-manual-memoization`
   - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
 - `purity`
-  - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
+  - An impure call in a function that only an event handler in the callback of `map` runs. The original thinks that it runs during render.
 - `refs`
-  - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
+  - The value of a ref goes through a branch or an array, or `??` checks it. Example: `function A() { const r = useRef(null); r.current ?? (r.current = f()); return <p /> }`
+  - A hook is called with `?.`. Example: `function A() { const r = useRef?.(null); if (!r.current) { r.current = 1; } return 1; }`
 - `set-state-in-render`
-  - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
+  - `setState` in a `useMemo` that shares a variable with a function is marked at another place.
 - `static-components`
-  - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
+  - The component reads its own name in a loop. The original then does not see that it is made during render. Example: `function useC() { function Tag() { do { } while (Tag); } return <Tag></Tag>; }`
 - `syntax`
-  - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
+  - The original prints `q_0` for the second variable with the name `q`. Example: `function A({ a, q }) { { const [q] = a; q = 1; } return <p>{a}{q}</p>; }`
+  - A function in `catch` sets the caught variable. Example: `function A(p) { try { f(); } catch (e) { g(() => { e = 1; }); } return <p />; }`
 - `todo`
   - The original compares the source locations of the code that the compiler writes. `oxc_react_compiler` writes no code in lint mode, so it has none to compare.
   - `oxc_react_compiler` refuses a chain of more than 500 members, because later steps take quadratic time and memory for it. The published compiler has no such limit.
-- `unsupported-syntax`
-  - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
-- `void-use-memo`
-  - The rule runs a part of Oxlint that answers some code in another way than the npm package of the original.
+  - The message has an internal number of a variable, and the two compilers count in another way. Example: `function C(p) { a.b = y; const y = 1; }`
+  - A function sets a destructured prop. The original says that it cannot read that, and words the other error in another way. Example: `function C({ foo }) { return <a b={() => { foo = 1; }} />; }`
+  - A local variable has the name `fbt`, which the original keeps for a tag. Example: `function useX(fbt) { return () => fbt; }`
+  - The original takes names in types, and `declare` or `var` inside of a component, for variables. Example: `function C(p) { let value = 1; value++; const g = (a: value) => a; return value; }`
+  - A variable has the same name as a tag such as `<a>`. Example: `function A({ items }) { const a = items.map(() => <a/>); return <table>{a}</table>; }`
 
 </details>
 
