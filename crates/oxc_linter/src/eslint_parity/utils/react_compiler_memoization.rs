@@ -5,6 +5,7 @@
 //!
 //! - It asks for `box.current` if `box` does not look like a ref. The crate takes `box` there.
 //! - It knows `a?.b` of `a?.b.c`, where the crate only takes `a`.
+//! - It believes that `a` is there if the list reads `a.b`. The copy below has no list to believe.
 //! - It expects that React calls each function that JSX gets, so that their reads count.
 //!
 //! The crate only prints what it found if a list has an error. So [`Comparison::changes`] makes a copy with
@@ -149,20 +150,23 @@ impl Comparison {
             }
             for answer in answers.iter().filter(|answer| is_about(answer, list)) {
                 let Some((text, path)) = inferred(answer) else { continue };
-                let path = list.continue_path(path, keeps_lists, ctx);
-                let Some(difference) = list.compare(&path) else { continue };
-                let names: Vec<_> = list.dependencies.iter().map(ToString::to_string).collect();
-                let help = format!(
-                    "{text}{BEFORE_INFERRED}{path}{BEFORE_LIST}{}]. {difference}",
-                    names.join(", ")
-                );
-                let diagnostic = OxcDiagnostic::error(answer.diagnostic.message.to_string())
-                    .with_help(help)
-                    .with_label(list.span.label(WRONG_LIST));
-                errors.push(LintDiagnostic {
-                    category: ErrorCategory::PreserveManualMemo,
-                    diagnostic,
-                });
+                let paths = if keeps_lists { list.known_paths(path, ctx) } else { vec![path] };
+                for path in paths {
+                    let path = list.continue_path(path, keeps_lists, ctx);
+                    let Some(difference) = list.compare(&path) else { continue };
+                    let names: Vec<_> = list.dependencies.iter().map(ToString::to_string).collect();
+                    let help = format!(
+                        "{text}{BEFORE_INFERRED}{path}{BEFORE_LIST}{}]. {difference}",
+                        names.join(", ")
+                    );
+                    let diagnostic = OxcDiagnostic::error(answer.diagnostic.message.to_string())
+                        .with_help(help)
+                        .with_label(list.span.label(WRONG_LIST));
+                    errors.push(LintDiagnostic {
+                        category: ErrorCategory::PreserveManualMemo,
+                        diagnostic,
+                    });
+                }
             }
         }
     }
@@ -261,6 +265,100 @@ impl MemoList {
         let dependencies: Option<Vec<_>> =
             list.elements.iter().map(|element| Path::of(element.as_expression()?)).collect();
         Some(Self { call: call.span, callback, span: list.span, dependencies: dependencies? })
+    }
+
+    /// Goes on from `a` to everything that the callback reads from it, if the list says that `a` is there.
+    ///
+    /// `[a.b]` says so, because it throws without an `a`. The crate stops at `a` in the copy without the
+    /// list, as it is not sure that a function in the callback runs.
+    fn known_paths(&self, path: Path, ctx: &LintContext<'_>) -> Vec<Path> {
+        let length = path.members.len();
+        let is_known = self.dependencies.iter().any(|it| {
+            it.members_behind(&path).is_some_and(|rest| !rest.is_empty())
+                && it.members[..=length].iter().all(|member| !member.is_optional)
+        });
+        if !is_known {
+            return vec![path];
+        }
+        let mut longer: Vec<Path> = vec![];
+        for read in self.reads(&path.name, ctx) {
+            let Some(rest) = read.members_behind(&path) else { continue };
+            // The callback needs the value itself
+            let Some(next) = rest.first() else { return vec![path] };
+            let mut path = path.clone();
+            // `a?.b` is `a.b` for an `a` that is there
+            path.members.push(Member { name: next.name.clone(), is_optional: false });
+            if !longer.contains(&path) {
+                longer.push(path);
+            }
+        }
+        if longer.is_empty() {
+            return vec![path];
+        }
+        longer.into_iter().flat_map(|path| self.known_paths(path, ctx)).collect()
+    }
+
+    /// What the callback reads from a variable around it.
+    fn reads(&self, name: &str, ctx: &LintContext<'_>) -> Vec<Path> {
+        let nodes = ctx.nodes();
+        let mut reads = vec![];
+        for node in nodes.iter() {
+            let AstKind::IdentifierReference(id) = node.kind() else { continue };
+            if id.name != name || !self.callback.contains_inclusive(id.span) {
+                continue;
+            }
+            let symbol = ctx.scoping().get_reference(id.reference_id()).symbol_id();
+            if symbol.is_some_and(|symbol| {
+                self.callback.contains_inclusive(ctx.scoping().symbol_span(symbol))
+            }) {
+                continue;
+            }
+            let mut path = Path { name: name.to_string(), members: vec![] };
+            let mut value = node;
+            let mut is_read = true;
+            loop {
+                let parent = nodes.parent_node(value.id());
+                match parent.kind() {
+                    AstKind::StaticMemberExpression(it) if it.object.span() == value.span() => {
+                        // Both compilers stop in front of the value of a ref
+                        if it.property.name == "current" && !is_unknown_current(it, ctx) {
+                            break;
+                        }
+                        let name = it.property.name.to_string();
+                        path.members.push(Member { name, is_optional: it.optional });
+                    }
+                    AstKind::ParenthesizedExpression(_)
+                    | AstKind::TSNonNullExpression(_)
+                    | AstKind::ChainExpression(_) => {}
+                    // A method gets its object, and a new value for a member changes it
+                    AstKind::CallExpression(it) if it.callee.span() == value.span() => {
+                        path.members.pop();
+                        break;
+                    }
+                    AstKind::AssignmentExpression(it) if it.left.span() == value.span() => {
+                        path.members.pop();
+                        break;
+                    }
+                    AstKind::UpdateExpression(_) => {
+                        path.members.pop();
+                        break;
+                    }
+                    // The compiler leaves out variables that nothing reads
+                    AstKind::VariableDeclarator(it) => {
+                        is_read = it.id.get_binding_identifiers().iter().any(|id| {
+                            !ctx.scoping().get_resolved_reference_ids(id.symbol_id()).is_empty()
+                        });
+                        break;
+                    }
+                    _ => break,
+                }
+                value = parent;
+            }
+            if is_read {
+                reads.push(path);
+            }
+        }
+        reads
     }
 
     /// Goes on from `a` to `a?.b`, if the callback reads `a?.b.c`.
@@ -362,6 +460,14 @@ fn is_ref(symbol: SymbolId, ctx: &LintContext<'_>) -> bool {
 }
 
 impl Path {
+    /// The members behind a path that this one starts with.
+    fn members_behind(&self, start: &Self) -> Option<&[Member]> {
+        let (same, rest) = self.members.split_at_checked(start.members.len())?;
+        let is_same = self.name == start.name
+            && same.iter().zip(&start.members).all(|(one, other)| one.name == other.name);
+        is_same.then_some(rest)
+    }
+
     /// Reads `a?.b.c` of a message.
     fn parse(text: &str) -> Self {
         let mut parts = text.split('.');
