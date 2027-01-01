@@ -113,20 +113,6 @@ const showsLongType = ({ language, expected }) =>
   // Every second part stands between two backticks
   language.typed && expected.reports.some(({ message }) => message.split("`").some((part, index) => index % 2 === 1 && part.length > 160));
 
-/** Languages whose order the port of `localeCompare` has. `auto` is English where the originals run. */
-const PORTED_LANGUAGES = new Set(["auto", "en", "cs", "sk"]);
-
-/**
- * Whether an option asks for the order of another language, such as `{ locale: "sv" }`.
- *
- * The port sorts by English rules then, see `not-supported.jsonl`. The recorded cases have names that
- * both languages sort in one way. A program made from them can have others.
- */
-const sortsByUnportedLanguage = (options) => options.some((option) => {
-  const language = typeof option?.locale === "string" ? option.locale.split(/[-_]/)[0].toLowerCase() : "auto";
-  return !PORTED_LANGUAGES.has(language);
-});
-
 /**
  * @param name - npm name of the original plugin.
  * @param rule - Name of the rule in that plugin.
@@ -139,7 +125,7 @@ export function writeSeeds(name, rule, seed = "1", parity = true) {
   const isNotSupported = readNotSupported(name);
   const seeds = readFileSync(join(ROOT, "out/expected", `${fileName}.jsonl`), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line))
     // Huge programs make the search slow and add little
-    .filter((testCase) => testCase.rule === rule && !isNotSupported(testCase) && testCase.expected?.reports && !isFlow(testCase) && testCase.code.length < 4000 && !isConfiguredInCode(testCase.code, rule) && !showsLongType(testCase) && !sortsByUnportedLanguage(testCase.options))
+    .filter((testCase) => testCase.rule === rule && !isNotSupported(testCase) && testCase.expected?.reports && !isFlow(testCase) && testCase.code.length < 4000 && !isConfiguredInCode(testCase.code, rule) && !showsLongType(testCase))
     // A rule that never reports shows what it does in the reports of the rule that it helps
     .filter((testCase) => !testCase.also || NEVER_REPORT.has(rule))
     // Babel's parser makes no references for JSX names like `<Comp />`. The parsers of ESLint and

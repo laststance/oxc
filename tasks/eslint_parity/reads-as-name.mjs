@@ -65,6 +65,32 @@ const losesThisParameter = (code, sourceType, jsx) =>
   /\bthis\b/.test(code) && someNodeOf(() => typescriptParser.parse(code, { sourceType, ecmaFeatures: { jsx } }), (node) => LOSES_THIS.has(node.type) && node.params[0]?.name === "this");
 
 /**
+ * Whether TypeScript's parser drops what a type parameter extends, as in `<T extends delete[]>`.
+ *
+ * It reads an expression there, which its tree has no place for. Oxc reads a type with the name `delete`.
+ * `differsByParser` asks it, and the library port `scope_manager` for its own programs.
+ */
+export const losesConstraint = (code, options) =>
+  /\bextends\s+(?:delete|super)\b/.test(code) &&
+  someNodeOf(() => typescriptParser.parse(code, { ...options, range: true }), (node) => node.type === "TSTypeParameter" && !node.constraint && /\bextends\b/.test(code.slice(...node.range)));
+
+/** The nodes in which a list such as `<T>` stands behind an expression or a JSX name. */
+const TAKES_TYPE_ARGUMENTS = new Set(["CallExpression", "NewExpression", "TaggedTemplateExpression", "TSInstantiationExpression", "JSXOpeningElement"]);
+
+/**
+ * Whether TypeScript's parser reads two comparisons where the case runner reads type arguments, as in `f<T>(x)`.
+ *
+ * It does so in a `.js` or `.jsx` file. Oxlint does too, but the runner reads such a file as TypeScript if the
+ * original needed the TypeScript parser for it.
+ */
+function readsComparisons(code, { parser, sourceType, globalReturn }, filename) {
+  if (!/\.[cm]?jsx?$/.test(filename) || !code.includes("<")) return false;
+  // ESLint's own parser comes first if the case names none
+  if (!parser && someNodeOf(() => espree.parse(code, { ecmaVersion: "latest", sourceType, ecmaFeatures: { jsx: true, globalReturn } }), ({ type }) => type === "Program")) return false;
+  return someNodeOf(() => typescriptParser.parse(code, { sourceType, ecmaFeatures: { jsx: true } }), (node) => TAKES_TYPE_ARGUMENTS.has(node.type) && node.typeArguments !== undefined);
+}
+
+/**
  * Whether a program differs because of its parser, for a cause that `KNOWN-DIFFERENCES.md` accepts.
  *
  * `oracle-server.mjs` and `kill-mutants.mjs` ask it for generated programs, which they leave out then.
@@ -74,5 +100,5 @@ const losesThisParameter = (code, sourceType, jsx) =>
  */
 export function differsByParser({ code, filename = "", language }) {
   const jsx = language.jsx ?? (language.parser || /\.[cm]?tsx?$/.test(filename) ? /x$/.test(filename) : true);
-  return readsLetAsName(code, language, jsx) || losesThisParameter(code, language.sourceType, jsx);
+  return readsLetAsName(code, language, jsx) || losesThisParameter(code, language.sourceType, jsx) || losesConstraint(code, { sourceType: language.sourceType, ecmaFeatures: { jsx } }) || readsComparisons(code, language, filename);
 }

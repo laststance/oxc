@@ -7,6 +7,7 @@
 import * as typescriptParser from "@typescript-eslint/parser";
 import { Linter } from "eslint";
 import globals from "globals";
+import { losesConstraint } from "../reads-as-name.mjs";
 import { changedProgram, recordedPrograms } from "./shared/programs.mjs";
 
 const linter = new Linter();
@@ -57,6 +58,7 @@ export function want({ code, type, config = {} }) {
   };
   const messages = linter.verify(code, { files: ["**/*.{js,mjs,cjs,jsx,ts,tsx}"], plugins: { p: { rules: { scopes: rule } } }, rules: { "p/scopes": "error" }, languageOptions }, { filename: FILES[type] });
   if (messages.some((message) => message.fatal)) return undefined;
+  if (isTypescript && losesConstraint(code, { ecmaFeatures: { jsx: type === "tsx" } })) return undefined;
   // Comments of the program can give warnings of their own
   if (found === undefined) throw new Error(`ESLint did not run the rule: ${messages[0]?.message}`);
   return found;

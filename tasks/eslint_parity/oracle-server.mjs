@@ -28,7 +28,7 @@ for await (const line of requests()) {
   let answer;
   try {
     if (asksForVersion) answer = { dependsOnVersion: await dependsOnTypeScriptVersion(testCase) };
-    else if (isGenerated && differsByParser(testCase)) answer = { fatal: "the parser of the original reads a name that Oxc does not" };
+    else if (isGenerated && differsByParser(testCase)) answer = { fatal: "the parser of the original reads another program than Oxc" };
     else answer = await lintWithOriginal(name, testCase);
   } catch (error) {
     answer = { crash: String(error.message).split("\n")[0] };
