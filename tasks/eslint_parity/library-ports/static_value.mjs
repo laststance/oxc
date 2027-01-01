@@ -4,6 +4,7 @@
  *
  * `library-ports.mjs` calls it.
  */
+import { withOtherLastDigits } from "./shared/inexact-math.mjs";
 import { types } from "node:util";
 import { getStaticValue } from "@eslint-community/eslint-utils";
 import * as typescriptParser from "@typescript-eslint/parser";
@@ -74,16 +75,14 @@ function originalValue(code) {
   return message?.fatal ? undefined : message?.message;
 }
 
-/** The last digits of these functions depend on the machine. */
-const INEXACT = /\bMath\.(acos|acosh|asin|asinh|atan|atanh|atan2|cbrt|cos|cosh|exp|expm1|log|log1p|log10|log2|pow|sin|sinh|tan|tanh)\b|\*\*/;
-
 export function want({ code }) {
   // The time now is another one in each process
   if (/(?<!new )Date(\?\.)?\(|new Date\((\)|\.)|Math\.random/.test(code) && !/^use\((typeof|isNaN\(|new Date\(\) > 1\))/.test(code)) return undefined;
   const found = originalValue(code);
-  // `Math.cosh(10)` has 17 digits and only 12 of them behind the point
+  if (code.includes("Math") && withOtherLastDigits(() => originalValue(code)) !== found) return undefined;
+  // The last digits of `**` depend on the machine too. `10.1 ** 12` has 17 digits and only 4 of them behind the point
   const hasLastDigits = (found?.match(/\d+\.\d+/g) ?? []).some((number) => number.length > 15);
-  return INEXACT.test(code) && hasLastDigits ? undefined : found;
+  return code.includes("**") && hasLastDigits ? undefined : found;
 }
 
 // #endregion
