@@ -235,7 +235,6 @@ pub fn argument_value<'e, 'a>(argument: &'e Argument<'a>) -> Option<&'e Expressi
         value = match value {
             Expression::ParenthesizedExpression(it) => &it.expression,
             Expression::TSNonNullExpression(it) => &it.expression,
-
             _ => return Some(value),
         };
     }

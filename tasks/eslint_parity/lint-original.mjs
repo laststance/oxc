@@ -59,6 +59,14 @@ function applyFix(code, { range: [start, end], text }) {
 }
 
 /**
+ * Whether ESLint applies a fix.
+ *
+ * `import/order` can remove the space from 102 to 101 in `import a from "b"; const\n\nc = require("d")`.
+ * `source-code-fixer.js` of ESLint leaves the report as it is then.
+ */
+const isApplied = ({ range: [start, end] }) => start <= end;
+
+/**
  * The place of an edit, as a span can name it.
  *
  * A few originals go one character past the end of the file, and `import/no-empty-named-blocks` can end before it
@@ -268,6 +276,24 @@ function takesTypeFromAssertion(node, checker) {
   return Boolean(ts.forEachChild(node, (child) => takesTypeFromAssertion(child, checker)));
 }
 
+/**
+ * Whether the code has `E & 1` for an enum `E` with a member that has the value 1.
+ *
+ * It is `never` in TypeScript 6, and the member of `E` in version 7.
+ */
+function joinsEnumWithValue(node, checker) {
+  if (ts.isIntersectionTypeNode(node)) {
+    const parts = node.types.flatMap((part) => {
+      const type = checker.getTypeFromTypeNode(part);
+      return type.isUnion() ? type.types : [type];
+    });
+    const isMember = ({ flags }) => (flags & ts.TypeFlags.EnumLiteral) !== 0;
+    const values = parts.filter((part) => part.isLiteral() && !isMember(part)).map(({ value }) => value);
+    if (parts.some((part) => isMember(part) && values.includes(part.value))) return true;
+  }
+  return Boolean(ts.forEachChild(node, (child) => joinsEnumWithValue(child, checker)));
+}
+
 /** Compares the types of each `a as T`, as `no-unsafe-type-assertion` does. */
 function compareAssertedTypes(node, checker) {
   if (ts.isAssertionExpression(node)) checker.isTypeAssignableTo(checker.getTypeAtLocation(node.expression), checker.getTypeAtLocation(node));
@@ -284,8 +310,8 @@ function compareAssertedTypes(node, checker) {
  * member of a module that it requires, an assignment to a name in parentheses, `satisfies` in front of a
  * property, an empty array in parentheses, an alias with a parameter that nothing uses, a class that repeats
  * a member of an interface as an accessor, a union that `===` narrows to a literal, an interface that names
- * its members by itself, a function that takes a type from an assertion, and recursive types on which only
- * TypeScript 6 runs out of stack.
+ * its members by itself, a function that takes a type from an assertion, an intersection of an enum with the value
+ * of a member, and recursive types on which only TypeScript 6 runs out of stack.
  */
 export async function dependsOnTypeScriptVersion({ code, filename, language, ...testCase }) {
   if (testCase.project) return askInProject({ code, filename, language, ...testCase }, dependsOnTypeScriptVersion);
@@ -298,7 +324,7 @@ export async function dependsOnTypeScriptVersion({ code, filename, language, ...
   if (ts.isSourceFileJS(file) && declaresByAssignment(file)) return true;
   if ([aliasesMemberOfRequire, declaresNameInParentheses, readsThroughSatisfies, storesEmptyArrayInParentheses, hasUnusedAliasParameter, repeatsAccessorOfInterface].some((differs) => differs(file))) return true;
   const checker = services.program.getTypeChecker();
-  if ([readsUnionComparedWithLiteral, namesMemberByItself, takesTypeFromAssertion].some((differs) => differs(file, checker))) return true;
+  if ([readsUnionComparedWithLiteral, namesMemberByItself, takesTypeFromAssertion, joinsEnumWithValue].some((differs) => differs(file, checker))) return true;
   try {
     compareAssertedTypes(file, checker);
     return services.program.getSemanticDiagnostics(file).some((error) => CIRCULAR.has(error.code));
@@ -601,6 +627,7 @@ export async function lintWithOriginal(name, testCase) {
     reports: messages
       // Problems with the config or a directive comment carry no rule
       .filter((message) => counted.includes(message.ruleId))
+      .map(({ fix, ...message }) => ({ ...message, ...(fix && isApplied(fix) && { fix }) }))
       .map((message) => ({
         // The full path would name the folder of this checkout. `case.rs` cuts it the same way.
         message: message.message.replaceAll(filename, fileName),

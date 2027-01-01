@@ -650,11 +650,14 @@ impl Check<'_, '_> {
                 if ctx.source_type().is_typescript() && ScopeManager::lib_global(name).is_some() {
                     continue;
                 }
-                let variable = manager.variable_in(ScopeManager::GLOBAL, name);
                 // A comment global has no definition, so no pattern of an option applies to it
-                if variable.is_some_and(|variable| {
-                    !manager.variables[variable].defs.is_empty() || self.is_used(variable)
-                }) {
+                let is_used = manager.variable_in(ScopeManager::GLOBAL, name).map_or_else(
+                    || exported_names(ctx).any(|exported| exported == name),
+                    |variable| {
+                        !manager.variables[variable].defs.is_empty() || self.is_used(variable)
+                    },
+                );
+                if is_used {
                     continue;
                 }
                 ctx.diagnostic(

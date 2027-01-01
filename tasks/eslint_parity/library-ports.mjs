@@ -17,6 +17,8 @@ import { appendFileSync, existsSync, readFileSync, readdirSync, writeFileSync } 
 import { availableParallelism } from "node:os";
 import { basename, join } from "node:path";
 import { parseArgs } from "node:util";
+// Before any library, because `eslint-utils` keeps the functions of `Math` that it finds when it loads
+import "./library-ports/shared/inexact-math.mjs";
 import { makeRandom } from "./library-ports/shared/random.mjs";
 
 const ROOT = import.meta.dirname;
