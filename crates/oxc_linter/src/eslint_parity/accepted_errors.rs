@@ -6,9 +6,10 @@
 use oxc_ast::{
     AstKind,
     ast::{
-        AccessorPropertyType, ArrowFunctionExpression, AssignmentTarget, ChainElement,
+        AccessorPropertyType, ArrowFunctionExpression, AssignmentTarget, ChainElement, Expression,
         FunctionType, ImportPhase, Program, PropertyDefinitionType,
     },
+    match_member_expression,
 };
 use oxc_ast_visit::Visit;
 use oxc_diagnostics::OxcDiagnostic;
@@ -521,12 +522,17 @@ impl<'a> Visit<'a> for RefusedConstruct<'_> {
             }
             // `x as T = y` is refused, `(x as T) = y` is read
             AstKind::AssignmentExpression(assignment) => {
-                matches!(
-                    assignment.left,
-                    AssignmentTarget::TSAsExpression(_)
-                        | AssignmentTarget::TSSatisfiesExpression(_)
-                        | AssignmentTarget::TSTypeAssertion(_)
-                ) && assignment.left.span().start == assignment.span.start
+                is_bare_type_target(&assignment.left, assignment.span)
+            }
+            // `[x as T = 1] = y` and `[f()! = 1] = y` are refused, `[(x as T) = 1] = y` is read
+            AstKind::AssignmentTargetWithDefault(target) => {
+                is_bare_type_target(&target.binding, target.span)
+                    || target.binding.get_expression().is_some_and(|expression| {
+                        !matches!(
+                            expression.get_inner_expression(),
+                            Expression::Identifier(_) | match_member_expression!(Expression)
+                        )
+                    })
             }
             // `a?.#b` and `a?.b.#c`
             AstKind::ChainExpression(chain) => {
@@ -572,6 +578,16 @@ impl<'a> Visit<'a> for RefusedConstruct<'_> {
             _ => {}
         }
     }
+}
+
+/// Whether an assignment starts with `x as T`, `x satisfies T` or `<T>x` without parentheses.
+fn is_bare_type_target(target: &AssignmentTarget, assignment: Span) -> bool {
+    matches!(
+        target,
+        AssignmentTarget::TSAsExpression(_)
+            | AssignmentTarget::TSSatisfiesExpression(_)
+            | AssignmentTarget::TSTypeAssertion(_)
+    ) && target.span().start == assignment.start
 }
 
 #[test]

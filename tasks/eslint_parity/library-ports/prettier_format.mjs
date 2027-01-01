@@ -174,7 +174,7 @@ const PROGRAMS = {
  * `INCOMPLETE_TREES` in `prettier_format.rs`. In the second, Prettier drops a part of the code, or both
  * lay it out in another way. `not-supported.jsonl` has one of each kind.
  */
-const INCOMPLETE = /accessor (declare|readonly)|(declare|readonly) accessor|accessor x\?|\(this(: T)?\) =>|\[a: \.\.\.|\[a\?:|\[a: string, |b=\{\}|\?\?.*\|\||&&.*\?\?|^(x = )?\/a\//;
+const INCOMPLETE = /accessor (declare|readonly)|(declare|readonly) accessor|accessor x\?|\{ (static |readonly )?\[(\w+: string)?\]|\[a: \.\.\.|\[a\?:|\[a: string, |b=\{\}|\?\?.*\|\||&&.*\?\?|^(x = )?\/a\//;
 const OTHER_LAYOUT = /\boverride (export |public |private |protected |static )?constructor|\.\.\.a = 1|\(a\) enum|await;/;
 const PROGRAMS_WITH_ERRORS = readFileSync(join(import.meta.dirname, "../../../crates/oxc_linter/src/eslint_parity/cases/utils/accepted_errors.jsonl"), "utf8")
   .split("\n").filter(Boolean).map((line) => JSON.parse(line))

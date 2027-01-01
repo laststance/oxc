@@ -269,7 +269,8 @@ pub fn parse_for_format(mut source: Source<'_>) -> ParserReturn<'_> {
     source.parse_with_options(PARSE_OPTIONS)
 }
 
-const PARSE_OPTIONS: ParseOptions = ParseOptions {
+/// The parse options of [`parse_for_format`], for a caller that also reads code with errors.
+pub const PARSE_OPTIONS: ParseOptions = ParseOptions {
     parse_regular_expression: false, // the formatter doesn't need regexes parsed
     allow_return_outside_function: true, // accept all syntax the formatter may be handed
     allow_v8_intrinsics: true,

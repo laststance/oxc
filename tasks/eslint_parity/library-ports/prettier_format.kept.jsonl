@@ -1,0 +1,2 @@
+{"file":"file.ts","source":"f()!  = c;","options":{}}
+{"file":"file.ts","source":"a = (this: b)  => c;","options":{}}

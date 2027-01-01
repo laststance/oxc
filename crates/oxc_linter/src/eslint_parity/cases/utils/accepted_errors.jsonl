@@ -298,6 +298,16 @@
 {"input":{"code":"((f() as T)) = c;","path":"file.ts"},"want":"read\n"}
 {"input":{"code":"[a]! = c;","path":"file.ts"},"want":"read\n"}
 {"input":{"code":"(function () {})! ??= c;","path":"file.ts"},"want":"read\n"}
+{"input":{"code":"[f()! = 1] = c;","path":"file.ts"},"want":"refused\n"}
+{"input":{"code":"({ x: f()! = 1 } = c);","path":"file.ts"},"want":"refused\n"}
+{"input":{"code":"[(f() as T) = 1] = c;","path":"file.ts"},"want":"refused\n"}
+{"input":{"code":"[(x?.a)! = 1] = c;","path":"file.ts"},"want":"refused\n"}
+{"input":{"code":"[x as T = 1] = c;","path":"file.ts"},"want":"refused\n"}
+{"input":{"code":"[x satisfies T = 1] = c;","path":"file.ts"},"want":"refused\n"}
+{"input":{"code":"[<T>x = 1] = c;","path":"file.ts"},"want":"refused\n"}
+{"input":{"code":"[(x as T) = 1] = f()! = c;","path":"file.ts"},"want":"read\n"}
+{"input":{"code":"[(<T>x) = 1, x.a! = 2, x[0]! = 3] = f()! = c;","path":"file.ts"},"want":"read\n"}
+{"input":{"code":"class A { #x; m() { [this.#x! = 1] = f()! = c; } }","path":"file.ts"},"want":"read\n"}
 {"input":{"code":"[a] += 1;","path":"file.ts"},"want":"read\n"}
 {"input":{"code":"class A { @a?.b m() {} }","path":"file.ts"},"want":"read\n"}
 {"input":{"code":"for (async of [1]) {}","path":"file.ts"},"want":"read\n"}
