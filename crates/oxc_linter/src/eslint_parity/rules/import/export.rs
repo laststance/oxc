@@ -190,9 +190,7 @@ fn check_import_x(ctx: &LintContext) {
         let key = |name: &str| (parent.clone(), name.to_string());
         match export.what {
             What::Named { name, item, declaration, is_type } => match declaration {
-                Some(Declaration::TSNamespaceDeclaration(namespace))
-                    if is_type_only_namespace(namespace) =>
-                {
+                Some(declaration) if is_type_only_namespace(declaration) => {
                     exports.entry(key(name)).or_default().type_namespaces.push(item);
                 }
                 declaration => {
@@ -418,6 +416,10 @@ fn for_each_declared(declaration: &Declaration, call: &mut impl FnMut(&str, Span
             }
             let span = Span::new(namespace.id.span.start, last.id.span.end);
             call(&namespace.id.name, span, Syntax::Namespace);
+            return;
+        }
+        Declaration::TSGlobalDeclaration(global) => {
+            call("global", global.global_span, Syntax::Namespace);
             return;
         }
         _ => Syntax::Other,

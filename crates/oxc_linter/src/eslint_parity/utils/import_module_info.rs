@@ -645,7 +645,6 @@ impl<'a> Builder<'_, '_, 'a> {
                     }
                 }
             }
-            Declaration::TSGlobalDeclaration(_) => {}
             _ if self.module.is_opaque_type(start) => {}
             Declaration::TSImportEqualsDeclaration(import) => {
                 let is_type_only = import.import_kind.is_type();
