@@ -1,6 +1,6 @@
 # Take in a release of upstream
 
-GitHub does this by itself: `.github/workflows/laststance_follow_upstream.yml` looks for a release every three hours, merges it, runs every check and publishes. Help it if it stopped, or if the owner does not want to wait.
+GitHub does this by itself: `.github/workflows/laststance_follow_upstream.yml` looks for a release every three hours, merges it, runs every check and publishes. Help it if it stopped, or if the owner does not want to wait. It can only publish once npm has the package. As long as `npm view @laststance/oxlint version` says E404, the owner has to publish first, with `npm/laststance-oxlint/stage-first-release.sh`.
 
 `<tag>` is the tag of upstream, such as `oxlint_v1.101.0`.
 
@@ -53,7 +53,7 @@ The workflow leaves the release alone while the issue is open. Once you close it
 
 An open issue `<tag> was not published` keeps the workflow away. If there is none, open it: `GITHUB_REPOSITORY=laststance/oxc npm/laststance-oxlint/open-issue.sh "<tag> was not published" "Somebody merges it by hand."`
 
-1. Get the release and a worktree. Run this in the main checkout, which has the originals, see "Set up once" in `crates/oxc_linter/src/eslint_parity/AGENTS.md`:
+1. Get the release and a worktree. Run this in the main checkout, with the newest `laststance/oxlint`. It has the originals, see "Set up once" in `crates/oxc_linter/src/eslint_parity/AGENTS.md`:
    ```sh
    git fetch https://github.com/oxc-project/oxc.git refs/tags/<tag>:refs/tags/<tag>
    git fetch origin
@@ -63,7 +63,7 @@ An open issue `<tag> was not published` keeps the workflow away. If there is non
 2. `npm/laststance-oxlint/merge-upstream.sh <tag>`. It needs Docker. It takes our side for workflows, scripts and this skill, and the side of upstream for the core, and writes generated files again. Leave all of those alone.
    - Exit code 0: it made the commit. Go to step 5.
    - Exit code 2: a conflict is left, or the build broke. The end of the output says which.
-   - Exit code 1: there is no merge, and the output says why.
+   - Exit code 1: git could not start, or a check refused the result. The output says which. After a fix, go to step 4.
 3. Resolve what `git diff --name-only --diff-filter=U` names. `git diff <tag>...HEAD -- <file>` shows what this fork added there. Keep that, and take the rest from upstream.
    - `defined multiple times` in `config/plugins.rs`: upstream has a plugin of ours now. Delete our constant there and our lines for it in `from_config_name`, `From` and `LintPluginOptionsSchema`. Keep the ones of upstream.
    - Upstream changed an API that our rules call: change our rules. Do not add a copy of the old API.
@@ -71,7 +71,7 @@ An open issue `<tag> was not published` keeps the workflow away. If there is non
 
    Run cargo as `npm/laststance-oxlint/upstream-cargo.sh`, for example `npm/laststance-oxlint/upstream-cargo.sh check -p oxc_linter`.
 4. `git add` the files, then run `npm/laststance-oxlint/merge-upstream.sh --finish`. It commits and prints `chore: merge upstream <tag>`. If it refuses, the end of its output says what to change.
-5. Run the checks in `SKILL.md`, and push. The branch only holds attempts, so an older one may go:
+5. Run the checks in `SKILL.md`, and push. If the release brought new crates, cargo needs the network once: `cargo fetch`. The branch only holds attempts, so an older one may go:
    ```sh
    git push --force origin upstream/<tag>
    gh workflow run laststance_checks.yml --repo laststance/oxc --ref upstream/<tag> -f deep=false
