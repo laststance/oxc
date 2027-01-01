@@ -11,6 +11,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { folder, readPrinted, rowOf, textOf } from "../../npm/laststance-oxlint/refresh-rule-data.mjs";
 import { loadRules } from "./original-rules.mjs";
 import { NEVER_REPORT } from "./runner-case.mjs";
 
@@ -33,10 +34,7 @@ const originals = readJson(join(ROOT, "originals.json"));
 const results = readJson(RESULT);
 const notSupported = readLines(readFileSync(join(ROOT, "not-supported.jsonl"), "utf8"));
 // The Rust command finds source files from the folder it runs in
-const printed = readLines(execFileSync(binary, ["rule-data"], { cwd: REPOSITORY, encoding: "utf8", maxBuffer: 1 << 28 }));
-
-/** `react-perf`, `react_perf` and `@eslint-react` against the folder name in `originals.json`. */
-const folder = (plugin) => plugin.replace(/^@/, "").replace(/[-/]/g, "_");
+const printed = readPrinted(execFileSync(binary, ["rule-data"], { cwd: REPOSITORY, encoding: "utf8", maxBuffer: 1 << 28 }));
 
 /**
  * Lists the rules a plugin's own recommended config turns on.
@@ -69,16 +67,6 @@ function deprecation(meta) {
   };
 }
 
-/** Falls back to the first sentence of the docs, because older rules have no short description. */
-function shortDescription({ description, docs }) {
-  if (description) return description;
-  const [, text = ""] = /### What it does\s+([^]+?)(?:\n\s*(?:\n|- )|$)/i.exec(docs) ?? [];
-  const line = text.replace(/\[(.+?)\]\([^)]*\)/gs, "$1").replace(/\s+/g, " ").trim()
-    // The list shows backticks as code, but no other Markdown
-    .replace(/(?<=^|\s)(\*\*|_)([^`_*]+)\1(?=[\s,.:]|$)/g, "$2");
-  return /^.+?[.!?](?= [A-Z`]|$)/.exec(line)?.[0] ?? line;
-}
-
 const byFolder = new Map();
 for (const [name, { plugin, version, license }] of Object.entries(originals)) {
   const { rules, plugin: loaded } = await loadRules(name);
@@ -90,13 +78,7 @@ for (const [name, { plugin, version, license }] of Object.entries(originals)) {
 }
 
 const unproven = [];
-const merged = new Map();
-for (const row of printed) {
-  const key = `${row.plugin}/${row.name}`;
-  merged.set(key, { ...merged.get(key), [row.eslintParity ? "parity" : "upstream"]: row });
-}
-
-const rules = [...merged.values()].map(({ upstream, parity }) => {
+const rules = [...printed.values()].map(({ upstream, parity }) => {
   const { plugin, name } = upstream ?? parity;
   // Two packages can ship the same rule, for example `import` and `import-x`
   const candidates = (byFolder.get(folder(plugin)) ?? []).filter(({ rules }) => rules[name]);
@@ -115,13 +97,8 @@ const rules = [...merged.values()].map(({ upstream, parity }) => {
   if (parity && !equal && !example) unproven.push(`${plugin}/${name}`);
 
   const meta = original?.rules[name].meta;
-  const { eslintParity, recommended, source, docsUrl, ...facts } = parity ?? upstream;
-  return {
-    ...facts,
-    description: shortDescription(facts),
-    // Categories pick upstream rules, so their category wins
-    category: (upstream ?? parity).category.toLowerCase(),
-    version: (upstream ?? parity).version,
+  const { recommended, docsUrl } = parity ?? upstream;
+  return rowOf({ upstream, parity }, {
     recommended: original?.recommended?.has(name) ?? recommended,
     deprecated: deprecation(meta),
     // `exhaustive-deps` names a GitHub issue as its docs, and Oxlint knows the real page
@@ -131,20 +108,14 @@ const rules = [...merged.values()].map(({ upstream, parity }) => {
     parity: example ? "not supported" : equal ? "equal" : "upstream behavior only",
     cases: result ? { total: result.cases, equal: result.equal } : null,
     notSupported: example ? { code: example.code, options: example.options ?? [], cause: example.cause } : null,
-    source: { upstream: upstream?.source ?? null, eslintParity: parity?.source ?? null },
-  };
+  });
 });
 
 if (unproven.length > 0) {
   throw new Error(`${unproven.length} ESLint parity rules are not equal in out/result.json and have no line in not-supported.jsonl: ${unproven.join(", ")}. Build \`eslint_parity\` and run \`node tasks/eslint_parity/compare.mjs\` again.`);
 }
 
-// ESLint core comes first, then the plugins by name, where `@` does not count
-const order = ({ plugin }) => (plugin === "eslint" ? "" : folder(plugin));
-rules.sort((a, b) => order(a).localeCompare(order(b), "en") || a.name.localeCompare(b.name, "en"));
-const { version } = readJson(join(REPOSITORY, "npm/oxlint/package.json"));
-// One rule per line keeps the Git diff of a new rule at one line
-writeFileSync(output, `{"oxlintVersion":${JSON.stringify(version)},"rules":[\n${rules.map((rule) => JSON.stringify(rule)).join(",\n")}\n]}\n`);
+writeFileSync(output, textOf(rules));
 
 const count = (state) => rules.filter((rule) => rule.parity === state).length;
 console.log(`${rules.length} rules in ${output}: ${count("equal")} equal, ${count("upstream behavior only")} upstream behavior only, ${count("not supported")} not supported`);
