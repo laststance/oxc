@@ -16,6 +16,8 @@ use oxc_regular_expression::{
 use oxc_span::Span;
 use serde::Deserialize;
 
+use super::js_text::{half_of, has_halves, units};
+
 /// A compiled pattern. It works like `new RegExp(pattern, flags)`.
 #[derive(Debug, Clone)]
 pub struct EcmaRegex {
@@ -91,17 +93,18 @@ impl EcmaRegex {
     pub fn find(&self, text: &str) -> Option<Range<usize>> {
         let has_astral = || text.bytes().any(|byte| byte >= 0xF0);
         let is_plain = !self.ignores_case && !self.is_sticky && !self.names_half;
-        if is_plain && (self.is_unicode || !has_astral()) {
+        if is_plain && if self.is_unicode { !has_halves(text) } else { !has_astral() } {
             return self.regex.find(text).map(|found| found.range());
         }
-        let found = self.find_units(text.encode_utf16().collect(), 0)?;
+        let found = self.find_units(units(text), 0)?;
         // A match can start or end in the middle of an emoji, which no byte range can name
-        let to_byte = |units: usize| {
-            let mut left = units;
+        let to_byte = |index: usize| {
+            let mut left = index;
             text.char_indices()
                 .find(|(_, char)| {
-                    let is_here = left < char.len_utf16();
-                    left = left.saturating_sub(char.len_utf16());
+                    let length = if half_of(*char).is_some() { 1 } else { char.len_utf16() };
+                    let is_here = left < length;
+                    left = left.saturating_sub(length);
                     is_here
                 })
                 .map_or(text.len(), |(at, _)| at)
@@ -115,7 +118,7 @@ impl EcmaRegex {
     /// `g` and `y` use it.
     pub fn test(&self, text: &str, last_index: &Cell<usize>) -> bool {
         if self.is_stateful {
-            self.test_units(text.encode_utf16().collect(), last_index)
+            self.test_units(units(text), last_index)
         } else {
             self.is_match(text)
         }

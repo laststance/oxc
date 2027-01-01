@@ -316,3 +316,4 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 5:3-5:9 Member f should be declared before all static initialization definitions.
 4:3-6:5 Member a should be declared before member b.
 5:3-5:23 Member D should be declared before all signature definitions.
+1:21-1:33 Member \ud83d should be declared before member 👍.

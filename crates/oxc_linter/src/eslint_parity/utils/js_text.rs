@@ -81,7 +81,8 @@ pub fn from_units(units: impl IntoIterator<Item = u16>) -> String {
         .collect()
 }
 
-fn has_halves(text: &str) -> bool {
+/// Whether the text holds half an emoji.
+pub fn has_halves(text: &str) -> bool {
     // The first byte of these characters, which hardly any text has
     memchr::memchr(0xF4, text.as_bytes()).is_some()
         && text.chars().any(|char| half_of(char).is_some())

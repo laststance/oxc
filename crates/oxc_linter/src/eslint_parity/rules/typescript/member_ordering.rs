@@ -25,7 +25,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         estree_nodes::is_optional_accessor,
-        js_text::compare_text,
+        js_text::{compare_text, units},
         member_names::{literal_value, member_name},
         natural_compare::natural_compare,
     },
@@ -639,10 +639,7 @@ fn is_out_of_order(name: &str, previous: &str, order: Order) -> bool {
     if name == previous {
         return false;
     }
-    let natural = |a: &str, b: &str| {
-        let (a, b): (Vec<u16>, Vec<u16>) = (a.encode_utf16().collect(), b.encode_utf16().collect());
-        natural_compare(&a, &b) != Ordering::Greater
-    };
+    let natural = |a: &str, b: &str| natural_compare(&units(a), &units(b)) != Ordering::Greater;
     match order {
         Order::Alphabetically => compare_text(name, previous) == Ordering::Less,
         Order::AlphabeticallyCaseInsensitive => {

@@ -20,7 +20,7 @@ use crate::{
         ecma_regex::EcmaRegex,
         estree_nodes::is_module,
         estree_tree::end_of_question_mark,
-        js_text::{decode_jsx, decode_jsx_attribute, from_units},
+        js_text::{compare_text, decode_jsx, decode_jsx_attribute, from_units, units},
     },
 };
 
@@ -519,10 +519,10 @@ impl<'j> EsTree<'j> {
                     .map_or(Field::Undefined, |(_, value)| Field::of_json(value)),
                 #[expect(clippy::cast_precision_loss, reason = "a file is shorter")]
                 Field::Json(Value::String(text)) if key == "length" => {
-                    Field::Number(text.encode_utf16().count() as f64)
+                    Field::Number(units(text).len() as f64)
                 }
                 Field::Json(Value::String(text)) => {
-                    let unit = index.and_then(|index| text.encode_utf16().nth(index));
+                    let unit = index.and_then(|index| units(text).get(index).copied());
                     unit.map_or(Field::Undefined, |unit| Field::Text(from_units([unit])))
                 }
                 Field::Range(span) => match index {
@@ -1181,7 +1181,7 @@ impl AttributeTest {
                 let order = match literal {
                     // Two strings compare by their text, everything else by its number
                     Literal::Text(text) if is_text(value) => {
-                        Some(tree.to_text(value).encode_utf16().cmp(text.encode_utf16()))
+                        Some(compare_text(&tree.to_text(value), text))
                     }
                     Literal::Text(text) => tree.to_number(value).partial_cmp(&text_to_number(text)),
                     Literal::Number(number) => tree.to_number(value).partial_cmp(number),
