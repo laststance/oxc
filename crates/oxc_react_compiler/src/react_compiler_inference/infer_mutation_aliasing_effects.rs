@@ -3243,8 +3243,10 @@ fn compute_effects_for_aliasing_signature<'a>(
             }
             AliasingEffect::Mutate { value, reason } => {
                 let values = substitutions.get(&value.identifier).cloned().unwrap_or_default();
+                // The published compiler forgets here that the change was to `.current`
+                let reason = reason.filter(|_| !env.config.follow_published_compiler);
                 for v in values {
-                    effects.push(AliasingEffect::Mutate { value: v, reason: *reason });
+                    effects.push(AliasingEffect::Mutate { value: v, reason });
                 }
             }
             AliasingEffect::MutateConditionally { value } => {
