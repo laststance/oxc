@@ -334,10 +334,12 @@ impl<'s> ScopeResolver<'s> {
 
     /// Whether an identifier gets its value from a pattern, as `x` in `[x] = list`.
     ///
-    /// The published compiler does not count these as captured variables of a callback.
-    pub fn is_pattern_target(&self, ident: &IdentifierReference) -> bool {
+    /// The published compiler does not count these as captured variables of a callback, and does not
+    /// hoist a variable for them.
+    pub fn is_pattern_target(&self, reference_id: ReferenceId) -> bool {
+        let reference = self.scoping.get_reference(reference_id);
         let is_in_pattern = matches!(
-            self.nodes.parent_kind(ident.node_id()),
+            self.nodes.parent_kind(reference.node_id()),
             AstKind::ArrayAssignmentTarget(_)
                 | AstKind::AssignmentTargetRest(_)
                 | AstKind::AssignmentTargetWithDefault(_)
@@ -345,7 +347,7 @@ impl<'s> ScopeResolver<'s> {
                 | AstKind::AssignmentTargetPropertyProperty(_)
         );
         // Default values and computed keys only read
-        is_in_pattern && self.scoping.get_reference(ident.reference_id()).is_write()
+        is_in_pattern && reference.is_write()
     }
 
     /// Resolve a binding identifier to its symbol, but only when this
@@ -398,7 +400,17 @@ impl<'s> ScopeResolver<'s> {
 
     /// Ambient bindings describe external values, not runtime local declarations.
     pub fn is_ambient_binding(&self, symbol_id: SymbolId) -> bool {
-        !self.follow_published_compiler && self.scoping().symbol_flags(symbol_id).is_ambient()
+        let is_ambient = self.scoping().symbol_flags(symbol_id).is_ambient();
+        if self.follow_published_compiler {
+            // Babel makes a binding for `declare const a`, but not for these
+            return match self.decl_kind(symbol_id) {
+                // `function f(): void;` without a body has none either
+                DeclKind::FunctionDeclaration => !self.scoping().has_runtime_declaration(symbol_id),
+                DeclKind::ClassDeclaration => is_ambient,
+                kind => kind == DeclKind::TSModuleDeclaration,
+            };
+        }
+        is_ambient
     }
 
     /// Map the symbol's flags and declaration node to a Babel-style binding kind.
@@ -636,6 +648,13 @@ impl<'s> ScopeResolver<'s> {
     /// walking up the parent chain. Returns None for globals.
     pub fn find_binding(&self, scope_id: ScopeId, name: &str) -> Option<SymbolId> {
         self.scoping().find_binding(scope_id, name.into())
+    }
+
+    /// Looks up a variable by name as Babel does, whose scopes hold no types.
+    pub fn find_variable(&self, scope_id: ScopeId, name: &str) -> Option<SymbolId> {
+        self.ancestors(scope_id)
+            .filter_map(|scope_id| self.get_binding(scope_id, name))
+            .find(|&symbol| !self.is_type_only_binding(symbol) && !self.is_ambient_binding(symbol))
     }
 
     /// Look up a binding by name while preserving the separate parameter and
