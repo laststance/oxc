@@ -45,15 +45,21 @@ pub fn prune_maybe_throws<'a>(
         // when their source blocks remain reachable through the successful path.
         // Otherwise a catch phi retains a predecessor with no terminal mapping.
         if env.config.follow_published_compiler {
+            // It also merges no block that had a removed one before it, and then loses the code
+            // behind a `try` without a reachable `catch`
             check_removed_predecessors(func)?;
+        } else {
+            mark_predecessors(&mut func.body);
         }
-        mark_predecessors(&mut func.body);
         if !env.config.follow_published_compiler && prune_unreachable_phi_operands(func) {
             eliminate_redundant_phi(func, env);
         }
 
         mark_instruction_ids(&mut func.body, &mut func.instructions);
         merge_consecutive_blocks(func, &mut env.functions, env.allocator)?;
+        if env.config.follow_published_compiler {
+            mark_predecessors(&mut func.body);
+        }
 
         // Rewrite phi operands to reference the updated predecessor blocks
         for block in func.body.blocks.values_mut() {
