@@ -15,6 +15,15 @@ react.tsx:8:7
   11 |
 
 Inferred dependencies: `[status.expiresAt]`
+1:123-1:124 Error: Found missing memoization dependencies
+
+Missing dependencies can cause a value to update less often than it should, resulting in stale UI.
+
+react.tsx:1:123
+> 1 | function App({ b }) { const [x, setX] = useState(0); const f = () => { b(x); }; useEffect(() => { f(); }, [useMemo(() => (x), [])]); return <p onClick={f} />; }
+    |                                                                                                                           ^ Missing dependency `x`
+
+Inferred dependencies: `[x]`
 10:15-10:21 Error: Found missing memoization dependencies
 
 Missing dependencies can cause a value to update less often than it should, resulting in stale UI.
@@ -26,6 +35,32 @@ Missing dependencies can cause a value to update less often than it should, resu
   11 |     };
   12 |     return g;
   13 |   });
+1:52-1:55 Error: Found missing/extra memoization dependencies
+
+Missing dependencies can cause a value to update less often than it should, resulting in stale UI. Extra dependencies can cause a value to update more often than it should, resulting in performance problems such as excessive renders or effects firing too often.
+
+react.tsx:1:52
+> 1 | function A({ t, u }) { const m = useCallback(() => t.a, [u]); const n = useCallback(() => u.b, [t]); return <p a={m} b={n} />; }
+    |                                                    ^^^ Missing dependency `t.a`
+
+react.tsx:1:58
+> 1 | function A({ t, u }) { const m = useCallback(() => t.a, [u]); const n = useCallback(() => u.b, [t]); return <p a={m} b={n} />; }
+    |                                                          ^ Unnecessary dependency `u`
+
+Inferred dependencies: `[t.a]`
+1:91-1:94 Error: Found missing/extra memoization dependencies
+
+Missing dependencies can cause a value to update less often than it should, resulting in stale UI. Extra dependencies can cause a value to update more often than it should, resulting in performance problems such as excessive renders or effects firing too often.
+
+react.tsx:1:91
+> 1 | function A({ t, u }) { const m = useCallback(() => t.a, [u]); const n = useCallback(() => u.b, [t]); return <p a={m} b={n} />; }
+    |                                                                                           ^^^ Missing dependency `u.b`
+
+react.tsx:1:97
+> 1 | function A({ t, u }) { const m = useCallback(() => t.a, [u]); const n = useCallback(() => u.b, [t]); return <p a={m} b={n} />; }
+    |                                                                                                 ^ Unnecessary dependency `t`
+
+Inferred dependencies: `[u.b]`
 9:14-9:18 Error: Found missing memoization dependencies
 
 Missing dependencies can cause a value to update less often than it should, resulting in stale UI.
@@ -72,6 +107,19 @@ Missing dependencies can cause a value to update less often than it should, resu
   15 |
   16 |   return state;
   17 | }
+1:60-1:61 Error: Found missing/extra memoization dependencies
+
+Missing dependencies can cause a value to update less often than it should, resulting in stale UI. Extra dependencies can cause a value to update more often than it should, resulting in performance problems such as excessive renders or effects firing too often.
+
+react.tsx:1:60
+> 1 | function A({ t }) { const m = useMemo(() => [useMemo(() => t, []).x], [t.x]); return <p a={m} />; }
+    |                                                            ^ Missing dependency `t`
+
+react.tsx:1:72
+> 1 | function A({ t }) { const m = useMemo(() => [useMemo(() => t, []).x], [t.x]); return <p a={m} />; }
+    |                                                                        ^^^ Overly precise dependency `t.x`, use `t` instead
+
+Inferred dependencies: `[t]`
 1:47-1:48 Error: Found missing memoization dependencies
 
 Missing dependencies can cause a value to update less often than it should, resulting in stale UI.
@@ -276,6 +324,15 @@ react.tsx:1:74
     |                                                                          ^ Missing dependency `t`
 
 Inferred dependencies: `[t]`
+1:59-1:62 Error: Found missing memoization dependencies
+
+Missing dependencies can cause a value to update less often than it should, resulting in stale UI.
+
+react.tsx:1:59
+> 1 | function A({ t }) { const m = useMemo(() => useMemo(() => t.a, []), []); return <p a={m} />; }
+    |                                                           ^^^ Missing dependency `t.a`
+
+Inferred dependencies: `[t.a]`
 18:15-18:16 Error: Found missing memoization dependencies
 
 Missing dependencies can cause a value to update less often than it should, resulting in stale UI.
@@ -358,6 +415,19 @@ Missing dependencies can cause a value to update less often than it should, resu
 
 > 1 | function A(p) { const c = useCallback(() => { const t = h(() => { t.a = 1; t[0] = 2; t?.b.c(); return t.d?.e; }); }, []); return <p a={c} />; }
     |                                                                   ^ Missing dependency `t`
+1:98-1:99 Error: Found missing memoization dependencies
+
+Missing dependencies can cause a value to update less often than it should, resulting in stale UI.
+
+react.tsx:1:98
+> 1 | function A(a, b) { const x = [a]; let y; return useMemo(() => { return { y }; }, [((y = x.concat(b)), y)]); }
+    |                                                                                                  ^ Missing dependency `b`
+
+react.tsx:1:89
+> 1 | function A(a, b) { const x = [a]; let y; return useMemo(() => { return { y }; }, [((y = x.concat(b)), y)]); }
+    |                                                                                         ^ Missing dependency `x`
+
+Inferred dependencies: `[b, x, y]`
 16:27-16:31 Error: Found missing memoization dependencies
 
 Missing dependencies can cause a value to update less often than it should, resulting in stale UI.
@@ -642,6 +712,19 @@ react.tsx:1:88
     |                                                                                        ^^^ Unnecessary dependency `c.d`
 
 Inferred dependencies: `[]`
+1:51-1:56 Error: Found missing/extra memoization dependencies
+
+Missing dependencies can cause a value to update less often than it should, resulting in stale UI. Extra dependencies can cause a value to update more often than it should, resulting in performance problems such as excessive renders or effects firing too often.
+
+react.tsx:1:51
+> 1 | function A({ t }) { return useMemo(() => t.a.b, [(t.a.b) && p]); }
+    |                                                   ^^^^^ Missing dependency `t.a.b`
+
+react.tsx:1:61
+> 1 | function A({ t }) { return useMemo(() => t.a.b, [(t.a.b) && p]); }
+    |                                                             ^ Unnecessary dependency `p`. Values declared outside of a component/hook should not be listed as dependencies as the component will not re-render if they change
+
+Inferred dependencies: `[t.a.b]`
 10:22-10:26 Error: Found missing memoization dependencies
 
 Missing dependencies can cause a value to update less often than it should, resulting in stale UI.

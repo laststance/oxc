@@ -520,13 +520,18 @@ pub fn repeat_checks(errors: &mut Vec<LintDiagnostic>, ctx: &LintContext<'_>) {
             _ => false,
         })
     };
-    let repeated: Vec<_> = errors
-        .iter()
-        .filter(|error| use_text(error) == Some(USES[0]))
-        .filter(|error| place_of(error).is_some_and(is_check_on_the_left))
-        .flat_map(|error| [copy(error), copy(error)])
+    // The copies stand next to the error, in front of others that start at the same place
+    *errors = std::mem::take(errors)
+        .into_iter()
+        .flat_map(|error| {
+            let is_repeated = use_text(&error) == Some(USES[0])
+                && place_of(&error).is_some_and(is_check_on_the_left);
+            let copies = if is_repeated { 2 } else { 0 };
+            let mut all: Vec<_> = (0..copies).map(|_| copy(&error)).collect();
+            all.push(error);
+            all
+        })
         .collect();
-    errors.extend(repeated);
 }
 
 /// `a === b` and `!a`.
