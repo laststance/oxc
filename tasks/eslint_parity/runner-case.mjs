@@ -31,17 +31,17 @@ export function typedRootOf({ language: { typed, parserOptions } }) {
 /** Oxc does not parse Flow. These cases are counted apart, never as a pass. */
 export const isFlow = ({ code, language }) => /@flow/.test(code) || /hermes/.test(language.parser ?? "");
 
-/** Names each plugin the way a config lists it in `plugins`. */
-export const PLUGIN_NAMES = {
-  browser_security: "browser-security",
-  eslint_react: "@eslint-react",
-  import_x: "import-x",
-  jsx_a11y: "jsx-a11y",
-  laststance_react_next: "@laststance/react-next",
-  react_you_might_not_need_an_effect: "react-you-might-not-need-an-effect",
-  sort_keys_custom_order: "sort-keys-custom-order",
-  sort_keys_fix: "sort-keys-fix",
-};
+/** These have a scope, which the name of a folder leaves out. */
+const SCOPED = { eslint_react: "@eslint-react", laststance_react_next: "@laststance/react-next" };
+
+/**
+ * Names a plugin the way a config lists it in `plugins`.
+ *
+ * `plugin_name` in `tasks/linter_codegen/src/rules_enum.rs` does the same for the Rust side.
+ *
+ * @param plugin - Folder of the plugin in `eslint_parity/rules/`, as in `originals.json`.
+ */
+export const configNameOf = (plugin) => SCOPED[plugin] ?? plugin.replaceAll("_", "-");
 
 /**
  * Describes the project of a typed case for the runner.
@@ -167,7 +167,7 @@ export function toRunnerCase(name, plugin, testCase) {
   // Babel reads Flow types in imports, and TypeScript writes most of them the same way
   const holdsTypes = readsFiles && /babel/.test(testCase.language.parser ?? "") && /\b(type|interface)\b/.test(testCase.code);
   return {
-    plugin: PLUGIN_NAMES[plugin] ?? plugin,
+    plugin: configNameOf(plugin),
     rule: testCase.rule,
     ...(testCase.also && { also: testCase.also }),
     code: testCase.code,

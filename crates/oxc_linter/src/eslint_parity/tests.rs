@@ -4,21 +4,27 @@ use cow_utils::CowUtils;
 use rayon::prelude::*;
 
 use rustc_hash::FxHashMap;
-use std::{ffi::OsStr, path::Path, sync::Arc};
+use std::{collections::BTreeSet, ffi::OsStr, path::Path, sync::Arc};
 
+use oxc_allocator::Allocator;
 use oxc_diagnostics::OxcDiagnostic;
-use oxc_span::Span;
+use oxc_parser::Parser;
+use oxc_span::{SourceType, Span};
 
 use super::{
-    LINT_THREAD_STACK_SIZE,
+    DisableComments, LINT_THREAD_STACK_SIZE,
     case::{Case, MemoryFileSystem, Outcome, check_recorded_cases, lint, read_config},
     project_runs::write_project,
     show_halves, stack_size_within,
     utils::js_text::from_units,
 };
 use crate::{
-    ConfigStore, Fix, FixKind, LintOptions, LintRunner, LintService, LintServiceOptions, Linter,
-    Message, PossibleFixes, rule::RuleMeta, suppression::DiffManager,
+    ConfigStore, Fix, FixKind, LintOptions, LintPlugins, LintRunner, LintService,
+    LintServiceOptions, Linter, Message, PossibleFixes,
+    config::plugins::plugin_display_name,
+    rule::RuleMeta,
+    rules::{ESLINT_PARITY_RULES, RULES, RuleEnum},
+    suppression::DiffManager,
 };
 
 /// Runs every recorded case of a rule and expects exactly what the original reports.
@@ -31,10 +37,10 @@ use crate::{
 pub fn test_recorded_cases<R: RuleMeta>() {
     // Every rule is a variant of `RuleEnum`, so one large rule would make all of them larger
     assert!(size_of::<R>() <= 8, "put the options of `{}` in a `Box`", R::NAME);
-    let folder = R::PLUGIN.trim_start_matches('@').cow_replace(&['/', '-'][..], "_").into_owned();
+    let folder = R::PLUGIN;
     let file = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("src/eslint_parity/cases")
-        .join(&folder)
+        .join(folder)
         .join(R::NAME)
         .with_extension("jsonl");
     let check = |alias| {
@@ -133,6 +139,56 @@ fn eslint_parity_reads_a_cts_file_as_a_module() {
     let Outcome::Reports { reports } = outcome else { panic!("{outcome:?}") };
     let messages: Vec<&str> = reports.iter().map(|report| &*report.message).collect();
     assert_eq!(messages, ["'require' is not defined."]);
+}
+
+/// Upstream can ship a plugin that we have under another folder name. `find_rule` compares names, so it would
+/// then miss one of the two versions, with a config that did not change.
+#[test]
+fn rules_of_one_plugin_have_one_plugin_name_here_and_upstream() {
+    // Arrange
+    let names = |rules: &[RuleEnum]| -> BTreeSet<&'static str> {
+        rules.iter().map(RuleEnum::plugin_name).collect()
+    };
+    let upstream: FxHashMap<_, _> =
+        names(&RULES).into_iter().map(|name| (LintPlugins::from_config_name(name), name)).collect();
+
+    for name in names(&ESLINT_PARITY_RULES) {
+        // Act
+        let plugin = LintPlugins::from_config_name(name);
+
+        // Assert
+        assert!(plugin.is_some(), "no config can turn `{name}` on, `from_config_name` lacks it");
+        // `find_import_x_rule` handles this one
+        if name != "import-x" {
+            let other = upstream.get(&plugin).copied().unwrap_or(name);
+            assert_eq!(name, other, "give our folder the name of the upstream folder");
+        }
+    }
+}
+
+/// A config for ESLint can give a plugin any name, so a comment with an unknown one turns off every rule of that
+/// name. With a plugin that we have, it means that plugin only.
+#[test]
+fn disable_comment_with_the_name_of_a_plugin_leaves_other_plugins_alone() {
+    let plugins: BTreeSet<&str> = ESLINT_PARITY_RULES
+        .iter()
+        .map(RuleEnum::plugin_name)
+        .filter(|it| *it != "eslint")
+        .collect();
+    for plugin in plugins {
+        // Arrange
+        let text = format!("/* eslint-disable {}/a-rule */", plugin_display_name(plugin));
+        let allocator = Allocator::default();
+        let program = Parser::new(&allocator, &text, SourceType::mjs()).parse().program;
+
+        // Act
+        let comments = DisableComments::new(&text, &program.comments, true);
+
+        // Assert
+        let end = u32::try_from(text.len()).unwrap();
+        assert!(comments.contains(plugin, "a-rule", end), "{text}");
+        assert!(!comments.contains("vue", "a-rule", end), "`known_plugin` lacks `{plugin}`");
+    }
 }
 
 /// ESLint hides a report if it starts in a disabled part. Oxlint also hides one that reaches it.

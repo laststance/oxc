@@ -3,6 +3,8 @@
 //! Oxlint has its own answer for its own rules. It hides a report that only reaches into a disabled
 //! part, ends a disabled line before the line break, and does not look at the plugin of a rule name.
 
+use cow_utils::CowUtils;
+
 use oxc_ast::ast::Comment;
 use oxc_syntax::line_terminator::is_line_terminator;
 
@@ -119,16 +121,17 @@ impl RuleName {
 }
 
 /// The plugin that a name stands for. A config for ESLint can give a plugin any name, so an unknown
-/// one says nothing.
+/// one says nothing. A rule gives the name of its folder, such as `jsx_a11y`.
 fn known_plugin(name: &str) -> Option<&'static str> {
-    Some(match name {
+    Some(match &*name.cow_replace('_', "-") {
         "@typescript-eslint" | "typescript-eslint" | "typescript" => "typescript",
-        "@next/next" | "nextjs" => "nextjs",
+        // A diagnostic says `next`
+        "@next/next" | "nextjs" | "next" => "nextjs",
         "react" | "react-hooks" | "react-refresh" => "react",
         "import" => "import",
         // A fork with the same rule names, which report different things
         "import-x" => "import-x",
-        "jsx-a11y" | "jsx_a11y" => "jsx-a11y",
+        "jsx-a11y" => "jsx-a11y",
         "@eslint-react" => "@eslint-react",
         "@laststance/react-next" => "@laststance/react-next",
         "browser-security" => "browser-security",

@@ -1,6 +1,9 @@
+use std::borrow::Cow;
+
 use convert_case::{Case, Casing};
 use proc_macro2::{Ident, Span, TokenStream};
 use quote::quote;
+use rustc_hash::FxHashSet;
 
 use crate::rules::RuleEntry;
 
@@ -50,6 +53,22 @@ pub fn generate_rules_enum(rule_entries: &[RuleEntry<'_>]) -> String {
         "// Auto-generated code, DO NOT EDIT DIRECTLY!\n// To regenerate: `cargo lintgen`\n\n";
     let eslint_parity_use_statements = generate_eslint_parity_use_statements(rule_entries);
     format!("{header_comment}{tokens}\n\n{eslint_parity_use_statements}")
+}
+
+/// The name that a rule gives its plugin, from the name of its folder.
+///
+/// A plugin of upstream is called like its folder. One that only the fork has gets the name that a config for
+/// ESLint gives it. Once upstream ships such a plugin, our rules take the name of upstream, or `find_rule` would
+/// not find them any more.
+fn plugin_name<'a>(module: &'a str, upstream_plugins: &FxHashSet<&str>) -> Cow<'a, str> {
+    if upstream_plugins.contains(module) {
+        return Cow::Borrowed(module);
+    }
+    match module {
+        "eslint_react" => Cow::Borrowed("@eslint-react"),
+        "laststance_react_next" => Cow::Borrowed("@laststance/react-next"),
+        _ => Cow::Owned(module.from_case(Case::Snake).to_case(Case::Kebab)),
+    }
 }
 
 /// Create an identifier from a rule entry for the enum variant name.
@@ -220,15 +239,16 @@ fn generate_rule_enum_impl(rule_entries: &[RuleEntry<'_>]) -> TokenStream {
         })
         .collect();
 
+    let upstream_plugins: FxHashSet<&str> = rule_entries
+        .iter()
+        .filter(|rule| !rule.is_eslint_parity)
+        .map(|rule| rule.plugin_module_name)
+        .collect();
     let plugin_name_arms: Vec<TokenStream> = rule_entries
         .iter()
         .map(|rule| {
             let enum_name = make_enum_ident(rule);
-            // A parity plugin can have a name that is no Rust module name, like `@eslint-react`
-            if rule.is_eslint_parity {
-                return quote! { Self::#enum_name(_) => #enum_name::PLUGIN };
-            }
-            let plugin_name = rule.plugin_module_name;
+            let plugin_name = plugin_name(rule.plugin_module_name, &upstream_plugins);
             quote! { Self::#enum_name(_) => #plugin_name }
         })
         .collect();
