@@ -17,6 +17,7 @@ use oxc_syntax::number::ToJsString;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
+        comments::skip_trivia,
         ecma_regex::EcmaRegex,
         estree_nodes::is_module,
         estree_tree::end_of_question_mark,
@@ -376,10 +377,32 @@ impl<'j> EsTree<'j> {
                     {
                         self.nodes[index].span.start = self.nodes[left].span.start;
                     }
-                    if matches!(self.field(left, "optional"), Some(Value::Boolean(true))) {
-                        let end = self.nodes[left].span.end;
+                    // `(a? = 1) => a`: typescript-eslint gives the `?` to `a`. Oxc gives it to the whole
+                    // parameter, and to nobody in `constructor(private a? = 1)`
+                    let Span { start, end, .. } = self.nodes[left].span;
+                    #[expect(clippy::cast_possible_truncation, reason = "files are under 4 GiB")]
+                    let end_of_name = match self.field(left, "name") {
+                        Some(Value::String(name)) => start + name.len() as u32,
+                        _ => end,
+                    };
+                    if end_of_question_mark(self.source_text, end_of_name) > end_of_name {
                         self.nodes[left].span.end = end_of_question_mark(self.source_text, end);
+                        self.set_field(left, "optional", Value::Boolean(true));
+                        self.set_field(index, "optional", Value::Boolean(false));
                     }
+                }
+            }
+            // The span of `@A() b?` starts at `b`, but Oxc starts it at the `@`
+            "Identifier" | "ObjectPattern" | "ArrayPattern" => {
+                if let Some(Value::Array(decorators)) = self.field(index, "decorators")
+                    && let Some(&Value::Node(last)) = decorators.last()
+                    && let end = self.nodes[last].span.end
+                    && self.nodes[index].span.start < end
+                {
+                    let name = skip_trivia(&self.source_text[end as usize..]);
+                    #[expect(clippy::cast_possible_truncation, reason = "files are under 4 GiB")]
+                    let start = (self.source_text.len() - name.len()) as u32;
+                    self.nodes[index].span.start = start;
                 }
             }
             "TSImportType" => {

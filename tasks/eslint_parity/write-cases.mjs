@@ -7,7 +7,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 import { FILES_ROOT } from "./case-files.mjs";
-import { MOCK_CWD, PROJECTS, isFlow, readNotSupported, toRunnerCase } from "./runner-case.mjs";
+import { MOCK_CWD, PROJECTS, isFlow, readCoreDifferences, readNotSupported, toRunnerCase } from "./runner-case.mjs";
 
 const ROOT = import.meta.dirname;
 const SOURCE = join(ROOT, "../../crates/oxc_linter/src/eslint_parity");
@@ -42,12 +42,13 @@ for (const [name, { plugin }] of Object.entries(ORIGINALS)) {
   if (onlyPackage && name !== onlyPackage) continue;
   const lines = readFileSync(join(ROOT, "out/expected", `${name.replace("/", "__")}.jsonl`), "utf8").split("\n").filter(Boolean);
   const isNotSupported = readNotSupported(name);
+  const isCoreDifference = readCoreDifferences(name);
   for (const line of lines) {
     const testCase = JSON.parse(line);
     if (onlyRule && testCase.rule !== onlyRule) continue;
     // The tests of an original can fail for other reasons, so only `add-case.mjs` records wrong options
     const isRefused = testCase.expected?.refused && testCase.from === "add-case.mjs";
-    if (isFlow(testCase) || (!testCase.expected?.reports && !isRefused) || isNotSupported(testCase)) continue;
+    if (isFlow(testCase) || (!testCase.expected?.reports && !isRefused) || isNotSupported(testCase) || isCoreDifference(testCase)) continue;
     const runnerCase = toRunnerCase(name, plugin, testCase);
     const module = testCase.rule.replaceAll(/[-/]/g, "_");
     const rules = join(SOURCE, "rules", plugin);
