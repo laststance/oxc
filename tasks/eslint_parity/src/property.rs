@@ -20,6 +20,7 @@ use std::{
     thread,
 };
 
+use cow_utils::CowUtils;
 use proptest::{
     collection::vec,
     prelude::any,
