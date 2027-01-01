@@ -1,83 +1,6 @@
 ---
 source: crates/oxc_linter/src/eslint_parity/tests.rs
 ---
-4:12-4:21 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
-
-  2 |   let counter = 2;
-  3 |   const fn = () => {
-> 4 |     return counter++;
-    |            ^^^^^^^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
-  5 |   };
-  6 |
-  7 |   return fn();
-
-
-1:68-1:80 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-Identifier y$14 is undefined.
-
-> 1 | function C(p) { const g = () => { ({ x } = p); }; let x = 2; f(y); const y = 1; }
-    |                                                                    ^^^^^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-
-1:13-1:16 Todo: Support destructuring of context variables
-
-> 1 | function C({foo}) { foo = 1; return <a b={() => foo} />; }
-    |             ^^^
-1:13-1:16 Todo: Support destructuring of context variables
-
-> 1 | function C({foo}) { foo = 1; return <a b={() => foo} />; }
-    |             ^^^
-8:3-15:4 Todo: Support non-trivial for..of inits
-
-   6 |   // NOTE: `item` is a context variable because it's reassigned and also referenced
-   7 |   // within a closure, the `onClick` handler of each item
->  8 |   for (let item of props.data) {
-     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->  9 |     item = item ?? {}; // reassignment to force a context variable
-     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-> 10 |     items.push(
-     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-> 11 |       <div key={item.id} onClick={() => data.set(item)}>
-     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-> 12 |         {item.id}
-     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-> 13 |       </div>
-     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-> 14 |     );
-     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-> 15 |   }
-     | ^^^^ Support non-trivial for..of inits
-  16 |   return <div>{items}</div>;
-  17 | }
-  18 |
-
-
-1:85-1:97 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-Identifier y$14 is undefined.
-
-a.tsx:1:85
-> 1 | function C(p) { const g = (cb: { value(): string }) => cb; const value = p.a; f(y); const y = 1; }
-    |                                                                                     ^^^^^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-
-1:88-1:100 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-Identifier y$14 is undefined.
-
-a.tsx:1:88
-> 1 | function C(p) { const g = (cb: { [value: string]: X }) => cb; const value = p.a; f(y); const y = 1; }
-    |                                                                                        ^^^^^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-
-1:29-1:37 Todo: [FindContextIdentifiers] Cannot handle Object destructuring assignment target TSAsExpression
-
-a.tsx:1:29
-> 1 | function C(p) { let x = 1; [x as any] = p; return <a b={x} />; }
-    |                             ^^^^^^^^ [FindContextIdentifiers] Cannot handle Object destructuring assignment target TSAsExpression
-
-
 5:3-7:4 Todo: (BuildHIR::lowerStatement) Handle for-await loops
 
 react.tsx:5:3
@@ -125,12 +48,6 @@ react.tsx:3:3
 
 > 1 | function C(p) { for (let [q] in p.y) { q = 1; f(() => q) } return 1; }
     |                           ^
-1:17-1:24 Todo: (BuildHIR::lowerExpression) Handle ||= operators in AssignmentExpression
-
-> 1 | function A(a) { a ||= 1; return <p>{a}</p>; }
-    |                 ^^^^^^^ (BuildHIR::lowerExpression) Handle ||= operators in AssignmentExpression
-
-
 3:3-5:4 Todo: (BuildHIR::lowerStatement) Handle for-await loops
 
   1 | async function Component({items}) {
@@ -169,88 +86,6 @@ Identifier x$1 is undefined.
   4 |   return x;
   5 | }
   6 |
-
-
-1:32-1:39 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
-
-a.tsx:1:32
-> 1 | function C(p) { let value = 1; value++; const g = (a: value) => a; return value; }
-    |                                ^^^^^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
-
-
-1:18-1:36 Todo: (BuildHIR::node.lowerReorderableExpression) Expression type `TSSatisfiesExpression` cannot be safely reordered
-
-react.tsx:1:18
-> 1 | function A({ a = 1 satisfies number, b = x as any, c = y!, d = f<string> }) { return <p>{a}{b}{c}{d}</p> }
-    |                  ^^^^^^^^^^^^^^^^^^ (BuildHIR::node.lowerReorderableExpression) Expression type `TSSatisfiesExpression` cannot be safely reordered
-  2 |
-
-
-1:81-1:93 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-Identifier y$14 is undefined.
-
-a.tsx:1:81
-> 1 | function C(p) { const g = (cb: [value: string]) => cb; const value = p.a; f(y); const y = 1; }
-    |                                                                                 ^^^^^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-
-1:17-1:59 Todo: Support non-trivial for..in inits
-
-> 1 | function C(p) { for (let x in p.a) { f(() => { x = 1 }); } return 1; }
-    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Support non-trivial for..in inits
-
-
-1:55-1:67 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-Identifier y$6 is undefined.
-
-> 1 | function C(p) { const o = { ["__proto__"]: 1 }; f(y); const y = 1; }
-    |                                                       ^^^^^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-
-1:15-1:23 Todo: Support local variables named `fbt`
-
-Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
-
-react.tsx:1:15
-> 1 | function useX(fbt: any) { return () => fbt; }
-    |               ^^^^^^^^ Support local variables named `fbt`
-
-
-1:15-1:23 Todo: Support local variables named `fbt`
-
-Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
-
-react.tsx:1:15
-> 1 | function useX(fbt: any) { return () => fbt; }
-    |               ^^^^^^^^ Support local variables named `fbt`
-
-
-1:15-1:23 Todo: Support local variables named `fbt`
-
-Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
-
-react.tsx:1:15
-> 1 | function useX(fbt: any) { return () => fbt; }
-    |               ^^^^^^^^ Support local variables named `fbt`
-
-
-1:38-1:39 Todo: Support destructuring of context variables
-
-> 1 | function A(a) { try { f(); } catch ([m]) { g(() => m); } return <p>{a}</p>; }
-    |                                      ^
-1:38-1:39 Todo: Support destructuring of context variables
-
-> 1 | function A(a) { try { f(); } catch ([m]) { g(() => m); } return <p>{a}</p>; }
-    |                                      ^
-1:69-1:81 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-Identifier y$10 is undefined.
-
-a.tsx:1:69
-> 1 | function C(p) { enum E { A = h() } function h() { return 1; } f(y); const y = 1; }
-    |                                                                     ^^^^^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
 
 
 6:3-15:4 Todo: (BuildHIR::lowerStatement) Handle TryStatement without a catch clause
@@ -297,43 +132,6 @@ a.tsx:1:69
   9 |   return <div>{value}</div>;
 
 
-1:58-1:61 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
-
-> 1 | function useX() { 'use no memo'; let n = 0; return () => n++; }
-    |                                                          ^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
-
-
-1:93-1:105 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-Identifier y$12 is undefined.
-
-a.tsx:1:93
-> 1 | function C(p) { const g = () => { interface T extends value { } }; const value = p.a; f(y); const y = 1; }
-    |                                                                                             ^^^^^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-
-1:64-1:76 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-Identifier y$7 is undefined.
-
-> 1 | function C(p) { class M { b = () => h(1); } const h = 1; f(y); const y = 1; }
-    |                                                                ^^^^^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-
-1:28-1:30 Todo: [FindContextIdentifiers] Cannot handle Object destructuring assignment target TSNonNullExpression
-
-a.tsx:1:28
-> 1 | function C(p) { let x = 1; x! += p; return <a b={x} />; }
-    |                            ^^ [FindContextIdentifiers] Cannot handle Object destructuring assignment target TSNonNullExpression
-
-
-1:29-1:37 Todo: [FindContextIdentifiers] Cannot handle Object destructuring assignment target TSAsExpression
-
-a.tsx:1:29
-> 1 | function C(p) { let x = 1; (x as any) = p; return <a b={x} />; }
-    |                             ^^^^^^^^ [FindContextIdentifiers] Cannot handle Object destructuring assignment target TSAsExpression
-
-
 1:27-1:56 Todo: (BuildHIR::lowerExpression) Handle ClassExpression expressions
 
 > 1 | function C(p) { const F = class G { m() { return G; } }; p.a = 1; return <F />; }
@@ -376,23 +174,6 @@ error.validate-blocklisted-imports.ts:2:1
   7 |
 
 
-1:89-1:101 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-Identifier y$12 is undefined.
-
-a.tsx:1:89
-> 1 | function C(p) { const g = () => { type T = (value: X) => Y; }; const value = p.a; f(y); const y = 1; }
-    |                                                                                         ^^^^^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-
-1:26-1:38 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-Identifier y$1 is undefined.
-
-> 1 | function C(p) { a.b = y; const y = 1; }
-    |                          ^^^^^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-
 1:44-1:49 Todo: [PruneHoistedContexts] Rewrite hoisted function references
 
 > 1 | function C(p) { function thunk(a) { return thunk(a); } return <a b={thunk} />; }
@@ -414,30 +195,6 @@ Identifier y$1 is undefined.
   8 | }
 
 
-1:21-1:68 Todo: Support non-trivial for..of inits
-
-> 1 | function C(props) { for (let x of props.a) { x = 1; foo(() => x); } return 1; }
-    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Support non-trivial for..of inits
-
-
-3:21-3:24 Todo: Support destructuring of context variables
-
-  1 | import {Stringify} from 'shared-runtime';
-  2 |
-> 3 | function Component({foo}) {
-    |                     ^^^
-  4 |   let bar = foo.bar;
-  5 |   return (
-  6 |     <Stringify
-3:21-3:24 Todo: Support destructuring of context variables
-
-  1 | import {Stringify} from 'shared-runtime';
-  2 |
-> 3 | function Component({foo}) {
-    |                     ^^^
-  4 |   let bar = foo.bar;
-  5 |   return (
-  6 |     <Stringify
 1:23-1:33 Todo: (BuildHIR::lowerStatement) Handle var kinds in VariableDeclaration
 
 > 1 | function useHook(p) { var p = 1; a && useHook1(); }
@@ -452,50 +209,6 @@ Identifier y$15 is undefined.
     |                                                                            ^^^^^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
 
 
-3:24-3:25 Todo: Support destructuring of context variables
-
-react.tsx:3:24
-  1 | import {identity} from 'shared-runtime';
-  2 |
-> 3 | function Component(...[x]) {
-    |                        ^
-  4 |   x = identity(x);
-  5 |   const read = () => x;
-  6 |   return read();
-3:24-3:25 Todo: Support destructuring of context variables
-
-react.tsx:3:24
-  1 | import {identity} from 'shared-runtime';
-  2 |
-> 3 | function Component(...[x]) {
-    |                        ^
-  4 |   x = identity(x);
-  5 |   const read = () => x;
-  6 |   return read();
-3:24-3:25 Todo: Support destructuring of context variables
-
-react.tsx:3:24
-  1 | import {identity} from 'shared-runtime';
-  2 |
-> 3 | function Component(...[x]) {
-    |                        ^
-  4 |   x = identity(x);
-  5 |   const read = () => x;
-  6 |   return read();
-3:3-5:4 Todo: Support functions with unreachable code that may contain hoisted declarations
-
-  1 | function Component() {
-  2 |   return get2();
-> 3 |   function get2() {
-    |   ^^^^^^^^^^^^^^^^^
-> 4 |     return 2;
-    | ^^^^^^^^^^^^^
-> 5 |   }
-    | ^^^^ Support functions with unreachable code that may contain hoisted declarations
-  6 | }
-  7 |
-
-
 1:61-1:73 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
 
 Identifier y$14 is undefined.
@@ -504,68 +217,6 @@ Identifier y$14 is undefined.
     |                                                             ^^^^^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
 
 
-1:77-1:83 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-Identifier d$4 is undefined.
-
-react.tsx:1:77
-> 1 | function A(p) { const e = typeof d === "undefined" ? 1 : d.a; declare const d: any; return <p a={e} /> }
-    |                                                                             ^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
-  2 |
-
-
-1:32-1:33 Todo: Support functions with unreachable code that may contain hoisted declarations
-
-> 1 | function C(p) { try { } catch (e) { g(() => e); } return 1; }
-    |                                ^ Support functions with unreachable code that may contain hoisted declarations
-
-
-1:28-1:30 Todo: (BuildHIR::lowerExpression) Expected Identifier, got BigIntLiteral key in ObjectExpression
-
-react.tsx:1:28
-> 1 | function A() { const x = { 1n: 2 }; return <p a={x} /> }
-    |                            ^^ (BuildHIR::lowerExpression) Expected Identifier, got BigIntLiteral key in ObjectExpression
-  2 |
-
-
-1:17-1:44 Todo: Support non-trivial for..of inits
-
-react.tsx:1:17
-> 1 | function A(p) { for ([glob] of p.a) { f() } return <p /> }
-    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^ Support non-trivial for..of inits
-  2 |
-
-
-4:18-4:22 Todo: (CodegenReactiveFunction::codegenInstructionValue) Cannot declare variables in a value block, tried to declare 't2'
-
-  2 |   const x = {a: 1};
-  3 |   const b = c ? --x.a : 0;
-> 4 |   const d = c && x[o]--;
-    |                  ^^^^ (CodegenReactiveFunction::codegenInstructionValue) Cannot declare variables in a value block, tried to declare 't2'
-  5 |   return <p>{b}{d}{x.a}</p>;
-  6 | }
-
-
-1:80-1:92 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-Identifier y$9 is undefined.
-
-a.tsx:1:80
-> 1 | function C(p) { namespace G { export const a = 1; } const g = () => G.a; f(y); const y = 1; }
-    |                                                                                ^^^^^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-
-1:29-1:44 Todo: [FindContextIdentifiers] Cannot handle Object destructuring assignment target TSSatisfiesExpression
-
-a.tsx:1:29
-> 1 | function C(p) { let x = 1; (x satisfies any)++; return <a b={x} />; }
-    |                             ^^^^^^^^^^^^^^^ [FindContextIdentifiers] Cannot handle Object destructuring assignment target TSSatisfiesExpression
-
-
-1:13-1:16 Todo: Support destructuring of context variables
-
-> 1 | function C({foo}) { return <a b={() => { foo = 1; }} />; }
-    |             ^^^
 5:25-5:39 Todo: Support spread syntax for hook arguments
 
   3 | function Component() {
@@ -575,64 +226,6 @@ a.tsx:1:29
   6 | }
   7 |
   8 | export const FIXTURE_ENTRYPOINT = {
-
-
-2:17-2:19 Todo: (BuildHIR::lowerExpression) Handle BigIntLiteral expressions
-
-  1 | function Component({c, o}) {
-> 2 |   const x = {a: 1n};
-    |                 ^^ (BuildHIR::lowerExpression) Handle BigIntLiteral expressions
-  3 |   while (x.a++ < 3) { o(x.a); }
-  4 |   do { o(x.a) } while (--x.a);
-  5 |   return <p>{x.a--}</p>;
-
-
-3:10-3:13 Todo: (CodegenReactiveFunction::codegenInstructionValue) Cannot declare variables in a value block, tried to declare 't2'
-
-  1 | function Component({c, o}) {
-  2 |   const x = {a: 1n};
-> 3 |   while (x.a++ < 3) { o(x.a); }
-    |          ^^^ (CodegenReactiveFunction::codegenInstructionValue) Cannot declare variables in a value block, tried to declare 't2'
-  4 |   do { o(x.a) } while (--x.a);
-  5 |   return <p>{x.a--}</p>;
-  6 | }
-
-
-2:3-11:5 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-Identifier colgroup$4 is undefined.
-
-   1 | function Component({items}) {
->  2 |   const colgroup = useMemo(
-     |   ^^^^^^^^^^^^^^^^^^^^^^^^^
->  3 |     () => (
-     | ^^^^^^^^^^^
->  4 |       <colgroup>
-     | ^^^^^^^^^^^
->  5 |         {items.map(item => (
-     | ^^^^^^^^^^^
->  6 |           <col key={item.id} />
-     | ^^^^^^^^^^^
->  7 |         ))}
-     | ^^^^^^^^^^^
->  8 |       </colgroup>
-     | ^^^^^^^^^^^
->  9 |     ),
-     | ^^^^^^^^^^^
-> 10 |     [items]
-     | ^^^^^^^^^^^
-> 11 |   );
-     | ^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
-  12 |   return (
-  13 |     <table>
-  14 |       {colgroup}
-
-
-1:29-1:37 Todo: [FindContextIdentifiers] Cannot handle Object destructuring assignment target TSAsExpression
-
-react.tsx:1:29
-> 1 | function A() { let x; ({ a: x as any } = b); return <p>{x}</p> }
-    |                             ^^^^^^^^ [FindContextIdentifiers] Cannot handle Object destructuring assignment target TSAsExpression
 
 
 4:3-8:4 Todo: (BuildHIR::lowerStatement) Handle TryStatement without a catch clause
@@ -652,24 +245,6 @@ react.tsx:1:29
    9 |   return el;
   10 | }
   11 |
-
-
-1:13-1:16 Todo: Support destructuring of context variables
-
-> 1 | function C({foo, a: {bar}}) { const g = () => { bar = 1; foo = 2; foo++; }; return <a b={g} c={foo} />; }
-    |             ^^^
-1:13-1:16 Todo: Support destructuring of context variables
-
-> 1 | function C({foo, a: {bar}}) { const g = () => { bar = 1; foo = 2; foo++; }; return <a b={g} c={foo} />; }
-    |             ^^^
-1:22-1:25 Todo: Support destructuring of context variables
-
-> 1 | function C({foo, a: {bar}}) { const g = () => { bar = 1; foo = 2; foo++; }; return <a b={g} c={foo} />; }
-    |                      ^^^
-1:67-1:72 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
-
-> 1 | function C({foo, a: {bar}}) { const g = () => { bar = 1; foo = 2; foo++; }; return <a b={g} c={foo} />; }
-    |                                                                   ^^^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
 
 
 12:18-12:21 Todo: [PruneHoistedContexts] Rewrite hoisted function references
@@ -695,86 +270,10 @@ error.todo-functiondecl-hoisting.tsx:12:18
   12 |   props.items = [];
 
 
-1:21-1:69 Todo: Support non-trivial for..in inits
-
-> 1 | function C(props) { for (let x in props.a) { foo(() => { x = 1 }); } return 1; }
-    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Support non-trivial for..in inits
-
-
-1:23-1:31 Todo: Support local variables named `fbt`
-
-Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
-
-> 1 | function A(p) { const fbt: any = 1; return <p>{fbt}</p>; }
-    |                       ^^^^^^^^ Support local variables named `fbt`
-
-
-1:23-1:31 Todo: Support local variables named `fbt`
-
-Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
-
-> 1 | function A(p) { const fbt: any = 1; return <p>{fbt}</p>; }
-    |                       ^^^^^^^^ Support local variables named `fbt`
-
-
 1:23-1:31 Todo: (BuildHIR::lowerStatement) Support ThrowStatement inside of try/catch
 
 > 1 | function C(p) { try { throw 1; } catch (e) { g(() => e); } return 1; }
     |                       ^^^^^^^^ (BuildHIR::lowerStatement) Support ThrowStatement inside of try/catch
-
-
-1:28-1:36 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-Identifier a$3 is undefined.
-
-> 1 | function C(p) { const g = (a = f(a)) => a; f(y); const y = 1; }
-    |                            ^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-
-1:94-1:106 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-Identifier y$12 is undefined.
-
-a.tsx:1:94
-> 1 | function C(p) { const g = () => { interface T { a(value: X): Y } }; const value = p.a; f(y); const y = 1; }
-    |                                                                                              ^^^^^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-
-1:32-1:39 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
-
-a.tsx:1:32
-> 1 | function C(p) { let value = 1; value++; const g = (a: (value: X) => void) => a; return value; }
-    |                                ^^^^^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
-
-
-1:25-1:28 Todo: Support local variables named `fbt`
-
-Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
-
-> 1 | function useX() { const fbt = 1; return fbt + fbt; }
-    |                         ^^^ Support local variables named `fbt`
-
-
-1:25-1:28 Todo: Support local variables named `fbt`
-
-Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
-
-> 1 | function useX() { const fbt = 1; return fbt + fbt; }
-    |                         ^^^ Support local variables named `fbt`
-
-
-1:25-1:28 Todo: Support local variables named `fbt`
-
-Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
-
-> 1 | function useX() { const fbt = 1; return fbt + fbt; }
-    |                         ^^^ Support local variables named `fbt`
-
-
-1:17-1:58 Todo: Support non-trivial for..of inits
-
-> 1 | function C(p) { for (let x of p.a) { x = 1; f(() => x); } return 1; }
-    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Support non-trivial for..of inits
 
 
 4:5-4:14 Todo: (BuildHIR::lowerStatement) Support ThrowStatement inside of try/catch
@@ -796,45 +295,6 @@ Local variables named `fbt` may conflict with the fbt plugin and are not yet sup
 
 > 1 | function C(p) { for (let {x} of p.a) { x = 1; f(() => x); } return 1; }
     |                           ^
-1:17-1:24 Todo: (BuildHIR::lowerExpression) Handle ??= operators in AssignmentExpression
-
-> 1 | function A(a) { a ??= 1; return <p>{a}</p>; }
-    |                 ^^^^^^^ (BuildHIR::lowerExpression) Handle ??= operators in AssignmentExpression
-
-
-8:3-15:4 Todo: Support non-trivial for..in inits
-
-   6 |   // NOTE: `item` is a context variable because it's reassigned and also referenced
-   7 |   // within a closure, the `onClick` handler of each item
->  8 |   for (let key in props.data) {
-     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
->  9 |     key = key ?? null; // no-op reassignment to force a context variable
-     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-> 10 |     items.push(
-     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-> 11 |       <div key={key} onClick={() => data.set(key)}>
-     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-> 12 |         {key}
-     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-> 13 |       </div>
-     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-> 14 |     );
-     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-> 15 |   }
-     | ^^^^ Support non-trivial for..in inits
-  16 |   return <div>{items}</div>;
-  17 | }
-  18 |
-
-
-1:84-1:96 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-Identifier y$11 is undefined.
-
-> 1 | function C(p) { class M { a() { return h(1); } } function h(a) { return a; } f(y); const y = 1; }
-    |                                                                                    ^^^^^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-
 1:31-1:32 Todo: Support destructuring of context variables
 
 > 1 | function C(props) { for (let {x} of props.a) { x = 1; foo(() => x); } return 1; }
@@ -843,57 +303,6 @@ Identifier y$11 is undefined.
 
 > 1 | function C(props) { for (let {x} of props.a) { x = 1; foo(() => x); } return 1; }
     |                               ^
-2:3-2:33 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-Identifier a$5 is undefined.
-
-  1 | function Component({items}) {
-> 2 |   let a = items.map(() => <a/>);
-    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
-  3 |   a = 1;
-  4 |   return <table>{a}</table>;
-  5 | }
-
-
-1:34-1:36 Todo: [FindContextIdentifiers] Cannot handle Object destructuring assignment target TSNonNullExpression
-
-a.tsx:1:34
-> 1 | function C(p) { let x = 1; ({ a: x! } = p); return <a b={x} />; }
-    |                                  ^^ [FindContextIdentifiers] Cannot handle Object destructuring assignment target TSNonNullExpression
-
-
-1:13-1:16 Todo: Support destructuring of context variables
-
-> 1 | function C([foo, ...rest]) { foo = 1; rest += 2; return <a b={() => foo + rest} />; }
-    |             ^^^
-1:13-1:16 Todo: Support destructuring of context variables
-
-> 1 | function C([foo, ...rest]) { foo = 1; rest += 2; return <a b={() => foo + rest} />; }
-    |             ^^^
-1:18-1:25 Todo: Support destructuring of context variables
-
-> 1 | function C([foo, ...rest]) { foo = 1; rest += 2; return <a b={() => foo + rest} />; }
-    |                  ^^^^^^^
-1:18-1:25 Todo: Support destructuring of context variables
-
-> 1 | function C([foo, ...rest]) { foo = 1; rest += 2; return <a b={() => foo + rest} />; }
-    |                  ^^^^^^^
-1:18-1:25 Todo: Support destructuring of context variables
-
-> 1 | function C([foo, ...rest]) { foo = 1; rest += 2; return <a b={() => foo + rest} />; }
-    |                  ^^^^^^^
-1:18-1:25 Todo: Support destructuring of context variables
-
-> 1 | function C([foo, ...rest]) { foo = 1; rest += 2; return <a b={() => foo + rest} />; }
-    |                  ^^^^^^^
-1:74-1:86 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-Identifier y$10 is undefined.
-
-> 1 | function C(p) { class M extends h() { } function h() { return p; } f(y); const y = 1; }
-    |                                                                          ^^^^^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-
 13:12-13:15 Todo: [PruneHoistedContexts] Rewrite hoisted function references
 
 error.todo-valid-functiondecl-hoisting.tsx:13:12
@@ -904,15 +313,6 @@ error.todo-valid-functiondecl-hoisting.tsx:13:12
   14 |   }
   15 |   function bar() {
   16 |     return 42;
-
-
-1:99-1:111 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-Identifier y$12 is undefined.
-
-a.tsx:1:99
-> 1 | function C(p) { const g = () => { declare function h(value: X): void; }; const value = p.a; f(y); const y = 1; }
-    |                                                                                                   ^^^^^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
 
 
 12:3-12:25 Todo: (BuildHIR::lowerStatement) Handle var kinds in VariableDeclaration
@@ -926,156 +326,10 @@ a.tsx:1:99
   15 |   const value = ref.current;
 
 
-1:18-1:22 Todo: (BuildHIR::node.lowerReorderableExpression) Expression type `OptionalMemberExpression` cannot be safely reordered
-
-react.tsx:1:18
-> 1 | function A({ a = x?.y, b = x?.() }) { return <p>{a}{b}</p> }
-    |                  ^^^^ (BuildHIR::node.lowerReorderableExpression) Expression type `OptionalMemberExpression` cannot be safely reordered
-  2 |
-
-
-1:28-1:33 Todo: (BuildHIR::node.lowerReorderableExpression) Expression type `OptionalCallExpression` cannot be safely reordered
-
-react.tsx:1:28
-> 1 | function A({ a = x?.y, b = x?.() }) { return <p>{a}{b}</p> }
-    |                            ^^^^^ (BuildHIR::node.lowerReorderableExpression) Expression type `OptionalCallExpression` cannot be safely reordered
-  2 |
-
-
 1:39-1:42 Todo: (BuildHIR::lowerExpression) Support UpdateExpression where argument is a global
 
 > 1 | const C = () => {  return <a b={() => n++} />; }
     |                                       ^^^ (BuildHIR::lowerExpression) Support UpdateExpression where argument is a global
-
-
-18:20-18:23 Todo: Support local variables named `fbt`
-
-Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
-
-  16 |
-  17 | function Foo(props) {
-> 18 |   const getText1 = fbt =>
-     |                    ^^^ Support local variables named `fbt`
-  19 |     fbt(
-  20 |       `Hello, ${fbt.param('(key) name', identity(props.name))}!`,
-  21 |       '(description) Greeting'
-
-
-18:20-18:23 Todo: Support local variables named `fbt`
-
-Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
-
-  16 |
-  17 | function Foo(props) {
-> 18 |   const getText1 = fbt =>
-     |                    ^^^ Support local variables named `fbt`
-  19 |     fbt(
-  20 |       `Hello, ${fbt.param('(key) name', identity(props.name))}!`,
-  21 |       '(description) Greeting'
-
-
-18:20-18:23 Todo: Support local variables named `fbt`
-
-Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
-
-  16 |
-  17 | function Foo(props) {
-> 18 |   const getText1 = fbt =>
-     |                    ^^^ Support local variables named `fbt`
-  19 |     fbt(
-  20 |       `Hello, ${fbt.param('(key) name', identity(props.name))}!`,
-  21 |       '(description) Greeting'
-
-
-24:20-24:23 Todo: Support local variables named `fbt`
-
-Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
-
-  22 |     );
-  23 |
-> 24 |   const getText2 = fbt =>
-     |                    ^^^ Support local variables named `fbt`
-  25 |     fbt(
-  26 |       `Goodbye, ${fbt.param('(key) name', identity(props.name))}!`,
-  27 |       '(description) Greeting2'
-
-
-1:75-1:87 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-Identifier y$10 is undefined.
-
-a.tsx:1:75
-> 1 | function C(p) { function g(a: 1): void; function g(a) { return a; } f(y); const y = 1; }
-    |                                                                           ^^^^^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-
-1:79-1:91 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-Identifier y$12 is undefined.
-
-a.tsx:1:79
-> 1 | function C(p) { const g = () => { type value = 1; }; const value = p.a; f(y); const y = 1; }
-    |                                                                               ^^^^^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-
-1:36-1:77 Todo: Support non-trivial for..of inits
-
-> 1 | function C(p) { const cb = () => { for (let x of p.a) { x = 1; f(() => x); } }; return <a b={cb} />; }
-    |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Support non-trivial for..of inits
-
-
-2:3-2:46 Todo: (BuildHIR::lowerStatement) Handle var kinds in VariableDeclaration
-
-react.tsx:2:3
-  1 | function Component() {
-> 2 |   declare var document: Document | undefined;
-    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ (BuildHIR::lowerStatement) Handle var kinds in VariableDeclaration
-  3 |   const env = typeof document === "undefined" ? "server" : document.nodeName;
-  4 |   return <div>{env}</div>;
-  5 | }
-
-
-1:32-1:35 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
-
-react.tsx:1:32
-> 1 | const C = ({n}) => <a b={() => n++} />;
-    |                                ^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
-  2 | function Component(props) {
-  3 |   // destructure slot index has a hole in the input, should return default
-  4 |   const [x = (42 satisfies unknown)] = props.value;
-
-
-4:15-4:35 Todo: (BuildHIR::node.lowerReorderableExpression) Expression type `TSSatisfiesExpression` cannot be safely reordered
-
-react.tsx:4:15
-  2 | function Component(props) {
-  3 |   // destructure slot index has a hole in the input, should return default
-> 4 |   const [x = (42 satisfies unknown)] = props.value;
-    |               ^^^^^^^^^^^^^^^^^^^^ (BuildHIR::node.lowerReorderableExpression) Expression type `TSSatisfiesExpression` cannot be safely reordered
-  5 |   return x;
-  6 | }
-  7 |
-
-
-1:32-1:35 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
-
-> 1 | const C = ({n}) => <a b={() => n++} />;
-    |                                ^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
-
-
-1:38-1:43 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-Identifier count$2 is undefined.
-
-react.tsx:1:38
-> 1 | const useFoo = (cb = () => count++, {count} = {count: 0}) => cb;
-    |                                      ^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-
-1:31-1:56 Todo: Support non-trivial for..of inits
-
-> 1 | function C(p) { const a = {}; for (a.b of p.x) { f(a) } return a; }
-    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^ Support non-trivial for..of inits
 
 
 9:3-13:4 Todo: (BuildHIR::lowerStatement) Handle TryStatement without a catch clause
@@ -1097,143 +351,16 @@ react.tsx:1:38
   16 |   props.value = 1;
 
 
-2:3-2:35 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-Identifier a$5 is undefined.
-
-  1 | function Component({items}) {
-> 2 |   const a = items.map(() => <a/>);
-    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
-  3 |   return <table>{a}</table>;
-  4 | }
-
-
-1:50-1:53 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
-
-> 1 | function C(props) { let c = 0; const f = () => { c++; }; return <a b={f} />; }
-    |                                                  ^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
-
-
-1:73-1:85 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-Identifier y$14 is undefined.
-
-a.tsx:1:73
-> 1 | function C(p) { const g = (cb: X.value) => cb; const value = p.a; f(y); const y = 1; }
-    |                                                                         ^^^^^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-
-1:33-1:48 Todo: Support functions with unreachable code that may contain hoisted declarations
-
-> 1 | function A(a) { try { return a; function g() {} } catch (e) { f(); } return <p>{a}</p>; }
-    |                                 ^^^^^^^^^^^^^^^ Support functions with unreachable code that may contain hoisted declarations
-
-
-1:15-1:18 Todo: Support local variables named `fbt`
-
-Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
-
-> 1 | function useX(fbt) { return () => fbt; }
-    |               ^^^ Support local variables named `fbt`
-
-
-1:15-1:18 Todo: Support local variables named `fbt`
-
-Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
-
-> 1 | function useX(fbt) { return () => fbt; }
-    |               ^^^ Support local variables named `fbt`
-
-
-1:15-1:18 Todo: Support local variables named `fbt`
-
-Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
-
-> 1 | function useX(fbt) { return () => fbt; }
-    |               ^^^ Support local variables named `fbt`
-
-
 1:50-1:54 Todo: (BuildHIR::lowerExpression) Handle ThisExpression expressions
 
 > 1 | function A(this: any, a) { a.x = 1; return <C a={this} />; }
     |                                                  ^^^^ (BuildHIR::lowerExpression) Handle ThisExpression expressions
 
 
-1:32-1:35 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
-
-> 1 | function C(props) { let c = 0; c++; ++c; c--; const f = () => c; return <a b={f} />; }
-    |                                ^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
-
-
-1:37-1:40 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
-
-> 1 | function C(props) { let c = 0; c++; ++c; c--; const f = () => c; return <a b={f} />; }
-    |                                     ^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
-
-
-1:42-1:45 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
-
-> 1 | function C(props) { let c = 0; c++; ++c; c--; const f = () => c; return <a b={f} />; }
-    |                                          ^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
-
-
-1:49-1:52 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
-
-> 1 | const C = () => { let n = 0; return <a b={() => n++} />; }
-    |                                                 ^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
-
-
-1:16-1:26 Todo: (BuildHIR::lowerStatement) Handle var kinds in VariableDeclaration
-
-> 1 | function C() { var x = 1; { var y = 2; } const f = () => { x = 2; y = 3; }; f(); return x + y; }
-    |                ^^^^^^^^^^ (BuildHIR::lowerStatement) Handle var kinds in VariableDeclaration
-
-
-1:29-1:39 Todo: (BuildHIR::lowerStatement) Handle var kinds in VariableDeclaration
-
-> 1 | function C() { var x = 1; { var y = 2; } const f = () => { x = 2; y = 3; }; f(); return x + y; }
-    |                             ^^^^^^^^^^ (BuildHIR::lowerStatement) Handle var kinds in VariableDeclaration
-
-
 1:30-1:39 Todo: (BuildHIR::lowerStatement) Support ThrowStatement inside of try/catch
 
 > 1 | function C(p) { try { if (p) throw []; } catch (e) { p?.push(e); } return p; }
     |                              ^^^^^^^^^ (BuildHIR::lowerStatement) Support ThrowStatement inside of try/catch
-
-
-6:12-6:21 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
-
-  4 |   let counter = 2;
-  5 |   const fn = () => {
-> 6 |     return counter++;
-    |            ^^^^^^^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
-  7 |   };
-  8 |
-  9 |   return fn();
-
-
-1:21-1:24 Todo: Support local variables named `fbt`
-
-Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
-
-> 1 | function A(a) { let fbt = f; fbt++; return <p>{a}</p>; }
-    |                     ^^^ Support local variables named `fbt`
-
-
-1:21-1:24 Todo: Support local variables named `fbt`
-
-Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
-
-> 1 | function A(a) { let fbt = f; fbt++; return <p>{a}</p>; }
-    |                     ^^^ Support local variables named `fbt`
-
-
-1:21-1:24 Todo: Support local variables named `fbt`
-
-Local variables named `fbt` may conflict with the fbt plugin and are not yet supported.
-
-> 1 | function A(a) { let fbt = f; fbt++; return <p>{a}</p>; }
-    |                     ^^^ Support local variables named `fbt`
 
 
 1:23-1:31 Todo: (BuildHIR::lowerStatement) Support ThrowStatement inside of try/catch
@@ -1417,23 +544,6 @@ Support `<fbt>` tags with multiple `<fbt:enum>` values.
    8 |     </fbt>
    9 |   );
   10 | }
-1:89-1:101 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-Identifier y$14 is undefined.
-
-a.tsx:1:89
-> 1 | function C(p) { const g = (cb: (value: string) => void) => cb; const value = p.a; f(y); const y = 1; }
-    |                                                                                         ^^^^^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-
-1:27-1:39 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-Identifier y$1 is undefined.
-
-> 1 | function C(p) { x[z] = y; const y = 1; const z = 2; }
-    |                           ^^^^^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-
 1:28-1:37 Todo: (BuildHIR::lowerStatement) Support ThrowStatement inside of try/catch
 
 > 1 | function C(p) { try { f(); throw []; } catch (e) { p?.push(e); } return p; }
@@ -1446,44 +556,12 @@ Identifier y$1 is undefined.
     |                       ^^^^^^^^^ (BuildHIR::lowerStatement) Support ThrowStatement inside of try/catch
 
 
-1:79-1:91 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-Identifier y$14 is undefined.
-
-a.tsx:1:79
-> 1 | function C(p) { const g = <value,>(cb: value) => cb; const value = p.a; f(y); const y = 1; }
-    |                                                                               ^^^^^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
-
-
 2:50-2:54 Todo: (BuildHIR::lowerExpression) Handle ThisExpression expressions
 
   1 | function A({ a, q }) { { const q: any = a; f(() => { q += 1; }); } return <p>{a}{q}</p>; }
 > 2 | function A(this: any, a) { a.x = 1; return <C a={this} />; }
     |                                                  ^^^^ (BuildHIR::lowerExpression) Handle ThisExpression expressions
   3 |
-
-
-1:32-1:51 Todo: (BuildHIR::lowerStatement) Handle empty test in ForStatement
-
-> 1 | function A(a) { function g() { for (;;) { break; } } return <p>{a}</p>; }
-    |                                ^^^^^^^^^^^^^^^^^^^ (BuildHIR::lowerStatement) Handle empty test in ForStatement
-
-
-6:12-6:21 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
-
-  4 |   let counter = 2;
-  5 |   const fn = () => {
-> 6 |     return counter++;
-    |            ^^^^^^^^^ (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
-  7 |   };
-  8 |
-  9 |   return fn();
-
-
-1:36-1:39 Todo: (BuildHIR::lowerAssignment) Handle MemberExpression rest element in ObjectPattern
-
-> 1 | function C(p) { let a, b; ({ a, ...b.f } = p); return <a b={a} />; }
-    |                                    ^^^ (BuildHIR::lowerAssignment) Handle MemberExpression rest element in ObjectPattern
 
 
 13:3-17:4 Todo: (BuildHIR::lowerStatement) Handle TryStatement without a catch clause
@@ -1526,9 +604,3 @@ error.todo-multiple-fbt-plural.tsx:33:8
   34 |         month
   35 |       </fbt:plural>
   36 |       traveling
-1:38-1:56 Todo: (BuildHIR::node.lowerReorderableExpression) Expression type `TSSatisfiesExpression` cannot be safely reordered
-
-react.tsx:1:38
-> 1 | function A(p) { switch (p.a) { case (1 satisfies number): { return 1 } } return <p /> }
-    |                                      ^^^^^^^^^^^^^^^^^^ (BuildHIR::node.lowerReorderableExpression) Expression type `TSSatisfiesExpression` cannot be safely reordered
-  2 |

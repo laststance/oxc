@@ -118,12 +118,6 @@ impl Rule for Typedef {
             {
                 report(it.span, key_name(&it.key), ctx);
             }
-            // The parser gives `[key: string];` an empty type in place of the missing one
-            AstKind::TSIndexSignature(it)
-                if config.property_declaration && it.type_annotation.span.is_empty() =>
-            {
-                report(it.span, None, ctx);
-            }
             AstKind::VariableDeclarator(it) if config.variable_declaration => {
                 self.check_variable(node.id(), it, ctx);
             }

@@ -15,7 +15,6 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:31-1:32 'a' is defined but never used.
 4:3-4:4 '_' is assigned a value but never used. Allowed unused caught errors must match /ignored/u.
 1:13-1:16 'foo' is assigned a value but never used.
-1:10-1:14 'this' is defined but never used.
 1:16-1:17 'b' is assigned a value but never used.
 1:18-1:21 'foo' is defined but never used.
 1:17-1:18 'a' is defined but never used.

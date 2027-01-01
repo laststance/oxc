@@ -54,7 +54,7 @@ impl Layout<'_> {
         let allocator = Allocator::default();
         let Some(program) = read(&text, source_type, &allocator) else { return text };
         let mut unions = Unions { layout: self, text: &text, edits: vec![] };
-        unions.visit_program(&program);
+        unions.visit_program(program);
         apply(&text, unions.edits)
     }
 
@@ -112,7 +112,7 @@ impl Layout<'_> {
         let Some(program) = read(&text, source_type, &allocator) else { return text };
         let mut arguments =
             Arguments { text: &text, comments: &program.comments, found: vec![], fixed: vec![] };
-        arguments.visit_program(&program);
+        arguments.visit_program(program);
         let mut edits = vec![];
         for argument in arguments.found {
             self.wrap(&text, argument, &program.comments, &arguments.fixed, &mut edits);

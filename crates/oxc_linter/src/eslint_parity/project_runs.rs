@@ -39,7 +39,7 @@ pub const PROJECT_RUNS: &[fn()] = &[
     name_at_the_top_of_a_cjs_file_is_global,
     file_that_eslint_cannot_parse_gets_only_the_syntax_error,
     types_in_a_js_file_do_not_stop_the_rules_that_read_types,
-    wrong_flag_of_a_regular_expression_does_not_stop_the_rules,
+    code_that_only_tsc_refuses_does_not_stop_the_rules,
     rule_for_the_whole_project_reports_only_the_hook_with_one_user,
     tsconfig_says_nothing_about_jsx_if_the_config_names_no_project,
     comment_sets_the_severity_of_the_js_plugin_rule_that_it_names,
@@ -430,13 +430,16 @@ fn types_in_a_js_file_do_not_stop_the_rules_that_read_types() {
 }
 
 #[cfg_attr(test, test)]
-fn wrong_flag_of_a_regular_expression_does_not_stop_the_rules() {
+fn code_that_only_tsc_refuses_does_not_stop_the_rules() {
     // Arrange
     let project = Project::new(
-        "wrong-flag",
+        "only-tsc-refuses",
         &[
             ("tsconfig.json", STRICT),
-            ("main.ts", "const names = ['a'];\ndelete names[0];\n/a/gg;\nexport {};\n"),
+            (
+                "main.ts",
+                "const names = ['a'];\ndelete names[0];\nclass A { a() {} a() {} }\nexport {};\n",
+            ),
         ],
         &json!({ "typescript/no-array-delete": "error" }),
     );

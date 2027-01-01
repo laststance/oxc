@@ -75,18 +75,6 @@ Calling setState during render may trigger an infinite loop.
   17 |
   18 |   return [x];
   19 | }
-8:5-8:13 Error: Calling setState from useMemo may trigger an infinite loop
-
-Each time the memo callback is evaluated it will change state. This can cause a memoization dependency to change, running the memo function again and causing an infinite loop. Instead of setting state in useMemo(), prefer deriving the value during render. (https://react.dev/reference/react/useState).
-
-react.tsx:8:5
-   6 |   return useMemo(() => {
-   7 |     let cached;
->  8 |     setValue(value + 1);
-     |     ^^^^^^^^ Found setState() within useMemo()
-   9 |     return () => (cached ??= value);
-  10 |   }, [value]);
-  11 | }
 11:3-11:11 Error: Cannot call setState during render
 
 Calling setState during render may trigger an infinite loop.
@@ -126,22 +114,6 @@ Calling setState during render may trigger an infinite loop.
    8 |
    9 |   return state;
   10 | }
-1:116-1:119 Error: Calling setState from useMemo may trigger an infinite loop
-
-Each time the memo callback is evaluated it will change state. This can cause a memoization dependency to change, running the memo function again and causing an infinite loop. Instead of setting state in useMemo(), prefer deriving the value during render. (https://react.dev/reference/react/useState).
-
-react.tsx:1:116
-> 1 | function A() { const [s, set] = useState(); const x = useMemo(() => { let y = 1; const g = () => { y = 2 }; if (s) set(1); return g }, [s]); return <p>{x}</p> }
-    |                                                                                                                    ^^^ Found setState() within useMemo()
-  2 |
-1:109-1:112 Error: Calling setState from useMemo may trigger an infinite loop
-
-Each time the memo callback is evaluated it will change state. This can cause a memoization dependency to change, running the memo function again and causing an infinite loop. Instead of setting state in useMemo(), prefer deriving the value during render. (https://react.dev/reference/react/useState).
-
-react.tsx:1:109
-> 1 | function A() { const [s, set] = useState(); const x = useMemo(() => { let y = 1; const g = () => { y = 2 }; set(1); return g }, []); return <p>{x}</p> }
-    |                                                                                                             ^^^ Found setState() within useMemo()
-  2 |
 6:3-6:11 Error: Cannot call setState during render
 
 Calling setState during render may trigger an infinite loop.
@@ -181,18 +153,6 @@ Calling setState during render may trigger an infinite loop.
   6 |   return props.foo;
   7 | }
   8 |
-8:15-8:23 Error: Calling setState from useMemo may trigger an infinite loop
-
-Each time the memo callback is evaluated it will change state. This can cause a memoization dependency to change, running the memo function again and causing an infinite loop. Instead of setting state in useMemo(), prefer deriving the value during render. (https://react.dev/reference/react/useState).
-
-react.tsx:8:15
-   6 |   const read = useMemo(() => {
-   7 |     let cached;
->  8 |     if (flag) setValue(value + 1);
-     |               ^^^^^^^^ Found setState() within useMemo()
-   9 |     return () => (cached ??= value);
-  10 |   }, [flag, value]);
-  11 |   return <button onClick={read}>{value}</button>;
 8:3-8:6 Error: Cannot call setState during render
 
 Calling setState during render may trigger an infinite loop.
