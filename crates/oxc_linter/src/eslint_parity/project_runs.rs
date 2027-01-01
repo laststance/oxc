@@ -557,6 +557,22 @@ fn comment_sets_the_severity_of_the_js_plugin_rule_that_it_names() {
     );
 }
 
+#[cfg_attr(test, test)]
+fn comment_turns_off_only_the_rule_that_it_names() {
+    // Arrange
+    let project = Project::new(
+        "comment-turns-off",
+        &[("main.js", "/* eslint no-empty: 0 */\ndebugger;\nif (a) {}\n")],
+        &json!({ "no-debugger": "error", "no-empty": "error" }),
+    );
+
+    // Act
+    let reports = project.lint(&["main.js"], 1);
+
+    // Assert
+    assert_eq!(reports, ["main.js:2:1 Unexpected 'debugger' statement."]);
+}
+
 /// The report names the rule. What follows is the text of our own check of the options, which is not the one of
 /// ESLint, so no recorded case can hold it.
 #[cfg_attr(test, test)]
