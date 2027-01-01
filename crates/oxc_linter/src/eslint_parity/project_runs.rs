@@ -11,7 +11,7 @@ use std::{ffi::OsStr, path::PathBuf, sync::Arc, sync::mpsc};
 
 use cow_utils::CowUtils;
 use rayon::ThreadPoolBuilder;
-use rustc_hash::FxHashMap;
+use rustc_hash::{FxHashMap, FxHashSet};
 use serde_json::{Value, json};
 
 use oxc_diagnostics::{DiagnosticService, Error, reporter::Info};
@@ -19,17 +19,15 @@ use oxc_diagnostics::{DiagnosticService, Error, reporter::Info};
 use super::{
     LINT_THREAD_STACK_SIZE,
     case::{MemoryFileSystem, read_config},
-    inline_config::{
-        comment_sets_the_severity_of_the_js_plugin_rule_that_it_names,
-        comment_with_options_that_the_rule_does_not_know_is_refused,
-    },
+    inline_config::InlineRule,
 };
 use crate::{
-    AllowWarnDeny, ConfigStore, LintOptions, LintRunner, LintServiceOptions, Linter,
-    create_unused_directives_messages, suppression::DiffManager,
+    AllowWarnDeny, ConfigStore, ExternalOptionsId, ExternalPluginStore, LintOptions, LintRunner,
+    LintServiceOptions, Linter, config::ResolvedLinterState, create_unused_directives_messages,
+    suppression::DiffManager,
 };
 
-/// Every test of this file, and the ones of `inline_config.rs`. The compiler warns about one that is missing here, because nothing calls it
+/// Every test of this file. The compiler warns about one that is missing here, because nothing calls it
 /// outside of `cargo test`.
 pub const PROJECT_RUNS: &[fn()] = &[
     report_has_its_file_and_place_with_one_thread_and_with_several,
@@ -520,4 +518,67 @@ fn tsconfig_says_nothing_about_jsx_if_the_config_names_no_project() {
             "main.tsx:1:21 Placing 'key' after spread props causes deoptimization when using the automatic JSX runtime. Put 'key' before any spread props."
         ]
     );
+}
+
+/// A comment can name a rule of a JS plugin, and no recorded case has such a plugin.
+#[cfg_attr(test, test)]
+fn comment_sets_the_severity_of_the_js_plugin_rule_that_it_names() {
+    // Arrange
+    let mut plugins = ExternalPluginStore::new(true);
+    let names = vec!["one".to_string(), "two".to_string()];
+    plugins.register_plugin("plugin.js".into(), "custom".to_string(), 0, names);
+    let [one, two] = ["one", "two"].map(|rule| plugins.lookup_rule_id("custom", rule).unwrap());
+    let none = ExternalOptionsId::NONE;
+    let mut state = ResolvedLinterState {
+        rules: Arc::from([]),
+        config: Arc::default(),
+        external_rules: Arc::from([
+            (one, none, AllowWarnDeny::Warn),
+            (two, none, AllowWarnDeny::Warn),
+        ]),
+        react_compiler_env_options: Arc::default(),
+    };
+
+    // Act
+    let result = InlineRule::new("custom/two".to_string(), json!("error")).apply(
+        &mut state,
+        &mut FxHashSet::default(),
+        &plugins,
+    );
+
+    // Assert
+    assert!(result.is_ok());
+    assert_eq!(
+        *state.external_rules,
+        [(one, none, AllowWarnDeny::Warn), (two, none, AllowWarnDeny::Deny)]
+    );
+}
+
+/// The report names the rule. What follows is the text of our own check of the options, which is not the one of
+/// ESLint, so no recorded case can hold it.
+#[cfg_attr(test, test)]
+fn comment_with_options_that_the_rule_does_not_know_is_refused() {
+    // Arrange
+    let mut state = ResolvedLinterState {
+        rules: Arc::from([]),
+        config: Arc::default(),
+        external_rules: Arc::from([]),
+        react_compiler_env_options: Arc::default(),
+    };
+
+    // Act
+    let result = InlineRule::new("yoda".to_string(), json!([2, "x"])).apply(
+        &mut state,
+        &mut FxHashSet::default(),
+        &ExternalPluginStore::new(false),
+    );
+
+    // Assert
+    let error = result.unwrap_err();
+    assert!(
+        error.message.starts_with("Inline configuration for rule \"yoda\" is invalid:\n\t"),
+        "{}",
+        error.message
+    );
+    assert!(state.rules.is_empty());
 }

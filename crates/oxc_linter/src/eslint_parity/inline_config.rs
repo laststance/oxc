@@ -11,8 +11,6 @@ use super::{
     read_numbers_like_javascript,
     utils::config_comment::{is_severity, parse_config_comment, severity_of},
 };
-#[cfg(any(test, feature = "eslint_parity_cases"))]
-use crate::ExternalOptionsId;
 use crate::{
     AllowWarnDeny, ExternalPluginStore, Message, PossibleFixes, RuleConfig, RuleEnum,
     config::{OverrideRulesError, OxlintRules, ResolvedLinterState, plugins::plugin_display_name},
@@ -61,20 +59,20 @@ pub fn apply_config_comments(
 }
 
 /// The setting of one rule in a comment.
-struct InlineRule {
+pub(super) struct InlineRule {
     name: String,
     setting: Value,
 }
 
 impl InlineRule {
-    fn new(name: String, mut setting: Value) -> Self {
+    pub(super) fn new(name: String, mut setting: Value) -> Self {
         read_numbers_like_javascript(&mut setting);
         Self { name, setting }
     }
 
     /// # Errors
     /// Returns the error of ESLint for a setting that it refuses.
-    fn apply(
+    pub(super) fn apply(
         self,
         state: &mut ResolvedLinterState,
         configured: &mut FxHashSet<String>,
@@ -192,69 +190,4 @@ fn to_text(value: &Value) -> Cow<'_, str> {
         Value::Object(_) => Cow::Borrowed("[object Object]"),
         value => Cow::Owned(value.to_string()),
     }
-}
-
-/// A comment can name a rule of a JS plugin, and no recorded case has such a plugin.
-#[cfg(any(test, feature = "eslint_parity_cases"))]
-#[cfg_attr(test, test)]
-pub(super) fn comment_sets_the_severity_of_the_js_plugin_rule_that_it_names() {
-    // Arrange
-    let mut plugins = ExternalPluginStore::new(true);
-    let names = vec!["one".to_string(), "two".to_string()];
-    plugins.register_plugin("plugin.js".into(), "custom".to_string(), 0, names);
-    let [one, two] = ["one", "two"].map(|rule| plugins.lookup_rule_id("custom", rule).unwrap());
-    let none = ExternalOptionsId::NONE;
-    let mut state = ResolvedLinterState {
-        rules: Arc::from([]),
-        config: Arc::default(),
-        external_rules: Arc::from([
-            (one, none, AllowWarnDeny::Warn),
-            (two, none, AllowWarnDeny::Warn),
-        ]),
-        react_compiler_env_options: Arc::default(),
-    };
-
-    // Act
-    let result = InlineRule::new("custom/two".to_string(), json!("error")).apply(
-        &mut state,
-        &mut FxHashSet::default(),
-        &plugins,
-    );
-
-    // Assert
-    assert!(result.is_ok());
-    assert_eq!(
-        *state.external_rules,
-        [(one, none, AllowWarnDeny::Warn), (two, none, AllowWarnDeny::Deny)]
-    );
-}
-
-/// The report names the rule. What follows is the text of our own check of the options, which is not the one of
-/// ESLint, so no recorded case can hold it.
-#[cfg(any(test, feature = "eslint_parity_cases"))]
-#[cfg_attr(test, test)]
-pub(super) fn comment_with_options_that_the_rule_does_not_know_is_refused() {
-    // Arrange
-    let mut state = ResolvedLinterState {
-        rules: Arc::from([]),
-        config: Arc::default(),
-        external_rules: Arc::from([]),
-        react_compiler_env_options: Arc::default(),
-    };
-
-    // Act
-    let result = InlineRule::new("yoda".to_string(), json!([2, "x"])).apply(
-        &mut state,
-        &mut FxHashSet::default(),
-        &ExternalPluginStore::new(false),
-    );
-
-    // Assert
-    let error = result.unwrap_err();
-    assert!(
-        error.message.starts_with("Inline configuration for rule \"yoda\" is invalid:\n\t"),
-        "{}",
-        error.message
-    );
-    assert!(state.rules.is_empty());
 }
