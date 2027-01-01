@@ -37,7 +37,8 @@ Look at the newest comment. It names the workflow that stopped, the result of ea
 | Workflow | Failed job | What to do |
 | --- | --- | --- |
 | Follow upstream oxlint | `merge` | Finish the merge by hand |
-| | `push` | The log names a file that a merge must leave alone. Merge by hand without that change |
+| | `push`, and the issue has a number of cases per rule | The release changed the answers of more recorded cases than `CLAUDE.md` allows. See "Too many new differences" |
+| | `push`, without such numbers | The log names a file that a merge must leave alone. Merge by hand without that change |
 | | `checks` | See below |
 | | `release` | The checks passed. Step 7 of "Finish a merge by hand" |
 | Release @laststance/oxlint | any | `laststance/oxlint` has the merge already. Fix the cause there, or if it was outside of this repository, ask the owner and run `gh run rerun <run> --repo laststance/oxc --failed` |
@@ -48,6 +49,10 @@ If `checks` failed, look at the last run of `laststance_checks.yml` on `laststan
 - It passes there: fix the merge. Make the worktree of step 1 below from `origin/upstream/<tag>`, commit the fix on top, and go on with step 5.
 
 The workflow leaves the release alone while the issue is open. Once you close it, the next run overwrites `upstream/<tag>`.
+
+### Too many new differences
+
+`upstream/<tag>` has the merge. In a worktree of it, `git diff HEAD^1 -- crates/oxc_linter/src/eslint_parity/cases/react crates/oxc_linter/src/eslint_parity/cases/prettier` shows the cases that left. Ask the original and our rule about some of each rule, and tell the owner in plain words what users will see: reports that are gone, new ones, or only other words. Fix on our side what a whole class of programs needs. If the owner accepts the rest, go on with step 5 of "Finish a merge by hand". If not, leave the issue open.
 
 ## Finish a merge by hand
 
