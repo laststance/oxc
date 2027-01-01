@@ -10,9 +10,12 @@ place="$(dirname "$root")/oxc-worktrees/$name"
 
 git -C "$root" worktree add -q -b "${2:-port/$name}" "$place" "${3:-HEAD}"
 tools="$place/tasks/eslint_parity"
-# Workers only read these two
+# Workers only read these
 ln -s "$root/tasks/eslint_parity/originals" "$tools/originals"
 ln -s "$root/tasks/eslint_parity/node_modules" "$tools/node_modules"
+# The tests of `oxlint` run the type-aware linter from here. Git ignores a folder of this name, but not a link
+mkdir "$place/node_modules"
+ln -s "$root"/node_modules/{*,.bin,.pnpm} "$place/node_modules/"
 # `cp -c` shares disk blocks until a file changes, so each worker gets its own copy for free
 mkdir -p "$tools/out"
 cp -Rc "$root/tasks/eslint_parity/out/cases" "$root/tasks/eslint_parity/out/expected" "$tools/out/"

@@ -27,7 +27,7 @@ Run these from the root. Each one ends with exit code 0:
 
 ```sh
 cargo lintgen && git diff --exit-code
-cargo test -p oxc_linter --lib && cargo test -p oxlint && cargo test -p website_linter
+cargo nextest run --no-fail-fast -p oxc_linter -p oxlint -p website_linter
 npm/laststance-oxlint/check-core.sh
 node --test 'npm/laststance-oxlint/*.test.mjs'
 cargo build -p eslint_parity -p oxlint && node tasks/eslint_parity/compare.mjs --check
