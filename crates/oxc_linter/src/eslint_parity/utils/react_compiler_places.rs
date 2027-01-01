@@ -6,8 +6,13 @@
 
 use oxc_ast::{
     AstKind,
-    ast::{Argument, AssignmentTarget, BindingPattern, CallExpression, Expression},
+    ast::{
+        Argument, AssignmentTarget, BindingPattern, CallExpression, ChainElement, Expression,
+        ForStatementLeft,
+    },
 };
+use oxc_diagnostics::OxcDiagnostic;
+use oxc_react_compiler::{ErrorCategory, LintDiagnostic};
 use oxc_semantic::{AstNode, NodeId, SymbolId};
 use oxc_span::{GetSpan, Span};
 
@@ -248,6 +253,26 @@ pub fn member_ending_at(property: Span, ctx: &LintContext<'_>) -> Option<Span> {
     members.filter(|it| it.end == property.end && it.start < property.start).min_by_key(|it| it.size())
 }
 
+/// Whether a place is the value of a ref behind `!`, as in `if (!ref.current)`.
+///
+/// The original then adds how to write that check.
+pub fn is_negated_ref(place: Span, ctx: &LintContext<'_>) -> bool {
+    ctx.nodes().iter().any(|node| {
+        let AstKind::UnaryExpression(it) = node.kind() else { return false };
+        let value = it.argument.get_inner_expression();
+        it.operator.is_not()
+            && value.span() == place
+            && matches!(value, Expression::StaticMemberExpression(member) if member.property.name == "current")
+    })
+}
+
+pub fn is_optional_call(place: Span, ctx: &LintContext<'_>) -> bool {
+    ctx.nodes().iter().any(|node| {
+        matches!(node.kind(), AstKind::ChainExpression(it)
+            if it.span == place && matches!(it.expression, ChainElement::CallExpression(_)))
+    })
+}
+
 /// Finds where a variable gets its first value, from a place that reads it.
 ///
 /// That is the whole `const a = 1;`, but only the name in `let a;` and in a pattern.
@@ -274,4 +299,148 @@ pub fn declaration_of(read: Span, ctx: &LintContext<'_>) -> Option<Span> {
         _ => None,
     });
     Some(default.unwrap_or(name))
+}
+
+/// Gives an error the place that the original has, if it has one.
+///
+/// The crate has none for some errors of the last step, which writes the new code. There it also prints the
+/// number of a kind of instruction where the original has its name.
+///
+/// @param `unit` - The compiled function with the error. The first code in it that fits has the error.
+pub fn place_lost_error(error: &mut LintDiagnostic, unit: Span, ctx: &LintContext<'_>) -> bool {
+    let message = error.diagnostic.message.to_string();
+    let code = || {
+        ctx.nodes().iter().map(AstNode::kind).filter(move |kind| unit.contains_inclusive(kind.span()))
+    };
+    let new_message: &str;
+    let mut help = None;
+    let place = match message.as_str() {
+        "Unexpected empty block with `goto` terminal" => {
+            new_message = &message;
+            code().find_map(|kind| match kind {
+                AstKind::ForStatement(it) => {
+                    let init = it.init.as_ref().and_then(|it| it.as_expression());
+                    let mut parts = init.into_iter().chain(it.update.as_ref());
+                    parts
+                        .any(|it| {
+                            matches!(it.without_parentheses(), Expression::SequenceExpression(_))
+                        })
+                        .then_some(it.span)
+                }
+                _ => None,
+            })
+        }
+        "Unexpected Reassign variable in for..of collection" => {
+            new_message = &message;
+            code().find_map(|kind| match kind {
+                AstKind::ForOfStatement(it) => is_local_target(&it.left, ctx).then_some(it.span),
+                _ => None,
+            })
+        }
+        "Unexpected Reassign variable in for..in collection" => {
+            new_message =
+                "Destructure should never be Reassign as it would be an Object/ArrayPattern";
+            code().find_map(|kind| match kind {
+                AstKind::ForInStatement(it) => is_local_target(&it.left, ctx).then_some(it.span),
+                _ => None,
+            })
+        }
+        message if message.starts_with("Expected a StoreLocal or Destructure in for..") => {
+            new_message = "Expected a StoreLocal or Destructure to be assigned to the collection";
+            let target = code().find_map(|kind| {
+                let left = match kind {
+                    AstKind::ForOfStatement(it) => &it.left,
+                    AstKind::ForInStatement(it) => &it.left,
+                    _ => return None,
+                };
+                (!is_local_target(left, ctx)).then(|| left.as_assignment_target()).flatten()
+            });
+            help = target.map(|target| match target {
+                AssignmentTarget::AssignmentTargetIdentifier(_) => "Found StoreGlobal",
+                _ => "Found UnsupportedNode",
+            });
+            target.map(GetSpan::span)
+        }
+        START_MEMOIZE => {
+            new_message = "Unexpected StartMemoize in codegenInstructionValue";
+            code().find_map(|kind| match kind {
+                AstKind::CallExpression(it) if it.optional => memo_callback(it),
+                _ => None,
+            })
+        }
+        FINISH_MEMOIZE => {
+            new_message = "Unexpected FinishMemoize in codegenInstructionValue";
+            let tests = code().filter_map(|kind| match kind {
+                AstKind::WhileStatement(it) => Some(it.test.span()),
+                AstKind::DoWhileStatement(it) => Some(it.test.span()),
+                _ => None,
+            });
+            let tests: Vec<_> = tests.collect();
+            code().find_map(|kind| match kind {
+                AstKind::CallExpression(it)
+                    if tests.iter().any(|test| test.contains_inclusive(it.span)) =>
+                {
+                    memo_callback(it)
+                }
+                _ => None,
+            })
+        }
+        _ => return false,
+    };
+    let Some(place) = place else { return false };
+    let mut diagnostic = OxcDiagnostic::error(new_message.to_string());
+    diagnostic.help = match help {
+        Some(help) => Some(help.into()),
+        None => error.diagnostic.help.clone(),
+    };
+    error.diagnostic = diagnostic.with_label(place.label(new_message.to_string()));
+    true
+}
+
+/// `StartMemoize` and `FinishMemoize` stand around the value of `useMemo`. The crate prints them as numbers.
+const START_MEMOIZE: &str = "Unexpected Discriminant(43) in codegenInstructionValue";
+const FINISH_MEMOIZE: &str = "Unexpected Discriminant(44) in codegenInstructionValue";
+
+/// Whether the head of a loop sets a variable of the component, as `a` in `for (a of b) {}`.
+fn is_local_target(left: &ForStatementLeft<'_>, ctx: &LintContext<'_>) -> bool {
+    match left {
+        ForStatementLeft::AssignmentTargetIdentifier(id) => {
+            ctx.scoping().get_reference(id.reference_id()).symbol_id().is_some()
+        }
+        ForStatementLeft::ArrayAssignmentTarget(_) | ForStatementLeft::ObjectAssignmentTarget(_) => true,
+        _ => false,
+    }
+}
+
+fn memo_callback(call: &CallExpression<'_>) -> Option<Span> {
+    matches!(hook_name(call), Some("useMemo" | "useCallback"))
+        .then(|| argument_value(call.arguments.first()?))?
+        .map(GetSpan::span)
+}
+
+/// Finds the list of dependencies that an error is about.
+pub fn dependency_list_of(error: &LintDiagnostic, ctx: &LintContext<'_>) -> Option<Span> {
+    if !matches!(
+        error.category,
+        ErrorCategory::MemoDependencies | ErrorCategory::EffectExhaustiveDependencies
+    ) {
+        return None;
+    }
+    // One label is the list itself or stands in it. Or it stands in the callback in front of it
+    let places = error.diagnostic.labels.iter().map(|it| Span::sized(it.offset(), it.len()));
+    let places: Vec<_> = places.collect();
+    let lists = ctx.nodes().iter().filter_map(|node| {
+        let AstKind::CallExpression(call) = node.kind() else { return None };
+        hook_name(call)?;
+        let list = argument_value(call.arguments.get(1)?)?;
+        let is_about = places.iter().any(|place| call.span.contains_inclusive(*place));
+        (matches!(list, Expression::ArrayExpression(_)) && is_about).then(|| (call.span, list.span()))
+    });
+    lists.min_by_key(|(call, _)| call.size()).map(|(_, list)| list)
+}
+
+/// Names of the values that an error says are missing.
+pub fn missing_dependencies(error: &LintDiagnostic) -> impl Iterator<Item = &str> {
+    let texts = error.diagnostic.labels.iter().filter_map(|label| label.label());
+    texts.filter_map(|text| text.strip_prefix("Missing dependency `")?.split('`').next())
 }

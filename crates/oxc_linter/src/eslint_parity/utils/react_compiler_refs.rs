@@ -1,0 +1,355 @@
+//! Finds objects that count as refs because one of their properties is a ref.
+//!
+//! In the published compiler, `table.bodyRef` and `table` share one entry in the check for refs. As soon
+//! as `ref={table.bodyRef}` tells it that the property is a ref, it reads all of `table` as one:
+//! ```jsx
+//! function App() {
+//!   const table = useTable();
+//!   // Reports both `table.bodyRef` and `table.rows`
+//!   return <div ref={table.bodyRef}>{table.rows}</div>;
+//! }
+//! ```
+//! The crate does not do that. So [`RefObjects::rewrites`] puts a real ref in the place of `table`, and the
+//! crate then has the errors of the original.
+//!
+//! The original goes through the code once, and only starts again if it found no error. In that first
+//! round, `table` is no ref before `ref={table.bodyRef}`. From there on it is a ref, and from the next read
+//! of a property on, it is the value of a ref. Where a node ends stands for the time when it runs.
+
+use oxc_ast::{
+    AstKind,
+    ast::{BindingPattern, Expression, JSXAttributeValue},
+};
+use oxc_semantic::{NodeId, SymbolId};
+use oxc_span::{GetSpan, Span};
+
+use crate::{
+    context::LintContext,
+    eslint_parity::utils::react_compiler_rewrite::{RefState, Rewrites, function_around},
+};
+
+/// The objects of a file that count as refs.
+#[derive(Default)]
+pub struct RefObjects {
+    objects: Vec<RefObject>,
+    /// `ref={table.bodyRef}`.
+    attributes: Vec<Span>,
+}
+
+struct RefObject {
+    /// The compiled function that reads it.
+    unit: Span,
+    /// The object of `table.bodyRef`, if it comes from no variable of the function.
+    lone: Option<Span>,
+    /// The variable itself, and the variables that got a part of it.
+    names: Vec<SymbolId>,
+    /// End of the code that shows that a property is a ref.
+    becomes_ref: u32,
+    /// End of the next code that reads a property.
+    becomes_value: u32,
+}
+
+/// Which round of the original to look at.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Round {
+    First,
+    /// Everything that the first round found is known from the start.
+    Second,
+}
+
+impl RefObjects {
+    /// Finds the objects in the functions that the crate compiled.
+    pub fn find(ctx: &LintContext<'_>, units: &[Span]) -> Self {
+        let mut found = Self::default();
+        // Another function with this name would not give a ref
+        if !has_use_ref_of_react(ctx) {
+            return found;
+        }
+        for node in ctx.nodes().iter() {
+            let (value, attribute) = match node.kind() {
+                AstKind::JSXAttribute(it) if it.is_identifier("ref") => {
+                    let Some(JSXAttributeValue::ExpressionContainer(it)) = &it.value else { continue };
+                    let Some(value) = it.expression.as_expression() else { continue };
+                    (value, Some(node.kind().span()))
+                }
+                // The name alone tells that `inputRef.current` is a ref
+                AstKind::StaticMemberExpression(it) if it.property.name == "current" => {
+                    (&it.object, None)
+                }
+                _ => continue,
+            };
+            let Some(unit) = units.iter().find(|unit| unit.contains_inclusive(value.span())) else {
+                continue;
+            };
+            let Some(member) = ref_member(value, attribute.is_some(), ctx) else { continue };
+            // Another function only captures the object
+            if ctx.nodes().kind(function_around(member.node_id(), ctx).unwrap_or(NodeId::ROOT)).span() != *unit {
+                continue;
+            }
+            found.attributes.extend(attribute);
+            let Expression::StaticMemberExpression(it) = member else { continue };
+            let object = root_of(&it.object, ctx)
+                .filter(|&symbol| unit.contains_inclusive(ctx.scoping().symbol_span(symbol)));
+            let Some(object) = object else {
+                found.objects.push(RefObject {
+                    unit: *unit,
+                    lone: Some(without_marks(&it.object).span()),
+                    names: vec![],
+                    becomes_ref: u32::MAX,
+                    becomes_value: u32::MAX,
+                });
+                continue;
+            };
+            let names = names_of(object, ctx);
+            let becomes_ref = it.span.end;
+            match found.objects.iter_mut().find(|known| known.names == names) {
+                Some(known) => known.becomes_ref = known.becomes_ref.min(becomes_ref),
+                None => found.objects.push(RefObject {
+                    unit: *unit,
+                    lone: None,
+                    names,
+                    becomes_ref,
+                    becomes_value: u32::MAX,
+                }),
+            }
+        }
+        for object in &mut found.objects {
+            let reads = object.reads(ctx).into_iter().filter(|read| !read.is_inside && read.is_member);
+            object.becomes_value =
+                reads.map(|read| read.end).filter(|end| *end > object.becomes_ref).min().unwrap_or(u32::MAX);
+        }
+        found
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.objects.is_empty()
+    }
+
+    /// The functions that have such an object.
+    pub fn units(&self) -> impl Iterator<Item = Span> + '_ {
+        self.objects.iter().map(|object| object.unit)
+    }
+
+    /// Puts refs in the place of the objects.
+    ///
+    /// @param `round` - The round to look at, for the function that holds the object.
+    pub fn rewrites(
+        &self,
+        ctx: &LintContext<'_>,
+        round: impl Fn(Span) -> Round,
+        rewrites: &mut Rewrites,
+    ) {
+        rewrites.ref_attributes.extend(&self.attributes);
+        for object in &self.objects {
+            let round = round(object.unit);
+            if let Some(lone) = object.lone
+                && round == Round::Second
+            {
+                rewrites.refs.insert(lone, RefState::Value);
+            }
+            for read in object.reads(ctx) {
+                let state = if round == Round::Second || read.used_at > object.becomes_value {
+                    RefState::Value
+                } else if read.used_at > object.becomes_ref {
+                    RefState::Ref
+                } else {
+                    continue;
+                };
+                // Nothing stops a property of a ref in the function itself. In a function inside, it is a
+                // property of the value of a ref that is like any other
+                let has_no_error = match state {
+                    RefState::Ref => !read.is_inside,
+                    RefState::Value => read.is_inside,
+                };
+                if !(read.is_member && has_no_error) {
+                    rewrites.refs.insert(read.span, state);
+                }
+            }
+        }
+    }
+}
+
+/// A place that reads one of the names of an object.
+struct Read {
+    span: Span,
+    /// End of the whole `table.rows.length`.
+    end: u32,
+    /// End of the code that uses the value.
+    used_at: u32,
+    /// Whether it reads a property.
+    is_member: bool,
+    /// Whether a function inside of the compiled one reads it.
+    is_inside: bool,
+}
+
+impl RefObject {
+    fn reads(&self, ctx: &LintContext<'_>) -> Vec<Read> {
+        let references =
+            self.names.iter().flat_map(|&name| ctx.scoping().get_resolved_references(name));
+        references
+            .filter(|reference| reference.is_read() && !reference.is_type())
+            .filter_map(|reference| self.read_at(reference.node_id(), ctx))
+            .collect()
+    }
+
+    fn read_at(&self, name: NodeId, ctx: &LintContext<'_>) -> Option<Read> {
+        let nodes = ctx.nodes();
+        let AstKind::IdentifierReference(id) = nodes.kind(name) else { return None };
+        // The function in the compiled one that reads it, if there is one
+        let mut inside = None;
+        let mut function = function_around(name, ctx)?;
+        while nodes.kind(function).span() != self.unit {
+            inside = Some(function);
+            function = function_around(function, ctx)?;
+        }
+        let mut value = name;
+        let mut is_member = false;
+        loop {
+            let parent = nodes.parent_id(value);
+            match nodes.kind(parent) {
+                AstKind::StaticMemberExpression(_) => is_member = true,
+                AstKind::ComputedMemberExpression(it)
+                    if it.object.span().contains_inclusive(id.span) =>
+                {
+                    // `table[name]` gives something else
+                    if !matches!(it.expression.without_parentheses(), Expression::StringLiteral(_)) {
+                        return None;
+                    }
+                    is_member = true;
+                }
+                AstKind::ParenthesizedExpression(_)
+                | AstKind::TSNonNullExpression(_)
+                | AstKind::ChainExpression(_) => {}
+                _ => break,
+            }
+            value = parent;
+        }
+        let end = nodes.kind(value).span().end;
+        let used_at = match inside {
+            Some(function) => nodes.kind(function).span().end,
+            None => user_of(value, ctx),
+        };
+        Some(Read { span: id.span, end, used_at, is_member, is_inside: inside.is_some() })
+    }
+}
+
+/// End of the code that uses a value. An element in JSX uses all of its props and children at once.
+fn user_of(value: NodeId, ctx: &LintContext<'_>) -> u32 {
+    let nodes = ctx.nodes();
+    let mut node = value;
+    loop {
+        let parent = nodes.parent_id(node);
+        match nodes.kind(parent) {
+            AstKind::JSXExpressionContainer(_)
+            | AstKind::JSXAttribute(_)
+            | AstKind::JSXSpreadAttribute(_)
+            | AstKind::JSXSpreadChild(_)
+            | AstKind::JSXOpeningElement(_)
+            | AstKind::ParenthesizedExpression(_)
+            | AstKind::TSAsExpression(_)
+            | AstKind::TSSatisfiesExpression(_)
+            | AstKind::TSNonNullExpression(_)
+            | AstKind::ConditionalExpression(_)
+            | AstKind::LogicalExpression(_)
+            | AstKind::ObjectProperty(_)
+            | AstKind::SpreadElement(_) => node = parent,
+            AstKind::IfStatement(_)
+            | AstKind::WhileStatement(_)
+            | AstKind::SwitchStatement(_)
+            | AstKind::VariableDeclarator(_) => return nodes.kind(node).span().end,
+            kind => return kind.span().end,
+        }
+    }
+}
+
+/// The `table.bodyRef` that a value comes from, if the value is a ref.
+///
+/// @param `is_ref` - Whether the place already tells that. Otherwise the name has to.
+fn ref_member<'c, 'a>(
+    value: &'c Expression<'a>,
+    is_ref: bool,
+    ctx: &'c LintContext<'a>,
+) -> Option<&'c Expression<'a>> {
+    match without_marks(value) {
+        member @ Expression::StaticMemberExpression(_) => is_ref.then_some(member),
+        Expression::Identifier(id) if is_ref || id.name == "ref" || id.name.ends_with("Ref") => {
+            let symbol = ctx.scoping().get_reference(id.reference_id()).symbol_id()?;
+            ref_member(constant_value(symbol, ctx)?, true, ctx)
+        }
+        _ => None,
+    }
+}
+
+/// The variable that the chain `table.parts.bodyRef` starts with. `const parts = table.parts` is one step.
+fn root_of(value: &Expression<'_>, ctx: &LintContext<'_>) -> Option<SymbolId> {
+    match without_marks(value) {
+        Expression::StaticMemberExpression(member) if !member.optional => root_of(&member.object, ctx),
+        Expression::Identifier(id) => {
+            let symbol = ctx.scoping().get_reference(id.reference_id()).symbol_id()?;
+            // The function of a variable that changes has more than one value in it
+            if ctx.scoping().symbol_is_mutated(symbol) {
+                return None;
+            }
+            constant_value(symbol, ctx).and_then(|value| root_of(value, ctx)).or(Some(symbol))
+        }
+        _ => None,
+    }
+}
+
+/// A variable and all others that got it or a part of it.
+fn names_of(object: SymbolId, ctx: &LintContext<'_>) -> Vec<SymbolId> {
+    let mut names = vec![object];
+    let mut next = 0;
+    while let Some(&name) = names.get(next) {
+        next += 1;
+        for reference in ctx.scoping().get_resolved_references(name) {
+            let mut value = reference.node_id();
+            while matches!(
+                ctx.nodes().parent_kind(value),
+                AstKind::StaticMemberExpression(_)
+                    | AstKind::ParenthesizedExpression(_)
+                    | AstKind::TSNonNullExpression(_)
+            ) {
+                value = ctx.nodes().parent_id(value);
+            }
+            if let AstKind::VariableDeclarator(it) = ctx.nodes().parent_kind(value)
+                && let BindingPattern::BindingIdentifier(id) = &it.id
+                && let Some(symbol) = id.symbol_id.get()
+                && !ctx.scoping().symbol_is_mutated(symbol)
+                && !names.contains(&symbol)
+            {
+                names.push(symbol);
+            }
+        }
+    }
+    names
+}
+
+/// The value of a variable that never changes.
+fn constant_value<'c, 'a>(symbol: SymbolId, ctx: &'c LintContext<'a>) -> Option<&'c Expression<'a>> {
+    let declaration = ctx.scoping().symbol_declaration(symbol);
+    match ctx.nodes().kind(declaration) {
+        AstKind::VariableDeclarator(it)
+            if it.id.is_binding_identifier() && !ctx.scoping().symbol_is_mutated(symbol) =>
+        {
+            it.init.as_ref()
+        }
+        _ => None,
+    }
+}
+
+/// `table!` is `table` for the compiler.
+fn without_marks<'e, 'a>(value: &'e Expression<'a>) -> &'e Expression<'a> {
+    match value {
+        Expression::ParenthesizedExpression(it) => without_marks(&it.expression),
+        Expression::TSNonNullExpression(it) => without_marks(&it.expression),
+        value => value,
+    }
+}
+
+fn has_use_ref_of_react(ctx: &LintContext<'_>) -> bool {
+    let Some(symbol) = ctx.scoping().get_root_binding("useRef".into()) else { return true };
+    let declaration = ctx.scoping().symbol_declaration(symbol);
+    matches!(ctx.nodes().parent_kind(declaration), AstKind::ImportDeclaration(it)
+        if it.source.value == "react")
+}

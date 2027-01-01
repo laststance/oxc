@@ -89,6 +89,8 @@ pub mod react;
 pub mod react_compiler_lint;
 pub mod react_compiler_places;
 pub mod react_compiler_printer;
+pub mod react_compiler_refs;
+pub mod react_compiler_rewrite;
 pub mod react_jsx;
 pub mod react_presence;
 pub mod react_prop_types;

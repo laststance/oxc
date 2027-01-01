@@ -6,6 +6,7 @@
 use std::{cmp::Ordering, fmt::Write};
 
 use cow_utils::CowUtils;
+use rustc_hash::FxHashMap;
 
 use oxc_ast::AstKind;
 use oxc_react_compiler::{ErrorCategory, LintDiagnostic};
@@ -21,7 +22,7 @@ use crate::{
             estree_nodes::is_function,
             react_compiler_lint::{CompilerReport, Suggestion, is_typescript_file},
             react_compiler_places::{
-                call_of, callback_before, declaration_of, function_with_head, kept_places,
+                call_of, callback_before, declaration_of, dependency_list_of, function_with_head, is_negated_ref, is_optional_call, kept_places,
                 member_ending_at, memoized_value,
             },
         },
@@ -41,11 +42,15 @@ struct Original {
     suggestion: Option<Suggestion>,
 }
 
+/// The values that a callback needs, by the range of its list of dependencies.
+pub type DependencyLists = FxHashMap<Span, Vec<String>>;
+
 /// Writes errors the way `printErrorMessage` does.
 pub struct Printer<'c, 'a> {
     ctx: &'c LintContext<'a>,
     /// Every error of the file.
     found: &'c [LintDiagnostic],
+    lists: DependencyLists,
     lines: Lines<'a>,
     /// Path in front of each frame. Only the parser for TypeScript passes it on.
     file_name: Option<String>,
@@ -109,10 +114,14 @@ const MANUAL_MEMO: &str = "React Compiler has skipped optimizing this component 
 const PROPS_CANNOT_CHANGE: &str = "Modifying component props or hook arguments is not allowed. Consider using a local variable instead";
 
 impl<'c, 'a> Printer<'c, 'a> {
-    pub fn new(ctx: &'c LintContext<'a>, found: &'c [LintDiagnostic]) -> Self {
+    pub fn new(
+        ctx: &'c LintContext<'a>,
+        found: &'c [LintDiagnostic],
+        lists: DependencyLists,
+    ) -> Self {
         let path = ctx.file_path();
         let file_name = is_typescript_file(ctx).then(|| ctx.cwd().join(path).display().to_string());
-        Self { ctx, found, lines: Lines::new(ctx.source_text()), file_name }
+        Self { ctx, found, lists, lines: Lines::new(ctx.source_text()), file_name }
     }
 
     /// Writes all errors that the original also reports.
@@ -222,22 +231,19 @@ impl<'c, 'a> Printer<'c, 'a> {
             found.category,
             ErrorCategory::MemoDependencies | ErrorCategory::EffectExhaustiveDependencies
         ) {
-            self.suggest_dependencies(
-                diagnostic.note.as_deref().unwrap_or_default(),
-                &mut original,
-            );
+            self.suggest_dependencies(found, &mut original);
         }
         // Other notes are general advice that only the crate gives
         let ref_hint = diagnostic.note.as_ref().filter(|it| it.starts_with("To initialize a ref"));
         if let Some(hint) = ref_hint {
             original.hint = Some(hint.to_string());
         }
-        Self::restore_words(found, &mut original);
+        self.restore_words(found, &mut original);
         self.restore_places(index, &mut original);
         original
     }
 
-    fn restore_words(found: &LintDiagnostic, original: &mut Original) {
+    fn restore_words(&self, found: &LintDiagnostic, original: &mut Original) {
         let quoted = |text: &str| text.split('`').nth(1).unwrap_or_default().to_string();
         let description = original.description.clone().unwrap_or_default();
         let set_reason = |original: &mut Original, reason: &str| original.reason = reason.into();
@@ -350,6 +356,9 @@ impl<'c, 'a> Printer<'c, 'a> {
                     original,
                     &format!("{description} (https://react.dev/reference/react/useRef)"),
                 );
+                if original.places.first().is_some_and(|(place, _)| is_negated_ref(*place, self.ctx)) {
+                    original.hint = Some("To initialize a ref only once, check that the ref is null with the pattern `if (ref.current == null) { ref.current = ... }`".to_string());
+                }
             }
             "Calling setState synchronously within an effect can trigger cascading renders" => {
                 describe(
@@ -372,6 +381,10 @@ impl<'c, 'a> Printer<'c, 'a> {
                 );
             }
             "Cannot call impure function during render" => {
+                // Only `Date.now` is impure there
+                if quoted(&description) == "Date" {
+                    original.places.clear();
+                }
                 describe(
                     original,
                     &format!(
@@ -410,6 +423,12 @@ impl<'c, 'a> Printer<'c, 'a> {
                 );
                 original.description = None;
             }
+            // Both are a `ChainExpression` in the tree of Oxc
+            "(BuildHIR::node.lowerReorderableExpression) Expression type `OptionalMemberExpression` cannot be safely reordered"
+                if original.places.first().is_some_and(|(place, _)| is_optional_call(*place, self.ctx)) =>
+            {
+                set_reason(original, "(BuildHIR::node.lowerReorderableExpression) Expression type `OptionalCallExpression` cannot be safely reordered");
+            }
             "Import from a blocklisted module" => {
                 set_reason(original, "Bailing out due to blocklisted import");
                 describe(original, &format!("Import from module {}", quoted(&description)));
@@ -433,6 +452,16 @@ impl<'c, 'a> Printer<'c, 'a> {
                 || text == "This dependency is inferred here"
                 || text == DEPENDENCY_LIST)
         });
+        // The original knows no place for a global in the list of an effect. It leaves out such a detail,
+        // and the whole error if that is the first one
+        if category == ErrorCategory::EffectExhaustiveDependencies {
+            let has_no_place =
+                |(span, _): &(Span, String)| self.ctx.source_range(*span).starts_with('[');
+            if original.places.first().is_some_and(has_no_place) {
+                original.places.clear();
+            }
+            original.places.retain(|place| !has_no_place(place));
+        }
         if original.is_detail {
             original.places.truncate(1);
         }
@@ -562,6 +591,15 @@ impl<'c, 'a> Printer<'c, 'a> {
                     });
                     statements.last().map(|statement| statement.span())
                 }
+                // The crate points at the variable of the loop
+                reason if reason.starts_with("Support non-trivial for..") => {
+                    let kinds = self.ctx.nodes().iter().map(AstNode::kind);
+                    let loops = kinds.filter(|kind| {
+                        matches!(kind, AstKind::ForOfStatement(_) | AstKind::ForInStatement(_))
+                            && kind.span().contains_inclusive(span)
+                    });
+                    loops.last().map(|it| it.span())
+                }
                 _ => find(&|kind| {
                     starts_here(kind)
                         && match kind {
@@ -578,17 +616,14 @@ impl<'c, 'a> Printer<'c, 'a> {
     }
 
     /// Adds the dependencies that the callback needs, as a hint and as a suggestion.
-    ///
-    /// The crate puts one into each line of the note, and marks the array.
-    fn suggest_dependencies(&self, note: &str, original: &mut Original) {
-        let array = original.places.iter().find(|(_, text)| text == DEPENDENCY_LIST);
-        // The original only knows the range of the array in a file that Babel parsed
-        let Some((span, _)) = array.filter(|_| self.file_name.is_some()) else { return };
-        let mut paths: Vec<_> = note.split('\n').collect();
+    fn suggest_dependencies(&self, found: &LintDiagnostic, original: &mut Original) {
+        let Some(list) = dependency_list_of(found, self.ctx) else { return };
+        let Some(names) = self.lists.get(&list) else { return };
+        let mut paths: Vec<_> = names.iter().map(String::as_str).collect();
         paths.sort_by(|a, b| DependencyPath::parse(a).compare(&DependencyPath::parse(b)));
         let array = format!("[{}]", paths.join(", "));
         original.hint = Some(format!("Inferred dependencies: `{array}`"));
-        original.suggestion = Some(("Update dependencies", *span, array));
+        original.suggestion = Some(("Update dependencies", list, array));
     }
 }
 
