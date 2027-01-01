@@ -46,7 +46,7 @@ for (const [index, { package: name, rule, code, options, parser, filename }] of 
       const { path } = toRunnerCase(name, originals[name].plugin, { ...testCase, expected: want });
       // React Compiler rules print the file name, and the case runner picks another one for some languages
       if (JSON.stringify(want.reports)?.includes(".js:") || JSON.stringify(want.reports)?.includes(".tsx:")) want = await lintWithOriginal(name, { ...testCase, filename: path });
-      cases.push({ index, want, input: JSON.stringify({ ...toRunnerCase(name, originals[name].plugin, { ...testCase, expected: want }), eslint_parity: true }) });
+      cases.push({ index, want, input: JSON.stringify({ ...toRunnerCase(name, originals[name].plugin, { ...testCase, expected: want }), path, eslint_parity: true }) });
     } catch {
       // The original throws, or the case runner has no such language
     }
