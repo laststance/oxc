@@ -10,6 +10,8 @@ set -euo pipefail
 tag="$1"
 git fetch --quiet "$2" HEAD
 commit=$(git rev-parse FETCH_HEAD)
+# `merge-upstream.sh` writes the list of rules in both again, and a test compares it with the linter
+lists=(.github/README.md npm/laststance-oxlint/README.md)
 refuse() {
   echo "::error::$1" >&2
   exit 1
@@ -19,10 +21,16 @@ if [ "$(git rev-parse --quiet --verify "$commit^2")" != "$(git rev-parse "$tag^{
 if ! git merge-base --is-ancestor "$commit^1" HEAD; then refuse "the merge is not based on this branch"; fi
 # Or output would differ from `oxlint`
 git diff --exit-code "$tag" "$commit" -- crates/oxc_linter/src/rules crates/oxc_linter/src/rules.rs >&2 || refuse "the merge changed rules of upstream"
-# What runs with a token, and what the checks compare with
-git diff --exit-code "$commit^1" "$commit" -- .github npm/laststance-oxlint ':!npm/laststance-oxlint/version.json' \
+# What runs with a token, what tells an agent how to merge, and what the checks compare with
+git diff --exit-code "$commit^1" "$commit" -- .github npm/laststance-oxlint .agents/skills/laststance-oxlint .claude/skills/laststance-oxlint \
+  ':!npm/laststance-oxlint/version.json' "${lists[@]/#/:!}" \
   crates/oxc_linter/src/eslint_parity/cases crates/oxc_linter/src/eslint_parity/snapshots \
   tasks/eslint_parity ':!tasks/eslint_parity/src' ':!tasks/eslint_parity/fuzz' ':!tasks/eslint_parity/Cargo.toml' >&2 || refuse "the merge changed files that it has to leave alone"
+
+around_list() { git show "$1" | sed '/<!-- rules:start/,/<!-- rules:end/d'; }
+for readme in "${lists[@]}"; do
+  diff <(around_list "$commit^1:$readme") <(around_list "$commit:$readme") >&2 || refuse "the merge changed $readme outside of the list of rules"
+done
 
 # An attempt before this one can have left the branch
 git push --quiet --force origin "$commit:refs/heads/upstream/$tag"

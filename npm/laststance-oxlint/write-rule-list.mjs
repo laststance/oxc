@@ -58,7 +58,7 @@ export function withList(readme, list) {
 
 export const currentList = () => ruleList(JSON.parse(readFileSync(join(ROOT, "website/laststance/generated/rules.json"), "utf8")));
 
-if (import.meta.main) {
+if (process.argv[1] === import.meta.filename) {
   for (const file of READMES) writeFileSync(file, withList(readFileSync(file, "utf8"), currentList()));
   console.log(currentList().split("\n")[0]);
 }

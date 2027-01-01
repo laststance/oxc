@@ -99,6 +99,7 @@ export function refresh(printed, old) {
 if (process.argv[1] === import.meta.filename) {
   const { rules: old } = JSON.parse(readFileSync(DATA, "utf8"));
   const rules = refresh(readPrinted(readFileSync(process.argv[2], "utf8")), old);
+  if (rules.length === 0) throw new Error(`${process.argv[2]} has no rule`);
   writeFileSync(DATA, textOf(rules));
   console.log(`${rules.length} rules, ${rules.length - old.length} more than before`);
 }

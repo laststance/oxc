@@ -10,20 +10,31 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 cargo=npm/laststance-oxlint/upstream-cargo.sh
 
-# What runs on GitHub with a token stays as it is here. GitHub also refuses a push from Actions that changes a workflow
-ours=(.github npm/laststance-oxlint ':!npm/laststance-oxlint/version.json')
+# What runs on GitHub with a token, and what tells an agent how to merge, stays as it is here. GitHub also refuses a
+# push from Actions that changes a workflow
+ours=(.github npm/laststance-oxlint .agents/skills/laststance-oxlint .claude/skills/laststance-oxlint ':!npm/laststance-oxlint/version.json')
+# Both hold the list of rules that Oxlint lacks. `push-merge.sh` checks that nothing else in them changed
+lists=(.github/README.md npm/laststance-oxlint/README.md)
 
 generated=(
   crates/oxc_linter/src/generated
   crates/oxc_linter/src/eslint_parity/rules/mod.rs
   crates/oxc_linter/src/eslint_parity/utils/mod.rs
+  npm/oxlint/configuration_schema.json
+  tasks/website_linter/src/snapshots
 )
 
 regenerate_and_build() {
   # `set -e` does nothing in a function that is called with `||`
   "$cargo" run -q -p oxc_linter_codegen &&
     "$cargo" fmt --all &&
-    "$cargo" check -q -p oxlint -p oxc_linter -p eslint_parity --all-targets
+    "$cargo" check -q -p oxlint -p oxc_linter -p eslint_parity --all-targets &&
+    "$cargo" run -q -p website_linter schema-json &&
+    "$cargo" --config 'env.INSTA_UPDATE="always"' test -q -p website_linter &&
+    # The rule search and the list in both READMEs say which rules Oxlint has
+    "$cargo" run -q -p website_linter rule-data > target/rule-data.jsonl &&
+    node npm/laststance-oxlint/refresh-rule-data.mjs target/rule-data.jsonl &&
+    node npm/laststance-oxlint/write-rule-list.mjs
 }
 
 if [ "$1" != "--finish" ]; then
@@ -56,9 +67,10 @@ while IFS= read -r file; do
   if ! git diff --quiet HEAD -- "$file" && ! git diff --quiet MERGE_HEAD -- "$file"; then left+="$file"$'\n'; fi
 done < <(git grep -lE '^(<<<<<<<|>>>>>>>) ' -- crates apps npm tasks)
 if [ -n "$left" ]; then printf 'conflict markers are left:\n%s' "$left" && exit 1; fi
-if [ -n "$(git status --porcelain -- "${ours[@]}")" ]; then
+changed=$(git status --porcelain -- "${ours[@]}" "${lists[@]/#/:!}")
+if [ -n "$changed" ]; then
   echo "these are not part of a merge, take them back with: git restore --source=HEAD --staged --worktree -- <file>"
-  git status --porcelain -- "${ours[@]}" && exit 1
+  echo "$changed" && exit 1
 fi
 regenerate_and_build
 upstream=$(node -p "require('./npm/laststance-oxlint/version.json').upstream")
