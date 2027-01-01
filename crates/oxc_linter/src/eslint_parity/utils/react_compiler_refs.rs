@@ -16,6 +16,8 @@
 //! round, `table` is no ref before `ref={table.bodyRef}`. From there on it is a ref, and from the next read
 //! of a property on, it is the value of a ref. Where a node ends stands for the time when it runs.
 
+use std::iter::repeat_with;
+
 use oxc_ast::{
     AstKind,
     ast::{BindingPattern, Expression, IdentifierReference, JSXAttributeValue},
@@ -520,13 +522,18 @@ pub fn repeat_checks(errors: &mut Vec<LintDiagnostic>, ctx: &LintContext<'_>) {
             _ => false,
         })
     };
-    let repeated: Vec<_> = errors
-        .iter()
-        .filter(|error| use_text(error) == Some(USES[0]))
-        .filter(|error| place_of(error).is_some_and(is_check_on_the_left))
-        .flat_map(|error| [copy(error), copy(error)])
+    // The copies stand next to the error, in front of others that start at the same place
+    *errors = std::mem::take(errors)
+        .into_iter()
+        .flat_map(|error| {
+            let is_repeated = use_text(&error) == Some(USES[0])
+                && place_of(&error).is_some_and(is_check_on_the_left);
+            let copies = if is_repeated { 2 } else { 0 };
+            let mut all: Vec<_> = repeat_with(|| copy(&error)).take(copies).collect();
+            all.push(error);
+            all
+        })
         .collect();
-    errors.extend(repeated);
 }
 
 /// `a === b` and `!a`.

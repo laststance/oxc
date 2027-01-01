@@ -114,7 +114,8 @@ impl<'c, 'a> Compiler<'c, 'a> {
                 if is_last {
                     last_error.get_or_insert(error);
                 } else {
-                    errors.push(error);
+                    // It comes before other errors at the same place
+                    errors.insert(0, error);
                 }
             }
             if let Some(error) = last_error.or_else(|| find_unwritable_loop(unit, changes, ctx)) {
@@ -371,7 +372,10 @@ impl<'c, 'a> Compiler<'c, 'a> {
         match goal {
             Goal::Errors | Goal::ErrorsBeforeNewCode => {}
             Goal::AllMissing => {
-                environment.validate_exhaustive_effect_dependencies = ExhaustiveEffectDepsMode::All;
+                let mode = &mut environment.validate_exhaustive_effect_dependencies;
+                if *mode != ExhaustiveEffectDepsMode::Off {
+                    *mode = ExhaustiveEffectDepsMode::All;
+                }
             }
             // With an error of this check, the crate does not compare the list
             Goal::AllInferred => environment.validate_exhaustive_memoization_dependencies = false,
