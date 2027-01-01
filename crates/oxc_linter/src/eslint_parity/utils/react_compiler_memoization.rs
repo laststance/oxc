@@ -271,13 +271,12 @@ impl MemoList {
     ///
     /// `[a.b]` says so, because it throws without an `a`. The crate stops at `a` in the copy without the
     /// list, as it is not sure that a function in the callback runs.
-    fn known_paths(&self, path: Path, ctx: &LintContext<'_>) -> Vec<Path> {
-        let length = path.members.len();
-        let is_known = self.dependencies.iter().any(|it| {
-            it.members_behind(&path).is_some_and(|rest| !rest.is_empty())
-                && it.members[..=length].iter().all(|member| !member.is_optional)
-        });
-        if !is_known {
+    fn known_paths(&self, mut path: Path, ctx: &LintContext<'_>) -> Vec<Path> {
+        // `a?.b` is `a.b` for an `a` that is there
+        for at in 0..path.members.len() {
+            path.members[at].is_optional &= !self.is_known(&path.name, &path.members[..at]);
+        }
+        if !self.is_known(&path.name, &path.members) {
             return vec![path];
         }
         let mut longer: Vec<Path> = vec![];
@@ -286,7 +285,6 @@ impl MemoList {
             // The callback needs the value itself
             let Some(next) = rest.first() else { return vec![path] };
             let mut path = path.clone();
-            // `a?.b` is `a.b` for an `a` that is there
             path.members.push(Member { name: next.name.clone(), is_optional: false });
             if !longer.contains(&path) {
                 longer.push(path);
@@ -296,6 +294,16 @@ impl MemoList {
             return vec![path];
         }
         longer.into_iter().flat_map(|path| self.known_paths(path, ctx)).collect()
+    }
+
+    /// Whether the list reads something from the value, without a `?.` on the way.
+    fn is_known(&self, name: &str, members: &[Member]) -> bool {
+        self.dependencies.iter().any(|it| {
+            it.name == name
+                && it.members.len() > members.len()
+                && it.members.iter().zip(members).all(|(one, other)| one.name == other.name)
+                && it.members[..=members.len()].iter().all(|member| !member.is_optional)
+        })
     }
 
     /// What the callback reads from a variable around it.
@@ -316,31 +324,33 @@ impl MemoList {
             let mut path = Path { name: name.to_string(), members: vec![] };
             let mut value = node;
             let mut is_read = true;
+            // `(a?.b).c` reads `c` from whatever the part in parentheses gives
+            let mut is_closed = false;
+            let mut needs_object = false;
             loop {
                 let parent = nodes.parent_node(value.id());
                 match parent.kind() {
+                    AstKind::ChainExpression(_) => is_closed = true,
                     AstKind::StaticMemberExpression(it) if it.object.span() == value.span() => {
                         // Both compilers stop in front of the value of a ref
-                        if it.property.name == "current" && !is_unknown_current(it, ctx) {
-                            break;
+                        is_closed |= it.property.name == "current" && !is_unknown_current(it, ctx);
+                        if !is_closed {
+                            let name = it.property.name.to_string();
+                            path.members.push(Member { name, is_optional: it.optional });
                         }
-                        let name = it.property.name.to_string();
-                        path.members.push(Member { name, is_optional: it.optional });
                     }
-                    AstKind::ParenthesizedExpression(_)
-                    | AstKind::TSNonNullExpression(_)
-                    | AstKind::ChainExpression(_) => {}
+                    AstKind::ParenthesizedExpression(_) | AstKind::TSNonNullExpression(_) => {}
                     // A method gets its object, and a new value for a member changes it
                     AstKind::CallExpression(it) if it.callee.span() == value.span() => {
-                        path.members.pop();
+                        needs_object = true;
                         break;
                     }
                     AstKind::AssignmentExpression(it) if it.left.span() == value.span() => {
-                        path.members.pop();
+                        needs_object = true;
                         break;
                     }
                     AstKind::UpdateExpression(_) => {
-                        path.members.pop();
+                        needs_object = true;
                         break;
                     }
                     // The compiler leaves out variables that nothing reads
@@ -353,6 +363,9 @@ impl MemoList {
                     _ => break,
                 }
                 value = parent;
+            }
+            if needs_object && !is_closed {
+                path.members.pop();
             }
             if is_read {
                 reads.push(path);
