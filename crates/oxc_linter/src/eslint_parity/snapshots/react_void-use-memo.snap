@@ -101,3 +101,9 @@ This useMemo() callback doesn't return a value. useMemo() is for computing and c
    9 |
   10 |   return state;
   11 | }
+1:63-1:77 Error: useMemo() callbacks must return a value
+
+This useMemo() callback doesn't return a value. useMemo() is for computing and caching values, not for arbitrary side effects.
+
+> 1 | function A(p) { for (;;) { if (f()) break; } p.a = 1; useMemo(() => { f(); }, []); return <p />; }
+    |                                                               ^^^^^^^^^^^^^^ useMemo() callbacks must return a value
