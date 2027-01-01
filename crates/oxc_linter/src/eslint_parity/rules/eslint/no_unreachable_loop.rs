@@ -156,7 +156,8 @@ impl<'a> CodePathRule<'a> for Checker<'_, 'a> {
             && innermost.body == node.node_id()
             && !is_jump
         {
-            innermost.runs_again |= path.is_reachable();
+            // A function as the body has a path of its own here. Its end says nothing about the loop
+            innermost.runs_again |= matches!(node, AstKind::Function(_)) || path.is_reachable();
         }
     }
 }
