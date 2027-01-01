@@ -516,6 +516,7 @@ test("no job with a secret or with write access builds or installs code of the r
     "laststance_follow_upstream.yml release",
     "laststance_follow_upstream.yml report",
     "laststance_release.yml publish",
+    "laststance_release.yml site",
     "laststance_release.yml report",
     "laststance_site.yml deploy",
   ]);
