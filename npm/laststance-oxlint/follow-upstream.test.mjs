@@ -2,16 +2,16 @@
  * Tests the scripts that take an upstream release into this fork, without GitHub, npm or a Rust build.
  *
  * `laststance_checks.yml` runs it, by hand it is `node --test 'npm/laststance-oxlint/*.test.mjs'`. Every test gets a
- * Git repository of its own, and a folder in front of `PATH` with stand-ins for `gh` and `cargo`.
+ * Git repository of its own, and a folder in front of `PATH` with stand-ins for `gh`, `docker` and `cargo`.
  */
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, test } from "node:test";
 
-const SCRIPTS = ["find-release.sh", "open-issue.sh", "take-merge.sh", "merge-upstream.sh"];
+const SCRIPTS = ["find-release.sh", "open-issue.sh", "take-merge.sh", "merge-upstream.sh", "push-merge.sh", "upstream-cargo.sh"];
 
 /** Keeps issues and started workflows in `gh.json`, and runs `--jq` through the real `jq`. */
 const FAKE_GH = `#!/usr/bin/env node
@@ -62,7 +62,7 @@ const fakeProgram = (name, text) => {
 const release = (tag_name, more = {}) => ({ tag_name, draft: false, prerelease: false, ...more });
 
 beforeEach(() => {
-  place = mkdtempSync(join(tmpdir(), "follow-upstream-"));
+  place = realpathSync(mkdtempSync(join(tmpdir(), "follow-upstream-")));
   fork = join(place, "fork");
   env = {
     ...process.env,
@@ -77,7 +77,9 @@ beforeEach(() => {
   };
   writeFileSync(env.GH_STATE, JSON.stringify({ releases: [], issues: [], started: [] }));
   fakeProgram("gh", FAKE_GH);
-  fakeProgram("cargo", "#!/bin/bash\nexit 0\n");
+  fakeProgram("docker", `#!/bin/bash\nprintf '%s\\n' "$@" >> '${join(place, "docker.txt")}'\n`);
+  // Nothing may start it, because a build on the runner could read a token
+  fakeProgram("cargo", `#!/bin/bash\necho called > '${join(place, "cargo.txt")}'\n`);
 
   // The fork starts from oxlint_v1.100.0 and adds its own files
   mkdirSync(fork);
@@ -233,9 +235,9 @@ const makeCheckedMerge = () => {
   git(fork, "switch", "-q", "laststance/oxlint");
   return { origin, merge };
 };
-const RELEASE = "laststance_release.yml --repo laststance/oxc --ref upstream/oxlint_v1.101.0 -f publish=true";
+const RELEASE = "laststance_release.yml --repo laststance/oxc --ref laststance/oxlint -f publish=true";
 
-test("take-merge.sh moves the branch to the checked merge and starts the release of that commit", () => {
+test("take-merge.sh moves the branch to the checked merge and starts a release of that branch", () => {
   // Arrange
   const { origin, merge } = makeCheckedMerge();
 
@@ -281,11 +283,13 @@ test("take-merge.sh still starts the release when a first run stopped after the 
   assert.deepEqual(readState().started, [RELEASE]);
 });
 
-test("merge-upstream.sh takes the release but keeps our workflows, which Actions may not change", () => {
+test("merge-upstream.sh takes the release but keeps our workflows and every script that runs with a token", () => {
   // Arrange
   releaseUpstream({
     ".github/workflows/ci.yml": "upstream: 1.101.0\n",
     ".github/workflows/new.yml": "a new workflow of upstream\n",
+    ".github/scripts/publish-if-needed.sh": "a new script of upstream\n",
+    "npm/laststance-oxlint/other.sh": "a script in our folder\n",
     "crates/oxc_linter/src/rules.rs": "rules of 1.101.0\n",
   });
 
@@ -294,7 +298,7 @@ test("merge-upstream.sh takes the release but keeps our workflows, which Actions
 
   // Assert
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.equal(git(fork, "diff", "--name-only", "HEAD^1", "HEAD", "--", ".github/workflows"), "");
+  assert.equal(git(fork, "diff", "--name-only", "HEAD^1", "HEAD", "--", ".github", "npm"), "npm/laststance-oxlint/version.json");
   assert.equal(existsSync(join(fork, ".github/workflows/new.yml")), false);
   assert.equal(readFileSync(join(fork, "crates/oxc_linter/src/rules.rs"), "utf8"), "rules of 1.101.0\n");
   assert.deepEqual(JSON.parse(readFileSync(join(fork, "npm/laststance-oxlint/version.json"), "utf8")), { upstream: "1.101.0", revision: 0 });
@@ -328,7 +332,7 @@ test("merge-upstream.sh asks for help with a conflict, also when a workflow has 
 test("merge-upstream.sh asks for help when only the code generator breaks", () => {
   // Arrange
   releaseUpstream({ "crates/oxc_linter/src/rules.rs": "rules of 1.101.0\n" });
-  fakeProgram("cargo", '#!/bin/bash\nif [ "$1" = run ]; then exit 101; fi\n');
+  fakeProgram("docker", '#!/bin/bash\ncase "$*" in *" cargo run "*) exit 101 ;; esac\n');
 
   // Act
   const result = run("merge-upstream.sh", "oxlint_v1.101.0");
@@ -340,9 +344,9 @@ test("merge-upstream.sh asks for help when only the code generator breaks", () =
 test("merge-upstream.sh --finish refuses a rule of upstream that the merge changed", () => {
   // Arrange
   releaseUpstream({ "crates/oxc_linter/src/rules.rs": "rules of 1.101.0\n" });
-  fakeProgram("cargo", "#!/bin/bash\nexit 101\n");
+  fakeProgram("docker", "#!/bin/bash\nexit 101\n");
   run("merge-upstream.sh", "oxlint_v1.101.0");
-  fakeProgram("cargo", "#!/bin/bash\nexit 0\n");
+  fakeProgram("docker", "#!/bin/bash\nexit 0\n");
   write(fork, "crates/oxc_linter/src/rules.rs", "rules of 1.101.0, with our change\n");
 
   // Act
@@ -351,6 +355,155 @@ test("merge-upstream.sh --finish refuses a rule of upstream that the merge chang
   // Assert
   assert.equal(result.status, 1);
   assert.match(result.stdout, /rules differs from oxlint_v1\.101\.0/);
+});
+
+test("merge-upstream.sh --finish refuses a change to a workflow or to a script that runs with a token", () => {
+  // Arrange
+  releaseUpstream({ "crates/oxc_linter/src/rules.rs": "rules of 1.101.0\n" });
+  fakeProgram("docker", "#!/bin/bash\nexit 101\n");
+  run("merge-upstream.sh", "oxlint_v1.101.0");
+  fakeProgram("docker", "#!/bin/bash\nexit 0\n");
+  write(fork, ".github/scripts/new.sh", "a script\n");
+
+  // Act
+  const result = run("merge-upstream.sh", "--finish");
+
+  // Assert
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /\.github\/scripts/);
+});
+
+test("cargo only runs in a container that cannot change Git, a workflow or a script of ours", () => {
+  // Arrange
+  releaseUpstream({ "crates/oxc_linter/src/rules.rs": "rules of 1.101.0\n" });
+  env.CLAUDE_CODE_OAUTH_TOKEN = "a-token";
+
+  // Act
+  const result = run("merge-upstream.sh", "oxlint_v1.101.0");
+
+  // Assert
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.equal(existsSync(join(place, "cargo.txt")), false);
+  const calls = readFileSync(join(place, "docker.txt"), "utf8");
+  const mounts = [...new Set([...calls.matchAll(/^--volume\n(.+)$/gm)].map(([, mount]) => mount.replaceAll(fork, ".")))];
+  assert.deepEqual(mounts, [
+    ".:/oxc:ro",
+    "./crates:/oxc/crates",
+    "./apps:/oxc/apps",
+    "./napi:/oxc/napi",
+    "./tasks:/oxc/tasks",
+    "./Cargo.lock:/oxc/Cargo.lock",
+    "./target/container:/oxc/target/container",
+    "laststance-upstream-rust:/usr/local",
+  ]);
+  assert.doesNotMatch(calls, /TOKEN|a-token/);
+});
+
+/** Merges `oxlint_v1.101.0` in a second clone, as the job without write access does, and packs the result. */
+const packMerge = (change = {}) => {
+  const origin = join(place, "origin.git");
+  git(place, "init", "-q", "--bare", origin);
+  git(fork, "remote", "add", "origin", origin);
+  releaseUpstream({ "crates/oxc_linter/src/rules.rs": "rules of 1.101.0\n" });
+  const worker = join(place, "worker");
+  git(place, "clone", "-q", fork, worker);
+  git(worker, "merge", "-q", "--no-ff", "--no-commit", "oxlint_v1.101.0");
+  for (const [path, text] of Object.entries({ "npm/laststance-oxlint/version.json": '{ "upstream": "1.101.0", "revision": 0 }\n', ...change })) write(worker, path, text);
+  const merge = commit(worker, "chore: merge upstream oxlint_v1.101.0");
+  const bundle = join(place, "merge.bundle");
+  git(worker, "bundle", "create", "-q", bundle, "HEAD", "^HEAD^1", "^oxlint_v1.101.0");
+  return { origin, merge, bundle };
+};
+
+test("push-merge.sh pushes the merge to a branch of its own and names the commit to check", () => {
+  // Arrange
+  const { origin, merge, bundle } = packMerge();
+
+  // Act
+  const result = run("push-merge.sh", "oxlint_v1.101.0", bundle);
+
+  // Assert
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, `${merge}\n`);
+  assert.equal(git(origin, "for-each-ref", "--format=%(refname) %(objectname)"), `refs/heads/upstream/oxlint_v1.101.0 ${merge}`);
+});
+
+for (const [what, path] of [
+  ["a workflow", ".github/workflows/laststance.yml"],
+  ["a script that runs with a token", "npm/laststance-oxlint/take-merge.sh"],
+  ["a recorded case", "crates/oxc_linter/src/eslint_parity/cases/eslint/yoda.jsonl"],
+  ["the script that compares the cases", "tasks/eslint_parity/compare.mjs"],
+  ["a rule of upstream", "crates/oxc_linter/src/rules.rs"],
+]) {
+  test(`push-merge.sh pushes nothing when the merge changed ${what}`, () => {
+    // Arrange
+    const { origin, bundle } = packMerge({ [path]: "changed\n" });
+
+    // Act
+    const result = run("push-merge.sh", "oxlint_v1.101.0", bundle);
+
+    // Assert
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /::error::the merge changed/);
+    assert.equal(git(origin, "for-each-ref"), "");
+  });
+}
+
+test("push-merge.sh pushes nothing when the bundle has another commit than a merge of the tag", () => {
+  // Arrange
+  const { origin, bundle } = packMerge();
+  const worker = join(place, "worker");
+  write(worker, "more.txt", "a commit on top\n");
+  commit(worker, "feat: more");
+  git(worker, "bundle", "create", "-q", bundle, "HEAD", "^HEAD~2", "^oxlint_v1.101.0");
+
+  // Act
+  const result = run("push-merge.sh", "oxlint_v1.101.0", bundle);
+
+  // Assert
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /::error::the commit is no merge of oxlint_v1\.101\.0/);
+  assert.equal(git(origin, "for-each-ref"), "");
+});
+
+test("no job with a secret or with write access builds or installs code of the repository", () => {
+  // Arrange
+  const workflows = join(import.meta.dirname, "../../.github/workflows");
+  const jobs = readdirSync(workflows).filter((file) => file.startsWith("laststance_")).flatMap((file) => {
+    const text = readFileSync(join(workflows, file), "utf8").replace(/^ *#.*\n/gm, "");
+    return text.slice(text.indexOf("\njobs:\n")).split(/\n(?=  [\w-]+:\n)/).slice(1).map((job) => ({ name: `${file} ${job.trim().split(":")[0]}`, job }));
+  });
+  const trusted = jobs.filter(({ job }) => /: write\b|\bsecrets\./.test(job));
+
+  // Act
+  const risky = trusted.filter(({ job }) => /oxc-project\/setup-node|\b(npm|pnpm) (ci|install|run|exec)\b|\b(npx|dlx)\b|(run: |^ *|[;&|] *)(cargo|rustup) |Bash\(cargo/m.test(job));
+
+  // Assert
+  assert.deepEqual(trusted.map(({ name }) => name), [
+    "laststance_follow_upstream.yml merge",
+    "laststance_follow_upstream.yml push",
+    "laststance_follow_upstream.yml release",
+    "laststance_follow_upstream.yml report",
+    "laststance_release.yml publish",
+    "laststance_release.yml report",
+    "laststance_site.yml deploy",
+  ]);
+  assert.deepEqual(risky.map(({ name }) => name), []);
+});
+
+test("a run that publishes needs the checks of its own commit and the main branch", () => {
+  // Arrange
+  const text = readFileSync(join(import.meta.dirname, "../../.github/workflows/laststance_release.yml"), "utf8");
+  const jobOf = (name) => text.split(/\n(?=  [\w-]+:\n)/).find((job) => job.startsWith(`  ${name}:\n`));
+
+  // Act
+  const [start, checks, build, publish] = ["start", "checks", "build", "publish"].map(jobOf);
+
+  // Assert
+  assert.match(start, /if: inputs\.publish && github\.ref != 'refs\/heads\/laststance\/oxlint'\n[^]*exit 1/);
+  assert.match(checks, /needs: start\n    if: inputs\.publish\n[^]*uses: \.\/\.github\/workflows\/laststance_checks\.yml\n*$/);
+  assert.match(build, /needs: start\n/);
+  assert.match(publish, /needs: \[checks, package\]\n[^]*if: .*needs\.checks\.result == 'success' && needs\.package\.result == 'success'/);
 });
 
 test("merge-upstream.sh stops when the tag does not exist", () => {

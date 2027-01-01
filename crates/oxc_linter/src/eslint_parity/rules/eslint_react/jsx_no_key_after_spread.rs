@@ -6,7 +6,8 @@ use oxc_diagnostics::OxcDiagnostic;
 use oxc_macros::declare_oxc_lint;
 
 use crate::{
-    AstNode, context::LintContext, eslint_parity::utils::eslint_react_jsx::jsx_config, rule::Rule,
+    AstNode, context::LintContext, eslint_parity::utils::eslint_react_jsx::has_automatic_runtime,
+    rule::Rule,
 };
 
 #[derive(Debug, Default, Clone)]
@@ -54,10 +55,10 @@ impl Rule for JsxNoKeyAfterSpread {
                 matches!(&attribute.name, JSXAttributeName::Identifier(name) if name.name == "key")
             })
             .peekable();
-        // The original skips a file without `key=`, and the classic runtime
+        // The original skips a file without `key=`, and other runtimes
         if keys.peek().is_none()
             || !lazy_regex::regex!(r"key[\s\u{feff}]*=").is_match(ctx.source_text())
-            || jsx_config(ctx).is_classic
+            || !has_automatic_runtime(ctx)
         {
             return;
         }

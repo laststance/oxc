@@ -806,6 +806,13 @@ react.tsx:1:75
   8 | }
 
 
+1:52-1:56 Error: Hooks must always be called in a consistent order, and may not be called conditionally. See the Rules of Hooks (https://react.dev/warnings/invalid-hook-call-warning)
+
+react.tsx:1:52
+> 1 | function A(x) { class Y { private a = 1 } if (x) { useB(); } }
+    |                                                    ^^^^ Hooks must always be called in a consistent order, and may not be called conditionally. See the Rules of Hooks (https://react.dev/warnings/invalid-hook-call-warning)
+
+
 6:12-6:20 Error: Hooks must always be called in a consistent order, and may not be called conditionally. See the Rules of Hooks (https://react.dev/warnings/invalid-hook-call-warning)
 
   4 |   let data;

@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use schemars::JsonSchema;
 use serde::Deserialize;
 
@@ -7,6 +9,7 @@ use oxc_macros::declare_oxc_lint;
 use oxc_semantic::NodeId;
 use oxc_span::{GetSpan, Span};
 
+use crate::eslint_parity::utils::js_text::js_text;
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
@@ -153,9 +156,11 @@ impl FirstRule {
             let (node, source, place) = match statement {
                 Statement::ImportDeclaration(import) => import_parts(import),
                 Statement::TSImportEqualsDeclaration(import) => match &import.module_reference {
-                    TSModuleReference::ExternalModuleReference(reference) => {
-                        (import.node_id(), reference.expression.value.as_str(), reference.span)
-                    }
+                    TSModuleReference::ExternalModuleReference(reference) => (
+                        import.node_id(),
+                        Some(js_text(reference.expression.value)),
+                        reference.span,
+                    ),
                     // `import a = b.c`
                     _ if original == Original::ImportX => continue,
                     reference => (import.node_id(), None, reference.span()),
@@ -192,8 +197,8 @@ impl FirstRule {
     }
 }
 
-fn import_parts<'n>(import: &'n ImportDeclaration<'_>) -> (NodeId, Option<&'n str>, Span) {
-    (import.node_id(), import.source.value.as_str(), import.source.span)
+fn import_parts<'n>(import: &'n ImportDeclaration<'_>) -> (NodeId, Option<Cow<'n, str>>, Span) {
+    (import.node_id(), Some(js_text(import.source.value)), import.source.span)
 }
 
 /// Whether the statement is only a text, as in `"use strict"`.

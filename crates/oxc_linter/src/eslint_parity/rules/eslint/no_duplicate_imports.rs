@@ -8,7 +8,10 @@ use oxc_macros::declare_oxc_lint;
 
 use crate::{
     context::LintContext,
-    eslint_parity::source_code::{is_line_break, is_whitespace},
+    eslint_parity::{
+        source_code::{is_line_break, is_whitespace},
+        utils::js_text::js_text,
+    },
     rule::{DefaultRuleConfig, Rule},
 };
 
@@ -154,7 +157,7 @@ impl Rule for NoDuplicateImports {
                 }
                 _ => continue,
             };
-            let value = source.value.display().to_string();
+            let value = js_text(source.value).into_owned();
             let module = value.trim_matches(|c| is_whitespace(c) || is_line_break(c)).to_string();
             if module.is_empty() {
                 continue;

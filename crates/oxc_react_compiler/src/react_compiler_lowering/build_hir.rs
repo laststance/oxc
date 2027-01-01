@@ -1211,6 +1211,9 @@ fn lower_reused_operand<'a>(
     capture_identifiers: bool,
 ) -> Result<Place, OxcDiagnostic> {
     let value = lower_expression_to_temporary(builder, expr)?;
+    if builder.environment().config.follow_published_compiler {
+        return Ok(value);
+    }
     let is_literal = matches!(
         expr,
         oxc::Expression::StringLiteral(_)
@@ -1219,12 +1222,7 @@ fn lower_reused_operand<'a>(
             | oxc::Expression::BooleanLiteral(_)
             | oxc::Expression::NullLiteral(_)
     );
-    // The published compiler does not bind the operand to a name
-    let is_published = builder.environment().config.follow_published_compiler;
-    if is_published
-        || is_literal
-        || (!capture_identifiers && matches!(expr, oxc::Expression::Identifier(_)))
-    {
+    if is_literal || (!capture_identifiers && matches!(expr, oxc::Expression::Identifier(_))) {
         return Ok(value);
     }
     let span = Some(expr.span());
@@ -5284,7 +5282,7 @@ fn lower_jsx_element_name<'a>(
         symbol: Option<SymbolId>,
         is_reference: bool,
     ) -> Result<JsxTag<'a>, OxcDiagnostic> {
-        // The published compiler takes `<_a />` for a builtin tag
+        // The published compiler takes `<_a />` and `<Äa />` for builtin tags
         let is_builtin = builder.environment().config.follow_published_compiler
             && !tag.starts_with(|first: char| first.is_ascii_uppercase());
         if is_reference && !is_builtin {

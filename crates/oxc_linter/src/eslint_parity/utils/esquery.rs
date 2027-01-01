@@ -20,7 +20,7 @@ use crate::{
         ecma_regex::EcmaRegex,
         estree_nodes::is_module,
         estree_tree::end_of_question_mark,
-        js_text::{decode_jsx, decode_jsx_attribute},
+        js_text::{decode_jsx, decode_jsx_attribute, from_units},
     },
 };
 
@@ -523,9 +523,7 @@ impl<'j> EsTree<'j> {
                 }
                 Field::Json(Value::String(text)) => {
                     let unit = index.and_then(|index| text.encode_utf16().nth(index));
-                    unit.map_or(Field::Undefined, |unit| {
-                        Field::Text(String::from_utf16_lossy(&[unit]))
-                    })
+                    unit.map_or(Field::Undefined, |unit| Field::Text(from_units([unit])))
                 }
                 Field::Range(span) => match index {
                     Some(0) => Field::Number(self.utf16_offset(span.start)),
@@ -789,8 +787,7 @@ impl<'j> JsonReader<'j> {
             };
             units.extend_from_slice(char.encode_utf16(&mut [0; 2]));
         }
-        // Rust strings cannot hold a lone surrogate, so a selector sees U+FFFD there
-        Cow::Owned(String::from_utf16_lossy(&units))
+        Cow::Owned(from_units(units))
     }
 
     fn object(&mut self) -> Value<'j> {
@@ -1375,7 +1372,7 @@ impl<'s> Parser<'s> {
             while let Some(atom) = parser.atom()? {
                 atoms.push(atom);
             }
-            Ok((!atoms.is_empty()).then(|| (Matcher::Compound(atoms), is_subject)))
+            Ok((!atoms.is_empty()).then_some((Matcher::Compound(atoms), is_subject)))
         })
     }
 

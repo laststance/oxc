@@ -522,6 +522,18 @@ impl<'s> ScopeResolver<'s> {
         find_binding_identifier(decl_node.kind(), self.symbol_name(symbol_id))
     }
 
+    fn import_source_in<'a>(
+        &self,
+        import: &ImportDeclaration<'_>,
+        allocator: &'a Allocator,
+    ) -> Option<Str<'a>> {
+        let source = import.source.value;
+        if source.has_lone_surrogate() && self.follow_published_compiler {
+            return Some(Str::from_str_in(&source.display().to_string(), &allocator));
+        }
+        Some(Str::from_str_in(source.as_str()?, &allocator))
+    }
+
     /// For import bindings: the source module and import details, allocated in `allocator`.
     pub fn import_data_in<'a>(
         &self,
@@ -533,7 +545,7 @@ impl<'s> ScopeResolver<'s> {
             AstKind::ImportDefaultSpecifier(_) => {
                 let import_decl = self.find_import_declaration(decl_node.id())?;
                 Some(ImportBindingData {
-                    source: Str::from_str_in(import_decl.source.value.as_str()?, &allocator),
+                    source: self.import_source_in(import_decl, allocator)?,
                     kind: ImportBindingKind::Default,
                     imported: None,
                 })
@@ -541,7 +553,7 @@ impl<'s> ScopeResolver<'s> {
             AstKind::ImportNamespaceSpecifier(_) => {
                 let import_decl = self.find_import_declaration(decl_node.id())?;
                 Some(ImportBindingData {
-                    source: Str::from_str_in(import_decl.source.value.as_str()?, &allocator),
+                    source: self.import_source_in(import_decl, allocator)?,
                     kind: ImportBindingKind::Namespace,
                     imported: None,
                 })
@@ -550,7 +562,7 @@ impl<'s> ScopeResolver<'s> {
                 let import_decl = self.find_import_declaration(decl_node.id())?;
                 let imported_name = spec.imported.name().as_str();
                 Some(ImportBindingData {
-                    source: Str::from_str_in(import_decl.source.value.as_str()?, &allocator),
+                    source: self.import_source_in(import_decl, allocator)?,
                     kind: ImportBindingKind::Named,
                     imported: Some(Ident::from_str_in(imported_name, &allocator)),
                 })

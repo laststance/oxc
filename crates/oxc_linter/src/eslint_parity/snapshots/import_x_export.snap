@@ -133,6 +133,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:54-1:55 Multiple exports of name 'a'.
 2:11-2:67 Multiple exports of name 'Options'.
 3:24-3:31 Multiple exports of name 'Options'.
+2:9-2:37 Multiple exports of name 'MyType'.
+3:22-3:28 Multiple exports of name 'MyType'.
 7:26-7:33 Multiple default exports.
 9:26-9:33 Multiple default exports.
 2:41-2:44 Multiple exports of name 'Foo'.

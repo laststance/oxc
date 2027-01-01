@@ -1,5 +1,7 @@
 //! Import and export statements as ESTree has them, for rules about their form.
 
+use std::borrow::Cow;
+
 use oxc_ast::{
     AstKind,
     ast::{
@@ -12,7 +14,10 @@ use oxc_span::Span;
 
 use crate::context::LintContext;
 
-use super::import_module_info::{Kind, kind_of};
+use super::{
+    import_module_info::{Kind, kind_of},
+    js_text::js_text,
+};
 
 /// `ExportNamedDeclaration` of ESTree, for which Oxc has three kinds of nodes.
 #[derive(Clone, Copy)]
@@ -111,12 +116,12 @@ pub fn is_type_only_namespace(namespace: &TSNamespaceDeclaration) -> bool {
 }
 
 /// Text of `require("a")`, as `isStaticRequire` finds it.
-pub fn static_require<'e>(call: &'e CallExpression<'_>) -> Option<&'e str> {
+pub fn static_require<'a>(call: &CallExpression<'a>) -> Option<Cow<'a, str>> {
     let is_require = matches!(call.callee.without_parentheses(), Expression::Identifier(name)
         if name.name == "require");
     let [argument] = call.arguments.as_slice() else { return None };
     match argument.as_expression()?.without_parentheses() {
-        Expression::StringLiteral(source) if is_require => source.value.as_str(),
+        Expression::StringLiteral(source) if is_require => Some(js_text(source.value)),
         _ => None,
     }
 }

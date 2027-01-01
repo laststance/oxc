@@ -125,6 +125,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 12:32-12:37 'prop$' is missing in props validation
 15:26-15:32 'prop$.events' is missing in props validation
 15:33-15:36 'prop$.events.map' is missing in props validation
+1:38-1:46 '\ud800' is missing in props validation
 3:30-3:39 'firstname' is missing in props validation
 6:55-6:63 'lastname' is missing in props validation
 2:23-2:29 'length' is missing in props validation

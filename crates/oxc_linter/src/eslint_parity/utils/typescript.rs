@@ -36,7 +36,10 @@ use super::{
         is_type_flag_set,
     },
 };
-use crate::{context::LintContext, eslint_parity::SourceCode};
+use crate::{
+    context::LintContext,
+    eslint_parity::{SourceCode, utils::js_text::from_units},
+};
 
 /// The expression without its parentheses. ESTree has no node for them.
 pub fn unparenthesized<'a, 'e>(mut expression: &'e Expression<'a>) -> &'e Expression<'a> {
@@ -925,7 +928,7 @@ pub fn plain_regex_text(pattern: &str, flags: &str, anchor: Anchor) -> Option<St
             None => units.push(u16::try_from(character.value).ok()?),
         }
     }
-    Some(String::from_utf16_lossy(&units))
+    Some(from_units(units))
 }
 
 /// Whether two pieces of code are the same apart from spaces and comments.

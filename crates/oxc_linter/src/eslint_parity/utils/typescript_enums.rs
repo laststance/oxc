@@ -10,11 +10,11 @@ use oxc_type_aware::{
 };
 
 use super::{
+    js_text::from_typescript,
     static_value::Value,
     ts_api_utils::{is_symbol_flag_set, is_type_flag_set, union_constituents},
     type_utils::{is_number_like, is_string_like},
 };
-
 /// The type of the whole enum for the type of one member.
 fn base_enum_type(checker: &mut Checker, ty: P<Type>) -> P<Type> {
     let member = ty.symbol().filter(|it| is_symbol_flag_set(*it, SymbolFlags::EnumMember));
@@ -72,7 +72,7 @@ pub fn is_mismatched_enum_comparison(checker: &mut Checker, left: P<Type>, right
 pub fn enum_key_for_literal(literals: &[P<Type>], value: &Value) -> Option<String> {
     literals.iter().find_map(|literal| {
         let is_same = match (literal.as_literal_type().value()?, value) {
-            (LiteralValue::String(text), Value::String(other)) => *text == *other,
+            (LiteralValue::String(text), Value::String(other)) => from_typescript(text) == *other,
             #[expect(clippy::float_cmp, reason = "this is JavaScript `===`")]
             (LiteralValue::Number(number), Value::Number(other)) => number.0 == *other,
             _ => false,
@@ -85,9 +85,10 @@ pub fn enum_key_for_literal(literals: &[P<Type>], value: &Value) -> Option<Strin
         let name = member.name()?;
         match name.kind() {
             Kind::Identifier => Some(format!("{enum_name}.{}", name.text())),
-            Kind::StringLiteral => {
-                Some(format!("{enum_name}['{}']", name.text().cow_replace('\'', "\\'")))
-            }
+            Kind::StringLiteral => Some(format!(
+                "{enum_name}['{}']",
+                from_typescript(name.text()).cow_replace('\'', "\\'")
+            )),
             Kind::ComputedPropertyName => {
                 let name = scanner::get_text_of_node(name.expression()?);
                 Some(format!("{enum_name}[{name}]"))

@@ -17,7 +17,10 @@ use oxc_type_aware::{
     scanner, start_of,
 };
 
-use crate::eslint_parity::utils::laststance_react_next::{is_custom_hook_name, is_pascal_case};
+use crate::eslint_parity::utils::{
+    js_text::from_typescript,
+    laststance_react_next::{is_custom_hook_name, is_pascal_case},
+};
 
 static VERIFICATION_FILE: Lazy<Regex> = lazy_regex!(
     r"(?:^|/)(?:__tests__|__mocks__|\.storybook)(?:/|$)|\.(?:test|spec|stories|story)\.[cm]?[jt]sx?$"
@@ -519,7 +522,8 @@ impl<'c> Analysis<'c> {
                     && dependency.is_none_or(is_project_file)
                 {
                     return Err(format!(
-                        "no-single-use-hook-file needs complete runtime source for {text} imported by {}; fix the typed project before linting.",
+                        "no-single-use-hook-file needs complete runtime source for {} imported by {}; fix the typed project before linting.",
+                        from_typescript(text),
                         source.file_name()
                     ));
                 }

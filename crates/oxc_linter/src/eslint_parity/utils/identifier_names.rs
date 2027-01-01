@@ -43,7 +43,10 @@ pub fn identifiers_of<'a>(
         }
         AstKind::BindingIdentifier(id) => [public(id.name.as_str(), estree_span(ctx, node)), None],
         AstKind::LabelIdentifier(id) => [public(id.name.as_str(), id.span), None],
-        AstKind::TSIndexSignatureName(id) => [public(id.name.as_str(), id.span), None],
+        // The parser gives `[]: T` an empty name
+        AstKind::TSIndexSignatureName(id) if !id.name.is_empty() => {
+            [public(id.name.as_str(), id.span), None]
+        }
         AstKind::TSThisParameter(this) => [public("this", this.span), None],
         AstKind::TSGlobalDeclaration(global) => [public("global", global.global_span), None],
         AstKind::PrivateIdentifier(id) => [

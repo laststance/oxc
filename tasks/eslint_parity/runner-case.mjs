@@ -7,6 +7,7 @@ import { readFileSync, realpathSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import ts from "typescript";
 import { FILES_ROOT, filesFolderOf, ignoresCasing } from "./case-files.mjs";
+import { needsTypes } from "./target-files.mjs";
 
 /** Folder that a case with a mocked file runs in. Originals name it in their messages. */
 export const MOCK_CWD = "/project";
@@ -118,7 +119,7 @@ const globalsFor = (globals = {}) =>
  * Some originals change behavior with `languageOptions`, which Oxc does not have.
  * Without this the Rust rule would be compared with a setup that it was never told about.
  */
-function settingsFor({ settings, mockedFile, resolved, hidesPackageJson, language: { ecmaVersion, globalReturn, parserOptions = {} } }, readsFiles, typed) {
+function settingsFor({ settings, expected, mockedFile, resolved, hidesPackageJson, language: { ecmaVersion, globalReturn, parser: parserName, parserOptions = {} } }, readsFiles, typed, readsProject) {
   const parser = {
     // Both this and `sourceType: "commonjs"` run as `.cjs`, but no-invalid-this tells them apart
     ...(globalReturn && { ecmaFeatures: { globalReturn } }),
@@ -127,9 +128,14 @@ function settingsFor({ settings, mockedFile, resolved, hidesPackageJson, languag
     ...(readsFiles && parserOptions.tsconfigRootDir && { tsconfigRootDir: parserOptions.tsconfigRootDir }),
     ...Object.fromEntries(PARSER_OPTIONS.filter((key) => key in parserOptions).map((key) => [key, parserOptions[key]])),
     ...jsxOptionsOfProject(typed, parserOptions),
+    ...(readsProject && { project: parserOptions.project }),
   };
   const languageOptions = {
     ...(typeof ecmaVersion === "number" && { ecmaVersion }),
+    // The import rules read other files with the parser of the linted one, and Babel reads the most.
+    // `expected.typescript` says that the TypeScript parser took over, because Babel refused the code.
+    // Babel reads the newest language, whatever `ecmaVersion` says
+    ...((readsFiles || ecmaVersion < 7) && /babel/.test(parserName ?? "") && !expected?.typescript && { parser: parserName }),
     ...(Object.keys(parser).length > 0 && { parserOptions: parser }),
   };
   const known = Object.keys(languageOptions).length > 0 ? { ...settings, languageOptions } : settings;
@@ -156,6 +162,8 @@ export function toRunnerCase(name, plugin, testCase) {
   // The same for the names in the tests of `eslint-plugin-prettier`. A longer one finds the same config
   const path = readsFiles && testCase.filename && !extname(testCase.filename) ? `${testCase.filename}.ts` : /\.(md|qqq|txt)$/.test(testCase.filename) ? `${testCase.filename}.js` : pathFor(testCase);
   const typed = typedProjectOf(testCase);
+  // A rule without types looks for this file itself. `case.rs` adds the folder of the project
+  const readsProject = typed && typeof testCase.language.parserOptions.project === "string" && !needsTypes(plugin, testCase.rule);
   // Babel reads Flow types in imports, and TypeScript writes most of them the same way
   const holdsTypes = readsFiles && /babel/.test(testCase.language.parser ?? "") && /\b(type|interface)\b/.test(testCase.code);
   return {
@@ -164,7 +172,7 @@ export function toRunnerCase(name, plugin, testCase) {
     ...(testCase.also && { also: testCase.also }),
     code: testCase.code,
     options: testCase.options,
-    settings: settingsFor(testCase, readsFiles, typed),
+    settings: settingsFor(testCase, readsFiles, typed, readsProject),
     env: testCase.language.env,
     globals: globalsFor(testCase.language.globals),
     cwd: testCase.cwd ?? (testCase.mockedFile === undefined ? join(import.meta.dirname, "originals", name.replace("/", "__")) : MOCK_CWD),
@@ -241,6 +249,8 @@ export const problems = (expected, actual) => {
     if (want.endLine !== undefined && (want.endLine !== got.endLine || want.endColumn !== got.endColumn)) found.add("end");
     if ((want.fixed ?? null) !== (got.fixed ?? null)) found.add("fix");
     if (JSON.stringify(want.suggestions ?? []) !== JSON.stringify(got.suggestions ?? [])) found.add("suggestions");
+    // Two fixes run in one pass if they do not touch, so a shorter edit can break code together with another rule
+    if (JSON.stringify(want.ranges ?? []) !== JSON.stringify(got.ranges ?? [])) found.add("range of a fix");
   });
   return [...found];
 };

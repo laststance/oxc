@@ -31,6 +31,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:23 Invalid regular expression: /[[]/v: Unterminated character class.
 1:1-1:57 Invalid regular expression: /[A--B]/u: Range out of order in character class.
 1:1-1:12 Invalid regular expression: /[/: Unterminated character class.
+1:1-1:18 Invalid regular expression: /(\ud83d/: Unterminated group.
 1:1-1:23 Invalid flags supplied to RegExp constructor 'oo'.
 1:1-1:18 Invalid regular expression: /\u{0}*/: Nothing to repeat.
 1:1-1:16 Invalid regular expression: /)/: Unmatched ')'.

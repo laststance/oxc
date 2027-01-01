@@ -4,7 +4,8 @@ use oxc_span::{GetSpan, Span};
 
 use super::FunctionKind;
 use crate::{
-    Context, ParserConfig as Config, ParserImpl, StatementContext, diagnostics,
+    Context, ParserConfig as Config, ParserImpl, StatementContext,
+    diagnostics::{self, ParserDiagnostic},
     lexer::Kind,
     modifiers::{ModifierKind, ModifierKinds, Modifiers},
 };
@@ -196,6 +197,24 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                 // or modifiers, which are all keywords or `@`.
                 let param = if matches!(p.cur_kind(), Kind::Ident | Kind::LCurly | Kind::LBrack) {
                     p.parse_formal_parameter_without_modifiers(start)
+                } else if p.options.recover_like_typescript && p.at(Kind::This) {
+                    let span = p.cur_token().span();
+                    p.bump_any();
+                    let pattern =
+                        p.recover_this_parameter(span, diagnostics::this_parameter_first(span));
+                    let type_annotation = p.parse_ts_type_annotation();
+                    FormalParameter::new(
+                        p.end_span(start),
+                        [],
+                        pattern,
+                        type_annotation,
+                        None,
+                        false,
+                        None,
+                        false,
+                        false,
+                        p,
+                    )
                 } else {
                     let decorators = p.parse_decorators();
 
@@ -234,6 +253,32 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         });
 
         (list, rest)
+    }
+
+    /// Take `this` as the name of a parameter, in a place where TypeScript refuses it.
+    #[cold]
+    pub(super) fn recover_this_parameter(
+        &mut self,
+        span: Span,
+        error: ParserDiagnostic<'a>,
+    ) -> BindingPattern<'a> {
+        self.error(error);
+        BindingPattern::new_binding_identifier(span, Ident::from_str_in("this", self), self)
+    }
+
+    /// Put `this` in front of the other parameters where the AST has no place for it.
+    #[cold]
+    pub(crate) fn recover_first_this_parameter(
+        &mut self,
+        this_param: ArenaBox<'a, TSThisParameter<'a>>,
+        params: &mut FormalParameters<'a>,
+        error: ParserDiagnostic<'a>,
+    ) {
+        let TSThisParameter { span, this_span, type_annotation, .. } = this_param.unbox();
+        let pattern = self.recover_this_parameter(this_span, error);
+        let mut param = FormalParameter::new_plain(span, pattern, self);
+        param.type_annotation = type_annotation;
+        params.items.insert(0, param);
     }
 
     /// Parse a parameter that has no decorators or modifiers: `a`, `a: T = b`, `{ a }?: T`.

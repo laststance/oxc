@@ -21,6 +21,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         estree_nodes::{self, estree_span},
+        js_text::{js_text, to_typescript},
         ts_api_utils::{
             intersection_constituents, is_object_type, is_symbol_flag_set, literal_text,
             union_constituents,
@@ -182,7 +183,7 @@ impl<'a> Check<'_, 'a> {
         let key_node = property_key_node(key);
         let name = match key {
             PropertyKey::StaticIdentifier(it) => it.name.to_string(),
-            PropertyKey::StaticStringLiteral(it) => it.value.display().to_string(),
+            PropertyKey::StaticStringLiteral(it) => js_text(it.value).into_owned(),
             PropertyKey::StaticNumericLiteral(it) => it.value.to_js_string(),
             PropertyKey::StaticBigIntLiteral(it) => it.value.to_string(),
             _ => {
@@ -217,7 +218,7 @@ impl<'a> Check<'_, 'a> {
     /// Why the property of one of the types is deprecated.
     fn property_reason(&mut self, types: &[P<Type>], name: &str) -> Option<(P<Type>, String)> {
         types.iter().find_map(|ty| {
-            let property = self.types.checker().get_property_of_type(*ty, name);
+            let property = self.types.checker().get_property_of_type(*ty, &to_typescript(name));
             Some((*ty, self.symbol_reason(property)?))
         })
     }
@@ -322,7 +323,7 @@ impl<'a> Check<'_, 'a> {
         if let Some(reason) = self.alias_reason(symbol, true) {
             return Some(reason);
         }
-        let member = self.types.checker().get_property_of_type(object, name);
+        let member = self.types.checker().get_property_of_type(object, &to_typescript(name));
         if let Some(reason) = self.symbol_reason(member).or_else(|| self.symbol_reason(symbol)) {
             return Some(reason);
         }

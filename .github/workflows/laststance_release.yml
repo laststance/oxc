@@ -1,6 +1,7 @@
 name: Release @laststance/oxlint
 
-# Builds every platform that `oxlint` ships. Publishes only when asked to, after the checks passed.
+# Builds every platform that `oxlint` ships. Publishes only when asked to, and only the main branch. A run that
+# publishes also runs every check on its own commit, no matter who or what started it.
 
 on:
   workflow_dispatch:
@@ -17,8 +18,27 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  start:
+    name: Only the main branch gets published
     if: github.repository == 'laststance/oxc'
+    runs-on: ubuntu-latest
+    steps:
+      - if: inputs.publish && github.ref != 'refs/heads/laststance/oxlint'
+        run: |
+          echo "::error::start this workflow on laststance/oxlint to publish, not on $GITHUB_REF_NAME"
+          exit 1
+
+  checks:
+    name: Checks
+    needs: start
+    if: inputs.publish
+    # The called workflow asks for this, and GitHub refuses to start if the caller has less
+    permissions:
+      contents: read
+    uses: ./.github/workflows/laststance_checks.yml
+
+  build:
+    needs: start
     strategy:
       fail-fast: false
       matrix:
@@ -175,16 +195,32 @@ jobs:
           path: npm/laststance-oxlint/out
 
   publish:
-    if: inputs.publish
-    needs: package
+    needs: [checks, package]
+    # Without a status function, GitHub also skips a job when a job further up was skipped, as some of the checks are
+    # https://github.com/actions/runner/issues/2205
+    if: ${{ !cancelled() && inputs.publish && needs.checks.result == 'success' && needs.package.result == 'success' }}
     name: Publish to npm
     runs-on: ubuntu-latest
+    # The settings of the repository give it to `laststance/oxlint` only. With its name in the trusted publisher
+    # settings of npm, a branch with an edited copy of this file cannot publish
+    environment: npm
     permissions:
       contents: write # for the release tag
       id-token: write # for npm trusted publishing
     steps:
-      - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
-      - uses: oxc-project/setup-node@f46a72f95efdc55273fcd042d61c84e723b2892c # v1.4.1
+      # Nothing but our own scripts may run in this job. Every pnpm command runs a `.pnpmfile.cjs` in the root, and
+      # `oxc-project/setup-node` installs all packages, so the files of upstream stay away
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: /.github/scripts/
+          sparse-checkout-cone-mode: false
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+        with:
+          version: 12.7.0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 26.15.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: npm/laststance-oxlint/out
@@ -193,10 +229,10 @@ jobs:
         run: |
           # An install between the two steps would miss its binding, so the main package goes last
           for package in npm/laststance-oxlint/out/binding-*; do
-            bash .github/scripts/publish-if-needed.sh "$package" --provenance --access public --no-git-checks
+            bash .github/scripts/publish-if-needed.sh "$package" --provenance --access public --no-git-checks --ignore-scripts
           done
           node .github/scripts/wait-for-npm-packages.mts npm/laststance-oxlint/out/binding-*
-          bash .github/scripts/publish-if-needed.sh npm/laststance-oxlint/out/oxlint --provenance --access public --no-git-checks
+          bash .github/scripts/publish-if-needed.sh npm/laststance-oxlint/out/oxlint --provenance --access public --no-git-checks --ignore-scripts
       - name: Tag the release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -208,8 +244,8 @@ jobs:
   report:
     name: Open an issue
     # Any end but a success. `failure()` leaves out a job that ran out of time, which GitHub cancels
-    if: always() && inputs.publish && needs.publish.result != 'success'
-    needs: [build, package, publish]
+    if: always() && inputs.publish && needs.start.result == 'success' && needs.publish.result != 'success'
+    needs: [start, checks, build, package, publish]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -218,7 +254,7 @@ jobs:
       - uses: taiki-e/checkout-action@7d1e50e93dc4fb3bba58f85018fadf77898aee8b # v1.4.2
       - env:
           GH_TOKEN: ${{ github.token }}
-          RESULTS: "build ${{ needs.build.result }}, package ${{ needs.package.result }}, publish ${{ needs.publish.result }}"
+          RESULTS: "checks ${{ needs.checks.result }}, build ${{ needs.build.result }}, package ${{ needs.package.result }}, publish ${{ needs.publish.result }}"
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           upstream=$(node -p "require('./npm/laststance-oxlint/version.json').upstream")

@@ -1,6 +1,6 @@
 # ESLint parity rules
 
-A rule in `rules/<plugin>/<rule>.rs` reports exactly what its published ESLint original reports. Message, start, end, fix result and suggestions are all equal. "Close enough" is a failure.
+A rule in `rules/<plugin>/<rule>.rs` reports exactly what its published ESLint original reports. Message, start, end, fix result, suggestions and the range of each edit are all equal. "Close enough" is a failure.
 
 `crate::rules` stays identical to upstream Oxlint. Do not edit files there, and do not edit `src/generated/` or any `mod.rs` in this folder by hand.
 
@@ -84,7 +84,7 @@ Reports:
 
 - Follow the control flow of the original. Rebuild its quirks and bugs too, and mark a surprising one with a one-line comment, like any branch or loop that is not obvious.
 - Message text is the original's, with the same quotes: `OxcDiagnostic::warn(text).with_label(span)`, without help or extra labels.
-- Fixes are compared after they are applied, so cover the same range as the original when text can sit in between. Suggestions, and fixes with several edits, need `with_message`.
+- A fix covers the range of the original, from the first edit to the last, also where an edit there is empty. In one pass, `--fix` leaves out a fix that touches another, so a shorter one can break code together with another rule. Suggestions, and fixes with several edits, need `with_message`.
 - `ctx.diagnostic` hides a report by a disable comment exactly like ESLint. A rule never looks at those comments itself.
 - ESLint counts columns in UTF-16 units. Use `source_code.column_of` when a rule compares columns.
 
@@ -151,7 +151,7 @@ The rules of `eslint-plugin-react-hooks` in `rules/react/` that report errors of
 
 ## Ports of libraries
 
-`utils/` ports `code_path`, `collation`, `ecma_regex`, `esquery`, `js_date`, `js_number`, `js_text`, `json_error`, `matches_glob`, `minimatch`, `natural_compare`, `node_ignore`, `picomatch`, `prettier_config`, `prettier_format`, `reference_tracker`, `regexpp`, `scope_manager`, `static_value` and `text_diff`. The cases of rules reach only a part of such a file, so it has cases of its own in `cases/utils/<port>.jsonl`, with the answers of the library.
+`utils/` ports `code_path`, `collation`, `config_comment`, `ecma_regex`, `esquery`, `js_date`, `js_number`, `js_text`, `json_error`, `matches_glob`, `minimatch`, `natural_compare`, `node_ignore`, `picomatch`, `prettier_config`, `prettier_format`, `reference_tracker`, `regexpp`, `scope_manager`, `static_value` and `text_diff`. The cases of rules reach only a part of such a file, so it has cases of its own in `cases/utils/<port>.jsonl`, with the answers of the library.
 
 - `tasks/eslint_parity/library-ports/<port>.mjs` makes inputs and asks the library. `port_cases/<port>.rs` says the same about the port, in the same words.
 - After a change to a port: `cargo build -p eslint_parity && node tasks/eslint_parity/library-ports.mjs <port> --seed 2`.

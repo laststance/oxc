@@ -116,7 +116,7 @@ impl<'a> Value<'a> {
 ///
 /// A pattern has none that matters: all its names stand for one value, which cannot be both the
 /// header and `*`.
-fn value_property<'a>(entry: AstKind<'a>) -> Option<Value<'a>> {
+fn value_property(entry: AstKind<'_>) -> Option<Value<'_>> {
     let AstKind::ObjectExpression(object) = entry else { return None };
     object.properties.iter().find_map(|property| {
         let (key, value) = match property {

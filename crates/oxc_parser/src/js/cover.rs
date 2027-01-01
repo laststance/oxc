@@ -359,7 +359,11 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         if self.is_ts && self.at(Kind::Colon) {
             match &expression {
                 // `(this: T) => …`. Arrow functions cannot have a `this` parameter.
-                Expression::ThisExpression(this) if is_first && this.span.start == start => {
+                Expression::ThisExpression(this)
+                    if is_first
+                        && this.span.start == start
+                        && !self.options.recover_like_typescript =>
+                {
                     self.parse_ts_type_annotation();
                     let span = self.end_span(start);
                     self.error(diagnostics::ts_arrow_function_this_parameter(span));
@@ -368,6 +372,18 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                         self.expect(Kind::Comma);
                     }
                     return Some(CoverParameter::Start);
+                }
+                // `(this: T) => …` and `(a, this: T) => …`
+                Expression::ThisExpression(this)
+                    if self.options.recover_like_typescript && this.span.start == start =>
+                {
+                    let error = if is_first {
+                        diagnostics::ts_arrow_function_this_parameter(this.span)
+                    } else {
+                        diagnostics::this_parameter_first(this.span)
+                    };
+                    let pattern = self.recover_this_parameter(this.span, error);
+                    return Some(CoverParameter::Binding { start, pattern, optional: false });
                 }
                 // `(async: T) => …`
                 Expression::Identifier(ident) if ident.span.start == start => {
@@ -660,12 +676,25 @@ impl<'a, C: Config> ParserImpl<'a, C> {
                 if let Err(error) = self.check_cover_binding_element(&expression) {
                     if self.is_ts
                         && is_first
+                        && !self.options.recover_like_typescript
                         && let Expression::ThisExpression(this) = &expression
                     {
                         // `(this) => …`
                         self.error(diagnostics::ts_arrow_function_this_parameter(this.span));
                         self.unassign_comments(this.span);
                         return None;
+                    }
+                    if self.options.recover_like_typescript
+                        && let Expression::ThisExpression(this) = &expression
+                    {
+                        // `(this) => …` and `(a, this) => …`
+                        let error = if is_first {
+                            diagnostics::ts_arrow_function_this_parameter(this.span)
+                        } else {
+                            diagnostics::this_parameter_first(this.span)
+                        };
+                        let pattern = self.recover_this_parameter(this.span, error);
+                        return Some(FormalParameter::new_plain(this.span, pattern, self));
                     }
                     return Some(self.fatal_error(error));
                 }

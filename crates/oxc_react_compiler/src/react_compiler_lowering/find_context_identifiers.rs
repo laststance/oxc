@@ -228,12 +228,11 @@ impl<'s> LoweringIndexVisitor<'s> {
         // Any strict ancestor of an outer function in `capture_fn_stack` is also a
         // strict ancestor of `innermost`, so one check covers both `function_stack`
         // and the type-reference / ObjectMethod-key supplement.
-        // The published compiler does not count a JSX tag here
-        let is_counted =
-            !(self.scope.follow_published_compiler && self.current_opening_element_span.is_some());
-        if is_counted
-            && binding_scope != innermost
+        if binding_scope != innermost
             && is_captured_by_function(self.scope, binding_scope, innermost)
+            // The published `findContextIdentifiers` does not see the names of JSX tags
+            && !(self.scope.follow_published_compiler
+                && self.current_opening_element_span.is_some())
         {
             self.binding_info.entry(symbol_id).or_default().referenced_by_inner_fn = true;
         }
@@ -635,13 +634,12 @@ impl<'a> Visit<'a> for LoweringIndexVisitor<'_> {
         self.current_opening_element_span = Some(it.opening_element.span);
         if let Some(id) = it.opening_element.name.get_identifier() {
             self.visit_identifier_reference(id);
-        }
-        // The published compiler takes `<a>` for the local variable `a`, if there is one
-        if self.scope.follow_published_compiler
-            && let JSXElementName::Identifier(tag) = &it.opening_element.name
-            && let Some(symbol_id) = self.scope.find_binding(self.current_scope(), &tag.name)
+        } else if self.scope.follow_published_compiler
+            // The published `gatherCapturedContext` also takes `<colgroup>` for a local `colgroup`
+            && let JSXElementName::Identifier(id) = &it.opening_element.name
+            && let Some(symbol_id) = self.scope.find_binding(self.current_scope(), &id.name)
         {
-            self.record_capture_for_symbol(symbol_id, tag.span);
+            self.record_capture_for_symbol(symbol_id, id.span);
         }
         self.current_opening_element_span = None;
         if let Some(type_args) = &it.opening_element.type_arguments {

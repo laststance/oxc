@@ -159,6 +159,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 5:9-5:45 `path/path/tip` import should occur before import of `path/src/l10n`
 8:9-8:74 `../../../../path/path/path/component` import should occur before import of `../../../../path/path/path/controller`
 2:13-2:40 There should be no empty line between import groups
+2:1-2:19 Incorrect configuration of the rule: Unknown type `"UNKNOWN"`
 1:21-1:41 `./b` import should occur after import of `c/n`
 1:61-1:82 `../d` import should occur after import of `c/n`
 1:83-1:101 `.` import should occur after import of `c/n`
@@ -236,6 +237,8 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 4:15-4:35 `bar` import should occur before import of `Bar`
 9:15-9:44 `foo` type import should occur before type import of `Bar`
 4:9-4:29 `fs` import should occur before import of `async`
+1:1-1:26 There should be no empty line between import groups
+3:1-3:24 `a\ud800` import should occur before import of `./b\ud800`
 4:9-4:29 `fs` import should occur before import of `async`
 3:18-3:31 `fs` import should occur before import of `./foo`
 2:18-2:31 There should be no empty line between import groups
@@ -349,6 +352,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 3:18-3:31 `fs` import should occur before import of `async`
 2:9-2:29 There should be at least one empty line between import groups
 4:9-4:56 There should be at least one empty line between import groups
+1:1-1:24 There should be no empty line between import groups
 2:21-2:34 `./` import should occur after import of `bar`
 4:9-4:28 `fs` import should occur before import of `z`
 2:1-2:24 `find-up` import should occur before import of `./bar`

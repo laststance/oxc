@@ -4,7 +4,10 @@ use oxc_macros::declare_oxc_lint;
 use oxc_syntax::number::ToJsString;
 
 use crate::{
-    AstNode, context::LintContext, eslint_parity::utils::expo::is_process_env, rule::Rule,
+    AstNode,
+    context::LintContext,
+    eslint_parity::utils::{expo::is_process_env, js_text::js_text},
+    rule::Rule,
 };
 
 #[derive(Debug, Default, Clone)]
@@ -52,7 +55,7 @@ impl Rule for NoDynamicEnvVar {
         // The original names a variable or a literal, and prints nothing for other keys
         let value = match member.expression.without_parentheses() {
             Expression::Identifier(identifier) => identifier.name.to_string(),
-            Expression::StringLiteral(literal) => literal.value.display().to_string(),
+            Expression::StringLiteral(literal) => js_text(literal.value).into_owned(),
             Expression::NumericLiteral(literal) => literal.value.to_js_string(),
             Expression::BigIntLiteral(literal) => literal.value.to_string(),
             Expression::BooleanLiteral(literal) => literal.value.to_string(),

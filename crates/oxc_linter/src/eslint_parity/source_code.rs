@@ -283,10 +283,11 @@ impl<'c> SourceCode<'c> {
     }
 
     /// Whether no line break lies between two offsets.
-    ///
-    /// Scans only the text between them, because a rule that runs per node creates a new
-    /// `SourceCode` each time and must not index every line of the file again.
     pub fn is_same_line(&self, a: u32, b: u32) -> bool {
+        // Rules ask this for a whole object at each of its properties, which can stand on one long line
+        if a.abs_diff(b) > 200 {
+            return self.line_of(a) == self.line_of(b);
+        }
         !self.text[a.min(b) as usize..a.max(b) as usize].contains(is_line_break)
     }
 

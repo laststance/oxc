@@ -170,19 +170,21 @@ impl Segments {
 
     /// Replaces segments that hold no node by the segments before them.
     fn flatten_unused(&self, segments: &[SegmentId]) -> Vec<SegmentId> {
-        let mut done = Vec::with_capacity(segments.len());
-        for segment in segments {
-            if done.contains(segment) {
-                continue;
-            }
-            if self.0[*segment].used {
+        let used = segments.iter().map(|segment| match &self.0[*segment] {
+            Segment { used: true, .. } => std::slice::from_ref(segment),
+            Segment { all_prev, .. } => all_prev,
+        });
+        let count = used.clone().map(<[_]>::len).sum();
+        let mut done = Vec::with_capacity(count);
+        // Most lists are short enough to search them. A `switch` with thousands of cases has long ones
+        let mut long = (count > 16).then(FxHashSet::default);
+        for segment in used.flatten() {
+            let is_new = match &mut long {
+                Some(long) => long.insert(*segment),
+                None => !done.contains(segment),
+            };
+            if is_new {
                 done.push(*segment);
-                continue;
-            }
-            for prev in &self.0[*segment].all_prev {
-                if !done.contains(prev) {
-                    done.push(*prev);
-                }
             }
         }
         done

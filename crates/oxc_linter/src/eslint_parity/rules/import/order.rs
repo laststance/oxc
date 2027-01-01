@@ -26,6 +26,7 @@ use crate::{
             Alphabetize, Category, Entry, EntryKind, ModuleKind, NewlineOptions, Newlines,
             Reporter, SortOrder, is_require_expression, rank_by_name, rank_selected_by_name,
         },
+        js_text::{js_text, js_text_in},
         minimatch::{GlobOptions, Minimatch},
     },
     rule::{DefaultRuleConfig, Rule},
@@ -604,7 +605,7 @@ impl<'a> Visit<'_, 'a> {
         if specifiers.is_empty() && unassigned == UnassignedOption::Flag(false) {
             return;
         }
-        let Some(specifier) = import.source.value.as_str() else { return };
+        let specifier = js_text_in(import.source.value, self.ctx());
         let import_kind = self.module_kind(import.import_kind.is_type());
         let goes_first = specifiers.is_empty() && self.wants_unassigned_first();
         let rank = if goes_first {
@@ -653,7 +654,7 @@ impl<'a> Visit<'_, 'a> {
             ModuleExportName::StringLiteral(_) if self.reporter.original == Original::Import => {
                 "undefined".to_string()
             }
-            ModuleExportName::StringLiteral(name) => name.value.display().to_string(),
+            ModuleExportName::StringLiteral(name) => js_text(name.value).into_owned(),
             ModuleExportName::IdentifierName(name) => name.name.to_string(),
             ModuleExportName::IdentifierReference(name) => name.name.to_string(),
         }
@@ -668,7 +669,7 @@ impl<'a> Visit<'_, 'a> {
         let import_kind = self.module_kind(import.import_kind.is_type());
         let (specifier, display_name, kind) = match &import.module_reference {
             TSModuleReference::ExternalModuleReference(reference) => {
-                let Some(specifier) = reference.expression.value.as_str() else { return };
+                let specifier = js_text_in(reference.expression.value, self.ctx());
                 (specifier, specifier, EntryKind::Import)
             }
             reference => ("", self.ctx().source_range(reference.span()), EntryKind::ImportObject),
@@ -688,7 +689,7 @@ impl<'a> Visit<'_, 'a> {
         else {
             return;
         };
-        let Some(specifier) = source.value.as_str() else { return };
+        let specifier = js_text_in(source.value, self.ctx());
         let Some(block) = self.block_of_require(node) else { return };
         let rank = self.rank_of(specifier, EntryKind::Require, ModuleKind::Unknown);
         self.register(

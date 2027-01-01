@@ -175,7 +175,7 @@ impl<'c, 'a> NodeComparer<'c, 'a> {
                 }
                 // The original passes this answer on, whatever it is
                 match (tree.node(a, "property"), tree.node(b, "property")) {
-                    (Some(a), Some(b)) => self.compare_nodes(&tree, a, b),
+                    (Some(a), Some(b)) => self.compare_nodes(tree, a, b),
                     _ => Comparison::Invalid,
                 }
             }

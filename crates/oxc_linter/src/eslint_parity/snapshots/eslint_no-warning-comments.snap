@@ -16,6 +16,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:21 Unexpected 'todo' comment: 'any fixme or todo'.
 1:1-1:21 Unexpected 'todo' comment: 'fixme and todo'.
 1:1-1:21 Unexpected 'fixme' comment: 'fixme and todo'.
+1:48-1:58 Unexpected 'fixme' comment: 'fixme a'.
 1:1-1:24 Unexpected 'fixme' comment: 'any fixme or todo'.
 1:1-1:24 Unexpected 'todo' comment: 'any fixme or todo'.
 1:1-1:56 Unexpected 'todo!' comment: 'Comment ending with term including...'.
@@ -40,6 +41,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:1-1:53 Unexpected 'todo' comment: 'any block comment with (TODO, FIXME's or...'.
 1:1-1:53 Unexpected 'fixme' comment: 'any block comment with (TODO, FIXME's or...'.
 1:1-1:53 Unexpected 'xxx' comment: 'any block comment with (TODO, FIXME's or...'.
+2:1-2:11 Unexpected 'bar' comment: 'foo bar'.
 1:1-1:52 Unexpected 'todo' comment: 'TODO: something really longer than 40...'.
 1:1-1:88 Unexpected 'todo' comment: '/*/*/ TODO decorated single-line comment...'.
 1:1-1:39 Unexpected 'todo' comment: 'any comment with TODO, FIXME or XXX'.

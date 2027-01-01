@@ -22,4 +22,5 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:134-1:137 Maximum number of dependencies (4) exceeded.
 1:94-1:100 Maximum number of dependencies (2) exceeded.
 11:17-11:22 Maximum number of dependencies (10) exceeded.
+1:66-1:75 Maximum number of dependencies (1) exceeded.
 1:42-1:49 Maximum number of dependencies (1) exceeded.

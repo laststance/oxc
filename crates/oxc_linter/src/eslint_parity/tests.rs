@@ -6,14 +6,19 @@ use rayon::prelude::*;
 use rustc_hash::FxHashMap;
 use std::{path::Path, sync::Arc};
 
+use oxc_diagnostics::OxcDiagnostic;
+use oxc_span::Span;
+
 use super::{
     LINT_THREAD_STACK_SIZE,
-    case::{Case, Outcome, check_recorded_cases, lint, read_config},
+    case::{Case, MemoryFileSystem, Outcome, check_recorded_cases, lint, read_config},
     project_runs::write_project,
+    show_halves, stack_size_within,
+    utils::js_text::from_units,
 };
 use crate::{
-    ConfigStore, FixKind, LintOptions, LintRunner, LintServiceOptions, Linter, rule::RuleMeta,
-    suppression::DiffManager,
+    ConfigStore, Fix, FixKind, LintOptions, LintRunner, LintService, LintServiceOptions, Linter,
+    Message, PossibleFixes, rule::RuleMeta, suppression::DiffManager,
 };
 
 /// Runs every recorded case of a rule and expects exactly what the original reports.
@@ -204,6 +209,24 @@ fn a_very_long_member_chain_does_not_overflow_the_stack() {
     assert_eq!(reports, 0);
 }
 
+/// `ulimit -v 2000000` on 16 cores ended the process before it linted a file, where upstream starts.
+#[test]
+fn stacks_of_all_threads_fit_into_a_limited_address_space() {
+    // Arrange
+    let gigabyte = 1 << 30;
+
+    // Act
+    let sizes = [
+        stack_size_within(usize::MAX, 64),
+        stack_size_within(8 * gigabyte, 16),
+        stack_size_within(2 * gigabyte, 16),
+        stack_size_within(gigabyte, 16),
+    ];
+
+    // Assert
+    assert_eq!(sizes, [64 << 20, 8 << 20, 2 << 20, 2 << 20]);
+}
+
 /// The type checker of the fork asks for an older `unicode-id-start` than upstream. The parser may not get that
 /// one, or files that upstream lints end in an error. U+1C8A is new in Unicode 16, and U+A7D2 in 17.
 #[test]
@@ -239,6 +262,55 @@ fn react_rules_end_on_a_very_long_member_chain_of_props() {
     assert_eq!(reports.expect("the rule never ends"), 0);
 }
 
+/// Each rule here once did work for the whole file at each report, or at each property of one long line. All of
+/// them together took over a minute, and now take about a second. The files have 4000 parts.
+#[test]
+fn rules_end_soon_on_a_file_that_repeats_one_thing_thousands_of_times() {
+    // Arrange
+    let file = |before: &str, part: fn(usize) -> String, after: &str| {
+        format!("{before}{}{after}", (0..4000).map(part).collect::<String>())
+    };
+    let files = [
+        ("react/no-unescaped-entities", file("<p>", |_| r#"it's "ok" "#.to_string(), "</p>;")),
+        (
+            "react/sort-prop-types",
+            file("C.propTypes = {", |i| format!("p{}: a,", i * 7919 % 4001), "};"),
+        ),
+        ("react/jsx-sort-props", file("<p ", |i| format!("p{}='' ", i * 7919 % 4001), "/>;")),
+        ("eslint/key-spacing", file("const { ", |i| format!("k{i}: a{i}, "), "} = b;")),
+        ("eslint/no-fallthrough", file("switch (a) {", |i| format!("case {i}:\n"), "}")),
+    ];
+    let (done, is_done) = std::sync::mpsc::channel();
+
+    // Act
+    std::thread::spawn(move || {
+        for (rule, code) in files {
+            let config = serde_json::json!({
+                "plugins": ["react"],
+                "categories": { "correctness": "off" },
+                "options": { "eslintParity": true },
+                "rules": { rule: "error" },
+            });
+            let Ok((config, plugins)) = read_config(&config) else { panic!("{rule} exists") };
+            let config = ConfigStore::new(config, FxHashMap::default(), plugins);
+            let linter = Linter::new(LintOptions::default(), config, None);
+            let service = LintService::new(linter, LintServiceOptions::new(Path::new("/")));
+            let path = Path::new("/file.jsx");
+            let files = MemoryFileSystem(FxHashMap::from_iter([(path.into(), &*code)]));
+            let reports = service.run_source(&files, vec![Arc::from(path.as_os_str())]).len();
+            done.send((rule, reports)).unwrap();
+        }
+    });
+
+    // Assert
+    let next = || is_done.recv_timeout(std::time::Duration::from_secs(20)).expect("a rule is slow");
+    assert_eq!(next(), ("react/no-unescaped-entities", 12_000));
+    assert_eq!(next(), ("react/sort-prop-types", 3992));
+    assert_eq!(next(), ("react/jsx-sort-props", 3992));
+    assert_eq!(next(), ("eslint/key-spacing", 0));
+    assert_eq!(next(), ("eslint/no-fallthrough", 0));
+}
+
 /// ESLint's `no-unused-vars` skips a variable that another rule marked as used.
 #[test]
 fn eslint_parity_rule_that_marks_a_variable_silences_no_unused_vars() {
@@ -264,8 +336,7 @@ fn eslint_parity_rule_that_marks_a_variable_silences_no_unused_vars() {
     assert_eq!(count_reports(&used_only_by_itself), 1);
 }
 
-/// JavaScript counts half an emoji as one character. A recorded case cannot hold the message about it,
-/// because Rust has no text with such a half.
+/// JavaScript counts half an emoji as one character.
 #[test]
 fn eslint_parity_suggestion_removes_one_character_for_half_an_emoji() {
     // Arrange
@@ -277,6 +348,29 @@ fn eslint_parity_suggestion_removes_one_character_for_half_an_emoji() {
     // Assert
     let Outcome::Reports { reports } = outcome else { panic!("{outcome:?}") };
     assert_eq!(reports[0].suggestions[0].fixed, r##"<a rel="#55357;" />;"##);
+}
+
+/// Recorded cases compare the half itself. In a terminal and in a file, ESLint has U+FFFD for it, because
+/// Node.js writes that.
+#[test]
+fn eslint_parity_report_has_the_replacement_character_for_half_an_emoji() {
+    // Arrange
+    let half = from_units([0xD800]);
+    let fixes = ["first", "second"].map(|name| {
+        Fix::new(format!("{half}{name}😀"), Span::new(0, 1)).with_message(format!("{name} {half}"))
+    });
+    let error = OxcDiagnostic::warn(format!("'{half}' is no name"));
+    let mut message = Message::new(error, PossibleFixes::Multiple(fixes.to_vec()));
+
+    // Act
+    show_halves(&mut message);
+
+    // Assert
+    assert_eq!(message.error.message, "'\u{fffd}' is no name");
+    let PossibleFixes::Multiple(fixes) = &message.fixes else { panic!("the fixes are gone") };
+    assert_eq!(fixes[0].content, "\u{fffd}first😀");
+    assert_eq!(fixes[1].content, "\u{fffd}second😀");
+    assert_eq!(fixes[1].message.as_deref(), Some("second \u{fffd}"));
 }
 
 /// Oxlint lints files in several threads, so their order changes from run to run. A file must not
@@ -412,6 +506,43 @@ fn fix_of_a_rule_with_types_changes_the_right_place_after_a_byte_order_mark() {
     assert_eq!(receiver.iter().count(), 0);
     let fixed = std::fs::read_to_string(folder.join("file.ts")).unwrap();
     assert_eq!(fixed, "\u{feff}declare const s: string;\nexport const t = s;\n");
+    std::fs::remove_dir_all(folder).unwrap();
+}
+
+/// `--fix` applies the fixes of all rules in one pass, except the ones that touch another. The first rule
+/// here deletes the end of the statement, which has no text without a `;`. ESLint counts that as a part of
+/// the fix, so it leaves the body alone until the next pass.
+#[test]
+fn fixes_of_two_rules_for_one_type_do_not_run_together() {
+    // Arrange
+    let code = "export type A = /** c */ { [key: string]: number }";
+    let folder = write_project("two-fixes", &[("file.ts", code)]);
+    let config = serde_json::json!({
+        "plugins": ["typescript"],
+        "categories": { "correctness": "off" },
+        "options": { "eslintParity": true },
+        "rules": {
+            "typescript/consistent-type-definitions": "error",
+            "typescript/consistent-indexed-object-style": "error",
+        },
+    });
+    let Ok((config, plugins)) = read_config(&config) else { panic!("the config is valid") };
+    let config = ConfigStore::new(config, FxHashMap::default(), plugins);
+    let linter = Linter::new(LintOptions::default(), config, None).with_fix(FixKind::Fix);
+    let runner = LintRunner::builder(LintServiceOptions::new(folder.clone()), linter)
+        .with_fix_kind(FixKind::Fix)
+        .build()
+        .unwrap();
+    let (sender, _receiver) = std::sync::mpsc::channel();
+    let no_suppressions = Arc::new(DiffManager::new(Arc::default(), false, true, false));
+
+    // Act
+    let file = Arc::from(folder.join("file.ts").as_os_str());
+    runner.lint_files::<false>(&[file], sender, &no_suppressions, None).unwrap();
+
+    // Assert, as one pass of ESLint gives it
+    let fixed = std::fs::read_to_string(folder.join("file.ts")).unwrap();
+    assert_eq!(fixed, "export interface A /** c */ { [key: string]: number }");
     std::fs::remove_dir_all(folder).unwrap();
 }
 

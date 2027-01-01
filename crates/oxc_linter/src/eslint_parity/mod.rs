@@ -8,9 +8,12 @@
 //! - Upstream has no rule of that name, and the config turns it on by its full name.
 //! - The config sets `options.eslintParity`, which prefers these rules over the upstream ones.
 
+use std::borrow::Cow;
+
 use serde_json::Value;
 
 use crate::{
+    fixer::{Message, PossibleFixes},
     rule::RuleFlags,
     rules::{ESLINT_PARITY_RULES, RULES, RuleEnum},
 };
@@ -20,6 +23,7 @@ mod accepted_errors;
 pub mod case;
 mod disable_comments;
 mod file_cache;
+mod inline_config;
 #[cfg(any(test, feature = "eslint_parity_cases"))]
 pub mod port_cases;
 #[cfg(any(test, feature = "eslint_parity_cases"))]
@@ -37,10 +41,39 @@ pub(crate) mod utils;
 /// thread really uses.
 pub const LINT_THREAD_STACK_SIZE: usize = 64 << 20;
 
-pub use accepted_errors::is_accepted_by_typescript_eslint;
+/// Stack of each lint thread in a pool of this many threads.
+///
+/// With a limit from `ulimit -v`, or on 32 bits with many threads, [`LINT_THREAD_STACK_SIZE`] for each thread
+/// would not fit, or leave no room for the files. The CLI and the language server call this before they start
+/// the threads.
+pub fn lint_thread_stack_size(threads: usize) -> usize {
+    stack_size_within(address_space_limit().unwrap_or(usize::MAX), threads)
+}
+
+/// The stacks take a small part of the addresses, because the memory allocator takes far more for each thread.
+/// None is smaller than the ones of Rayon, which upstream has.
+fn stack_size_within(addresses: usize, threads: usize) -> usize {
+    (addresses / 64 / threads.max(1)).clamp(2 << 20, LINT_THREAD_STACK_SIZE)
+}
+
+/// The limit that `ulimit -v` sets, in bytes. macOS and Windows have none.
+fn address_space_limit() -> Option<usize> {
+    if !cfg!(target_os = "linux") {
+        return None;
+    }
+    let limits = std::fs::read_to_string("/proc/self/limits").ok()?;
+    let line = limits.lines().find_map(|line| line.strip_prefix("Max address space"))?;
+    // Without a limit it says `unlimited`
+    line.split_whitespace().next()?.parse().ok()
+}
+
+pub use accepted_errors::{is_accepted_by_espree, is_accepted_by_typescript_eslint};
 pub use disable_comments::DisableComments;
 pub use file_cache::FileCache;
+pub use inline_config::apply_config_comments;
 pub use source_code::SourceCode;
+use utils::js_text::without_halves;
+pub(crate) use utils::scope_manager::parsed_ecma_version;
 
 /// Finds the rule that a config entry means.
 ///
@@ -111,6 +144,29 @@ pub fn marks_variables(rule: &RuleEnum) -> bool {
 pub fn parity_version(rule: &RuleEnum) -> Option<&'static RuleEnum> {
     let parity = find_rule(rule.plugin_name(), rule.name(), true)?;
     (parity != rule).then_some(parity)
+}
+
+/// Replaces half an emoji with U+FFFD in all texts of a report, as Node.js does when it writes a text to a
+/// terminal or a file.
+///
+/// UTF-8 cannot hold half an emoji. A rule that quotes a string of the program has one of the characters
+/// of `utils/js_text.rs` there. `LintContext` calls this for each report of a parity rule. The builds that run
+/// recorded cases leave it out, because they compare the half itself.
+pub fn show_halves(message: &mut Message) {
+    let fixes = match &mut message.fixes {
+        PossibleFixes::None => &mut [],
+        PossibleFixes::Single(fix) => std::slice::from_mut(fix),
+        PossibleFixes::Multiple(fixes) => fixes.as_mut_slice(),
+    };
+    let of_fixes =
+        fixes.iter_mut().flat_map(|fix| fix.message.iter_mut().chain([&mut fix.content]));
+    let error = &mut *message.error;
+    let of_error = std::iter::once(&mut error.message).chain(error.help.as_mut());
+    for text in of_fixes.chain(of_error) {
+        if let Cow::Owned(shown) = without_halves(text) {
+            *text = Cow::Owned(shown);
+        }
+    }
 }
 
 /// Reads numbers like JavaScript, where `1.0` and `1e0` are `1`.

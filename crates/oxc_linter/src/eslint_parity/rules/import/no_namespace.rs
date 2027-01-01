@@ -18,6 +18,7 @@ use crate::{
         import::{Original, declared_scope_of_tag},
         import_edits::Edits,
         import_member::{Member, TagMember, parent_of},
+        js_text::{js_text, js_text_in},
         minimatch::GlobOptions,
         scope_manager::{ScopeIndex, ScopeKind, ScopeManager, VariableIndex},
     },
@@ -101,7 +102,7 @@ impl NamespaceImportRule {
                 nocomment: original == Original::ImportX,
                 ..GlobOptions::default()
             };
-            let source = import.source.value.as_str().unwrap_or_default();
+            let source = js_text_in(import.source.value, ctx);
             if self.ignore.iter().any(|glob| original.glob(glob, options).matches(source)) {
                 continue;
             }
@@ -295,7 +296,7 @@ fn used_name<'a>(
         AstKind::PrivateFieldExpression(_) => None,
         AstKind::ComputedMemberExpression(computed) => {
             match computed.expression.without_parentheses() {
-                Expression::StringLiteral(text) => text.value.as_str().map(String::from),
+                Expression::StringLiteral(text) => Some(js_text(text.value).into_owned()),
                 _ if is_import_x => None,
                 Expression::Identifier(name) => Some(name.name.to_string()),
                 Expression::NumericLiteral(number) => Some(number.value.to_js_string()),

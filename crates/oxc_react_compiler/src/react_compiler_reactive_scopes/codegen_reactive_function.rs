@@ -1759,16 +1759,11 @@ fn ox_codegen_terminal<'a: 'ir, 'ir>(
             )))
         }
         ReactiveTerminal::For { init, test, update, loop_block, loop_block_span, .. } => {
-            let init_val = ox_codegen_for_init(cx, init)?;
+            let init_val = ox_codegen_for_init(cx, init, source_span)?;
             if cx.env.config.follow_published_compiler
                 && !matches!(init_val, Some(oxc::ForStatementInit::VariableDeclaration(_)))
             {
-                return Err(diagnostics::unsupported_in_published_compiler(
-                    diagnostics::ErrorCategory::Invariant,
-                    "Expected a variable declaration",
-                    Some(source_span),
-                )
-                .with_help("Got ExpressionStatement"));
+                return Err(published_for_init_error(source_span));
             }
             let test_expr = ox_codegen_instruction_value_to_expression(cx, test)?;
             let update_expr = update
@@ -2042,9 +2037,19 @@ fn ox_prepend_expressions<'a>(
     oxc_ast::ast::Expression::new_sequence_expression(span, exprs, ast)
 }
 
+fn published_for_init_error(span: Span) -> OxcDiagnostic {
+    diagnostics::unsupported_in_published_compiler(
+        diagnostics::ErrorCategory::Invariant,
+        "Expected a variable declaration",
+        Some(span),
+    )
+    .with_help("Got ExpressionStatement")
+}
+
 fn ox_codegen_for_init<'a: 'ir, 'ir>(
     cx: &mut OxcContext<'a, 'ir, '_>,
     init: &ReactiveValue<'ir>,
+    span: Span,
 ) -> Result<Option<oxc::ForStatementInit<'a>>, OxcDiagnostic> {
     if let ReactiveValue::SequenceExpression { instructions, .. } = init {
         // An omitted initializer is represented by a synthetic `undefined`
@@ -2093,9 +2098,8 @@ fn ox_codegen_for_init<'a: 'ir, 'ir>(
                         }
                         continue;
                     }
-                    // The published compiler stops here. The caller reports it for an expression
                     if cx.env.config.follow_published_compiler {
-                        return Ok(Some(oxc::ForStatementInit::from(expr)));
+                        return Err(published_for_init_error(span));
                     }
                     pending_exprs.push(expr);
                 }

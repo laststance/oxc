@@ -16,7 +16,7 @@ use serde_json::{Value, json};
 
 use oxc_linter::eslint_parity::{
     LINT_THREAD_STACK_SIZE,
-    case::{lint_file, lint_files_with_types},
+    case::{halves_to_json, lint_file, lint_files_with_types},
 };
 
 fn main() -> Result<(), String> {
@@ -61,7 +61,7 @@ fn main() -> Result<(), String> {
     };
     let mut out = io::BufWriter::new(io::stdout().lock());
     for result in results {
-        writeln!(out, "{result}").unwrap();
+        writeln!(out, "{}", halves_to_json(&result.to_string())).unwrap();
     }
     Ok(())
 }

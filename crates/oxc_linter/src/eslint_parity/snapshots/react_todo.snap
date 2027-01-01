@@ -406,6 +406,16 @@ react.tsx:1:17
   2 |
 
 
+4:18-4:22 Todo: (CodegenReactiveFunction::codegenInstructionValue) Cannot declare variables in a value block, tried to declare 't2'
+
+  2 |   const x = {a: 1};
+  3 |   const b = c ? --x.a : 0;
+> 4 |   const d = c && x[o]--;
+    |                  ^^^^ (CodegenReactiveFunction::codegenInstructionValue) Cannot declare variables in a value block, tried to declare 't2'
+  5 |   return <p>{b}{d}{x.a}</p>;
+  6 | }
+
+
 1:13-1:16 Todo: Support destructuring of context variables
 
 > 1 | function C({foo}) { return <a b={() => { foo = 1; }} />; }
@@ -419,6 +429,57 @@ react.tsx:1:17
   6 | }
   7 |
   8 | export const FIXTURE_ENTRYPOINT = {
+
+
+2:17-2:19 Todo: (BuildHIR::lowerExpression) Handle BigIntLiteral expressions
+
+  1 | function Component({c, o}) {
+> 2 |   const x = {a: 1n};
+    |                 ^^ (BuildHIR::lowerExpression) Handle BigIntLiteral expressions
+  3 |   while (x.a++ < 3) { o(x.a); }
+  4 |   do { o(x.a) } while (--x.a);
+  5 |   return <p>{x.a--}</p>;
+
+
+3:10-3:13 Todo: (CodegenReactiveFunction::codegenInstructionValue) Cannot declare variables in a value block, tried to declare 't2'
+
+  1 | function Component({c, o}) {
+  2 |   const x = {a: 1n};
+> 3 |   while (x.a++ < 3) { o(x.a); }
+    |          ^^^ (CodegenReactiveFunction::codegenInstructionValue) Cannot declare variables in a value block, tried to declare 't2'
+  4 |   do { o(x.a) } while (--x.a);
+  5 |   return <p>{x.a--}</p>;
+  6 | }
+
+
+2:3-11:5 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
+
+Identifier colgroup$4 is undefined.
+
+   1 | function Component({items}) {
+>  2 |   const colgroup = useMemo(
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^
+>  3 |     () => (
+     | ^^^^^^^^^^^
+>  4 |       <colgroup>
+     | ^^^^^^^^^^^
+>  5 |         {items.map(item => (
+     | ^^^^^^^^^^^
+>  6 |           <col key={item.id} />
+     | ^^^^^^^^^^^
+>  7 |         ))}
+     | ^^^^^^^^^^^
+>  8 |       </colgroup>
+     | ^^^^^^^^^^^
+>  9 |     ),
+     | ^^^^^^^^^^^
+> 10 |     [items]
+     | ^^^^^^^^^^^
+> 11 |   );
+     | ^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
+  12 |   return (
+  13 |     <table>
+  14 |       {colgroup}
 
 
 4:3-8:4 Todo: (BuildHIR::lowerStatement) Handle TryStatement without a catch clause
@@ -597,6 +658,18 @@ Local variables named `fbt` may conflict with the fbt plugin and are not yet sup
 
 > 1 | function C(props) { for (let {x} of props.a) { x = 1; foo(() => x); } return 1; }
     |                               ^
+2:3-2:33 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
+
+Identifier a$5 is undefined.
+
+  1 | function Component({items}) {
+> 2 |   let a = items.map(() => <a/>);
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
+  3 |   a = 1;
+  4 |   return <table>{a}</table>;
+  5 | }
+
+
 1:13-1:16 Todo: Support destructuring of context variables
 
 > 1 | function C([foo, ...rest]) { foo = 1; rest += 2; return <a b={() => foo + rest} />; }
@@ -788,6 +861,17 @@ react.tsx:4:15
   16 |   props.value = 1;
 
 
+2:3-2:35 Todo: [hoisting] EnterSSA: Expected identifier to be defined before being used
+
+Identifier a$5 is undefined.
+
+  1 | function Component({items}) {
+> 2 |   const a = items.map(() => <a/>);
+    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ [hoisting] EnterSSA: Expected identifier to be defined before being used
+  3 |   return <table>{a}</table>;
+  4 | }
+
+
 1:50-1:53 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
 
 > 1 | function C(props) { let c = 0; const f = () => { c++; }; return <a b={f} />; }
@@ -822,6 +906,12 @@ Local variables named `fbt` may conflict with the fbt plugin and are not yet sup
 
 > 1 | function useX(fbt) { return () => fbt; }
     |               ^^^ Support local variables named `fbt`
+
+
+1:50-1:54 Todo: (BuildHIR::lowerExpression) Handle ThisExpression expressions
+
+> 1 | function A(this: any, a) { a.x = 1; return <C a={this} />; }
+    |                                                  ^^^^ (BuildHIR::lowerExpression) Handle ThisExpression expressions
 
 
 1:32-1:35 Todo: (BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.
@@ -1092,6 +1182,14 @@ Support `<fbt>` tags with multiple `<fbt:enum>` values.
 
 > 1 | function C(p) { try { throw []; } catch (e) { f(e); } return p; }
     |                       ^^^^^^^^^ (BuildHIR::lowerStatement) Support ThrowStatement inside of try/catch
+
+
+2:50-2:54 Todo: (BuildHIR::lowerExpression) Handle ThisExpression expressions
+
+  1 | function A({ a, q }) { { const q: any = a; f(() => { q += 1; }); } return <p>{a}{q}</p>; }
+> 2 | function A(this: any, a) { a.x = 1; return <C a={this} />; }
+    |                                                  ^^^^ (BuildHIR::lowerExpression) Handle ThisExpression expressions
+  3 |
 
 
 1:32-1:51 Todo: (BuildHIR::lowerStatement) Handle empty test in ForStatement

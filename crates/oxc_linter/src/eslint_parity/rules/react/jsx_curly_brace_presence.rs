@@ -16,7 +16,7 @@ use crate::{
     eslint_parity::{
         source_code::{is_line_break, is_whitespace},
         utils::{
-            js_text::js_text,
+            js_text::{js_text, json_text},
             react_jsx::{expression_span, is_blank},
         },
     },
@@ -148,15 +148,10 @@ fn has_edge_space(value: &str) -> bool {
     value.starts_with(is_whitespace) || value.ends_with(is_whitespace)
 }
 
-/// `JSON.stringify` of a string.
-fn quoted(text: &str) -> String {
-    serde_json::to_string(text).unwrap_or_default()
-}
-
 /// `wrapWithCurlyBraces`: each line of a text between tags as a string in braces.
 fn wrap_in_braces(raw: &str) -> String {
     if !raw.contains(is_line_break) {
-        return format!("{{{}}}", quoted(raw));
+        return format!("{{{}}}", json_text(raw));
     }
     let lines = raw.split('\n').map(|line| {
         if is_blank(line) {
@@ -170,7 +165,7 @@ fn wrap_in_braces(raw: &str) -> String {
         for (index, part) in parts.iter().enumerate() {
             if !part.is_empty() {
                 wrapped.push('{');
-                wrapped.push_str(&quoted(part));
+                wrapped.push_str(&json_text(part));
                 wrapped.push('}');
             }
             wrapped.push_str(entities.get(index).copied().unwrap_or_default());

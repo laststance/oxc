@@ -462,6 +462,11 @@ impl<'a> LintContext<'a> {
         if message.error.severity != self.severity {
             message.error = message.error.with_severity(self.severity);
         }
+        // The builds that run recorded cases compare what the rule says
+        #[cfg(not(any(test, feature = "eslint_parity_cases")))]
+        if self.current_rule_is_eslint_parity {
+            crate::eslint_parity::show_halves(&mut message);
+        }
 
         self.parent.push_diagnostic(message);
     }
@@ -630,6 +635,10 @@ impl<'a> LintContext<'a> {
     where
         I: IntoIterator<Item = RuleFix>,
     {
+        // Nobody asked for one, and each can hold the text of a whole element
+        if self.parent.fix.is_empty() {
+            return self.diagnostic(diagnostic);
+        }
         let fixes_result: Vec<Fix> = suggestions
             .into_iter()
             .filter_map(|rule_fix| {

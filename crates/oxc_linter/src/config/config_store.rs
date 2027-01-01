@@ -17,7 +17,7 @@ use crate::{
 use super::{
     ConfigFileMetadata, GlobSet, LintConfig, LintPlugins, OxlintEnv, OxlintGlobals,
     OxlintOverrides, OxlintRules, Oxlintrc, RuleConfig, categories::OxlintCategories,
-    external_plugins::ExternalPluginEntry, overrides::OxlintOverride,
+    external_plugins::ExternalPluginEntry, overrides::OxlintOverride, settings::OxlintSettings,
 };
 
 // TODO: support `categories` et. al. in overrides.
@@ -408,6 +408,11 @@ impl ConfigStore {
     /// Whether the root config asks for the behavior of the ESLint originals.
     pub(crate) fn eslint_parity(&self) -> bool {
         self.base.base.config.options.eslint_parity.unwrap_or(false)
+    }
+
+    /// The `settings` that apply to a file. No override can change them.
+    pub(crate) fn settings(&self, path: &Path) -> &OxlintSettings {
+        &self.get_related_config(path).base.config.settings
     }
 
     /// Whether any rule in any config reads tokens, so the parser has to collect them.

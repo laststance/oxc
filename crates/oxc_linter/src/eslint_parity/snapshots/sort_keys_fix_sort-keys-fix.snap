@@ -52,6 +52,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:17-1:18 Expected object keys to be in ascending order. '_' should be before 'a'.
 1:25-1:26 Expected object keys to be in natural insensitive ascending order. '2' should be before '11'.
 1:22-1:25 Expected object keys to be in ascending order. '/a/' should be before '/b/'.
+1:24-1:32 Expected object keys to be in ascending order. '\ud800' should be before '\ud801'.
 1:24-1:27 Expected object keys to be in insensitive ascending order. 'Z' should be before 'À'.
 1:23-1:24 Expected object keys to be in natural descending order. 'b' should be before 'a'.
 1:20-1:24 Expected object keys to be in natural ascending order. 'a.' should be before 'a1'.

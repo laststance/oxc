@@ -64,9 +64,10 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         let r#abstract = self.eat(Kind::Abstract);
         let is_constructor_type = self.eat(Kind::New);
         let type_parameters = self.parse_ts_type_parameters();
-        let (this_param, params) = self.context_remove(Context::DisallowConditionalTypes, |p| {
-            p.parse_formal_parameters(FunctionKind::Declaration, FormalParameterKind::Signature)
-        });
+        let (this_param, mut params) =
+            self.context_remove(Context::DisallowConditionalTypes, |p| {
+                p.parse_formal_parameters(FunctionKind::Declaration, FormalParameterKind::Signature)
+            });
         let return_type = {
             let return_type_start = self.cur_start();
             let return_type = self.parse_return_type(Kind::Arrow);
@@ -75,10 +76,9 @@ impl<'a, C: Config> ParserImpl<'a, C> {
 
         let span = self.end_span(start);
         if is_constructor_type {
-            if let Some(this_param) = &this_param {
+            if let Some(this_param) = this_param {
                 // type Foo = new (this: number) => any;
-                self.error(diagnostics::ts_constructor_this_parameter(this_param.span));
-                self.unassign_comments(this_param.span);
+                self.refuse_constructor_this_parameter(this_param, &mut params);
             }
             TSType::new_ts_constructor_type(
                 span,
@@ -1796,19 +1796,33 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         })
     }
 
+    #[cold]
+    fn refuse_constructor_this_parameter(
+        &mut self,
+        this_param: ArenaBox<'a, TSThisParameter<'a>>,
+        params: &mut FormalParameters<'a>,
+    ) {
+        let error = diagnostics::ts_constructor_this_parameter(this_param.span);
+        if self.options.recover_like_typescript {
+            self.recover_first_this_parameter(this_param, params, error);
+        } else {
+            self.error(error);
+            self.unassign_comments(this_param.span);
+        }
+    }
+
     pub(super) fn parse_signature_member(
         &mut self,
         start: u32,
         kind: CallOrConstructorSignature,
     ) -> TSSignature<'a> {
         let type_parameters = self.parse_ts_type_parameters();
-        let (this_param, params) = self.parse_signature_parameters();
+        let (mut this_param, mut params) = self.parse_signature_parameters();
         if kind == CallOrConstructorSignature::Constructor
-            && let Some(this_param) = &this_param
+            && let Some(this_param) = this_param.take()
         {
             // interface Foo { new(this: number): Foo }
-            self.error(diagnostics::ts_constructor_this_parameter(this_param.span));
-            self.unassign_comments(this_param.span);
+            self.refuse_constructor_this_parameter(this_param, &mut params);
         }
         let return_type = self.parse_ts_return_type_annotation();
         self.parse_type_member_semicolon();
@@ -1951,9 +1965,8 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         let mut parameter_count = 0;
         let mut comma_start = None;
         let parameter = if self.at(Kind::RBrack) || self.has_fatal_error() {
-            let ty = TSType::new_ts_any_keyword(SPAN, self);
-            let annotation = TSTypeAnnotation::boxed(SPAN, ty, self);
-            TSIndexSignatureName::new(SPAN, Ident::empty(), annotation, self)
+            let annotation = self.missing_type_annotation();
+            TSIndexSignatureName::new(annotation.span, Ident::empty(), annotation, self)
         } else {
             parameter_count = 1;
             let parameter = self.parse_ts_index_signature_name();
@@ -2004,9 +2017,15 @@ impl<'a, C: Config> ParserImpl<'a, C> {
         } else {
             self.error(diagnostics::index_signature_one_parameter(self.end_span(start)));
         }
-        let Some(type_annotation) = self.parse_ts_type_annotation() else {
-            return self
-                .fatal_error(diagnostics::index_signature_type_annotation(self.end_span(start)));
+        let type_annotation = if let Some(type_annotation) = self.parse_ts_type_annotation() {
+            type_annotation
+        } else {
+            let error = diagnostics::index_signature_type_annotation(self.end_span(start));
+            if !self.options.recover_like_typescript {
+                return self.fatal_error(error);
+            }
+            self.error(error);
+            self.missing_type_annotation()
         };
         self.parse_type_member_semicolon();
         TSIndexSignature::boxed(
@@ -2017,6 +2036,15 @@ impl<'a, C: Config> ParserImpl<'a, C> {
             modifiers.contains(ModifierKind::Static),
             self,
         )
+    }
+
+    /// Stands for a type that the source leaves out. It is empty, and no source can write it there.
+    fn missing_type_annotation(&self) -> ArenaBox<'a, TSTypeAnnotation<'a>> {
+        if !self.options.recover_like_typescript {
+            return TSTypeAnnotation::boxed(SPAN, TSType::new_ts_any_keyword(SPAN, self), self);
+        }
+        let span = Span::empty(self.prev_token_end);
+        TSTypeAnnotation::boxed(span, TSType::new_ts_intrinsic_keyword(span, self), self)
     }
 
     pub(super) fn parse_type_member_semicolon(&mut self) {

@@ -2,9 +2,11 @@
 
 use crate::{
     context::LintContext,
-    eslint_parity::{
-        source_code::is_whitespace,
-        utils::{ecma_regex::EcmaRegex, node_ignore::NodeIgnore, rule_options::NamePattern},
+    eslint_parity::utils::{
+        ecma_regex::EcmaRegex,
+        js_text::{js_text, js_trim},
+        node_ignore::NodeIgnore,
+        rule_options::NamePattern,
     },
 };
 use oxc_ast::ast::{
@@ -158,7 +160,7 @@ pub struct ModuleUse {
 
 /// The module of a declaration, without spaces around it.
 pub fn trimmed_module(source: &StringLiteral) -> String {
-    source.value.display().to_string().trim_matches(is_whitespace).to_string()
+    js_trim(&js_text(source.value)).to_string()
 }
 
 impl ModuleUse {
@@ -286,8 +288,10 @@ impl RestrictedImports {
     pub fn check(&self, used: &ModuleUse, ctx: &LintContext) {
         // Every place that takes a name, in the order the names first appear
         let mut names: Vec<(&str, Vec<&ImportedName>)> = vec![];
+        let mut indices: FxHashMap<&str, usize> = FxHashMap::default();
         for imported in &used.names {
-            match names.iter_mut().find(|(name, _)| *name == imported.name) {
+            let index = *indices.entry(&imported.name).or_insert(names.len());
+            match names.get_mut(index) {
                 Some((_, places)) => places.push(imported),
                 None => names.push((&imported.name, vec![imported])),
             }

@@ -27,9 +27,6 @@ export const NEEDS_ESLINT_9 = new Set(["eslint-plugin-import", "eslint-plugin-js
 // `no-extraneous-dependencies` of `eslint-plugin-import-x` names the tool that started this script
 delete process.env.npm_config_user_agent;
 
-/** ESLint's own parser, in the version that ESLint uses. */
-const espree = createRequire(createRequire(import.meta.url).resolve("eslint"))("espree");
-
 const TABLE_RESOLVER = join(import.meta.dirname, "table-resolver.cjs");
 
 // `no-unused-modules` of `eslint-plugin-import` lists files with a part of ESLint that 10 removed
@@ -59,6 +56,17 @@ function applyFix(code, { range: [start, end], text }) {
   // A negative start means the fix removes the mark
   const removesBom = (start < 0 && end >= 0) || (start === 0 && text.startsWith("\uFEFF"));
   return (removesBom ? "" : bom) + body.slice(0, Math.max(0, start)) + text + body.slice(Math.max(0, end));
+}
+
+/**
+ * The place of an edit, as a span can name it.
+ *
+ * A few originals go one character past the end of the file, and `import/no-empty-named-blocks` can end before it
+ * starts. JavaScript cuts the text in the same places without that.
+ */
+function placeOf(code, { range: [start, end] }) {
+  const { text } = linesOf(code);
+  return [start, Math.max(start, Math.min(end, text.length))];
 }
 
 /** The text of the last file and where its lines start. A large file can have ten thousand reports. */
@@ -455,32 +463,7 @@ const namesAwaitInModule = (code, jsx, sourceType = "module") => sourceType === 
  */
 function pluginNameFor(name, code) {
   const usual = name.replace(/-eslint-plugin$/, "").replace(/(^|\/)eslint-plugin(?:-|$)/, "$1").replace(/\/$/, "");
-  return /eslint-(?:dis|en)able/.test(code) && code.includes(`${usual}/`) ? usual : "p";
-}
-
-/**
- * Whether espree reads `let` as a name where Oxc reads a declaration, as in `let [a] = b`.
- *
- * Before ES2015 that program writes to a member of a variable called `let`, and declares nothing. Oxc
- * has no setting for the version. When espree refuses the program in the old version, TypeScript's
- * parser reads it instead, and that one sees the declaration too.
- *
- * @param code - The program.
- * @param language - The language of the case.
- * @param jsx - Whether the program can hold JSX.
- */
-function readsLetAsName(code, { ecmaVersion, sourceType, globalReturn }, jsx) {
-  if (!(ecmaVersion < 6) || !code.includes("let")) return false;
-  const declaresLet = (node) => Array.isArray(node)
-    ? node.some(declaresLet)
-    : typeof node?.type === "string" && ((node.type === "VariableDeclaration" && node.kind === "let") || Object.values(node).some(declaresLet));
-  const parseAs = (version) => espree.parse(code, { ecmaVersion: version, sourceType, ecmaFeatures: { jsx, globalReturn } });
-  try {
-    parseAs(ecmaVersion);
-    return declaresLet(parseAs("latest"));
-  } catch {
-    return false;
-  }
+  return /eslint(?:-(?:dis|en)able|\s)/.test(code) && code.includes(`${usual}/`) ? usual : "p";
 }
 
 /**
@@ -537,9 +520,6 @@ export async function lintWithOriginal(name, testCase) {
   }
   if (typescript && splitsAwaitUsing(testCase.code)) {
     return { fatal: "the TypeScript parser of the original reads one declaration over a line break between await and using" };
-  }
-  if (!typescript && !babel && readsLetAsName(testCase.code, language, jsx)) {
-    return { fatal: "the parser of the original reads let as a name" };
   }
   // A typed test names its project. Its file has to be one that project includes.
   const typedRoot = typedRootOf(testCase);
@@ -617,6 +597,7 @@ export async function lintWithOriginal(name, testCase) {
         ...(message.suggestions?.length && {
           suggestions: message.suggestions.map(({ desc, fix }) => ({ message: desc, fixed: applyFix(testCase.code, fix) })),
         }),
+        ...((message.fix || message.suggestions?.length) && { ranges: [message.fix, ...(message.suggestions ?? []).map(({ fix }) => fix)].filter(Boolean).map((fix) => placeOf(testCase.code, fix)) }),
       })),
   };
 }

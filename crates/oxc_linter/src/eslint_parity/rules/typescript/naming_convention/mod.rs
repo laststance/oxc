@@ -25,6 +25,7 @@ use crate::{
     context::LintContext,
     eslint_parity::utils::{
         estree_nodes::estree_span,
+        js_text::js_text,
         member_names::requires_quoting,
         scope_manager::{ScopeIndex, ScopeKind, VariableIndex},
         ts_api_utils::{call_signatures, union_constituents},
@@ -622,7 +623,7 @@ fn name_of(node: AstKind<'_>) -> String {
         AstKind::IdentifierReference(it) => it.name.to_string(),
         AstKind::PrivateIdentifier(it) => it.name.to_string(),
         AstKind::TSThisParameter(_) => "this".to_string(),
-        AstKind::StringLiteral(it) => it.value.display().to_string(),
+        AstKind::StringLiteral(it) => js_text(it.value).into_owned(),
         AstKind::NumericLiteral(it) => it.value.to_js_string(),
         AstKind::BigIntLiteral(it) => it.value.to_string(),
         AstKind::BooleanLiteral(it) => it.value.to_string(),

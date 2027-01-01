@@ -23,6 +23,7 @@ use crate::{
         import_file::ImportContext,
         import_member::{Member, TagMember, is_in_closing_tag, parent_of},
         import_module::name_of,
+        js_text::js_text,
         scope_manager::ScopeKind,
     },
     rule::{DefaultRuleConfig, Rule},
@@ -143,7 +144,7 @@ impl<'a> Visit<'_, 'a> {
             let name = match specifier {
                 ImportDeclarationSpecifier::ImportNamespaceSpecifier(specifier) => {
                     if !module.has_exports(&self.imports) {
-                        let source = import.source.value.display();
+                        let source = js_text(import.source.value);
                         let message = format!("No exported names found in module '{source}'.");
                         self.report(message, specifier.span);
                     }

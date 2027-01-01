@@ -64,7 +64,7 @@ impl Rule for AvoidBarrelFiles {
     fn run_once(&self, ctx: &LintContext) {
         let program = ctx.nodes().program();
         let most_exports = self.amount_of_exports_to_consider_module_as_barrel;
-        if surface_of(&program.body).is_barrel(most_exports) {
+        if surface_of(&program.body, false).is_barrel(most_exports) {
             ctx.diagnostic(
                 OxcDiagnostic::warn("Avoid barrel files, they slow down performance, and cause large module graphs with modules that go unused.")
                     .with_label(program.span),

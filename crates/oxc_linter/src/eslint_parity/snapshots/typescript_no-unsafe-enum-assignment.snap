@@ -152,6 +152,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 6:55-6:69 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
 7:7-7:55 The value assigned here does not have a shared enum type with the expected enum 'Flags'.
 6:7-6:41 The value assigned here does not have a shared enum type with the expected enum 'Vegetable'.
+8:3-8:21 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
 8:15-8:16 The computed key used here does not have a shared enum type with the expected enum 'Fruit'.
 7:9-7:48 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.
 6:39-6:47 The value assigned here does not have a shared enum type with the expected enum 'Fruit'.

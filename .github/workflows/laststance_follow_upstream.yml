@@ -52,10 +52,10 @@ jobs:
     if: needs.find.outputs.tag != ''
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    # This job works on code of upstream and has the token of Claude, so it can change nothing, and cargo runs in a
+    # container. The job `push` takes the result
     permissions:
-      contents: write
-    outputs:
-      commit: ${{ steps.push.outputs.commit }}
+      contents: read
     env:
       TAG: ${{ needs.find.outputs.tag }}
     steps:
@@ -63,11 +63,10 @@ jobs:
         with:
           ref: ${{ github.ref_name }}
           fetch-depth: 0
-      - uses: oxc-project/setup-node@f46a72f95efdc55273fcd042d61c84e723b2892c # v1.4.1
+          persist-credentials: false
       - name: Merge without help
         id: merge
         run: |
-          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch --quiet https://github.com/oxc-project/oxc.git "refs/tags/$TAG:refs/tags/$TAG"
@@ -92,43 +91,66 @@ jobs:
             - `git diff ${{ needs.find.outputs.tag }}...HEAD -- <file>` shows what this fork added to a file. Keep all of it, and take everything else from upstream. `crates/oxc_linter/src/rules` and `src/rules.rs` must be equal to the tag.
             - Keep our additions working: the plugin names in `config/plugins.rs`, `options.eslintParity`, the `ESLINT_PARITY_RULES` list, `NEEDS_TOKENS`, and the rules in `src/eslint_parity`.
             - If upstream changed an API that our rules use, change our rules. Do not add a copy of the old API.
-            - Do not change a file in `src/eslint_parity/cases`, a snapshot, a test expectation, or a workflow. Do not add a skip. The script has put our `.github/workflows` back already.
+            - Do not change a file in `src/eslint_parity/cases`, a snapshot, a test expectation, or anything in `.github`, `npm/laststance-oxlint` and `tasks/eslint_parity` but its Rust code. Do not add a skip. The script has put our `.github` back already.
+            - Run cargo as `npm/laststance-oxlint/upstream-cargo.sh`, for example `npm/laststance-oxlint/upstream-cargo.sh check -p oxc_linter`. It runs in a container that can write to `crates`, `apps`, `napi`, `tasks` and `Cargo.lock`. The generator is `npm/laststance-oxlint/upstream-cargo.sh lintgen`.
             - Never edit `src/generated` or a `mod.rs` in `src/eslint_parity` by hand.
 
             You are done when `npm/laststance-oxlint/merge-upstream.sh --finish` exits with 0. It commits. Do not push.
           claude_args: |
             --model claude-opus-5-6
             --max-turns 200
-            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git checkout:*),Bash(git restore:*),Bash(git rm:*),Bash(git add:*),Bash(cargo:*),Bash(npm/laststance-oxlint/merge-upstream.sh:*)"
-      - name: Check the merge again
-        # Claude's own word is not proof. A finished merge has two parents and builds.
-        env:
-          BASE: ${{ steps.merge.outputs.base }}
+            --setting-sources user
+            --disallowedTools "Edit(.git/**),Edit(.github/**),Edit(npm/laststance-oxlint/**)"
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git checkout:*),Bash(git restore:*),Bash(git rm:*),Bash(git add:*),Bash(npm/laststance-oxlint/upstream-cargo.sh:*),Bash(npm/laststance-oxlint/merge-upstream.sh:*)"
+      - name: Pack the merge
         run: |
           test -z "$(git status --porcelain)"
-          git merge-base --is-ancestor "$TAG" HEAD
-          git diff --exit-code "$TAG" -- crates/oxc_linter/src/rules crates/oxc_linter/src/rules.rs
-          git diff --exit-code "$BASE" HEAD -- .github/workflows crates/oxc_linter/src/eslint_parity/cases crates/oxc_linter/src/eslint_parity/snapshots tasks/eslint_parity/not-supported.jsonl tasks/eslint_parity/originals.json
-          cargo check -p oxlint -p eslint_parity
+          git bundle create "$RUNNER_TEMP/merge.bundle" HEAD "^HEAD^1" "^$TAG"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          if-no-files-found: error
+          name: merge
+          path: ${{ runner.temp }}/merge.bundle
+          retention-days: 3
+
+  push:
+    name: Push the merge to a branch
+    needs: [find, merge]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      commit: ${{ steps.push.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: merge
+          path: ${{ runner.temp }}
       - id: push
+        env:
+          TAG: ${{ needs.find.outputs.tag }}
         run: |
-          # An attempt before this one can have left the branch
-          git push --force origin "HEAD:refs/heads/upstream/$TAG"
-          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          git fetch --quiet https://github.com/oxc-project/oxc.git "refs/tags/$TAG:refs/tags/$TAG"
+          commit=$(npm/laststance-oxlint/push-merge.sh "$TAG" "$RUNNER_TEMP/merge.bundle")
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
 
   checks:
     name: Checks
-    needs: merge
+    needs: push
     # The called workflow asks for this, and GitHub refuses to start if the caller has less
     permissions:
       contents: read
     uses: ./.github/workflows/laststance_checks.yml
     with:
-      ref: ${{ needs.merge.outputs.commit }}
+      ref: ${{ needs.push.outputs.commit }}
 
   release:
     name: Take the merge and publish
-    needs: [find, merge, checks]
+    needs: [find, push, checks]
     # Without a status function, GitHub also skips a job when a job further up was skipped, as some of the checks are
     # https://github.com/actions/runner/issues/2205
     if: ${{ !cancelled() && needs.checks.result == 'success' && !inputs.dry_run }}
@@ -144,7 +166,7 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.find.outputs.tag }}
-          COMMIT: ${{ needs.merge.outputs.commit }}
+          COMMIT: ${{ needs.push.outputs.commit }}
         # `github.event.repository` is not documented for a schedule, `github.ref_name` is
         run: npm/laststance-oxlint/take-merge.sh "$TAG" "$COMMIT" "$GITHUB_REF_NAME"
 
@@ -154,7 +176,7 @@ jobs:
     if: >-
       always() && !inputs.dry_run && (needs.find.outputs.tag != '' && needs.release.result != 'success'
       || needs.find.result == 'failure' || needs.find.result == 'cancelled')
-    needs: [find, merge, checks, release]
+    needs: [find, merge, push, checks, release]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -164,7 +186,7 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           TITLE: ${{ needs.find.outputs.tag && format('{0} was not published', needs.find.outputs.tag) || 'The search for a new oxlint release failed' }}
-          RESULTS: "find ${{ needs.find.result }}, merge ${{ needs.merge.result }}, checks ${{ needs.checks.result }}, release ${{ needs.release.result }}"
+          RESULTS: "find ${{ needs.find.result }}, merge ${{ needs.merge.result }}, push ${{ needs.push.result }}, checks ${{ needs.checks.result }}, release ${{ needs.release.result }}"
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           npm/laststance-oxlint/open-issue.sh "$TITLE" "The workflow \"Follow upstream oxlint\" stopped, so nothing was published.

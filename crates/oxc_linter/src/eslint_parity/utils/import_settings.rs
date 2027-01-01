@@ -39,6 +39,8 @@ pub struct ImportSettings {
     pub ignore: Vec<EcmaRegex>,
     /// `parsers`: names of parsers with the extensions that they read.
     pub parsers: Vec<(String, Vec<String>)>,
+    /// `languageOptions.parser`: the parser of the linted file, which reads imported files too.
+    pub parser: Option<String>,
     /// `docstyle`: the kinds of comments that can hold `@deprecated`.
     pub docstyle: Vec<String>,
     /// `node-version`, for `enforce-node-protocol-usage`.
@@ -136,6 +138,10 @@ impl ImportSettings {
                     (name.clone(), strings(Some(extensions)).unwrap_or_default())
                 })
                 .collect(),
+            parser: settings
+                .get("languageOptions")
+                .and_then(|options| options.get("parser")?.as_str())
+                .map(ToString::to_string),
             docstyle: strings(get("docstyle")).unwrap_or_else(|| vec!["jsdoc".to_string()]),
             node_version: get("node-version").and_then(Value::as_str).map(ToString::to_string),
             resolvers: Resolvers::read(

@@ -15,6 +15,7 @@ use crate::{
     eslint_parity::utils::{
         ast_utils::{static_member_name, static_string_value},
         estree_nodes::{is_argument, parent},
+        js_text::js_text,
         scope_manager::ScopeManager,
     },
     rule::{DefaultRuleConfig, Rule},
@@ -147,7 +148,7 @@ fn check(id: NodeId, builtin: &str, ctx: &LintContext) {
     let Some(member) = access.kind().as_member_expression_kind() else { return };
     let name = match member {
         MemberExpressionKind::Computed(member) => static_string_value(&member.expression),
-        _ => member.static_property_name().map(|name| name.display().to_string()),
+        _ => member.static_property_name().map(|name| js_text(name).into_owned()),
     };
     if member.object().without_parentheses().node_id() != id
         || name.is_none_or(|n| n != "prototype")

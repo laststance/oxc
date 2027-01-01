@@ -23,6 +23,7 @@ use crate::{
         source_code::is_whitespace,
         utils::{
             estree_nodes::{is_argument, is_expression, is_function, parent},
+            js_text::js_text,
             scope_manager::{Reference, ScopeManager, VariableIndex},
         },
     },
@@ -111,7 +112,7 @@ pub fn get_static_property_name(key: &PropertyKey) -> Option<String> {
     match key {
         PropertyKey::StaticIdentifier(id) => Some(id.name.to_string()),
         PropertyKey::PrivateIdentifier(_) => None,
-        PropertyKey::StaticStringLiteral(literal) => Some(literal.value.display().to_string()),
+        PropertyKey::StaticStringLiteral(literal) => Some(js_text(literal.value).into_owned()),
         PropertyKey::StaticNumericLiteral(literal) => Some(literal.value.to_js_string()),
         PropertyKey::StaticBigIntLiteral(literal) => Some(literal.value.to_string()),
         key => static_string_value(key.as_expression()?),
@@ -121,9 +122,9 @@ pub fn get_static_property_name(key: &PropertyKey) -> Option<String> {
 /// Text that a literal turns into when it names a property, `astUtils.getStaticStringValue`.
 pub fn static_string_value(expression: &Expression) -> Option<String> {
     match expression.without_parentheses() {
-        Expression::StringLiteral(literal) => Some(literal.value.display().to_string()),
+        Expression::StringLiteral(literal) => Some(js_text(literal.value).into_owned()),
         Expression::TemplateLiteral(literal) => {
-            literal.single_quasi().map(|value| value.display().to_string())
+            literal.single_quasi().map(|value| js_text(value).into_owned())
         }
         Expression::NumericLiteral(literal) => Some(literal.value.to_js_string()),
         Expression::BigIntLiteral(literal) => Some(literal.value.to_string()),
@@ -233,7 +234,12 @@ pub fn is_default_this_binding<'a>(
     cap_is_constructor: bool,
 ) -> bool {
     let AstKind::Function(function) = node.kind() else { return false };
+    // TypeScript refuses a later parameter with this name, and its parser reads it
+    let is_this = |param: &FormalParameter| {
+        param.pattern.get_binding_identifier().is_some_and(|name| name.name == "this")
+    };
     if function.this_param.is_some()
+        || function.params.items.iter().any(is_this)
         || (cap_is_constructor && is_es5_constructor(function))
         || has_jsdoc_this_tag(node, ctx)
     {

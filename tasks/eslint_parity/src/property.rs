@@ -37,7 +37,7 @@ use oxc_ast::ast::{
 use oxc_ast_visit::{Visit, walk};
 use oxc_linter::eslint_parity::{
     LINT_THREAD_STACK_SIZE,
-    case::{Case, Outcome, RunsIn, lint, lint_typed, runs_in},
+    case::{Case, Outcome, RunsIn, halves_from_json, halves_to_json, lint, lint_typed, runs_in},
 };
 use oxc_parser::{ParseOptions, Parser, config::TokensParserConfig};
 use oxc_span::{GetSpan, SourceType, Span};
@@ -391,10 +391,10 @@ impl Oracle {
     }
 
     fn send(&mut self, request: &Value) -> Value {
-        writeln!(self.input, "{request}").unwrap();
+        writeln!(self.input, "{}", halves_to_json(&request.to_string())).unwrap();
         let mut line = String::new();
         self.output.read_line(&mut line).unwrap();
-        serde_json::from_str(&line).unwrap_or(json!({ "crash": "no answer" }))
+        serde_json::from_str(&halves_from_json(&line)).unwrap_or(json!({ "crash": "no answer" }))
     }
 }
 
@@ -426,7 +426,7 @@ fn is_same(expected: &Value, actual: &Value) -> bool {
     };
     expected.len() == actual.len()
         && expected.iter().zip(actual).all(|(want, got)| {
-            ["message", "line", "column", "endLine", "endColumn", "fixed", "suggestions"]
+            ["message", "line", "column", "endLine", "endColumn", "fixed", "suggestions", "ranges"]
                 .iter()
                 .all(|key| {
                     let has_no_end = key.starts_with("end") && want.get(key).is_none();
@@ -508,7 +508,7 @@ fn run_typed(
             .unzip();
         let batch: Vec<Case> = answers.iter().map(|answer| answer.case.clone()).collect();
         for ((mut tree, mut answer), mut outcome) in
-            trees.into_iter().zip(answers).zip(lint_typed(&batch))
+            trees.into_iter().zip(answers).zip(lint_typed(&batch, false))
         {
             let Some(is_different) = differs(&answer, &outcome) else { continue };
             compared.fetch_add(1, Ordering::Relaxed);
@@ -524,7 +524,7 @@ fn run_typed(
             while is_shorter && steps < 200 {
                 steps += 1;
                 let next = ask_original(oracle, package, seeds, &tree.current()).and_then(|next| {
-                    let outcome = lint_typed(std::slice::from_ref(&next.case)).pop()?;
+                    let outcome = lint_typed(std::slice::from_ref(&next.case), false).pop()?;
                     let is_different = differs(&next, &outcome)?;
                     (is_different && !oracle.depends_on_typescript_version(&next.original))
                         .then_some((next, outcome))
@@ -587,7 +587,7 @@ fn print_reports(seeds: &[Seed], cases: u32, rng_seed: u64, wanted: Option<usize
     }
     for batch in typed.chunks(TYPED_BATCH) {
         let cases: Vec<Case> = batch.iter().map(|index| programs[*index].clone()).collect();
-        outcomes.extend(batch.iter().copied().zip(lint_typed(&cases)));
+        outcomes.extend(batch.iter().copied().zip(lint_typed(&cases, false)));
     }
     for (index, outcome) in &outcomes {
         print(programs[*index].code.len(), outcome);
@@ -602,7 +602,7 @@ fn main() {
     }
     let args: Vec<String> = env::args().collect();
     let Seeds { package, seeds } =
-        serde_json::from_str(&fs::read_to_string(&args[1]).unwrap()).unwrap();
+        serde_json::from_str(&halves_from_json(&fs::read_to_string(&args[1]).unwrap())).unwrap();
     let cases: u32 = args[2].parse().unwrap();
     let rng_seed: u64 = args[3].parse().unwrap();
     if args.get(4).is_some_and(|mode| mode == "--reports") {
@@ -692,10 +692,13 @@ fn main() {
     });
     println!(
         "{}",
-        json!({
-            "compared": compared.into_inner(),
-            "reported": reported.into_inner(),
-            "differences": differences.into_inner().unwrap(),
-        })
+        halves_to_json(
+            &json!({
+                "compared": compared.into_inner(),
+                "reported": reported.into_inner(),
+                "differences": differences.into_inner().unwrap(),
+            })
+            .to_string()
+        )
     );
 }

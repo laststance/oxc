@@ -18,13 +18,14 @@ use oxc_span::{GetSpan, Span};
 use crate::{
     context::LintContext,
     eslint_parity::utils::{
-        import::{Original, json_string},
+        import::Original,
         import_export_map::id_of_declaration,
         import_exported::Module,
         import_file::ImportContext,
         import_module::{for_each_name, name_of},
         import_module_info::{Kind, KindOf, ModuleInfo, kind_of},
         import_statements::{NamedExport, is_type_only_namespace},
+        js_text::{js_text, json_text},
     },
     rule::Rule,
 };
@@ -452,9 +453,7 @@ fn block_of(statement: NodeId, ctx: &LintContext) -> Option<NodeId> {
 fn namespace_key(namespace: NodeId, ctx: &LintContext) -> String {
     let name = match ctx.nodes().kind(namespace) {
         AstKind::TSNamespaceDeclaration(namespace) => namespace.id.name.to_string(),
-        AstKind::TSExternalModuleDeclaration(module) => {
-            json_string(module.id.value.as_str().unwrap_or_default())
-        }
+        AstKind::TSExternalModuleDeclaration(module) => json_text(&js_text(module.id.value)),
         // All of these add to the same scope
         _ => return "declare global".to_string(),
     };

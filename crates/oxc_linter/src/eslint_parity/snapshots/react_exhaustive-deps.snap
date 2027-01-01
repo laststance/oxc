@@ -194,6 +194,7 @@ Learn more about data fetching with Hooks: https://react.dev/link/hooks-data-fet
 7:86-7:99 React Hook useEffect has a missing dependency: 'z'. Either include it or remove the dependency array.
 7:125-7:129 React Hook useEffect was passed a dependency list that is not an array literal. This means we can't statically verify whether you've passed the correct dependencies.
 7:125-7:129 React Hook useEffect has a missing dependency: 'z'. Either include it or remove the dependency array.
+1:73-1:75 React Hook useMemo has a missing dependency: '𝒴'. Either include it or remove the dependency array. You can also do a functional update 'set(\ud835 => ...)' if you only need '𝒴' in the 'set' call.
 5:6-5:8 React Hook useCustomEffect has a missing dependency: 'props.foo'. Either include it or remove the dependency array.
 8:6-8:8 React Hook useEffect has a missing dependency: 'props.foo'. Either include it or remove the dependency array.
 11:6-11:8 React Hook React.useEffect has a missing dependency: 'props.foo'. Either include it or remove the dependency array.

@@ -136,21 +136,22 @@ impl Rule for PreferAt {
             argument.extend(["(", text, ")"]);
         }
         let dot = if member.optional { "" } else { "." };
-        let before = source.text_of(Span::new(member.span.start, bracket.start()));
-        let mut code = format!("{before}{dot}at({argument})");
+        let fixer = RuleFixer::new(crate::fixer::FixKind::Suggestion, ctx);
+        let mut fix = fixer.new_fix_with_capacity(2);
+        let access = Span::new(bracket.start(), member.span.end);
         // `new array.at(-1)()` would read as `(new array.at(-1))()`
         if is_in_new_callee(node.id(), ctx) {
-            code = format!("({code})");
+            fix.push(fixer.insert_text_before(member, "("));
+            fix.push(fixer.replace(access, format!("{dot}at({argument}))")));
+        } else {
+            fix.push(fixer.replace(access, format!("{dot}at({argument})")));
         }
-        let fixer = RuleFixer::new(crate::fixer::FixKind::Suggestion, ctx);
         ctx.diagnostic_with_suggestions(
             OxcDiagnostic::warn(
                 "Prefer using `.at()` with a negative index over subtracting from `.length`.",
             )
             .with_label(member.span),
-            [fixer
-                .replace(member.span, code)
-                .with_message("Use `.at()` with a negative index instead.")],
+            [fix.with_message("Use `.at()` with a negative index instead.")],
         );
     }
 }
