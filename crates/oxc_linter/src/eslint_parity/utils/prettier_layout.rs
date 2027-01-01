@@ -123,19 +123,19 @@ impl Layout<'_> {
         let allocator = Allocator::default();
         let Some(program) = read(&text, source_type, &allocator) else { return text };
         let blocks = program.comments.iter().filter(|comment| comment.is_block());
-        let mut found = Arguments {
+        let mut arguments = Arguments {
             text: &text,
             comments: &program.comments,
-            arguments: vec![],
+            found: vec![],
             commented: FxHashSet::default(),
             fixed: blocks.map(|comment| comment.span).collect(),
         };
-        found.visit_program(program);
+        arguments.visit_program(program);
         let mut edits = vec![];
-        for argument in found.arguments {
+        for argument in arguments.found {
             // The member stands on the left edge of the argument
-            if found.commented.contains(&argument.start) {
-                self.wrap(&text, argument, &found.fixed, &mut edits);
+            if arguments.commented.contains(&argument.start) {
+                self.wrap(&text, argument, &arguments.fixed, &mut edits);
             }
         }
         apply(&text, edits)
@@ -222,7 +222,7 @@ struct Arguments<'t> {
     text: &'t str,
     comments: &'t [Comment],
     /// What stands behind each `return`, `throw` and `yield`.
-    arguments: Vec<Span>,
+    found: Vec<Span>,
     /// Where the expressions start that have a comment on a line of its own before a `.`.
     commented: FxHashSet<u32>,
     /// Template literals and comments, whose text stays where it is.
@@ -231,17 +231,17 @@ struct Arguments<'t> {
 
 impl<'a> Visit<'a> for Arguments<'_> {
     fn visit_return_statement(&mut self, it: &ReturnStatement<'a>) {
-        self.arguments.extend(it.argument.as_ref().map(GetSpan::span));
+        self.found.extend(it.argument.as_ref().map(GetSpan::span));
         walk::walk_return_statement(self, it);
     }
 
     fn visit_throw_statement(&mut self, it: &ThrowStatement<'a>) {
-        self.arguments.push(it.argument.span());
+        self.found.push(it.argument.span());
         walk::walk_throw_statement(self, it);
     }
 
     fn visit_yield_expression(&mut self, it: &YieldExpression<'a>) {
-        self.arguments.extend(it.argument.as_ref().map(GetSpan::span));
+        self.found.extend(it.argument.as_ref().map(GetSpan::span));
         walk::walk_yield_expression(self, it);
     }
 
