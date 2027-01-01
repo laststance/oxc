@@ -87,6 +87,7 @@ pub mod prettier_format;
 pub mod prettier_layout;
 pub mod react;
 pub mod react_compiler_lint;
+pub mod react_compiler_places;
 pub mod react_compiler_printer;
 pub mod react_jsx;
 pub mod react_presence;

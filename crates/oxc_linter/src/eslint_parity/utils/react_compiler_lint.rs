@@ -18,7 +18,7 @@ use oxc_ast::{
     AstKind, AstType,
     ast::{
         BindingPattern, CallExpression, ComputedMemberExpression, Declaration,
-        ExportDefaultDeclarationKind, Expression, Function, PropertyKey, Statement,
+        ExportDefaultDeclarationKind, Expression, Function, Program, PropertyKey, Statement,
         StaticMemberExpression, TSTypeOperatorOperator,
     },
 };
@@ -27,11 +27,11 @@ use oxc_diagnostics::OxcDiagnostic;
 use oxc_ecmascript::BoundNames;
 use oxc_parser::{ParseOptions, Source};
 use oxc_react_compiler::{
-    CompilationMode, CompilerTarget, DynamicGatingConfig, EnvironmentConfig, ErrorCategory,
+    CompilationMode, CompileResult, CompilerTarget, DynamicGatingConfig, EnvironmentConfig, ErrorCategory,
     ExhaustiveEffectDepsMode, GatingConfig, LintDiagnostic, PluginOptions,
     source_may_contain_hook_call,
 };
-use oxc_semantic::{NodeId, SemanticBuilder};
+use oxc_semantic::{NodeId, Semantic, SemanticBuilder};
 use oxc_span::{GetSpan, Span};
 use oxc_syntax::scope::ScopeFlags;
 
@@ -102,18 +102,13 @@ pub fn run(ctx: &LintContext<'_>, options: &CompilerOptions) -> Rc<[CompilerRepo
     {
         lint_text(ctx.source_text(), ctx, options)
     } else {
-        let options = compiler_options(options);
-        oxc_react_compiler::lint(program, ctx.semantic(), ctx.allocator(), options).diagnostics
+        find_errors(program, ctx.semantic(), ctx.allocator(), options)
     };
     if is_refused(ctx) {
         return Rc::new([]);
     }
-    let printer = Printer::new(ctx);
-    found
-        .iter()
-        .filter_map(|found| printer.print(found))
-        .filter(|report| is_checked(report.category, options))
-        .collect()
+    let reports = Printer::new(ctx, &found).print_all();
+    reports.into_iter().filter(|report| is_checked(report.category, options)).collect()
 }
 
 /// Whether the original gets to the check of a category with the modes in the options.
@@ -178,9 +173,56 @@ pub fn lint_text(
         .with_check_syntax_error(false)
         .build(&parsed.program)
         .semantic;
-    oxc_react_compiler::lint(&parsed.program, &semantic, &allocator, compiler_options(options))
-        .diagnostics
+    find_errors(&parsed.program, &semantic, &allocator, options)
 }
+
+/// Compiles a program and keeps only the errors.
+///
+/// `oxc_react_compiler::lint` stops before it writes the new code, where the original finds some of its
+/// errors.
+fn find_errors<'a>(
+    program: &Program<'a>,
+    semantic: &Semantic<'_>,
+    allocator: &'a Allocator,
+    options: &CompilerOptions,
+) -> Vec<LintDiagnostic> {
+    let options = PluginOptions { no_emit: true, ..compiler_options(options) };
+    let (CompileResult::Success { diagnostics, .. } | CompileResult::Fatal { diagnostics }) =
+        oxc_react_compiler::compile(program, semantic, allocator, options);
+    let categorize = |diagnostic: OxcDiagnostic| {
+        let category = CATEGORIES.into_iter().find(|category| category.matches(&diagnostic))?;
+        Some(LintDiagnostic { category, diagnostic })
+    };
+    diagnostics.into_vec().into_iter().filter_map(categorize).collect()
+}
+
+/// Every category of the crate.
+const CATEGORIES: [ErrorCategory; 24] = [
+    ErrorCategory::Hooks,
+    ErrorCategory::CapitalizedCalls,
+    ErrorCategory::StaticComponents,
+    ErrorCategory::UseMemo,
+    ErrorCategory::VoidUseMemo,
+    ErrorCategory::PreserveManualMemo,
+    ErrorCategory::MemoDependencies,
+    ErrorCategory::IncompatibleLibrary,
+    ErrorCategory::Immutability,
+    ErrorCategory::Globals,
+    ErrorCategory::Refs,
+    ErrorCategory::EffectExhaustiveDependencies,
+    ErrorCategory::EffectSetState,
+    ErrorCategory::EffectDerivationsOfState,
+    ErrorCategory::ErrorBoundaries,
+    ErrorCategory::Purity,
+    ErrorCategory::RenderSetState,
+    ErrorCategory::Invariant,
+    ErrorCategory::Todo,
+    ErrorCategory::Syntax,
+    ErrorCategory::UnsupportedSyntax,
+    ErrorCategory::Config,
+    ErrorCategory::Gating,
+    ErrorCategory::Suppression,
+];
 
 /// Reads `(a?.b)?.c` as `a?.b?.c`, because the parsers of the original build the same tree for both.
 ///

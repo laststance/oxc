@@ -20,6 +20,10 @@ use crate::{
             collation::locale_compare,
             estree_nodes::is_function,
             react_compiler_lint::{CompilerReport, Suggestion, is_typescript_file},
+            react_compiler_places::{
+                call_of, callback_before, declaration_of, function_with_head, kept_places,
+                member_ending_at, memoized_value,
+            },
         },
     },
 };
@@ -40,6 +44,8 @@ struct Original {
 /// Writes errors the way `printErrorMessage` does.
 pub struct Printer<'c, 'a> {
     ctx: &'c LintContext<'a>,
+    /// Every error of the file.
+    found: &'c [LintDiagnostic],
     lines: Lines<'a>,
     /// Path in front of each frame. Only the parser for TypeScript passes it on.
     file_name: Option<String>,
@@ -103,14 +109,20 @@ const MANUAL_MEMO: &str = "React Compiler has skipped optimizing this component 
 const PROPS_CANNOT_CHANGE: &str = "Modifying component props or hook arguments is not allowed. Consider using a local variable instead";
 
 impl<'c, 'a> Printer<'c, 'a> {
-    pub fn new(ctx: &'c LintContext<'a>) -> Self {
+    pub fn new(ctx: &'c LintContext<'a>, found: &'c [LintDiagnostic]) -> Self {
         let path = ctx.file_path();
         let file_name = is_typescript_file(ctx).then(|| ctx.cwd().join(path).display().to_string());
-        Self { ctx, lines: Lines::new(ctx.source_text()), file_name }
+        Self { ctx, found, lines: Lines::new(ctx.source_text()), file_name }
     }
 
-    pub fn print(&self, found: &LintDiagnostic) -> Option<CompilerReport> {
-        let original = self.original(found);
+    /// Writes all errors that the original also reports.
+    pub fn print_all(&self) -> Vec<CompilerReport> {
+        (0..self.found.len()).filter_map(|index| self.print(index)).collect()
+    }
+
+    fn print(&self, index: usize) -> Option<CompilerReport> {
+        let found = &self.found[index];
+        let original = self.original(index);
         let span = original.places.first()?.0;
         if self.has_flow_suppression(span) {
             return None;
@@ -165,7 +177,8 @@ impl<'c, 'a> Printer<'c, 'a> {
     }
 
     /// Restores the words and places that `oxc_react_compiler` changed.
-    fn original(&self, found: &LintDiagnostic) -> Original {
+    fn original(&self, index: usize) -> Original {
+        let found = &self.found[index];
         let diagnostic = &found.diagnostic;
         let reason = diagnostic.message.to_string();
         let help = diagnostic.help.as_deref().unwrap_or_default();
@@ -220,7 +233,7 @@ impl<'c, 'a> Printer<'c, 'a> {
             original.hint = Some(hint.to_string());
         }
         Self::restore_words(found, &mut original);
-        self.restore_places(found.category, &mut original);
+        self.restore_places(index, &mut original);
         original
     }
 
@@ -406,7 +419,8 @@ impl<'c, 'a> Printer<'c, 'a> {
     }
 
     /// Restores the ranges of the original, which the crate cuts down to a name or a keyword.
-    fn restore_places(&self, category: ErrorCategory, original: &mut Original) {
+    fn restore_places(&self, index: usize, original: &mut Original) {
+        let category = self.found[index].category;
         // Places that only the crate has
         original.places.retain(|(_, text)| {
             !(text.ends_with("originates here")
@@ -416,6 +430,7 @@ impl<'c, 'a> Printer<'c, 'a> {
                 || text == "The ref is accessed here"
                 || text == "This value is a ref"
                 || text == "This variable is captured from outside the callback"
+                || text == "This dependency is inferred here"
                 || text == DEPENDENCY_LIST)
         });
         if original.is_detail {
@@ -425,10 +440,25 @@ impl<'c, 'a> Printer<'c, 'a> {
         if original.reason == "Cannot modify local variables after render completes" {
             original.places.reverse();
         }
+        if original.reason == "Cannot access variable before it is declared"
+            && let [(read, text)] = original.places.as_slice()
+            && let Some(declaration) = declaration_of(*read, self.ctx)
+        {
+            let name = text.split('`').nth(1).unwrap_or_default();
+            original.places.push((declaration, format!("`{name}` is declared here")));
+        }
         let places: Vec<_> = original
             .places
             .iter()
-            .map(|(span, text)| (self.grow(*span, text, original, category), text.clone()))
+            .map(|(span, text)| {
+                let span = match text.as_str() {
+                    it if it.starts_with("This function may (indirectly)") => {
+                        self.kept_place(index, *span)
+                    }
+                    _ => self.grow(*span, text, original, category),
+                };
+                (span, text.clone())
+            })
             .collect();
         original.places = places;
         for (_, text) in &mut original.places {
@@ -437,10 +467,40 @@ impl<'c, 'a> Printer<'c, 'a> {
                 "Manual memoization is not preserved here" => {
                     "Could not preserve existing memoization"
                 }
+                "This dependency list does not match the dependencies inferred from the callback" => {
+                    "Could not preserve existing manual memoization"
+                }
                 _ => continue,
             };
             *text = words.to_string();
         }
+    }
+
+    /// Finds where React gets a function that changes a variable, from the head of that function.
+    ///
+    /// The crate has one error for each such place, and all of them mark the same function.
+    fn kept_place(&self, index: usize, head: Span) -> Span {
+        let Some(function) = function_with_head(head, self.ctx) else { return head };
+        let labels = |found: &LintDiagnostic| {
+            let labels = found.diagnostic.labels.iter();
+            labels.map(|it| Span::sized(it.offset(), it.len())).collect::<Vec<_>>()
+        };
+        let is_same = |it: &&LintDiagnostic| {
+            it.diagnostic.message == self.found[index].diagnostic.message
+                && labels(it).contains(&head)
+        };
+        let before = self.found[..index].iter().filter(is_same).count();
+        let mut places = kept_places(function, self.ctx);
+        // A function that only changes values of React counts as one of its values from the start
+        let changed = labels(&self.found[index]).first().copied();
+        if self.found.iter().any(|it| {
+            it.diagnostic.message == "This value cannot be modified"
+                && labels(it).first().copied() == changed
+        }) && places.iter().any(|place| place.is_returned)
+        {
+            places.retain(|place| place.is_returned);
+        }
+        places.get(before).or(places.last()).map_or(head, |place| place.span)
     }
 
     /// Finds the range that the original reports for a shorter one.
@@ -475,6 +535,20 @@ impl<'c, 'a> Printer<'c, 'a> {
             {
                 find(&is_function_here)
             }
+            ErrorCategory::Refs if text == "Cannot update ref value during render" => {
+                member_ending_at(span, self.ctx)
+            }
+            ErrorCategory::CapitalizedCalls => call_of(span, self.ctx),
+            ErrorCategory::StaticComponents if text == "The component is created during render here" => {
+                call_of(span, self.ctx).or_else(|| find(&is_function_here))
+            }
+            ErrorCategory::PreserveManualMemo => match text {
+                "This dependency list does not match the dependencies inferred from the callback" => {
+                    callback_before(span, self.ctx)
+                }
+                "Manual memoization is not preserved here" => memoized_value(span, self.ctx),
+                _ => None,
+            },
             ErrorCategory::Todo => match original.reason.as_str() {
                 "Bailing out due to blocklisted import" => find(
                     &|kind| matches!(kind, AstKind::ImportDeclaration(import) if import.source.span == span),
