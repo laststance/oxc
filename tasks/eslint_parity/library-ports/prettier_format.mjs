@@ -76,8 +76,12 @@ const OTHER_VALUES = [null, "", "no", "true", 0, 1, 2.5, "2", [], {}];
 /** `oxc_formatter` does not format a part of a file. */
 const RANGE_VALUES = OTHER_VALUES.filter((value) => typeof value !== "number" || value % 1);
 
-/** `oxc_formatter` keeps the quotes with `quoteProps: "consistent"`, see `not-supported.jsonl`. */
-const QUOTED_NUMBER = "const a = {'1':1, c: 2}";
+/** `oxc_formatter` keeps the quotes with `quoteProps: "consistent"`. Prettier does not with these parsers. */
+const QUOTED_NUMBER = "{'1':1, c: 2}";
+const WITHOUT_TYPES = ["babel", "acorn", "espree", "meriyah"];
+
+/** TypeScript for which `prettier_layout.rs` changes what the formatter wrote. */
+const KEPT_PROGRAMS = readFileSync(join(import.meta.dirname, "prettier_format.kept.jsonl"), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line).source);
 
 /** The programs, by the name of the file. */
 const PROGRAMS = {
@@ -87,7 +91,7 @@ const PROGRAMS = {
     "a  ()",
     "const a = {'b':1, c:[1,2,3], 'd-e':\"it's\"}; f(x=>x)",
     "const a = {1:1, 'b':2}",
-    QUOTED_NUMBER,
+    `const a = ${QUOTED_NUMBER}`,
     "const a = {\n b:1, c:2}; const d = {b:1,\nc:2}",
     "const fooooooooooo = baaaaaaaaaaaaaaaaar + baaaaaaaaaaaaaaaz + quxxxxxxxxxxxxxxxxxxx + quuuuuuuuuuuuuux",
     "const a = <b c='d' e=\"f\" gggggggggggggggggggggg={hhhhhhhhhhhhhhhhhhhhhhhhh} iiiiiiiiiiiiii>j</b>;",
@@ -151,7 +155,7 @@ const PROGRAMS = {
   ],
   "a.ts": [
     "const a = <b>c;",
-    "const a = {1:1, 'b':2}; const b = {'1':1, c: 2}; const d = {'e':1}",
+    `const a = {1:1, 'b':2}; const b = ${QUOTED_NUMBER}; const d = {'e':1}`,
     "let a:b='c'",
     "class A { b() {} b() {} }",
     "type A={b:1,c?:2}|{d:3}",
@@ -161,6 +165,7 @@ const PROGRAMS = {
       .map((template) => `@Component({selector:'a',template:\`${template}\`}) class A {}`),
     "@Component({styles:[`a{b:c}`],template:'<a></a>'}) class A {}",
     "@Component({styles:`a{b:c}`}) class A {}",
+    ...KEPT_PROGRAMS,
   ],
   "a.tsx": ["const a = <T,>(b:T)=><c d='e'/>"],
   "a.mjs": ["import a from 'b';await  c"],
@@ -174,7 +179,7 @@ const PROGRAMS = {
  * `INCOMPLETE_TREES` in `prettier_format.rs`. In the second, Prettier drops a part of the code, or both
  * lay it out in another way. `not-supported.jsonl` has one of each kind.
  */
-const INCOMPLETE = /accessor (declare|readonly)|(declare|readonly) accessor|accessor x\?|\(this(: T)?\) =>|new \(this|\[a: \.\.\.|\[a\?:|\[a: string, |b=\{\}|\?\?.*\|\||&&.*\?\?|^(x = )?\/a\//;
+const INCOMPLETE = /accessor (declare|readonly)|(declare|readonly) accessor|accessor x\?|\(this[^)]*\)(: T)? =>|(constructor|new )\(this|\[a: \.\.\.|\[a\?:|\[a: string, |b=\{\}|\?\?.*\|\||&&.*\?\?|^(x = )?\/a\//;
 const OTHER_LAYOUT = /\boverride (export |public |private |protected |static )?constructor|\.\.\.a = 1|\(a\) enum|await;/;
 const PROGRAMS_WITH_ERRORS = readFileSync(join(import.meta.dirname, "../../../crates/oxc_linter/src/eslint_parity/cases/utils/accepted_errors.jsonl"), "utf8")
   .split("\n").filter(Boolean).map((line) => JSON.parse(line))
@@ -183,16 +188,20 @@ const PROGRAMS_WITH_ERRORS = readFileSync(join(import.meta.dirname, "../../../cr
 
 const OPTIONS = Object.entries(VALUES).flatMap(([name, values]) => [...values, null].map((value) => ({ [name]: value })));
 
+/** Vue templates with a filter or with `a, b`. */
+const VUE_FILTER_OR_SEQUENCE = /\{\{(bb\|cc| a,b )\}\}|"\(?(b,c|c,d)\)?"/;
+
 /**
  * Whether the file can come to the rule with these options.
  *
  * No project reads TypeScript with a parser for Flow, or decorators with one that has none. And
  * `oxc_formatter` has no `tabWidth` of 0, on which Prettier runs forever for some templates. The last
- * two are in `not-supported.jsonl`.
+ * two are in `not-supported.jsonl`: quotes around a number, and a filter or `(a, b)` that does not fit
+ * its line.
  */
 const fits = ({ file, source, options }) => !(/tsx?$/.test(file) && ["acorn", "espree", "meriyah", "flow", "babel-flow"].includes(options.parser)) && options.tabWidth !== 0
-  && !(source === QUOTED_NUMBER && options.quoteProps === "consistent")
-  && !(source.includes("{{bb|cc}}") && options.printWidth <= 1);
+  && !(source.includes(QUOTED_NUMBER) && options.quoteProps === "consistent" && WITHOUT_TYPES.includes(options.parser ?? (/tsx?$/.test(file) ? "typescript" : "babel")))
+  && !(VUE_FILTER_OR_SEQUENCE.test(source) && typeof options.printWidth === "number" && options.printWidth <= 20);
 
 export const seeds = () => [
   ...LANGUAGES.flatMap(([language, parser]) => SAMPLES[parser].map((code) => ({ file: "a.js", source: inMarkdown([language, code]), options: {} }))),
