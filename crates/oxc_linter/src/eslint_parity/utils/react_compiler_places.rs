@@ -18,7 +18,10 @@ use oxc_span::{GetSpan, Span};
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::{estree_nodes::is_function, react_compiler_lint::is_react_name},
+    eslint_parity::utils::{
+        estree_nodes::is_function, react_compiler_lint::is_react_name,
+        react_compiler_refs::constant_value,
+    },
 };
 
 /// A place where React gets a function and keeps it, such as `f` in `<a onClick={f} />`.
@@ -280,7 +283,35 @@ pub fn is_negated_ref(place: Span, ctx: &LintContext<'_>) -> bool {
         let value = it.argument.get_inner_expression();
         it.operator.is_not()
             && value.span() == place
-            && matches!(value, Expression::StaticMemberExpression(member) if member.property.name == "current")
+            && match value {
+                Expression::Identifier(id) => ctx
+                    .scoping()
+                    .get_reference(id.reference_id())
+                    .symbol_id()
+                    .and_then(|symbol| constant_value(symbol, ctx))
+                    .is_some_and(|value| is_current(value.get_inner_expression())),
+                value => is_current(value),
+            }
+    })
+}
+
+fn is_current(value: &Expression<'_>) -> bool {
+    matches!(value, Expression::StaticMemberExpression(it) if it.property.name == "current")
+}
+
+/// Whether a name stands for a function around it, and another function in that one reads it.
+pub fn is_captured_self(name: Span, ctx: &LintContext<'_>) -> bool {
+    ctx.nodes().iter().any(|node| match node.kind() {
+        AstKind::IdentifierReference(it) if it.span == name => ctx
+            .scoping()
+            .get_reference(it.reference_id())
+            .symbol_id()
+            .map(|symbol| ctx.scoping().symbol_declaration(symbol))
+            .is_some_and(|declaration| {
+                matches!(ctx.nodes().kind(declaration), AstKind::Function(it) if it.is_expression())
+                    && owner_of(node.id(), ctx) != Some(declaration)
+            }),
+        _ => false,
     })
 }
 

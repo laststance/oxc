@@ -23,7 +23,7 @@ use crate::{
             react_compiler_dependencies::dependency_list_of,
             react_compiler_lint::{CompilerReport, Suggestion, is_typescript_file},
             react_compiler_places::{
-                call_of, callback_before, captured_constant, declaration_of, function_with_head, is_negated_ref, is_optional_call, kept_places,
+                call_of, callback_before, captured_constant, declaration_of, function_with_head, is_captured_self, is_negated_ref, is_optional_call, kept_places,
                 member_ending_at, memoized_value,
             },
         },
@@ -351,6 +351,14 @@ impl<'c, 'a> Printer<'c, 'a> {
                         quoted(&description)
                     ),
                 );
+            }
+            "[InferMutationAliasingEffects] Expected value kind to be initialized"
+                if original
+                    .places
+                    .first()
+                    .is_some_and(|(place, _)| is_captured_self(*place, self.ctx)) =>
+            {
+                describe(original, &description.cow_replacen("<unknown>", "capture", 1));
             }
             "Cannot access refs during render" => {
                 describe(

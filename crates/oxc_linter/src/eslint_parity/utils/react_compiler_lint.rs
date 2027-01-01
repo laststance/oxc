@@ -51,7 +51,7 @@ use crate::{
         react_compiler_memoization::Comparison,
         react_compiler_places::place_lost_error,
         react_compiler_printer::{DependencyLists, Printer},
-        react_compiler_refs::{RefObjects, Round},
+        react_compiler_refs::{RefObjects, RepeatedUses, Round, repeat_checks},
         react_compiler_rewrite::{self, Refusal, Rewrites, find_refused_units, find_unwritable_loop},
         scope_manager::{Definition, DefinitionKind, ScopeKind},
     },
@@ -283,38 +283,45 @@ impl Compiler<'_, '_> {
                 ["Date", "Math", "performance"].iter().any(|name| text.contains(name))
             })
             .collect();
-        if objects.is_empty() && async_units.is_empty() {
-            return;
-        }
-        let ref_units: FxHashSet<Span> = objects.units().collect();
         let mut changes = changes.clone();
-        changes.sync_functions.clone_from(&async_units);
-        let mut first_round = changes.clone();
-        objects.rewrites(ctx, |_| Round::First, &mut first_round);
-        let mut other = self.compile(&first_round).errors;
-        let has_ref_error = |errors: &[LintDiagnostic], unit| {
-            errors.iter().any(|it| it.category == ErrorCategory::Refs && is_inside(it, unit))
-        };
-        let needs_second: FxHashSet<Span> =
-            ref_units.iter().copied().filter(|unit| !has_ref_error(&other, *unit)).collect();
-        if !needs_second.is_empty() {
-            let round = |unit: Span| match needs_second.contains(&unit) {
-                true => Round::Second,
-                false => Round::First,
+        if !objects.is_empty() || !async_units.is_empty() {
+            let ref_units: FxHashSet<Span> = objects.units().collect();
+            changes.sync_functions.clone_from(&async_units);
+            let mut first_round = changes.clone();
+            objects.rewrites(ctx, |_| Round::First, &mut first_round);
+            let mut other = self.compile(&first_round).errors;
+            let has_ref_error = |errors: &[LintDiagnostic], unit| {
+                errors.iter().any(|it| it.category == ErrorCategory::Refs && is_inside(it, unit))
             };
-            objects.rewrites(ctx, round, &mut changes);
-            other = self.compile(&changes).errors;
+            let needs_second: FxHashSet<Span> =
+                ref_units.iter().copied().filter(|unit| !has_ref_error(&other, *unit)).collect();
+            if needs_second.is_empty() {
+                changes = first_round;
+            } else {
+                let round = |unit: Span| match needs_second.contains(&unit) {
+                    true => Round::Second,
+                    false => Round::First,
+                };
+                objects.rewrites(ctx, round, &mut changes);
+                other = self.compile(&changes).errors;
+            }
+            let is_from_other = |error: &LintDiagnostic| {
+                let units = match error.category {
+                    ErrorCategory::Refs => &ref_units,
+                    ErrorCategory::Purity => &async_units,
+                    _ => return false,
+                };
+                units.iter().any(|unit| is_inside(error, *unit))
+            };
+            errors.retain(|error| !is_from_other(error));
+            errors.extend(other.into_iter().filter(is_from_other));
         }
-        let is_from_other = |error: &LintDiagnostic| {
-            let units = match error.category {
-                ErrorCategory::Refs => &ref_units,
-                ErrorCategory::Purity => &async_units,
-                _ => return false,
-            };
-            units.iter().any(|unit| is_inside(error, *unit))
-        };
-        errors.retain(|error| !is_from_other(error));
-        errors.extend(other.into_iter().filter(is_from_other));
+        let repeated = RepeatedUses::find(errors, ctx);
+        if !repeated.is_empty() {
+            repeated.rewrites(&mut changes);
+            repeated.repeat(&self.compile(&changes).errors, errors, ctx);
+        }
+        repeat_checks(errors, ctx);
     }
 
     /// Gives errors without a place the one that the original has.

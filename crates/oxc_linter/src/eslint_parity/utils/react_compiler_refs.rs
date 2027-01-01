@@ -20,12 +20,16 @@ use oxc_ast::{
     AstKind,
     ast::{BindingPattern, Expression, JSXAttributeValue},
 };
+use oxc_react_compiler::{ErrorCategory, LintDiagnostic};
 use oxc_semantic::{NodeId, SymbolId};
 use oxc_span::{GetSpan, Span};
 
 use crate::{
     context::LintContext,
-    eslint_parity::utils::react_compiler_rewrite::{RefState, Rewrites, function_around},
+    eslint_parity::utils::{
+        react_compiler_lint::place_of,
+        react_compiler_rewrite::{RefState, Rewrites, function_around},
+    },
 };
 
 /// The objects of a file that count as refs.
@@ -357,4 +361,197 @@ fn has_use_ref_of_react(ctx: &LintContext<'_>) -> bool {
     let declaration = ctx.scoping().symbol_declaration(symbol);
     matches!(ctx.nodes().parent_kind(declaration), AstKind::ImportDeclaration(it)
         if it.source.value == "react")
+}
+
+/// The texts of errors about the value of a ref. The original has one for each use of the value.
+const USES: [&str; 2] = [
+    "Cannot access ref value during render",
+    "Passing a ref to a function may read its value during render",
+];
+
+/// Repeats errors as often as the original has them.
+///
+/// The original reports each use of `ref.current` at the place of `ref.current`. The crate leaves out
+/// errors that are equal. So the copy has values there that the crate reports where they are used.
+#[derive(Default)]
+pub struct RepeatedUses {
+    /// `ref.current` with an error.
+    values: Vec<Span>,
+}
+
+impl RepeatedUses {
+    pub fn find(errors: &[LintDiagnostic], ctx: &LintContext<'_>) -> Self {
+        let places: Vec<Span> =
+            errors.iter().filter(|error| use_text(error).is_some()).filter_map(place_of).collect();
+        let values = ctx.nodes().iter().filter_map(|node| match node.kind() {
+            AstKind::StaticMemberExpression(it) => {
+                (it.property.name == "current" && !it.optional).then_some(it.span)
+            }
+            AstKind::ComputedMemberExpression(it) => matches!(
+                it.expression.without_parentheses(),
+                Expression::StringLiteral(name) if name.value == "current"
+            )
+            .then_some(it.span),
+            _ => None,
+        });
+        Self { values: values.filter(|span| places.contains(span)).collect() }
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.values.is_empty()
+    }
+
+    pub fn rewrites(&self, rewrites: &mut Rewrites) {
+        rewrites.refs.extend(self.values.iter().map(|value| (*value, RefState::Value)));
+    }
+
+    /// @param `uses` - The errors for the copy, one for each use.
+    pub fn repeat(
+        &self,
+        uses: &[LintDiagnostic],
+        errors: &mut Vec<LintDiagnostic>,
+        ctx: &LintContext<'_>,
+    ) {
+        let is_same = |error: &LintDiagnostic, value: Span, text: &str| {
+            use_text(error) == Some(text) && place_of(error) == Some(value)
+        };
+        for &value in &self.values {
+            for text in USES {
+                let found = uses.iter().filter(|error| use_text(error) == Some(text));
+                let has_own_error = |place: Span| {
+                    place != value && errors.iter().any(|error| place_of(error) == Some(place))
+                };
+                let count = found
+                    .filter_map(place_of)
+                    .filter(|place| self.source_of(*place, ctx) == Some(value))
+                    .filter(|place| !is_checked(*place, ctx) && !has_own_error(*place))
+                    .count();
+                let known = errors.iter().filter(|error| is_same(error, value, text)).count();
+                let Some(error) = errors.iter().find(|error| is_same(error, value, text)) else {
+                    continue;
+                };
+                let copies: Vec<_> = (known..count).map(|_| copy(error)).collect();
+                errors.extend(copies);
+            }
+        }
+    }
+
+    /// Goes from the use of a value to the `ref.current` that it comes from.
+    fn source_of(&self, place: Span, ctx: &LintContext<'_>) -> Option<Span> {
+        if self.values.contains(&place) {
+            return Some(place);
+        }
+        ctx.nodes().iter().find_map(|node| {
+            let kind = node.kind();
+            if kind.span() != place {
+                return None;
+            }
+            match kind {
+                AstKind::IdentifierReference(id) => {
+                    let symbol = ctx.scoping().get_reference(id.reference_id()).symbol_id()?;
+                    self.source_in(constant_value(symbol, ctx)?, ctx)
+                }
+                // The type of `a && ref.current` is not the one of a ref, so a property has no error of its own
+                AstKind::StaticMemberExpression(it) if is_joined(&it.object, ctx) => {
+                    self.source_in(&it.object, ctx)
+                }
+                AstKind::ArrayExpression(it) => it
+                    .elements
+                    .iter()
+                    .filter_map(|element| element.as_expression())
+                    .find_map(|element| self.source_in(element, ctx)),
+                AstKind::ObjectExpression(it) => it.properties.iter().find_map(|property| {
+                    self.source_in(&property.as_property()?.value, ctx)
+                }),
+                AstKind::ConditionalExpression(it) => self
+                    .source_in(&it.consequent, ctx)
+                    .or_else(|| self.source_in(&it.alternate, ctx)),
+                AstKind::LogicalExpression(it) => {
+                    self.source_in(&it.left, ctx).or_else(|| self.source_in(&it.right, ctx))
+                }
+                _ => None,
+            }
+        })
+    }
+
+    fn source_in(&self, value: &Expression<'_>, ctx: &LintContext<'_>) -> Option<Span> {
+        self.source_of(value.get_inner_expression().span(), ctx)
+    }
+}
+
+/// Whether a value is the one of a branch, as in `const a = b ? c : d`.
+fn is_joined(value: &Expression<'_>, ctx: &LintContext<'_>) -> bool {
+    match value.get_inner_expression() {
+        Expression::LogicalExpression(_) | Expression::ConditionalExpression(_) => true,
+        Expression::StaticMemberExpression(it) => is_joined(&it.object, ctx),
+        Expression::Identifier(id) => ctx
+            .scoping()
+            .get_reference(id.reference_id())
+            .symbol_id()
+            .and_then(|symbol| constant_value(symbol, ctx))
+            .is_some_and(|value| is_joined(value, ctx)),
+        _ => false,
+    }
+}
+
+/// Repeats the errors for `ref.current === null` in front of `&&`, `||` and `??`.
+///
+/// The original looks at such a value three times: when it loads and stores it, and when it goes on.
+pub fn repeat_checks(errors: &mut Vec<LintDiagnostic>, ctx: &LintContext<'_>) {
+    let is_check_on_the_left = |place: Span| {
+        ctx.nodes().iter().any(|node| match node.kind() {
+            AstKind::LogicalExpression(it) => {
+                let left = it.left.get_inner_expression();
+                left.span() == place && is_check(left)
+            }
+            _ => false,
+        })
+    };
+    let repeated: Vec<_> = errors
+        .iter()
+        .filter(|error| use_text(error) == Some(USES[0]))
+        .filter(|error| place_of(error).is_some_and(is_check_on_the_left))
+        .flat_map(|error| [copy(error), copy(error)])
+        .collect();
+    errors.extend(repeated);
+}
+
+/// `a === null` and `!a`, alone or with others.
+fn is_check(value: &Expression<'_>) -> bool {
+    match value.get_inner_expression() {
+        Expression::BinaryExpression(it) => {
+            it.operator.is_equality()
+                && (it.left.is_null_or_undefined() || it.right.is_null_or_undefined())
+        }
+        Expression::UnaryExpression(it) => it.operator.is_not(),
+        Expression::LogicalExpression(it) => is_check(&it.left) || is_check(&it.right),
+        _ => false,
+    }
+}
+
+/// Whether the code only asks if the value at a place is there, which the original allows or reports in
+/// another way.
+fn is_checked(place: Span, ctx: &LintContext<'_>) -> bool {
+    let is_here = |value: &Expression<'_>| value.get_inner_expression().span() == place;
+    ctx.nodes().iter().any(|node| match node.kind() {
+        AstKind::BinaryExpression(it) => {
+            it.operator.is_equality()
+                && (is_here(&it.left) && it.right.is_null_or_undefined()
+                    || is_here(&it.right) && it.left.is_null_or_undefined())
+        }
+        AstKind::UnaryExpression(it) => it.operator.is_not() && is_here(&it.argument),
+        _ => false,
+    })
+}
+
+fn copy(error: &LintDiagnostic) -> LintDiagnostic {
+    LintDiagnostic { category: error.category, diagnostic: error.diagnostic.clone() }
+}
+
+/// What an error about a ref says at its place.
+fn use_text(error: &LintDiagnostic) -> Option<&'static str> {
+    let text = error.diagnostic.labels.first()?.label()?;
+    (error.category == ErrorCategory::Refs)
+        .then(|| USES.into_iter().find(|known| *known == text))
+        .flatten()
 }
