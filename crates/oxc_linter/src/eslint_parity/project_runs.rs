@@ -19,14 +19,17 @@ use oxc_diagnostics::{DiagnosticService, Error, reporter::Info};
 use super::{
     LINT_THREAD_STACK_SIZE,
     case::{MemoryFileSystem, read_config},
-    inline_config::comment_sets_the_severity_of_the_js_plugin_rule_that_it_names,
+    inline_config::{
+        comment_sets_the_severity_of_the_js_plugin_rule_that_it_names,
+        comment_with_options_that_the_rule_does_not_know_is_refused,
+    },
 };
 use crate::{
     AllowWarnDeny, ConfigStore, LintOptions, LintRunner, LintServiceOptions, Linter,
     create_unused_directives_messages, suppression::DiffManager,
 };
 
-/// Every test of this file, and the one of `inline_config.rs`. The compiler warns about one that is missing here, because nothing calls it
+/// Every test of this file, and the ones of `inline_config.rs`. The compiler warns about one that is missing here, because nothing calls it
 /// outside of `cargo test`.
 pub const PROJECT_RUNS: &[fn()] = &[
     report_has_its_file_and_place_with_one_thread_and_with_several,
@@ -42,6 +45,7 @@ pub const PROJECT_RUNS: &[fn()] = &[
     rule_for_the_whole_project_reports_only_the_hook_with_one_user,
     tsconfig_says_nothing_about_jsx_if_the_config_names_no_project,
     comment_sets_the_severity_of_the_js_plugin_rule_that_it_names,
+    comment_with_options_that_the_rule_does_not_know_is_refused,
 ];
 
 const STRICT: &str = r#"{ "compilerOptions": { "strict": true, "target": "esnext", "module": "esnext", "types": [] } }"#;

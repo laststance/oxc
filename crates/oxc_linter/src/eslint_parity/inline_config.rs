@@ -228,3 +228,33 @@ pub(super) fn comment_sets_the_severity_of_the_js_plugin_rule_that_it_names() {
         [(one, none, AllowWarnDeny::Warn), (two, none, AllowWarnDeny::Deny)]
     );
 }
+
+/// The report names the rule. What follows is the text of our own check of the options, which is not the one of
+/// ESLint, so no recorded case can hold it.
+#[cfg(any(test, feature = "eslint_parity_cases"))]
+#[cfg_attr(test, test)]
+pub(super) fn comment_with_options_that_the_rule_does_not_know_is_refused() {
+    // Arrange
+    let mut state = ResolvedLinterState {
+        rules: Arc::from([]),
+        config: Arc::default(),
+        external_rules: Arc::from([]),
+        react_compiler_env_options: Arc::default(),
+    };
+
+    // Act
+    let result = InlineRule::new("yoda".to_string(), json!([2, "x"])).apply(
+        &mut state,
+        &mut FxHashSet::default(),
+        &ExternalPluginStore::new(false),
+    );
+
+    // Assert
+    let error = result.unwrap_err();
+    assert!(
+        error.message.starts_with("Inline configuration for rule \"yoda\" is invalid:\n\t"),
+        "{}",
+        error.message
+    );
+    assert!(state.rules.is_empty());
+}
