@@ -35,7 +35,7 @@ use crate::{
         react_compiler_printer::DependencyLists,
         react_compiler_refs::{RefObjects, RepeatedUses, Round, repeat_checks},
         react_compiler_rewrite::{
-            self, EarlyFunction, Refusal, Rewrites, find_early_function, find_refused_units,
+            self, EarlyFunction, Refusal, Rewrites, find_early_functions, find_refused_units,
             find_shared_callbacks, find_unwritable_loop,
         },
     },
@@ -114,10 +114,9 @@ impl<'c, 'a> Compiler<'c, 'a> {
                 add_callback_variables(unit, &mut errors, changes, ctx);
             }
             let mut last_error = None;
-            if let Some(EarlyFunction { error, is_last }) = find_early_function(unit, changes, ctx)
-            {
+            for EarlyFunction { error, is_last } in find_early_functions(unit, changes, ctx) {
                 if is_last {
-                    last_error = Some(error);
+                    last_error.get_or_insert(error);
                 } else {
                     errors.push(error);
                 }

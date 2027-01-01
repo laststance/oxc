@@ -24,7 +24,7 @@ use oxc_ast::{
 use oxc_ast_visit::{VisitMut, walk_mut};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_react_compiler::{ErrorCategory, LintDiagnostic};
-use oxc_semantic::{NodeId, Semantic, SymbolId};
+use oxc_semantic::{AstNode, NodeId, Semantic, SymbolId};
 use oxc_span::{GetSpan, Span};
 use oxc_str::Ident;
 use oxc_syntax::scope::ScopeFlags;
@@ -89,7 +89,7 @@ struct Refused {
     message: String,
     /// Whether it is an expression, whose parts then have no meaning. Loops keep theirs.
     is_expression: bool,
-    /// Whether the code around it reads its value.
+    /// Whether the code around it needs its value.
     has_user: bool,
 }
 
@@ -173,7 +173,7 @@ impl Rewrites {
         for node in semantic.nodes() {
             match node.kind() {
                 AstKind::IdentifierReference(it) if it.span == name => {
-                    read = Some(it.reference_id())
+                    read = Some(it.reference_id());
                 }
                 AstKind::BindingIdentifier(it) if it.span == name => caught = it.symbol_id.get(),
                 _ => {}
@@ -368,9 +368,15 @@ fn is_in_reordered_code(node: NodeId, ctx: &LintContext<'_>) -> bool {
     })
 }
 
-/// Whether the code around an expression reads its value.
+/// Whether the code around an expression needs its value. A `try` needs it too, because it may throw.
 fn has_user(node: NodeId, ctx: &LintContext<'_>) -> bool {
     let span = ctx.nodes().kind(node).span();
+    let mut around = ctx.nodes().ancestor_kinds(node).take_while(|kind| !is_function(*kind));
+    if around.any(
+        |kind| matches!(kind, AstKind::TryStatement(it) if it.block.span.contains_inclusive(span)),
+    ) {
+        return true;
+    }
     match parent(node, ctx).kind() {
         AstKind::ExpressionStatement(_) => false,
         AstKind::ForStatement(it) => {
@@ -396,7 +402,7 @@ fn unknown_global(callee: &Expression<'_>, names: &[&str], ctx: &LintContext<'_>
 
 /// The function around a node.
 pub fn function_around(node: NodeId, ctx: &LintContext<'_>) -> Option<NodeId> {
-    ctx.nodes().ancestors(node).find(|node| is_function(node.kind())).map(|node| node.id())
+    ctx.nodes().ancestors(node).find(|node| is_function(node.kind())).map(AstNode::id)
 }
 
 /// `findContextIdentifiers`: whether a function inside of its own function sets a variable, or reads one
@@ -504,14 +510,14 @@ pub struct EarlyFunction {
     pub is_last: bool,
 }
 
-/// Finds the first such function of a component.
-pub fn find_early_function(
+/// Finds all such functions of a component.
+pub fn find_early_functions(
     unit: Span,
     changes: &Rewrites,
     ctx: &LintContext<'_>,
-) -> Option<EarlyFunction> {
+) -> Vec<EarlyFunction> {
     let nodes = ctx.nodes();
-    nodes.iter().find_map(|node| {
+    let functions = nodes.iter().filter_map(|node| {
         let AstKind::Function(function) = node.kind() else { return None };
         if !function.is_declaration() || !unit.contains_inclusive(function.span) {
             return None;
@@ -554,7 +560,8 @@ pub fn find_early_function(
             (ErrorCategory::Immutability, diagnostic)
         };
         Some(EarlyFunction { error: LintDiagnostic { category, diagnostic }, is_last })
-    })
+    });
+    functions.collect()
 }
 
 /// Whether a function goes straight to a hook or to JSX. `useMemo` runs its callback and forgets it.
@@ -581,21 +588,20 @@ pub fn find_unwritable_loop(
     changes: &Rewrites,
     ctx: &LintContext<'_>,
 ) -> Option<LintDiagnostic> {
-    let nodes = ctx.nodes();
-    let (node, span) = nodes.iter().find_map(|node| match node.kind() {
+    let span = ctx.nodes().iter().find_map(|node| match node.kind() {
         AstKind::ForStatement(it)
             if unit.contains_inclusive(it.span)
-                && !matches!(it.init, Some(ForStatementInit::VariableDeclaration(_))) =>
+                && !matches!(it.init, Some(ForStatementInit::VariableDeclaration(_)))
+                && !changes.is_dropped(node.id(), ctx) =>
         {
-            Some((node.id(), it.span))
+            Some(it.span)
         }
         _ => None,
     })?;
     let diagnostic = OxcDiagnostic::error("Expected a variable declaration")
         .with_help("Got ExpressionStatement")
         .with_label(span);
-    (!changes.is_dropped(node, ctx))
-        .then_some(LintDiagnostic { category: ErrorCategory::Invariant, diagnostic })
+    Some(LintDiagnostic { category: ErrorCategory::Invariant, diagnostic })
 }
 
 /// Whether a block has more than literals and `throw`, which the published compiler cannot read.

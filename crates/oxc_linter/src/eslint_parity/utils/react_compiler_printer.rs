@@ -631,6 +631,12 @@ impl<'c, 'a> Printer<'c, 'a> {
                     });
                     statements.last().map(|statement| statement.span())
                 }
+                // `b.c` in `({ ...b.c } = d)`, without the dots
+                reason if reason.ends_with("rest element in ObjectPattern") => {
+                    let name = source.trim_start_matches('.').trim_start();
+                    let length = u32::try_from(name.len()).unwrap_or_default();
+                    Some(Span::new(span.end - length, span.end))
+                }
                 // The crate points at the variable of the loop
                 reason if reason.starts_with("Support non-trivial for..") => {
                     let kinds = self.ctx.nodes().iter().map(AstNode::kind);
