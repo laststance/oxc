@@ -25,8 +25,8 @@ use crate::{
         react_compiler_dependencies::dependency_list_of,
         react_compiler_lint::place_of,
         react_compiler_places::{argument_value, hook_name},
-        react_compiler_refs::is_ref_name,
-        react_compiler_rewrite::Rewrites,
+        react_compiler_refs::{constant_value, is_ref_name},
+        react_compiler_rewrite::{Rewrites, function_around},
     },
 };
 
@@ -103,16 +103,24 @@ impl Comparison {
                 AstKind::JSXExpressionContainer(it) => {
                     let Some(value) = it.expression.as_expression() else { continue };
                     let value = value.without_parentheses();
-                    let may_be_function = matches!(
-                        value,
-                        Expression::Identifier(_)
-                            | Expression::ArrowFunctionExpression(_)
-                            | Expression::FunctionExpression(_)
-                    );
-                    if may_be_function
+                    if (matches!(value, Expression::Identifier(_)) || is_function_expression(value))
                         && units.iter().any(|unit| unit.contains_inclusive(value.span()))
                     {
-                        changes.called_values.insert(value.span());
+                        let names = functions_called_by(value, ctx);
+                        changes.called_values.insert(value.span(), names);
+                    }
+                }
+                AstKind::CallExpression(call)
+                    if hook_name(call).is_some()
+                        && units.iter().any(|unit| unit.contains_inclusive(call.span)) =>
+                {
+                    let Some(function) = call.arguments.first().and_then(argument_value) else {
+                        continue;
+                    };
+                    // These two only keep the function
+                    if !matches!(hook_name(call), Some("useMemo" | "useCallback")) {
+                        let names = functions_called_by(function, ctx);
+                        changes.more_arguments.insert(call.span, names);
                     }
                 }
                 _ => {}
@@ -157,6 +165,75 @@ impl Comparison {
                 errors.push(LintDiagnostic { category: ErrorCategory::PreserveManualMemo, diagnostic });
             }
         }
+    }
+}
+
+fn is_function_expression(value: &Expression<'_>) -> bool {
+    matches!(value, Expression::ArrowFunctionExpression(_) | Expression::FunctionExpression(_))
+}
+
+/// Names of the functions that run once a function runs, if the published compiler is right.
+///
+/// It believes that for each call in the function, also if the call stands behind an `if`.
+fn functions_called_by<'a>(function: &Expression<'a>, ctx: &LintContext<'a>) -> Vec<String> {
+    let place = function.span();
+    let mut names = vec![];
+    let mut waiting: Vec<&Expression<'a>> = vec![function];
+    let mut seen = vec![];
+    while let Some(function) = waiting.pop() {
+        let Some(function) = function_value(function, ctx) else { continue };
+        if seen.contains(&function.span()) {
+            continue;
+        }
+        seen.push(function.span());
+        for node in ctx.nodes().iter() {
+            let used = match node.kind() {
+                AstKind::CallExpression(call) => Some(&call.callee),
+                AstKind::JSXExpressionContainer(it) => it.expression.as_expression(),
+                _ => None,
+            };
+            let Some(Expression::Identifier(id)) = used.map(Expression::without_parentheses) else {
+                continue;
+            };
+            if function_around(node.id(), ctx) != Some(function.node_id()) {
+                continue;
+            }
+            if let Some(symbol) = ctx.scoping().get_reference(id.reference_id()).symbol_id()
+                && let Some(value) = constant_value(symbol, ctx)
+                && is_known_at(symbol, place, ctx)
+                && function_value(value, ctx).is_some()
+            {
+                names.push(id.name.to_string());
+                waiting.push(value);
+            }
+        }
+    }
+    names.sort_unstable();
+    names.dedup();
+    names
+}
+
+/// Whether a variable belongs to a function around a place.
+fn is_known_at(symbol: SymbolId, place: Span, ctx: &LintContext<'_>) -> bool {
+    function_around(ctx.scoping().symbol_declaration(symbol), ctx)
+        .is_some_and(|owner| ctx.nodes().kind(owner).span().contains_inclusive(place))
+}
+
+/// The function that a variable or a call of `useCallback` gives.
+fn function_value<'c, 'a>(
+    value: &'c Expression<'a>,
+    ctx: &'c LintContext<'a>,
+) -> Option<&'c Expression<'a>> {
+    match value.without_parentheses() {
+        function if is_function_expression(function) => Some(function),
+        Expression::Identifier(id) => {
+            let symbol = ctx.scoping().get_reference(id.reference_id()).symbol_id()?;
+            function_value(constant_value(symbol, ctx)?, ctx)
+        }
+        Expression::CallExpression(call) if hook_name(call) == Some("useCallback") => {
+            argument_value(call.arguments.first()?).filter(|it| is_function_expression(it))
+        }
+        _ => None,
     }
 }
 

@@ -331,7 +331,7 @@ fn names_of(object: SymbolId, ctx: &LintContext<'_>) -> Vec<SymbolId> {
 }
 
 /// The value of a variable that never changes.
-fn constant_value<'c, 'a>(symbol: SymbolId, ctx: &'c LintContext<'a>) -> Option<&'c Expression<'a>> {
+pub fn constant_value<'c, 'a>(symbol: SymbolId, ctx: &'c LintContext<'a>) -> Option<&'c Expression<'a>> {
     let declaration = ctx.scoping().symbol_declaration(symbol);
     match ctx.nodes().kind(declaration) {
         AstKind::VariableDeclarator(it)

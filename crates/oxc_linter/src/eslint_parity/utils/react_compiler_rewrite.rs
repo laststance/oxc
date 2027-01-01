@@ -56,8 +56,11 @@ pub struct Rewrites {
     unknown_names: FxHashSet<Span>,
     /// Lists of dependencies that the copy has without their elements.
     pub empty_lists: FxHashSet<Span>,
-    /// Functions that the copy gives to a hook, `a` in `<p onClick={a} />`.
-    pub called_values: FxHashSet<Span>,
+    /// Functions that the copy gives to a hook, `a` in `<p onClick={a} />`, with the names of others that it
+    /// calls.
+    pub called_values: FxHashMap<Span, Vec<String>>,
+    /// Names that the call of a hook gets too.
+    pub more_arguments: FxHashMap<Span, Vec<String>>,
     /// Async functions that the copy has without `async`.
     pub sync_functions: FxHashSet<Span>,
     /// Objects that stand for a ref or for its value.
@@ -450,6 +453,13 @@ struct Rewriter<'r, 'a> {
 }
 
 impl<'a> Rewriter<'_, 'a> {
+    fn new_names(&self, names: &[String], span: Span) -> impl Iterator<Item = Argument<'a>> {
+        names.iter().map(move |name| {
+            let name = Ident::from_str_in(name, &self.builder);
+            Argument::from(Expression::new_identifier(span, name, &self.builder))
+        })
+    }
+
     /// `useRef()`, which has the type of a ref.
     fn new_ref(&self, span: Span) -> Expression<'a> {
         let callee = Expression::new_identifier(span, "useRef", &self.builder);
@@ -508,11 +518,12 @@ impl<'a> VisitMut<'a> for Rewriter<'_, 'a> {
             }
             _ => {}
         }
-        if self.rewrites.called_values.contains(&span) {
+        if let Some(names) = self.rewrites.called_values.get(&span) {
             let builder = &self.builder;
             expression.replace_with(|function| {
                 let hook = Expression::new_identifier(span, "useFunction", builder);
-                let arguments = ArenaVec::from_value_in(Argument::from(function), builder);
+                let mut arguments = ArenaVec::from_value_in(Argument::from(function), builder);
+                arguments.extend(self.new_names(names, span));
                 Expression::new_call_expression(span, hook, None, arguments, false, builder)
             });
         }
@@ -526,6 +537,9 @@ impl<'a> VisitMut<'a> for Rewriter<'_, 'a> {
 
     fn visit_call_expression(&mut self, call: &mut CallExpression<'a>) {
         walk_mut::walk_call_expression(self, call);
+        if let Some(names) = self.rewrites.more_arguments.get(&call.span) {
+            call.arguments.extend(self.new_names(names, call.span));
+        }
         // The values stay in the call, because they can change variables too
         let values = match call.arguments.get_mut(1).and_then(Argument::as_expression_mut) {
             Some(list) if self.rewrites.empty_lists.contains(&list.without_parentheses().span()) => {
