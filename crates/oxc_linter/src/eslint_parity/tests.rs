@@ -4,7 +4,7 @@ use cow_utils::CowUtils;
 use rayon::prelude::*;
 
 use rustc_hash::FxHashMap;
-use std::{path::Path, sync::Arc};
+use std::{ffi::OsStr, path::Path, sync::Arc};
 
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_span::Span;
@@ -672,9 +672,12 @@ fn strict_boolean_expressions_reads_the_config_of_each_file_and_has_strict_optio
         .unwrap();
     let (sender, receiver) = std::sync::mpsc::channel();
     let no_suppressions = Arc::new(DiffManager::new(Arc::default(), false, true, false));
-    let linted: Vec<Arc<std::ffi::OsStr>> = files
+    let linted: Vec<Arc<OsStr>> = files
         .iter()
-        .filter(|(name, _)| !name.ends_with(".json") && !name.contains("node_modules"))
+        .filter(|(name, _)| {
+            Path::new(name).extension() != Some(OsStr::new("json"))
+                && !name.contains("node_modules")
+        })
         .map(|(name, _)| Arc::from(folder.join(name).as_os_str()))
         .collect();
 

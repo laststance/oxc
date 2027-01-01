@@ -1,3 +1,4 @@
+#![expect(clippy::print_stdout, reason = "`mutants.mjs` reads and prints this output")]
 //! Puts every mutant of `cargo mutants` into one build, each behind a switch.
 //!
 //! `cargo mutants` builds the linter once per mutant, which takes half a minute. The parity rules have
@@ -9,13 +10,9 @@
 //! mutants start at 1. `skip.json` lists the ones that do not compile. `pieces.json` gets the place of
 //! each mutant in the new sources, so `mutants.mjs` can tell which one a compile error belongs to.
 
-use std::{
-    collections::{BTreeMap, HashMap, HashSet},
-    env, fs,
-    ops::Range,
-    path::Path,
-};
+use std::{collections::BTreeMap, env, fs, ops::Range, path::Path};
 
+use rustc_hash::{FxHashMap, FxHashSet};
 use serde::Deserialize;
 use serde_json::json;
 use syn::{
@@ -76,11 +73,11 @@ struct Edit {
 /// Finds the node of each mutant.
 struct Finder<'m> {
     /// Mutants that start at an offset, with their genre and replacement.
-    mutants: &'m HashMap<Range<usize>, Vec<(usize, &'m Mutant)>>,
+    mutants: &'m FxHashMap<Range<usize>, Vec<(usize, &'m Mutant)>>,
     /// Outer nodes come before inner ones, also when both have the same range.
     edits: Vec<Edit>,
     /// Arms that a `match` cannot do without. A switch in their guard would not compile.
-    needed_arms: HashSet<usize>,
+    needed_arms: FxHashSet<usize>,
     /// Mutants that no compiler accepts, so there is nothing to test.
     unviable: Vec<usize>,
 }
@@ -590,15 +587,15 @@ fn main() {
     let read =
         |path: &str| fs::read_to_string(path).unwrap_or_else(|error| panic!("{path}: {error}"));
     let mutants: Vec<Mutant> = serde_json::from_str(&read(&args[1])).unwrap();
-    let skipped: HashSet<usize> = serde_json::from_str(&read(&args[2])).unwrap();
+    let skipped: FxHashSet<usize> = serde_json::from_str(&read(&args[2])).unwrap();
     let root = Path::new(&args[3]);
 
     let mut by_file: BTreeMap<&str, Vec<(usize, &Mutant)>> = BTreeMap::new();
     for (index, mutant) in mutants.iter().enumerate() {
         by_file.entry(&mutant.file).or_default().push((index + 1, mutant));
     }
-    let mut placed = HashSet::new();
-    let mut unviable = HashSet::new();
+    let mut placed = FxHashSet::default();
+    let mut unviable = FxHashSet::default();
     let mut files = serde_json::Map::new();
     for (file, found) in by_file {
         let source = read(&root.join(file).to_string_lossy());
@@ -611,7 +608,7 @@ fn main() {
                 .nth(position.column - 1)
                 .map_or(source.len(), |(at, _)| start + at)
         };
-        let mut by_range: HashMap<Range<usize>, Vec<(usize, &Mutant)>> = HashMap::new();
+        let mut by_range: FxHashMap<Range<usize>, Vec<(usize, &Mutant)>> = FxHashMap::default();
         for (id, mutant) in found {
             if !skipped.contains(&id) {
                 let range = offset(&mutant.span.start)..offset(&mutant.span.end);
@@ -622,7 +619,7 @@ fn main() {
         let mut finder = Finder {
             mutants: &by_range,
             edits: vec![],
-            needed_arms: HashSet::new(),
+            needed_arms: FxHashSet::default(),
             unviable: vec![],
         };
         finder.visit_file(&syntax);

@@ -555,6 +555,9 @@ fn describe_all(case: &Case, mut messages: Vec<Message>) -> Outcome {
 ///
 /// `tasks/eslint_parity` calls it for the comparison tables, and every parity rule's test calls
 /// it for that rule's recorded cases.
+///
+/// # Panics
+/// Panics if the temp folder does not take the files that the case brings.
 pub fn lint(case: &Case) -> Outcome {
     let mut case = case.with_real_paths();
     // A rule that reads files finds the ones of the case in a folder on disk

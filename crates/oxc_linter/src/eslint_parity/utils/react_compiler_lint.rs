@@ -255,8 +255,11 @@ fn is_refused(ctx: &LintContext<'_>) -> bool {
             )
     };
     let has_wrong_syntax = ctx.nodes().iter().any(|node| match node.kind() {
-        // Hermes knows the types of Flow, and Flow has neither of these
-        AstKind::TSNonNullExpression(_) | AstKind::TSSatisfiesExpression(_) => !is_typescript,
+        // Hermes knows the types of Flow, and Flow has none of these
+        AstKind::TSNonNullExpression(_)
+        | AstKind::TSSatisfiesExpression(_)
+        | AstKind::TSNamespaceDeclaration(_)
+        | AstKind::TSTemplateLiteralType(_) => !is_typescript,
         // `{ 1n: 2 }`
         AstKind::BigIntLiteral(literal) if !is_typescript => {
             let key = match ctx.nodes().parent_kind(node.id()) {
@@ -285,8 +288,7 @@ fn is_refused(ctx: &LintContext<'_>) -> bool {
             let mut before_arrow = between.split("=>").take(1);
             !is_accepted && before_arrow.any(|text| text.contains(is_line_break))
         }
-        // Flow has none of these
-        AstKind::TSNamespaceDeclaration(_) | AstKind::TSTemplateLiteralType(_) => !is_typescript,
+        // Flow has none of these either
         AstKind::TSTypeOperator(it) => {
             !is_typescript && it.operator == TSTypeOperatorOperator::Readonly
         }

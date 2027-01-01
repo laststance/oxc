@@ -14,6 +14,7 @@ use std::{
     time::{Duration, SystemTime},
 };
 
+use cow_utils::CowUtils;
 use serde_json::{Value, json};
 
 use crate::eslint_parity::{
@@ -37,8 +38,9 @@ pub(super) fn describe(input: &Value) -> String {
     let folder = std::env::temp_dir().join(format!("import-file-{}-{number}", process::id()));
     fs::create_dir_all(&folder).unwrap();
     let folder = folder.canonicalize().unwrap();
-    let input = &input.to_string().replace("$FOLDER", folder.to_str().unwrap());
-    let input: Value = serde_json::from_str(input).unwrap();
+    let text = input.to_string();
+    let text = text.cow_replace("$FOLDER", folder.to_str().unwrap());
+    let input: Value = serde_json::from_str(&text).unwrap();
     let log = if input["paths"].is_array() {
         describe_casing(&input, &folder)
     } else {

@@ -510,7 +510,7 @@ impl ConfigStoreBuilder {
             .into_iter()
             .filter(|(r, _)| {
                 LintPlugins::from_config_name(r.plugin_name())
-                    .is_ok_and(|plugin_name| plugins.contains(plugin_name))
+                    .is_some_and(|plugin_name| plugins.contains(plugin_name))
             })
             .collect();
         rules.sort_unstable_by_key(|(r, _)| r.id());

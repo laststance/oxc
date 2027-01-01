@@ -67,9 +67,9 @@ fn should_check<'a>(node: &AstNode<'a>, name: &str, ctx: &LintContext<'a>) -> bo
         {
             return false;
         }
-        (_, AstKind::CallExpression(_) | AstKind::NewExpression(_)) => return false,
-        // The key in `var { a: b } = c`, where the object comes from elsewhere
-        (
+        // `a` and `b` in `a(b)`, and the key in `var { a: b } = c`, where the object comes from elsewhere
+        (_, AstKind::CallExpression(_) | AstKind::NewExpression(_))
+        | (
             AstKind::IdentifierName(_),
             AstKind::BindingProperty(_) | AstKind::AssignmentTargetPropertyProperty(_),
         ) => return false,

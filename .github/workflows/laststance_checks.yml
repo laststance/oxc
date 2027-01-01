@@ -47,6 +47,9 @@ jobs:
         with:
           tool: cargo-nextest
       - run: cargo nextest run --no-fail-fast -p oxc_linter -p oxlint
+      # `tsrs_core` brings another `unicode-id-start`, so cargo needs the version of ours
+      - name: Clippy has no warnings in our crates
+        run: cargo clippy -p oxc_linter -p oxc_type_aware -p eslint_parity -p unicode-id-start@1.4.0 --all-targets -- -D warnings
       # Upstream leaves code out on these platforms, and only a release would build them
       - name: The code compiles for 32 bits and for big-endian
         env:
