@@ -18,7 +18,7 @@ Scripts, `import { defineConfig } from "oxlint"` and editors still find `oxlint`
 
 ## Turn on a plugin
 
-Oxlint has no built-in version of these plugins. List them in `plugins`, then turn on their rules:
+List the plugin in `plugins`, then turn on its rules. [Rules that this package adds](#rules-that-this-package-adds) has the name of each plugin.
 
 ```json
 {
@@ -32,22 +32,9 @@ Oxlint has no built-in version of these plugins. List them in `plugins`, then tu
 
 `typescript`, `unicorn` and `oxc` are on by default. A `plugins` list replaces that default, so name them if you want to keep them.
 
-| Name in `plugins` | Ported from |
-| --- | --- |
-| `@eslint-react` | `@eslint-react/eslint-plugin` |
-| `@laststance/react-next` | `@laststance/react-next-eslint-plugin` |
-| `browser-security` | `eslint-plugin-browser-security` |
-| `expo` | `eslint-plugin-expo` |
-| `import-x` | `eslint-plugin-import-x` |
-| `prettier` | `eslint-plugin-prettier` |
-| `react-you-might-not-need-an-effect` | `eslint-plugin-react-you-might-not-need-an-effect` |
-| `sort-keys-custom-order` | `eslint-plugin-sort-keys-custom-order` |
-| `sort-keys-fix` | `eslint-plugin-sort-keys-fix` |
-| `storybook` | `eslint-plugin-storybook` |
-
 Added rules stay off until your config names them. `categories` and `-D all` do not turn them on.
 
-If you load a plugin through `jsPlugins`, the JavaScript version still runs. The Rust version takes over once `plugins` lists the name.
+If you load one of these plugins through `jsPlugins`, the JavaScript version still runs. The Rust version takes over once `plugins` lists the name. Once Oxlint ships the plugin too, `jsPlugins` needs another name for it. The release notes say when that happens.
 
 ## Rules that this package adds
 
