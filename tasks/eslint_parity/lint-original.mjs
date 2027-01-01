@@ -193,6 +193,20 @@ function hasUnusedAliasParameter(node) {
 }
 
 /**
+ * Whether a class has an accessor that an interface with the same name also declares, as in
+ * `interface A { a: 1 } class A { get a() { return 1 } }`. Both versions report a duplicate name. The type of `A`
+ * then has the member of the interface in TypeScript 6, and can have the accessor in version 7.
+ */
+function repeatsAccessorOfInterface(node) {
+  const children = [];
+  ts.forEachChild(node, (child) => void children.push(child));
+  const interfaces = children.filter(ts.isInterfaceDeclaration);
+  const names = (members) => members.map(({ name }) => name?.getText());
+  return children.filter(ts.isClassDeclaration).some(({ name, members }) =>
+    interfaces.some((other) => other.name.text === name?.text && names(members.filter(ts.isAccessor)).some((member) => names(other.members).includes(member)))) || children.some(repeatsAccessorOfInterface);
+}
+
+/**
  * Whether the code reads `a` where `a === 1` holds, and `a` has a type such as `string | number`.
  *
  * Both versions then give it the type `1`. As the value of a `return` or a new variable, TypeScript 6 widens it to
@@ -268,9 +282,10 @@ function compareAssertedTypes(node, checker) {
  * to find its own type. TypeScript gives such a type up at the place where it notices the circle, and
  * the versions notice it at other places. The others are JavaScript that declares by assignment or takes a
  * member of a module that it requires, an assignment to a name in parentheses, `satisfies` in front of a
- * property, an empty array in parentheses, an alias with a parameter that nothing uses, a union that `===`
- * narrows to a literal, an interface that names its members by itself, a function that takes a type from an
- * assertion, and recursive types on which only TypeScript 6 runs out of stack.
+ * property, an empty array in parentheses, an alias with a parameter that nothing uses, a class that repeats
+ * a member of an interface as an accessor, a union that `===` narrows to a literal, an interface that names
+ * its members by itself, a function that takes a type from an assertion, and recursive types on which only
+ * TypeScript 6 runs out of stack.
  */
 export async function dependsOnTypeScriptVersion({ code, filename, language, ...testCase }) {
   if (testCase.project) return askInProject({ code, filename, language, ...testCase }, dependsOnTypeScriptVersion);
@@ -281,7 +296,7 @@ export async function dependsOnTypeScriptVersion({ code, filename, language, ...
   const { services } = typescriptParser.parseForESLint(code, { ...parserOptions, filePath });
   const file = services.program.getSourceFile(filePath);
   if (ts.isSourceFileJS(file) && declaresByAssignment(file)) return true;
-  if ([aliasesMemberOfRequire, declaresNameInParentheses, readsThroughSatisfies, storesEmptyArrayInParentheses, hasUnusedAliasParameter].some((differs) => differs(file))) return true;
+  if ([aliasesMemberOfRequire, declaresNameInParentheses, readsThroughSatisfies, storesEmptyArrayInParentheses, hasUnusedAliasParameter, repeatsAccessorOfInterface].some((differs) => differs(file))) return true;
   const checker = services.program.getTypeChecker();
   if ([readsUnionComparedWithLiteral, namesMemberByItself, takesTypeFromAssertion].some((differs) => differs(file, checker))) return true;
   try {
