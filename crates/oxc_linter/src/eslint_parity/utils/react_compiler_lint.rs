@@ -18,8 +18,8 @@ use oxc_ast::{
     AstKind, AstType,
     ast::{
         BindingPattern, CallExpression, ComputedMemberExpression, Declaration,
-        ExportDefaultDeclarationKind, Expression, Function, PropertyKey, Statement,
-        StaticMemberExpression, TSTypeOperatorOperator,
+        ExportDefaultDeclarationKind, Expression, FormalParameterKind, FormalParameters, Function,
+        PropertyKey, Statement, StaticMemberExpression, TSTypeOperatorOperator,
     },
 };
 use oxc_ast_visit::{VisitMut, walk_mut};
@@ -307,10 +307,9 @@ fn is_refused(ctx: &LintContext<'_>) -> bool {
                 && is_strict_at(node.id())
         }
         AstKind::FormalParameters(it) => {
-            let mut names = FxHashSet::default();
-            let mut has_twice = false;
-            it.bound_names(&mut |id| has_twice |= !names.insert(id.name));
-            has_twice && is_typescript && is_strict_at(node.id())
+            has_refused_parameters(it, ctx.nodes().parent_kind(node.id()), || {
+                is_strict_at(node.id())
+            })
         }
         // `delete name` in strict mode
         AstKind::UnaryExpression(it) => {
@@ -343,6 +342,32 @@ fn is_strict(kind: AstKind<'_>) -> bool {
         AstKind::Program(program) => program.has_use_strict_directive(),
         _ => false,
     }
+}
+
+/// Whether the parser of the original refuses these parameters, for example `([a], a) => a`.
+///
+/// `is_refused` calls it for each function and each type of one.
+fn has_refused_parameters(
+    params: &FormalParameters<'_>,
+    parent: AstKind<'_>,
+    is_strict: impl FnOnce() -> bool,
+) -> bool {
+    let has_default = params.items.iter().any(|it| it.initializer.is_some());
+    if params.kind == FormalParameterKind::Signature {
+        return has_default;
+    }
+    let mut names = FxHashSet::default();
+    let mut has_twice = false;
+    params.bound_names(&mut |id| has_twice |= !names.insert(id.name));
+    // `declare function f(a, a): void` has no body, and its names do not count
+    if !has_twice || matches!(parent, AstKind::Function(it) if it.body.is_none()) {
+        return false;
+    }
+    let is_simple = !has_default
+        && params.rest.is_none()
+        && params.items.iter().all(|it| it.pattern.is_binding_identifier());
+    // Sloppy code can say `function f(a, a) {}`, but no such method and no such arrow function
+    params.kind != FormalParameterKind::FormalParameter || !is_simple || is_strict()
 }
 
 /// Whether Babel refuses the file because a name is declared twice.
