@@ -1,0 +1,19 @@
+{"comment": "eslint semi: 2 - b"}
+{"comment": "eslint semi: 2 --b"}
+{"comment": "eslint semi: 2 -x"}
+{"comment": "eslint semi: 2\"curly\": 2"}
+{"comment": "eslint semi: 2, x: a \"curly\": 2"}
+{"comment": "eslint { semi: 2 } }"}
+{"comment": "eslint semi: [2, \"a, b\"]"}
+{"comment": "eslint semi: [2, 'a]: {']"}
+{"comment": "eslint semi: [2, /a, b/]"}
+{"comment": "eslint semi: [2, /a, b/gi]"}
+{"comment": "eslint semi: [2, #a, b#]"}
+{"comment": "eslint semi: [2, #1, 2#]"}
+{"comment": "eslint semi: [2, #1#]"}
+{"comment": "eslint semi: [2, #2020#]"}
+{"comment": "eslint semi: [2, ##]"}
+{"comment": "eslint semi: [2, /(/]"}
+{"comment": "eslint semi: [2, # a]"}
+{"comment": "eslint semi: [2, #a# b]"}
+{"comment": "eslint semi: [2, \"a\\\" b]"}

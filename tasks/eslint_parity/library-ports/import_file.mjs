@@ -25,7 +25,7 @@ const PLUGINS = { import: importPlugin, "import-x": importXPlugin };
 
 /** What `@babel/eslint-parser` needs, in case the settings name it for imported files. */
 const presets = ["@babel/preset-react", "@babel/preset-flow"].map((name) => createRequire(import.meta.url).resolve(name));
-export const BABEL_OPTIONS = { requireConfigFile: false, babelOptions: { babelrc: false, configFile: false, presets, parserOpts: { plugins: ["exportDefaultFrom"] } } };
+export const BABEL_OPTIONS = { ecmaFeatures: { jsx: true }, requireConfigFile: false, babelOptions: { babelrc: false, configFile: false, presets, parserOpts: { plugins: ["exportDefaultFrom"] } } };
 
 /** `fileExistsWithCaseSync` of both plugins, in copies that found `reSOLVE.js` when they loaded. */
 const require = createRequire(realpathSync(join(import.meta.dirname, "../node_modules/eslint-plugin-import/package.json")));

@@ -6758,3 +6758,18 @@
 {"input":{"code":"(function public() {});","path":"file.ts"},"want":"read\n"}
 {"input":{"code":"(function eval() {});","path":"file.ts"},"want":"read\n"}
 {"input":{"code":"(function arguments() {});","path":"file.ts"},"want":"read\n"}
+{"input":{"code":"function f(a = 1) { 'use strict'; }","path":"file.js","ecmaVersion":2015},"want":"read\n"}
+{"input":{"code":"function f(a = 1) { 'use strict'; }","path":"file.js","ecmaVersion":2016},"want":"refused\n"}
+{"input":{"code":"function f(a = 1) { 'use strict'; }","path":"file.js","ecmaVersion":2026},"want":"refused\n"}
+{"input":{"code":"function f({ a }) { 'use strict'; }","path":"file.js","ecmaVersion":2015},"want":"read\n"}
+{"input":{"code":"function f({ a }) { 'use strict'; }","path":"file.js","ecmaVersion":2016},"want":"refused\n"}
+{"input":{"code":"function f({ a }) { 'use strict'; }","path":"file.js","ecmaVersion":2026},"want":"refused\n"}
+{"input":{"code":"function f(a) { 'use strict'; }","path":"file.js","ecmaVersion":2015},"want":"read\n"}
+{"input":{"code":"function f(a) { 'use strict'; }","path":"file.js","ecmaVersion":2016},"want":"read\n"}
+{"input":{"code":"function f(a) { 'use strict'; }","path":"file.js","ecmaVersion":2026},"want":"read\n"}
+{"input":{"code":"let b; let b;","path":"file.js","ecmaVersion":2015},"want":"refused\n"}
+{"input":{"code":"let b; let b;","path":"file.js","ecmaVersion":2016},"want":"refused\n"}
+{"input":{"code":"let b; let b;","path":"file.js","ecmaVersion":2026},"want":"refused\n"}
+{"input":{"code":"function f(a = 1) { 'use strict'; } let b; let b;","path":"file.js","ecmaVersion":2015},"want":"refused\n"}
+{"input":{"code":"function f(a = 1) { 'use strict'; } let b; let b;","path":"file.js","ecmaVersion":2016},"want":"refused\n"}
+{"input":{"code":"function f(a = 1) { 'use strict'; } let b; let b;","path":"file.js","ecmaVersion":2026},"want":"refused\n"}

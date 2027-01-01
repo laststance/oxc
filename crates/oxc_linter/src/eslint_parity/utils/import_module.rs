@@ -104,11 +104,6 @@ fn is_outer_return(error: &OxcDiagnostic) -> bool {
     error.message.starts_with("A 'return' statement can only be used")
 }
 
-/// Whether an error is about `?a`, which is a type in Flow.
-fn is_type_of_flow(error: &OxcDiagnostic) -> bool {
-    error.code.number.as_deref() == Some("8020")
-}
-
 /// Goes to the next token.
 fn skip_spaces(text: &str, offset: usize) -> usize {
     let rest = &text[offset..];
@@ -482,7 +477,7 @@ pub fn parse<R>(
         // Without types first, because `<T>a` is JSX in JavaScript
         for source_type in [source_type, source_type.with_typescript(true)] {
             let mut attempt = Source::from_str(&rewritten, source_type, &allocator).parse();
-            attempt.diagnostics.retain(|error| !is_outer_return(error) && !is_type_of_flow(error));
+            attempt.diagnostics.retain(|error| !is_outer_return(error));
             if attempt.diagnostics.is_empty() {
                 parsed = attempt;
                 break;

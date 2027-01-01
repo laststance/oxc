@@ -65,6 +65,7 @@ export function generate({ pick, chance, some }) {
     () => `import ${pick([name, () => `{ ${list()} }`, () => `* as ${pick(["n1", "n2"])}`, () => `${name()}, { ${list()} }`])()} from ${pick(PATHS)}`,
     () => `import ${pick(PATHS)}`,
     () => `const ${name()}${typed()} = ${value()}${broken()}`,
+    () => `export ${pick(["const", "let", "var"])}${pick([" = 1", ": number = 1"])}`,
     () => `if (a) { ${body()} } else ${value()}${broken()}`,
     () => `function ${name()}(a${typed()}) { ${body()} }`,
     () => pick(COMMENTS),
