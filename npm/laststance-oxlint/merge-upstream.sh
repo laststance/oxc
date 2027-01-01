@@ -12,7 +12,8 @@ cargo=npm/laststance-oxlint/upstream-cargo.sh
 
 # What runs on GitHub with a token, and what tells an agent how to merge, stays as it is here. GitHub also refuses a
 # push from Actions that changes a workflow
-ours=(.github CLAUDE.md npm/laststance-oxlint .agents/skills/laststance-oxlint .claude/skills/laststance-oxlint ':!npm/laststance-oxlint/version.json')
+ours=(.github CLAUDE.md crates/oxc_linter/src/eslint_parity/AGENTS.md npm/laststance-oxlint .agents/skills/laststance-oxlint
+  .claude/skills/laststance-oxlint ':!npm/laststance-oxlint/version.json')
 # Both hold the list of rules that Oxlint lacks. `push-merge.sh` checks that nothing else in them changed
 lists=(.github/README.md npm/laststance-oxlint/README.md)
 

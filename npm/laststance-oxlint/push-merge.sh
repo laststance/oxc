@@ -22,7 +22,7 @@ if ! git merge-base --is-ancestor "$commit^1" HEAD; then refuse "the merge is no
 # Or output would differ from `oxlint`
 git diff --exit-code "$tag" "$commit" -- crates/oxc_linter/src/rules crates/oxc_linter/src/rules.rs >&2 || refuse "the merge changed rules of upstream"
 # What runs with a token, what tells an agent how to merge, and what the checks compare with
-git diff --exit-code "$commit^1" "$commit" -- .github CLAUDE.md npm/laststance-oxlint .agents/skills/laststance-oxlint .claude/skills/laststance-oxlint \
+git diff --exit-code "$commit^1" "$commit" -- .github CLAUDE.md crates/oxc_linter/src/eslint_parity/AGENTS.md npm/laststance-oxlint .agents/skills/laststance-oxlint .claude/skills/laststance-oxlint \
   ':!npm/laststance-oxlint/version.json' "${lists[@]/#/:!}" \
   crates/oxc_linter/src/eslint_parity/cases crates/oxc_linter/src/eslint_parity/snapshots \
   tasks/eslint_parity ':!tasks/eslint_parity/src' ':!tasks/eslint_parity/fuzz' ':!tasks/eslint_parity/Cargo.toml' >&2 || refuse "the merge changed files that it has to leave alone"
