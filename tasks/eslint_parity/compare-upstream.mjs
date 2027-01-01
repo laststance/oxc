@@ -9,17 +9,18 @@
  * Upstream orders some JS plugin diagnostics at random. If the sides differ, upstream runs again up
  * to 12 times. The fork passes if its output equals one of those, and the item counts as `varies`.
  *
- * It needs `clone-targets.mjs`, `pnpm run record`, a release build of the CLI
- * (`cargo build --release --features allocator -p oxlint`) and `pnpm run build` in `apps/oxlint`.
+ * It needs `clone-targets.mjs`, `pnpm run record` and a release build of the CLI
+ * (`cargo build --release --features allocator -p oxlint`). JS plugins and JS configs need the npm packages too. Take the
+ * ones that `laststance_release.yml` built, its artifact `npm-packages`, so that this compares what users get.
  *
  * Usage: node compare-upstream.mjs --upstream <binary> --upstream-npm <node_modules with oxlint>
- *        [--fork <binary>] [--group <name>] [--target <name>] [--jobs <n>]
+ *        --fork-npm <npm-packages> [--fork <binary>] [--group <name>] [--target <name>] [--jobs <n>]
  *
  * It exits with 1 if anything differs or if fewer comparisons ran than planned. Outputs that
  * differ go to `out/differences/`, except those of private targets, which only count.
  */
 import { execFileSync } from "node:child_process";
-import { copyFileSync, cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { makePlan } from "./upstream/plan.mjs";
 import { judge, runSide } from "./upstream/run.mjs";
@@ -32,12 +33,12 @@ const DIFFERENCES = join(OUT, "differences");
 
 const options = { "--fork": join(REPO, "target/release/oxlint"), "--jobs": "4" };
 for (let args = process.argv.slice(2); args.length > 0; args = args.slice(2)) {
-  if (!["--upstream", "--upstream-npm", "--fork", "--group", "--target", "--jobs"].includes(args[0]) || !args[1]) {
+  if (!["--upstream", "--upstream-npm", "--fork", "--fork-npm", "--group", "--target", "--jobs"].includes(args[0]) || !args[1]) {
     throw new Error(`Unknown or empty option ${args[0]}`);
   }
   options[args[0]] = args[1];
 }
-if (!options["--upstream"] || !options["--upstream-npm"]) throw new Error("Pass --upstream <binary> and --upstream-npm <node_modules>");
+if (!options["--upstream"] || !options["--upstream-npm"] || !options["--fork-npm"]) throw new Error("Pass --upstream <binary>, --upstream-npm <node_modules> and --fork-npm <npm-packages>");
 
 /** A fixed environment, because agents, CI systems and color settings change the output. */
 const ENV = { PATH: "/usr/bin:/bin", HOME: join(WORK, "home"), LANG: "en_US.UTF-8" };
@@ -53,13 +54,18 @@ function installBinary(side) {
 
 /** Puts one side's npm build in place. Both use the same path, because stack traces print it. */
 function installNpm(side) {
-  const binding = "node_modules/@oxlint";
   rmSync(join(NPM, "dist"), { recursive: true, force: true });
-  rmSync(join(NPM, binding), { recursive: true, force: true });
+  rmSync(join(NPM, "node_modules"), { recursive: true, force: true });
   if (side === "upstream") {
     cpSync(join(options["--upstream-npm"], "oxlint/dist"), join(NPM, "dist"), { recursive: true });
-    cpSync(join(options["--upstream-npm"], "@oxlint"), join(NPM, binding), { recursive: true });
-  } else cpSync(join(REPO, "apps/oxlint/dist"), join(NPM, "dist"), { recursive: true });
+    cpSync(join(options["--upstream-npm"], "@oxlint"), join(NPM, "node_modules/@oxlint"), { recursive: true });
+  } else {
+    const packages = options["--fork-npm"];
+    const platform = `binding-${process.platform}-${process.arch}`;
+    const { name } = JSON.parse(readFileSync(join(packages, platform, "package.json"), "utf8"));
+    cpSync(join(packages, "oxlint/dist"), join(NPM, "dist"), { recursive: true });
+    cpSync(join(packages, platform), join(NPM, "node_modules", name), { recursive: true });
+  }
   return [process.execPath, join(NPM, "dist/cli.js")];
 }
 

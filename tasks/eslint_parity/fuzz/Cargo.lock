@@ -853,12 +853,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "oxc-toml"
-version = "0.15.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f137e7a0d5b6c4086d78375fdb706dfb437524ecb507867471696894845c3c1c"
-
-[[package]]
 name = "oxc-yaml-parser"
 version = "0.0.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1159,18 +1153,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "oxc_formatter_toml"
-version = "0.85.0"
-dependencies = [
- "oxc-toml",
- "oxc_allocator",
- "oxc_diagnostics",
- "oxc_formatter_core",
- "oxc_formatter_tests",
- "oxc_span",
-]
-
-[[package]]
 name = "oxc_formatter_yaml"
 version = "0.85.0"
 dependencies = [
@@ -1242,7 +1224,6 @@ dependencies = [
  "oxc_formatter_htmlish",
  "oxc_formatter_json",
  "oxc_formatter_markdown",
- "oxc_formatter_toml",
  "oxc_formatter_yaml",
  "oxc_index",
  "oxc_macros",
@@ -1342,7 +1323,7 @@ dependencies = [
  "oxc_str",
  "phf",
  "rustc-hash",
- "unicode-id-start",
+ "unicode-id-start 1.4.0",
 ]
 
 [[package]]
@@ -1448,7 +1429,7 @@ dependencies = [
  "oxc_str",
  "phf",
  "serde",
- "unicode-id-start",
+ "unicode-id-start 1.4.0",
  "zmij_ecma",
 ]
 
@@ -1467,6 +1448,7 @@ dependencies = [
  "tsrs_core",
  "tsrs_diagnostics",
  "tsrs_module",
+ "tsrs_parser",
  "tsrs_scanner",
  "tsrs_tsoptions",
  "tsrs_vfs",
@@ -2180,7 +2162,7 @@ dependencies = [
  "rustc-hash",
  "rustix",
  "simdutf8",
- "unicode-id-start",
+ "unicode-id-start 1.1.2",
 ]
 
 [[package]]
@@ -2382,6 +2364,10 @@ name = "unicode-id-start"
 version = "1.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b8f73150333cb58412db36f2aca8f2875b013049705cc77b94ded70a1ab1f5da"
+
+[[package]]
+name = "unicode-id-start"
+version = "1.4.0"
 
 [[package]]
 name = "unicode-ident"

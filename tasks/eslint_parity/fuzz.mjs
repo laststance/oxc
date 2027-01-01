@@ -8,7 +8,7 @@
  * and also if it never got to change a program.
  */
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { availableParallelism, homedir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
@@ -44,13 +44,15 @@ console.log(`${picked.length} of ${programs.size} programs are the first corpus`
 const words = "function class extends return async await yield const let var if else for of in while do switch case default break continue try catch finally throw new delete typeof void instanceof import export from as type interface enum namespace declare readonly abstract static get set this super null true false undefined satisfies keyof => ... ?? ?. ** && || === !== ++ -- ${ </ /> /* */ // <!-- #! 'use_strict'".split(" ");
 writeFileSync(join(FOLDER, "words.dict"), words.map((word) => `"${word.replaceAll("_", " ")}"`).join("\n"));
 
+const corePanics = join(FOLDER, "core-panics.txt");
+rmSync(corePanics, { force: true });
 const cargo = join(homedir(), ".cargo/bin/cargo");
 // A downloaded `cargo-fuzz` builds for the platform that it was made on, which is not always this one
 const host = spawnSync("rustc", ["+nightly", "-vV"], { encoding: "utf8" }).stdout.match(/^host: (.+)$/m)[1];
 const run = spawn(existsSync(cargo) ? cargo : "cargo", [
   "+nightly", "fuzz", "run", "all_rules", "--fuzz-dir", FOLDER, "--sanitizer", "none", "--target", host, "--",
   `-max_total_time=${flags.seconds}`, `-fork=${jobs}`, `-dict=${join(FOLDER, "words.dict")}`, "-max_len=4096", "-timeout=20", "-rss_limit_mb=4096",
-], { stdio: ["inherit", "inherit", "pipe"], cwd: FOLDER });
+], { stdio: ["inherit", "inherit", "pipe"], cwd: FOLDER, env: { ...process.env, CORE_PANICS: corePanics } });
 // Each line of libFuzzer starts with the number of programs so far. If every program panics, it prints none for hours
 let changed = 0;
 run.stderr.on("data", (text) => {
@@ -63,5 +65,8 @@ for (const file of existsSync(artifacts) ? readdirSync(artifacts) : []) {
   const [extension, options, ...code] = readFileSync(join(artifacts, file));
   console.log(`--- ${file}: file.${EXTENSIONS[extension % EXTENSIONS.length]}, options ${options}\n${Buffer.from(code)}`);
 }
+// Each place stands once for each program that got there
+const places = existsSync(corePanics) ? readFileSync(corePanics, "utf8").split("\n").filter(Boolean) : [];
+for (const [place, programs] of Map.groupBy(places, (it) => it)) console.log(`panic in a crate of upstream, not counted: ${place.replace(/^.*(?=crates\/)/, "")}, ${programs.length} times`);
 console.log(`tried ${changed} changed programs, exit ${status}`);
 process.exit(changed === 0 ? 1 : (status ?? 1));
