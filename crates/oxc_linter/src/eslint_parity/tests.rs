@@ -8,7 +8,7 @@ use std::{collections::BTreeSet, ffi::OsStr, path::Path, sync::Arc};
 
 use oxc_allocator::Allocator;
 use oxc_diagnostics::OxcDiagnostic;
-use oxc_parser::Parser;
+use oxc_parser::Source;
 use oxc_span::{SourceType, Span};
 
 use super::{
@@ -179,7 +179,7 @@ fn disable_comment_with_the_name_of_a_plugin_leaves_other_plugins_alone() {
         // Arrange
         let text = format!("/* eslint-disable {}/a-rule */", plugin_display_name(plugin));
         let allocator = Allocator::default();
-        let program = Parser::new(&allocator, &text, SourceType::mjs()).parse().program;
+        let program = Source::from_str(&text, SourceType::mjs(), &allocator).parse().program;
 
         // Act
         let comments = DisableComments::new(&text, &program.comments, true);
