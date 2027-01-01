@@ -565,7 +565,6 @@ fn compiler_options(options: &CompilerOptions) -> PluginOptions {
             validate_no_capitalized_calls: Some(vec![]),
             validate_no_derived_computations_in_effects: true,
             report_upstream_syntax_todos: true,
-            follow_published_compiler: true,
             ..EnvironmentConfig::default()
         },
         ..PluginOptions::default()

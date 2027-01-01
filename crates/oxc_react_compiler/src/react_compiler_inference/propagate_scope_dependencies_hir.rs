@@ -25,8 +25,8 @@ use crate::{
     react_compiler_hir::{
         BasicBlock, BlockId, DeclarationId, DependencyPathEntry, EvaluationOrder, FunctionId,
         GotoVariant, HirFunction, IdentifierId, Instruction, InstructionId, InstructionKind,
-        InstructionValue, JsxAttribute, ManualMemoDependencyRoot, MutableRange, ParamPattern,
-        Place, PlaceOrSpread, PropertyLiteral, ReactFunctionType, ReactiveScopeDeclaration,
+        InstructionValue, ManualMemoDependencyRoot, MutableRange, ParamPattern, Place,
+        PlaceOrSpread, PropertyLiteral, ReactFunctionType, ReactiveScopeDeclaration,
         ReactiveScopeDependency, ScopeId, Terminal, Type,
         environment::Environment,
         is_ref_value_type, is_use_ref_type,
@@ -127,7 +127,6 @@ pub fn propagate_scope_dependencies_hir<'a>(func: &mut HirFunction<'a>, env: &mu
 
         // Step 2: Calculate hoistable dependencies using the tree.
         let mut tree = ReactiveScopeDependencyTreeHIR::new(filtered_hoistables.iter().copied());
-        tree.follow_published_compiler = env.config.follow_published_compiler;
         for dep in deps {
             tree.add_dependency(dep);
         }
@@ -486,7 +485,6 @@ fn collect_optional_chain_sidemap<'a>(
         ),
         hoistable_objects: FxHashMap::default(),
         alloc: env.allocator,
-        follow_published_compiler: env.config.follow_published_compiler,
     };
 
     traverse_function_optional(func, env, &mut ctx);
@@ -504,7 +502,6 @@ struct OptionalTraversalContext<'a> {
     temporaries_read_in_optional: TemporariesMap<'a>,
     hoistable_objects: FxHashMap<BlockId, ReactiveScopeDependency<'a>>,
     alloc: &'a Allocator,
-    follow_published_compiler: bool,
 }
 
 fn traverse_function_optional<'a>(
@@ -708,7 +705,7 @@ fn traverse_optional_block<'a>(
             let inner_optional_result =
                 traverse_optional_block(maybe_test_block, func, ctx, inner_alternate);
             let (inner_optional_id, inner_guard_block_id) = inner_optional_result?;
-            if !is_optional && !ctx.follow_published_compiler {
+            if !is_optional {
                 // Keep the guard unless the continuation can be represented as
                 // a property path. This also covers independently lowered TS wrappers.
                 ctx.processed_instrs_in_optional
@@ -1138,7 +1135,7 @@ fn get_assumed_invoked_functions_impl(
     // functions without CallExpression never query `unconditional`; skipping
     // `compute_unconditional_blocks` avoids O(env.next_block_id_counter)
     // allocations for every inner closure.
-    let single_block = func.body.blocks.len() <= 1 || env.config.follow_published_compiler;
+    let single_block = func.body.blocks.len() <= 1;
     let unconditional = if single_block || !has_call_expression {
         None
     } else {
@@ -1178,19 +1175,6 @@ fn get_assumed_invoked_functions_impl(
                 // Unlike the TS implementation, functions passed to JSX are not assumed
                 // invoked: event handlers run after render, if at all, so their property
                 // reads must not become cache guards that run during render.
-                InstructionValue::JsxExpression { props, children, .. }
-                    if env.config.follow_published_compiler =>
-                {
-                    let props = props.iter().filter_map(|prop| match prop {
-                        JsxAttribute::Attribute { place, .. } => Some(place),
-                        JsxAttribute::SpreadAttribute { .. } => None,
-                    });
-                    for place in props.chain(children.iter().flatten()) {
-                        if let Some(entry) = temporaries.get(&place.identifier) {
-                            hoistable.insert(entry.0);
-                        }
-                    }
-                }
                 InstructionValue::FunctionExpression { lowered_func, .. } => {
                     // Recursively traverse into other function expressions
                     // TS passes the shared temporaries map to the recursive call
@@ -1602,7 +1586,6 @@ struct DependencyNodeEntry<'a> {
 struct ReactiveScopeDependencyTreeHIR<'a> {
     hoistable_roots: FxHashMap<IdentifierId, (HoistableNode<'a>, bool)>, // node + reactive
     dep_roots: FxIndexMap<IdentifierId, (DependencyNode<'a>, bool)>, // node + reactive (preserves insertion order like JS Map)
-    follow_published_compiler: bool,
 }
 
 impl<'a> ReactiveScopeDependencyTreeHIR<'a> {
@@ -1651,7 +1634,7 @@ impl<'a> ReactiveScopeDependencyTreeHIR<'a> {
             }
         }
 
-        Self { hoistable_roots, dep_roots: FxIndexMap::default(), follow_published_compiler: false }
+        Self { hoistable_roots, dep_roots: FxIndexMap::default() }
     }
 
     fn add_dependency(&mut self, dep: &ReactiveScopeDependency<'a>) {
@@ -1663,11 +1646,6 @@ impl<'a> ReactiveScopeDependencyTreeHIR<'a> {
                 Some(HoistableAccessType::NonNull)
             ) && !entry.optional
             {
-                // The published compiler stops right here
-                if self.follow_published_compiler {
-                    path_len = index;
-                    break;
-                }
                 // A conditionally evaluated continuation cannot be hoisted. Track
                 // the last optional guard rather than its possibly undefined result,
                 // so a cached short circuit cannot hide a later throwing access.
@@ -1743,7 +1721,6 @@ impl<'a> ReactiveScopeDependencyTreeHIR<'a> {
                 &[],
                 &mut results,
                 alloc,
-                self.follow_published_compiler,
             );
         }
         results
@@ -1757,7 +1734,6 @@ fn collect_minimal_deps_in_subtree<'a>(
     path: &[DependencyPathEntry<'a>],
     results: &mut Vec<ReactiveScopeDependency<'a>>,
     alloc: &'a Allocator,
-    follow_published_compiler: bool,
 ) {
     if is_dependency_access(node.access_type) {
         results.push(ReactiveScopeDependency {
@@ -1770,8 +1746,7 @@ fn collect_minimal_deps_in_subtree<'a>(
     // An optional prefix can be undefined either because its guard short-circuited
     // or because the property itself was undefined. A nonoptional descendant can
     // throw only in the latter case, so the prefix cannot subsume that dependency.
-    let preserve_continuations =
-        !follow_published_compiler && path.iter().any(|entry| entry.optional);
+    let preserve_continuations = path.iter().any(|entry| entry.optional);
     if !is_dependency_access(node.access_type) || preserve_continuations {
         for (child_name, child_entry) in &node.properties {
             if is_dependency_access(node.access_type)
@@ -1793,7 +1768,6 @@ fn collect_minimal_deps_in_subtree<'a>(
                 &new_path,
                 results,
                 alloc,
-                follow_published_compiler,
             );
         }
     }
@@ -2007,7 +1981,6 @@ impl<'a, 'e> DependencyCollectionContext<'a, 'e> {
                 span: dep.span,
             }
         } else if self.inner_fn_context.is_some()
-            && !env.config.follow_published_compiler
             && let Some(index) =
                 dep.path.iter().position(|entry| entry.property.is_string("current"))
         {
@@ -2039,12 +2012,7 @@ impl<'a, 'e> DependencyCollectionContext<'a, 'e> {
         // Every enclosing scope that starts after the declaration must restore the
         // variable when it is skipped, not only the innermost one, which may be
         // pruned (for example inside a loop).
-        let is_only_innermost = env.config.follow_published_compiler;
-        for &scope in self.scope_stack.iter().rev().take(if is_only_innermost {
-            1
-        } else {
-            self.scope_stack.len()
-        }) {
+        for &scope in &self.scope_stack {
             let already = env.scopes[scope]
                 .reassignments
                 .iter()

@@ -2606,9 +2606,7 @@ pub fn instruction_contains_hook_or_use(
 ) -> Result<bool, OxcDiagnostic> {
     match value {
         InstructionValue::FunctionExpression { lowered_func, .. }
-        | InstructionValue::ObjectMethod { lowered_func, .. }
-            if !env.config.follow_published_compiler =>
-        {
+        | InstructionValue::ObjectMethod { lowered_func, .. } => {
             contains_hook_or_use(&env.functions[lowered_func.func], env)
         }
         _ => is_hook_or_use_call(value, env),

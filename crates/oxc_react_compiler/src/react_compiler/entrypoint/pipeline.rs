@@ -182,7 +182,7 @@ fn run_compile_fn<'a: 'ir, 'ir, const EMIT: bool>(
 
     merge_consecutive_blocks(&mut hir, &mut env.functions, env.allocator)?;
 
-    if cfg!(debug_assertions) || env.config.follow_published_compiler {
+    if cfg!(debug_assertions) {
         assert_consistent_identifiers(&hir, &env.identifiers)?;
         assert_terminal_successors_exist(&hir)?;
     }
@@ -191,7 +191,7 @@ fn run_compile_fn<'a: 'ir, 'ir, const EMIT: bool>(
 
     eliminate_redundant_phi(&mut hir, env);
 
-    if cfg!(debug_assertions) || env.config.follow_published_compiler {
+    if cfg!(debug_assertions) {
         assert_consistent_identifiers(&hir, &env.identifiers)?;
     }
 
@@ -219,7 +219,6 @@ fn run_compile_fn<'a: 'ir, 'ir, const EMIT: bool>(
     // special-case this (facebook/react#34834).
     if hir.is_async
         && env.fn_type == ReactFunctionType::Component
-        && !env.config.follow_published_compiler
         && env.config.validate_no_impure_functions_in_render
     {
         env.config.to_mut().validate_no_impure_functions_in_render = false;
@@ -248,10 +247,6 @@ fn run_compile_fn<'a: 'ir, 'ir, const EMIT: bool>(
 
         if env.config.validate_ref_access_during_render {
             validate_no_ref_access_in_render(&hir, env);
-            // The published compiler throws here, for example for a function that returns itself
-            if env.config.follow_published_compiler && env.has_invariant_errors() {
-                return Err(diagnostics::invariant_ref_type_environment_did_not_converge().into());
-            }
         }
 
         if env.config.validate_no_set_state_in_render {
@@ -292,11 +287,7 @@ fn run_compile_fn<'a: 'ir, 'ir, const EMIT: bool>(
     {
         if env.enable_validations() {
             if env.config.validate_static_components {
-                let errors = validate_static_components(
-                    &hir,
-                    &env.functions,
-                    env.config.follow_published_compiler,
-                );
+                let errors = validate_static_components(&hir, &env.functions);
                 log_errors_as_events(&errors, context);
             }
             if env.config.validate_exhaustive_effect_dependencies != ExhaustiveEffectDepsMode::Off {
@@ -321,8 +312,7 @@ fn run_compile_fn<'a: 'ir, 'ir, const EMIT: bool>(
         && env.config.validate_static_components
         && env.output_mode == OutputMode::Lint
     {
-        let errors =
-            validate_static_components(&hir, &env.functions, env.config.follow_published_compiler);
+        let errors = validate_static_components(&hir, &env.functions);
         log_errors_as_events(&errors, context);
     }
 
@@ -331,7 +321,7 @@ fn run_compile_fn<'a: 'ir, 'ir, const EMIT: bool>(
         // literals passed as JSX props out of nested functions into their enclosing
         // function so reactive scopes can memoize them (e.g., inline Context values
         // inside render helper functions).
-        if EMIT && !env.config.follow_published_compiler {
+        if EMIT {
             hoist_jsx_prop_literals(&mut hir, env, &context.opts);
         }
         infer_reactive_scope_variables(&mut hir, env)?;
@@ -368,7 +358,7 @@ fn run_compile_fn<'a: 'ir, 'ir, const EMIT: bool>(
         merge_overlapping_reactive_scopes_hir(&mut hir, env);
     }
 
-    if cfg!(debug_assertions) || env.config.follow_published_compiler {
+    if cfg!(debug_assertions) {
         assert_valid_block_nesting(&hir, env)?;
     }
 
@@ -376,7 +366,7 @@ fn run_compile_fn<'a: 'ir, 'ir, const EMIT: bool>(
         build_reactive_scope_terminals_hir(&mut hir, env)?;
     }
 
-    if cfg!(debug_assertions) || env.config.follow_published_compiler {
+    if cfg!(debug_assertions) {
         assert_valid_block_nesting(&hir, env)?;
     }
 
@@ -385,7 +375,7 @@ fn run_compile_fn<'a: 'ir, 'ir, const EMIT: bool>(
         flatten_scopes_with_hooks_or_use_hir(&mut hir, env)?;
     }
 
-    if cfg!(debug_assertions) || env.config.follow_published_compiler {
+    if cfg!(debug_assertions) {
         assert_terminal_successors_exist(&hir)?;
         assert_terminal_preds_exist(&hir)?;
     }
@@ -400,7 +390,7 @@ fn run_compile_fn<'a: 'ir, 'ir, const EMIT: bool>(
 
     prune_unused_labels(&mut reactive_fn, env)?;
 
-    if cfg!(debug_assertions) || env.config.follow_published_compiler {
+    if cfg!(debug_assertions) {
         assert_scope_instructions_within_scopes(&reactive_fn, env)?;
     }
 
@@ -440,7 +430,7 @@ fn run_compile_fn<'a: 'ir, 'ir, const EMIT: bool>(
     if env.config.enable_preserve_existing_memoization_guarantees
         || env.config.validate_preserve_existing_memoization_guarantees
     {
-        validate_preserved_manual_memoization(&reactive_fn, env)?;
+        validate_preserved_manual_memoization(&reactive_fn, env);
     }
 
     // NOTE: we intentionally do NOT register the memo cache import here.

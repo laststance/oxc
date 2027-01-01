@@ -35,6 +35,7 @@ use oxc_span::SourceType;
 use super::{
     js_text::js_trim,
     prettier_config::{Options, is_truthy},
+    prettier_layout::like_prettier,
 };
 use crate::eslint_parity::is_accepted_by_typescript_eslint;
 
@@ -116,9 +117,6 @@ impl FormatSettings {
             bracket_same_line: flag(options, "jsxBracketSameLine")? == Some(true)
                 || html_bracket_same_line,
             single_attribute_per_line: flag(options, "singleAttributePerLine")? == Some(true),
-            // The style of Prettier 3.9 and later. Oxfmt stays with the one of 3.8
-            union_on_next_line: true,
-            prettier_exceptions: true,
             ..JsFormatOptions::default()
         };
         if flag(options, "semi")? == Some(false) {
@@ -335,8 +333,10 @@ pub fn format(
     let allocator = Allocator::default();
     let session = FormatSession::with_services(&allocator, InputKind::PhysicalFile, services);
     let read = || Source::from_str(source, source_type, &allocator);
+    let layout = options.clone();
+    let finish = |text| Some(like_prettier(text, source_type, &layout));
     match oxc_formatter::format_with_session(&session, read(), options.clone()).result {
-        Ok(formatted) => print(formatted).map(Some),
+        Ok(formatted) => print(formatted).map(finish),
         // Prettier formats a file with errors that only `tsc` reports. Template literals stay as they
         // are here, because the formatter takes a parsed program without a session.
         Err(error) => {
@@ -351,7 +351,7 @@ pub fn format(
                 return Err(error);
             }
             let program = allocator.alloc(parsed.program);
-            print(oxc_formatter::format_program(&allocator, program, options)).map(Some)
+            print(oxc_formatter::format_program(&allocator, program, options)).map(finish)
         }
     }
 }

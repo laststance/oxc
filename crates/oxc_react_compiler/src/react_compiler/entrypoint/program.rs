@@ -1335,14 +1335,8 @@ fn process_fn<'a, const EMIT: bool>(
     };
 
     // Attempt compilation
-    let mut compile_result =
+    let compile_result =
         try_compile_function::<EMIT>(ast, source, scope, output_mode, template, context, workspace);
-    if template.config().follow_published_compiler
-        && let Err(errors) = &mut compile_result
-    {
-        // `eslint-plugin-react-hooks` cannot report an error without a place
-        errors.retain(|error| !error.labels.is_empty());
-    }
 
     match compile_result {
         Err(err) => {
@@ -1844,11 +1838,7 @@ fn discover_candidate_scopes(
 
     let mut candidates = Vec::new();
     let mut skip_span: Option<Span> = None;
-    // The search in the text does not find `(useName)()`
-    let mut hook_checker = HookCallChecker::new(
-        program.source_text,
-        program.source_type.is_jsx() || opts.environment.follow_published_compiler,
-    );
+    let mut hook_checker = HookCallChecker::new(program.source_text, program.source_type.is_jsx());
 
     for scope_id in scoping.scope_descendants_from_root() {
         if !scoping.scope_flags(scope_id).is_function() {
@@ -3988,8 +3978,7 @@ fn compile_program_with_queue<'a, const EMIT: bool>(
     // The codegen back-end builds oxc nodes directly via this `AstBuilder`; `scope`
     // is a read-through view over `Semantic` for binding/reference lookups.
     let ast = AstBuilder::from_program(allocator, program);
-    let mut scope = ScopeResolver::new(semantic);
-    scope.follow_published_compiler = active_env_config.follow_published_compiler;
+    let scope = ScopeResolver::new(semantic);
 
     if EMIT {
         // Materialize file symbols up front only when custom instrumentation or

@@ -154,7 +154,7 @@ impl<'a> CompiledEnvironmentTemplate<'a> {
         let config = Arc::new(config);
         let has_provider = preinstall_module_types
             && config.module_type_provider.as_ref().is_some_and(|m| !m.is_empty());
-        if config.custom_hooks.is_empty() && !has_provider && !config.follow_published_compiler {
+        if config.custom_hooks.is_empty() && !has_provider {
             return Self {
                 config,
                 extra_shapes: None,
@@ -167,9 +167,6 @@ impl<'a> CompiledEnvironmentTemplate<'a> {
 
         let mut shapes = ShapeRegistry::for_template(globals::base_shapes(), allocator);
         let mut global_registry = GlobalRegistry::with_base(globals::base_globals());
-        if config.follow_published_compiler {
-            globals::install_published_types(&mut shapes, &mut global_registry);
-        }
 
         for (hook_name, hook) in &config.custom_hooks {
             if global_registry.contains_key(hook_name) {
@@ -267,15 +264,6 @@ pub struct Environment<'a> {
     // preserved). Signals the pipeline to skip compiling this function silently —
     // no diagnostic — while other functions in the file still compile.
     pub skip_compilation_reason: Option<&'static str>,
-
-    // Whether the published compiler throws when it writes the code of this function, because of
-    // `<a>{...b}</a>`. Set with `follow_published_compiler`.
-    pub has_jsx_spread_child: bool,
-
-    // Values of syntax that the compiler cannot read. The published compiler keeps such syntax as
-    // `UnsupportedNode`, where the crate has `undefined` behind the error.
-    pub(crate) unsupported_nodes: FxHashSet<DeclarationId>,
-    errors_before_instruction: usize,
 
     // Function type classification (Component, Hook, Other)
     pub fn_type: ReactFunctionType,
@@ -482,9 +470,6 @@ impl<'a> Environment<'a> {
                 &mut buffers.aliasing_diagnostic_instance_dedup,
             )),
             skip_compilation_reason: None,
-            has_jsx_spread_child: false,
-            unsupported_nodes: FxHashSet::default(),
-            errors_before_instruction: 0,
             fn_type: ReactFunctionType::Other,
             output_mode: OutputMode::Client,
             allow_outer_lexical_outlining: false,
@@ -576,23 +561,6 @@ impl<'a> Environment<'a> {
 
     pub(crate) fn is_promoted_declaration(&self, declaration_id: DeclarationId) -> bool {
         self.promoted_declarations.contains(&declaration_id)
-    }
-
-    /// Remembers an `undefined` that stands for syntax the compiler cannot read.
-    ///
-    /// Lowering calls it for each instruction with `follow_published_compiler`.
-    pub(crate) fn note_unsupported_node(&mut self, lvalue: IdentifierId, is_undefined: bool) {
-        let has_new_error = self.errors.len() > self.errors_before_instruction;
-        self.errors_before_instruction = self.errors.len();
-        if has_new_error && is_undefined {
-            self.unsupported_nodes.insert(self.identifiers[lvalue].declaration_id);
-        }
-    }
-
-    /// Whether the published compiler has an `UnsupportedNode` as the value of `lvalue`.
-    pub(crate) fn is_unsupported_node(&self, lvalue: IdentifierId) -> bool {
-        !self.unsupported_nodes.is_empty()
-            && self.unsupported_nodes.contains(&self.identifiers[lvalue].declaration_id)
     }
 
     /// Create a new MutableRange with a unique ID.

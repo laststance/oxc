@@ -52,9 +52,6 @@ pub struct IdentifierLocIndex {
     /// For each nested function scope, the earliest non-type reference `(min_start, span)`
     /// to each symbol captured from an enclosing scope within `component_scope`.
     pub(crate) captures_by_fn: FxHashMap<ScopeId, Vec<(SymbolId, u32, Option<Span>)>>,
-    /// Names in types that the published compiler takes for the variable of the same name, such as
-    /// `a` in `(a: string) => void`. Filled with `follow_published_compiler`.
-    pub(crate) names_in_types: Vec<(SymbolId, Span)>,
 }
 
 impl IdentifierLocIndex {

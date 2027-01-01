@@ -272,7 +272,7 @@ impl TypeAwareLinter {
                 parse_regular_expression: true,
                 allow_return_outside_function: true,
                 build_module_record: true,
-                ..self.linter.parity_parse_options(path, source_type)
+                ..ParseOptions::default()
             },
             RuntimeParserConfig::new(self.linter.needs_tokens(text.as_bytes())),
         );

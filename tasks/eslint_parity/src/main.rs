@@ -103,7 +103,6 @@ fn errors_of(code: &str, source_type: SourceType) -> Value {
     let options = ParseOptions {
         parse_regular_expression: true,
         allow_return_outside_function: true,
-        recover_like_typescript: source_type.is_typescript(),
         ..ParseOptions::default()
     };
     let parsed = Source::from_str(code, source_type, &allocator).parse_with_options(options);

@@ -266,10 +266,8 @@ impl<'a> Format<'a, JsFormatContext<'a>> for BinaryLikeExpression<'a, '_> {
             }
             AstNodes::UnaryExpression(_) => true,
             _ => {
-                parent.is_member_object_span_with_breaking_parens(
-                    self.span(),
-                    f.options().prettier_exceptions,
-                ) || parent.is_call_like_callee_span(self.span())
+                parent.is_member_object_span(self.span())
+                    || parent.is_call_like_callee_span(self.span())
             }
         };
 

@@ -16,9 +16,9 @@ use oxc_index::IndexVec;
 use crate::{
     diagnostics,
     react_compiler_hir::{
-        ArrayElement, BlockId, BlockKind, HirFunction, Instruction, InstructionValue,
-        ObjectPropertyKey, ObjectPropertyOrSpread, Terminal, assert_consistent_identifiers,
-        assert_terminal_successors_exist, environment::Environment, visitors::terminal_fallthrough,
+        ArrayElement, BlockId, HirFunction, InstructionValue, ObjectPropertyKey,
+        ObjectPropertyOrSpread, Terminal, assert_consistent_identifiers,
+        assert_terminal_successors_exist, environment::Environment,
     },
     react_compiler_lowering::{
         cleanup_unreachable_terminals, mark_instruction_ids, mark_predecessors,
@@ -33,7 +33,7 @@ pub fn prune_maybe_throws<'a>(
     func: &mut HirFunction<'a>,
     env: &mut Environment<'a>,
 ) -> Result<(), OxcDiagnostic> {
-    let terminal_mapping = prune_maybe_throws_impl(func, env);
+    let terminal_mapping = prune_maybe_throws_impl(func);
     if let Some(terminal_mapping) = terminal_mapping {
         // If terminals have changed then blocks may have become newly unreachable.
         // Re-run minification of the graph (incl reordering instruction ids).
@@ -44,22 +44,13 @@ pub fn prune_maybe_throws<'a>(
         // Unlike the TS implementation, remove phi operands for pruned edges even
         // when their source blocks remain reachable through the successful path.
         // Otherwise a catch phi retains a predecessor with no terminal mapping.
-        if env.config.follow_published_compiler {
-            // It also merges no block that had a removed one before it, and then loses the code
-            // behind a `try` without a reachable `catch`
-            check_removed_predecessors(func)?;
-        } else {
-            mark_predecessors(&mut func.body);
-        }
-        if !env.config.follow_published_compiler && prune_unreachable_phi_operands(func) {
+        mark_predecessors(&mut func.body);
+        if prune_unreachable_phi_operands(func) {
             eliminate_redundant_phi(func, env);
         }
 
         mark_instruction_ids(&mut func.body, &mut func.instructions);
         merge_consecutive_blocks(func, &mut env.functions, env.allocator)?;
-        if env.config.follow_published_compiler {
-            mark_predecessors(&mut func.body);
-        }
 
         // Rewrite phi operands to reference the updated predecessor blocks
         for block in func.body.blocks.values_mut() {
@@ -70,20 +61,15 @@ pub fn prune_maybe_throws<'a>(
                 let mut updates = Vec::new();
                 for (predecessor, _) in &phi.operands {
                     if !preds.contains(predecessor) {
-                        let mapped_terminal = terminal_mapping
-                            .get(*predecessor)
-                            .copied()
-                            .flatten()
-                            // The published compiler also looks up the block that it just added
-                            .filter(|mapped| {
-                                !env.config.follow_published_compiler || preds.contains(mapped)
-                            })
-                            .ok_or_else(|| {
-                                diagnostics::missing_phi_predecessor_mapping(
-                                    predecessor.index(),
-                                    block.id.index(),
-                                )
-                            })?;
+                        let mapped_terminal =
+                            terminal_mapping.get(*predecessor).copied().flatten().ok_or_else(
+                                || {
+                                    diagnostics::missing_phi_predecessor_mapping(
+                                        predecessor.index(),
+                                        block.id.index(),
+                                    )
+                                },
+                            )?;
                         updates.push((*predecessor, mapped_terminal));
                     }
                 }
@@ -100,33 +86,9 @@ pub fn prune_maybe_throws<'a>(
             }
         }
 
-        if cfg!(debug_assertions) || env.config.follow_published_compiler {
+        if cfg!(debug_assertions) {
             assert_consistent_identifiers(func, &env.identifiers)?;
             assert_terminal_successors_exist(func)?;
-        }
-    }
-    Ok(())
-}
-
-/// The published compiler still counts removed blocks as predecessors here, and ends with an error if
-/// one of them is the only predecessor of a block that it wants to merge.
-///
-/// `prune_maybe_throws` calls it for `follow_published_compiler`.
-fn check_removed_predecessors(func: &HirFunction) -> Result<(), OxcDiagnostic> {
-    let blocks = &func.body.blocks;
-    let is_fallthrough = |id: BlockId| {
-        blocks.values().any(|block| terminal_fallthrough(&block.terminal) == Some(id))
-    };
-    for block in blocks.values() {
-        if block.kind == BlockKind::Block
-            && block.preds.len() == 1
-            && let Some(predecessor) = block.preds.iter().find(|id| !blocks.contains_key(*id))
-            && !is_fallthrough(block.id)
-        {
-            return Err(diagnostics::missing_phi_predecessor_mapping(
-                predecessor.index(),
-                block.id.index(),
-            ));
         }
     }
     Ok(())
@@ -146,10 +108,7 @@ fn prune_unreachable_phi_operands(func: &mut HirFunction) -> bool {
     pruned
 }
 
-fn prune_maybe_throws_impl(
-    func: &mut HirFunction,
-    env: &Environment<'_>,
-) -> Option<IndexVec<BlockId, Option<BlockId>>> {
+fn prune_maybe_throws_impl(func: &mut HirFunction) -> Option<IndexVec<BlockId, Option<BlockId>>> {
     // Both keys (continuations) and values (source blocks) are ids of blocks present
     // in the function body, so the maximum present id bounds the id space.
     let num_ids = func.body.blocks.keys().map(|id| id.index() + 1).max().unwrap_or(0);
@@ -164,19 +123,10 @@ fn prune_maybe_throws_impl(
             _ => continue,
         };
 
-        let can_throw = block.instructions.iter().any(|instr_id| {
-            let Instruction { lvalue, value, .. } = &instructions[instr_id.index()];
-            if env.config.follow_published_compiler {
-                return env.is_unsupported_node(lvalue.identifier)
-                    || !matches!(
-                        value,
-                        InstructionValue::Primitive { .. }
-                            | InstructionValue::ArrayExpression { .. }
-                            | InstructionValue::ObjectExpression { .. }
-                    );
-            }
-            value_may_throw_when_pruning(value)
-        });
+        let can_throw = block
+            .instructions
+            .iter()
+            .any(|instr_id| value_may_throw_when_pruning(&instructions[instr_id.index()].value));
 
         if !can_throw {
             let source = terminal_mapping[block.id].unwrap_or(block.id);

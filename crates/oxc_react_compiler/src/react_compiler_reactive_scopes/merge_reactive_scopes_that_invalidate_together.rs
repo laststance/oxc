@@ -540,8 +540,7 @@ fn can_merge_constant_scope_in_manual_memo<'a>(
 ) -> bool {
     let current = &env.scopes[current_id];
     let next = &env.scopes[next_id];
-    !env.config.follow_published_compiler
-        && current.dependencies.is_empty()
+    current.dependencies.is_empty()
         && current.reassignments.is_empty()
         && !next.dependencies.is_empty()
         && next.reassignments.is_empty()

@@ -67,8 +67,6 @@ impl<'a, 'e> ReactiveFunctionTransform<'a> for Transform<'a, 'e> {
 
         let lvalue = &instruction.lvalue;
         match &instruction.value {
-            ReactiveValue::Instruction(InstructionValue::FunctionExpression { .. })
-                if self.env.config.follow_published_compiler => {}
             ReactiveValue::Instruction(
                 InstructionValue::ArrayExpression { .. }
                 | InstructionValue::ObjectExpression { .. }
