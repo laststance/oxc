@@ -11,7 +11,9 @@
  *
  * A rule without a version of its own here is `no port`. Upstream's version answers then, and the
  * property test found differences in each one of those, also if all recorded cases are equal.
- * `--upstream` turns `eslintParity` off, which shows how upstream Oxlint differs.
+ * `--upstream` turns `eslintParity` off, which shows how upstream Oxlint differs. Where upstream has no such rule,
+ * ours still answers. `--no-longer-needed` only runs ports that upstream has a rule for, and lists those where
+ * upstream gives the answer of the original in every recorded case.
  *
  * A plugin can ship one rule under two names. The tests use one name, so the other runs on the
  * same cases and counts as a rule of its own.
@@ -22,7 +24,7 @@ import { join } from "node:path";
 import { findAliases } from "./original-rules.mjs";
 import { NEVER_REPORT, isFlow, problems, readNotSupported, runnerEnvironment, toRunnerCase } from "./runner-case.mjs";
 
-const RULES = join(import.meta.dirname, "../../crates/oxc_linter/src/eslint_parity/rules");
+const LINTER = join(import.meta.dirname, "../../crates/oxc_linter/src");
 
 const ROOT = import.meta.dirname;
 const args = process.argv.slice(2);
@@ -33,10 +35,14 @@ const flag = (name) => {
 const show = Number(flag("--show") ?? 0);
 const binary = flag("--bin") ?? join(ROOT, "../../target/debug/eslint_parity");
 if (!existsSync(binary)) throw new Error(`${binary} is missing, run \`cargo build -p eslint_parity\` first`);
-const outName = flag("--out") ?? "result";
+const neededAt = args.indexOf("--no-longer-needed");
+const onlyBoth = neededAt >= 0;
+if (onlyBoth) args.splice(neededAt, 1);
+// `rule-data.mjs` reads `result.json`, which has to hold the answers of our rules
+const outName = flag("--out") ?? (onlyBoth ? "no-longer-needed" : "result");
 const upstreamAt = args.indexOf("--upstream");
-const parity = upstreamAt < 0;
-if (!parity) args.splice(upstreamAt, 1);
+const parity = upstreamAt < 0 && !onlyBoth;
+if (upstreamAt >= 0) args.splice(upstreamAt, 1);
 // `--check` is for CI: a rule that does not match its original fails the run
 const checkAt = args.indexOf("--check");
 if (checkAt >= 0) args.splice(checkAt, 1);
@@ -52,10 +58,24 @@ for (const [name, { plugin, secondNames, neverEqual = [] }] of Object.entries(OR
   if (!existsSync(file)) continue;
   const recorded = readFileSync(file, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)).filter(({ expected }) => expected?.reports);
   const aliases = await findAliases(name, new Set(recorded.map(({ rule }) => rule)), secondNames);
+  const firstNames = new Map([...aliases].flatMap(([first, others]) => others.map((other) => [other, first])));
+  const sourceOf = (folder, rule) => {
+    const file = join(LINTER, folder, rule.replaceAll(/[-/]/g, "_"));
+    return [`${file}.rs`, join(file, "mod.rs")].find(existsSync);
+  };
+  const hasPort = (rule) => sourceOf(`eslint_parity/rules/${plugin}`, firstNames.get(rule) ?? rule) !== undefined;
+  // A rule with `tsgolint` runs in a package that the users of this one do not have to install
+  const canReplace = (rule) => {
+    // Upstream has one version for `import` and `import-x`, and no second names
+    const source = sourceOf(`rules/${plugin === "import_x" ? "import" : plugin}`, rule);
+    return source !== undefined && !/\(tsgolint\)/.test(readFileSync(source, "utf8"));
+  };
   const cases = recorded.flatMap((testCase) => {
     const names = [testCase.rule, ...(aliases.get(testCase.rule) ?? [])];
     // Asking for a rule also shows its second name
-    return (!onlyRule || onlyRule === testCase.rule ? names : names.filter((rule) => rule === onlyRule)).map((rule) => ({ ...testCase, rule }));
+    return (!onlyRule || onlyRule === testCase.rule ? names : names.filter((rule) => rule === onlyRule))
+      .filter((rule) => !onlyBoth || (hasPort(rule) && canReplace(rule)))
+      .map((rule) => ({ ...testCase, rule }));
   });
   const input = cases.map((testCase) => JSON.stringify({ ...toRunnerCase(name, plugin, testCase), eslint_parity: parity })).join("\n");
   // Through a file, because the runner sometimes waited forever for the end of a pipe
@@ -70,11 +90,6 @@ for (const [name, { plugin, secondNames, neverEqual = [] }] of Object.entries(OR
   if (results.length !== cases.length) throw new Error(`${name}: ${cases.length} cases in, ${results.length} results out`);
 
   const isNotSupported = readNotSupported(name);
-  const firstNames = new Map([...aliases].flatMap(([first, others]) => others.map((other) => [other, first])));
-  const hasPort = (rule) => {
-    const file = join(RULES, plugin, (firstNames.get(rule) ?? rule).replaceAll(/[-/]/g, "_"));
-    return existsSync(`${file}.rs`) || existsSync(join(file, "mod.rs"));
-  };
   const rules = {};
   cases.forEach((testCase, index) => {
     const result = results[index];
@@ -122,6 +137,11 @@ console.log(`total: rules ${totals.rules}, pass ${totals.passing}, documented ${
 mkdirSync(join(ROOT, "out"), { recursive: true });
 if (!onlyPackage || outName !== "result") writeFileSync(join(ROOT, `out/${outName}.json`), JSON.stringify(table, null, 2));
 
+if (onlyBoth) {
+  const replaced = Object.entries(table).flatMap(([name, rules]) =>
+    Object.entries(rules).filter(([, row]) => row.state === "pass").map(([rule, row]) => `${name}/${rule}: ${row.equal} of ${row.cases} cases equal`));
+  console.log(replaced.length > 0 ? `ports that are no longer needed:\n${replaced.join("\n")}` : "every port is still needed");
+}
 if (checkAt >= 0) {
   const broken = Object.entries(table).flatMap(([name, rules]) =>
     Object.entries(rules)
