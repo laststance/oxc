@@ -58,11 +58,12 @@ node check-not-supported.mjs 2>/dev/null | tail -20
 node rule-data.mjs | tail -1
 cd ../..
 node npm/laststance-oxlint/write-rule-list.mjs
+node npm/laststance-oxlint/collect-licenses.mjs
 # These hold the name of every plugin
 ./target/debug/website_linter schema-json
 node apps/oxlint/scripts/generate-config-types.ts >/dev/null
 INSTA_UPDATE=always nice -n 2 "$cargo" test -q -p website_linter 2>&1 | tail -2
 INSTA_UPDATE=always nice -n 2 "$cargo" test -q -p oxc_linter --lib 2>&1 | tail -4
-git add -A crates tasks website/laststance/generated apps npm .github/README.md Cargo.toml Cargo.lock
+git add -A crates tasks website/laststance/generated apps npm .github/README.md ESLINT-RULES-LICENSE TSRS-LICENSE Cargo.toml Cargo.lock
 git commit -q -m "merge: ESLint parity rules from port/$name"
 git log --oneline -1
