@@ -184,10 +184,10 @@ The option also makes `eslint-disable` comments hide exactly what they hide in E
 
 <!-- differences:start, written by npm/laststance-oxlint/write-rule-list.mjs -->
 
-29 rules of 983 can differ from ESLint for the code below. To stay close to upstream, this package never changes the core of Oxlint, such as its parser, its formatter and its React Compiler. Where a rule cannot make up for that, the difference stays.
+35 rules of 983 can differ from ESLint for the code below. To stay close to upstream, this package never changes the core of Oxlint, such as its parser, its formatter and its React Compiler. Where a rule cannot make up for that, the difference stays.
 
 <details>
-<summary><code>typescript</code>: 12 rules of <code>@typescript-eslint/eslint-plugin</code></summary>
+<summary><code>typescript</code>: 13 rules of <code>@typescript-eslint/eslint-plugin</code></summary>
 
 - `no-duplicate-type-constituents`
   - Nothing uses `T`, so TypeScript 6 gives `A<number>` and `A<string>` one type. TypeScript 7, which tsrs follows, keeps the arguments of an alias and gives two types. Example: `type A<T> = 1 | 2; type D = A<number> | A<string>;`
@@ -218,19 +218,35 @@ The option also makes `eslint-disable` comments hide exactly what they hide in E
   - The library of TypeScript 7 declares `JSON.parse` with other types than version 6, and the message has them.
 - `strict-boolean-expressions`
   - For `enum E { This = 1 }`, `E & 1` is `never` in TypeScript 6 and `E` in TypeScript 7, which tsrs follows.
+- `typedef`
+  - Oxc's parser refuses a `this` parameter of an arrow function and has no place for it in its tree, so no rule sees it or its type. typescript-eslint leaves that error to `tsc`, and the original reads a parameter with the name `this`. Example: `const f = (this, a: number) => a;`
 
 </details>
 <details>
-<summary><code>eslint</code>: 4 rules of <code>eslint</code></summary>
+<summary><code>eslint</code>: 10 rules of <code>eslint</code></summary>
 
+- `block-scoped-var`
+  - With `ecmaVersion` 5, `let` is the name of a variable for ESLint. Oxc's parser always reads the newest JavaScript, where this `let` starts a declaration.
+- `consistent-this`
+  - With `ecmaVersion` 5, `let` is the name of a variable for ESLint. Oxc's parser always reads the newest JavaScript, where this `let` starts a declaration.
 - `default-param-last`
   - Oxc refuses the program with "A rest parameter must be last in a parameter list" and no rule runs. The TypeScript parser accepts it, and the original reports it. Example: `function f(...a, b) {}`
+- `global-require`
+  - With `ecmaVersion` 5, `let` is the name of a variable for ESLint. Oxc's parser always reads the newest JavaScript, where this `let` starts a declaration.
 - `max-params`
   - Oxc refuses the program with "A rest parameter must be last in a parameter list" and no rule runs. The TypeScript parser accepts it, and the original reports it. Example: `function f(...a, b, c, d) {}`
+- `no-alert`
+  - With `ecmaVersion` 5, `let` is the name of a variable for ESLint. Oxc's parser always reads the newest JavaScript, where this `let` starts a declaration.
 - `no-irregular-whitespace`
   - ESLint drops two byte order marks from the text that rules read, and its parser drops one. So places in the text and places of nodes differ by one there. Oxc has one text, which keeps the second mark. Example: `var a = 1;`
 - `no-misleading-character-class`
   - The original reads a pattern without the u flag in UTF-16 units, so a joined sequence starts and ends between the two halves of an emoji. An Oxc span counts UTF-8 bytes and cannot point there. Example: `var r = /[👨‍👩‍👦]/`
+- `no-undef`
+  - With `ecmaVersion` 5, `let` is the name of a variable for ESLint. Oxc's parser always reads the newest JavaScript, where this `let` starts a declaration.
+  - Oxc's parser refuses a `this` parameter of an arrow function and has no place for it in its tree, so no rule sees it or its type. typescript-eslint leaves that error to `tsc`, and the original reads a parameter with the name `this`. Example: `const f = (this: T) => 1;`
+- `no-unused-vars`
+  - With `ecmaVersion` 5, `let` is the name of a variable for ESLint. Oxc's parser always reads the newest JavaScript, where this `let` starts a declaration. Example: `let [a = 1] = arr;`
+  - Oxc's parser refuses a `this` parameter of an arrow function and has no place for it in its tree, so no rule sees it or its type. typescript-eslint leaves that error to `tsc`, and the original reads a parameter with the name `this`. Example: `var f = (this) => 1; f();`
 
 </details>
 <details>
@@ -265,9 +281,12 @@ The option also makes `eslint-disable` comments hide exactly what they hide in E
   - `oxc_formatter` keeps the quotes of a number as a key. Prettier removes them if no other key of the object needs quotes, but only with `quoteProps: "consistent"` and a parser of Babel. Example: `const a = { "1": 1, c: 2 };`
   - Where nothing fits on a line, Prettier breaks before the `|` of a Vue filter. `oxc_formatter` breaks behind it.
   - In a script, `await` can be the name of a function. Prettier then writes `(await)(a)`, and `oxc_formatter` writes `await(a)`. Example: `` html`<script>await  (a)</script>`; ``
-  - Only `tsc` reports the `...` in this place, and Prettier formats the file. Oxc's parser drops it from the tree, so the rule reports the error of the parser and changes nothing. The same goes for `[a?: string]: b` and `[a: string, b: string]: c` in an interface, `(this: a) => b`, and `declare`, `readonly` or `?` next to `accessor`. Example: `type A = [a: ...b[]];`
+  - Only `tsc` reports the `...` in this place, and Prettier formats the file. Oxc's parser drops it from the tree, so the rule reports the error of the parser and changes nothing. The same goes for `[a?: string]: b` and `[a: string, b: string]: c` in an interface, `(this: a) => b`, `type A = new (this: B) => C`, and `declare`, `readonly` or `?` next to `accessor`. Example: `type A = [a: ...b[]];`
   - Not valid in JavaScript, but TypeScript's parser reads it as `(a ?? b) || c`, and so does Prettier. Oxc's parser reads `a ?? (b || c)`, so the rule reports the error of the parser and changes nothing. Example: `a ?? b || c;`
   - Only `tsc` reports the default. Prettier drops it from the code, and `oxc_formatter` keeps it. The same goes for `override constructor() {}`. Example: `function f(...a = 1) {}`
+  - Prettier lines the expressions of `(a, b)` up with the `(`. `oxc_formatter` puts them on lines of their own in the parentheses.
+  - Prettier moves a line comment between an `if` body and its `else` into the body, and breaks the line before the body. `oxc_formatter` leaves the body on its line.
+  - Prettier keeps the object of `(a ?? b)[c]` behind the `(`. `oxc_formatter` puts a broken one on lines of its own, as it does for `(a ?? b).c`. Example: `(aaa ?? b)?.[c];`
 
 </details>
 <details>
@@ -283,7 +302,7 @@ The option also makes `eslint-disable` comments hide exactly what they hide in E
 
 </details>
 <details>
-<summary><code>react</code>: 5 rules of <code>eslint-plugin-react-hooks</code></summary>
+<summary><code>react</code>: 4 rules of <code>eslint-plugin-react-hooks</code></summary>
 
 - `gating`
   - In a JavaScript file, the original reads the code with Hermes, where the directives end at one with an escape sequence. `oxc_react_compiler` reads the ones behind it too. Example: `function A() { '\x41'; 'use memo if(true)'; return <p />; }`
@@ -291,16 +310,13 @@ The option also makes `eslint-disable` comments hide exactly what they hide in E
   - The second `b` gets another name in the published compiler, because the loop has one too. Babel renames only the last `b` of `[b, b] = 1`, and the first one is then an unknown global. `oxc_react_compiler` finds variables by their symbol, so both stay the same one. Example: `function C() { for (const b in 1) { } let { p: { b } } = 1; [b, b] = 1; }`
 - `immutability`
   - Babel refuses a TypeScript file with an error that only strict mode has, and the original then reports nothing. Oxc reads the file. `tsc` refuses each of them too: `with`, a name such as `eval` or `interface`, two parameters with one name, and a function without a block in `if` or behind a label. Example: `import a from "a"; function C(p) { with (p) { x } foo.b = 1; return <a />; }`
-- `invariant`
-  - Babel gives `declare function p(a)` no scope, so its parameter counts as a use of the `a` outside. `oxc_react_compiler` counts that use inside of a function of its own, and then reports that `a` is used in two ways. Example: `function C() { const c = () => 1; try { p; } catch (a) { declare function p(a): void; } }`
 - `todo`
   - The original compares the source locations of the code that the compiler writes. `oxc_react_compiler` writes no code in lint mode, so it has none to compare.
-  - The original reads a `.js` file as Flow, and drops `declare const` before it compiles. `oxc_react_compiler` sees a variable without a value there.
   - `oxc_react_compiler` refuses a chain of more than 500 members, because later steps take quadratic time and memory for it. The published compiler has no such limit.
 
 </details>
 
-The [rule search](https://laststance.github.io/oxc/?parity=not-supported) has a program for each of these rules.
+The [rule search](https://laststance.github.io/oxc/?parity=not-supported) has a program for each of these rules. The parser and the CLI also differ from ESLint for some code, whatever the rule is: [known differences of the parser and the CLI](https://github.com/laststance/oxc/blob/laststance/oxlint/tasks/eslint_parity/KNOWN-DIFFERENCES.md).
 
 <!-- differences:end -->
 
