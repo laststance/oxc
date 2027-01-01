@@ -400,7 +400,8 @@ impl MemoList {
             "Inferred less specific property than source",
             "Differences in ref.current access",
         ];
-        let mut closest = 0;
+        // The first text is for an empty list
+        let mut closest = usize::from(!self.dependencies.is_empty());
         for listed in &self.dependencies {
             if listed.name != path.name {
                 continue;
