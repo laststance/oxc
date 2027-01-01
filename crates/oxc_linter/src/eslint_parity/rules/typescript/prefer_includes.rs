@@ -175,7 +175,7 @@ fn check_test<'a>(call: &'a CallExpression<'a>, ctx: &LintContext<'a>) {
         }
         _ => return,
     };
-    let Some(Value::RegExp(pattern, flags)) = static_value(object, ctx) else { return };
+    let Some(Value::RegExp(pattern, flags, _)) = static_value(object, ctx) else { return };
     let Some(text) = plain_text(&pattern, &flags) else { return };
     let argument = argument_node(argument);
     let ty = constrained_type_at(ctx.types(), argument);

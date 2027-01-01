@@ -428,7 +428,7 @@ fn report(place: Place, span: Span, changes: Option<Changes>, ctx: &LintContext<
 
 /// Reads a regular expression that only asks for a text at the start or the end.
 fn parse_regex<'a>(node: AstKind<'a>, ctx: &LintContext<'a>) -> Option<(Place, String)> {
-    let Value::RegExp(source, flags) = static_node_value(node, ctx)? else { return None };
+    let Value::RegExp(source, flags, _) = static_node_value(node, ctx)? else { return None };
     let is_start = source.starts_with('^');
     // A `$` after an odd number of backslashes is a plain character
     let is_end = source.strip_suffix('$').is_some_and(|rest| {

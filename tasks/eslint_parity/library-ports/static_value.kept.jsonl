@@ -274,3 +274,5 @@
 {"code": "use({ a: 1, __proto__: { c: 1 }, ...{ a: 2 }, b: 3 }.c);"}
 {"code": "use(Object.keys({ ...\"ab\".padEnd(65519) }).length);"}
 {"code": "use(new Date() > 1);"}
+{"code": "const a = /a/; const b = new RegExp(a); use([a === a, [a].includes(a), b === b, b === a, /a/ === /a/]);"}
+{"code": "use([[0, \"a\"].filter(Array), [0].every(Symbol)]);"}
