@@ -52,7 +52,7 @@ use crate::{
         react_compiler_places::place_lost_error,
         react_compiler_printer::{DependencyLists, Printer},
         react_compiler_refs::{RefObjects, Round},
-        react_compiler_rewrite::{self, Rewrites, find_refused_units, find_unwritable_loop},
+        react_compiler_rewrite::{self, Refusal, Rewrites, find_refused_units, find_unwritable_loop},
         scope_manager::{Definition, DefinitionKind, ScopeKind},
     },
 };
@@ -188,7 +188,7 @@ impl Compiler<'_, '_> {
             }
         }
         self.compare_memo_lists(changes, &units, &mut errors);
-        for (unit, error) in find_refused_units(ctx, &units) {
+        for (unit, refusal) in find_refused_units(ctx, &units) {
             // What the plugin finds before it compiles the function stays
             errors.retain(|it| {
                 !is_inside(it, unit)
@@ -197,9 +197,43 @@ impl Compiler<'_, '_> {
                         ErrorCategory::Suppression | ErrorCategory::Gating | ErrorCategory::Config
                     )
             });
-            errors.extend(error);
+            match refusal {
+                Refusal::Error(error) => errors.push(error),
+                Refusal::Silent => {}
+                Refusal::CapturedCatch { tried, name, read } => {
+                    errors.extend(self.captured_catch_error(changes, tried, name, read));
+                }
+            }
         }
         errors
+    }
+
+    /// The error for a caught value that a function reads.
+    ///
+    /// Its message has the number that the compiler gives to the variable. The crate counts in the same way,
+    /// and prints the number for a variable without a value.
+    fn captured_catch_error(
+        &self,
+        changes: &Rewrites,
+        tried: Span,
+        name: Span,
+        read: Span,
+    ) -> Option<LintDiagnostic> {
+        let mut changes = changes.clone();
+        changes.printed_catch = Some((tried, name));
+        let errors = self.run_crate(&changes, Goal::ErrorsBeforeNewCode).errors;
+        let text = self.ctx.source_range(name);
+        let number = errors.iter().find_map(|error| {
+            let help = error.diagnostic.help.as_deref()?;
+            // `Identifier a$1 is undefined` or `<unknown> a$1:TFunction`
+            let printed = help.split(' ').nth(1)?.strip_prefix(text)?.strip_prefix('$')?;
+            let digits = printed.split(|char: char| !char.is_ascii_digit()).next()?;
+            digits.parse::<u32>().ok()
+        })?;
+        let diagnostic = OxcDiagnostic::error("Expected all references to a variable to be consistently local or context references")
+            .with_help(format!("Identifier <unknown> {text}${number} is referenced as a context variable, but was previously referenced as a local variable"))
+            .with_label(read.label("this is local"));
+        Some(LintDiagnostic { category: ErrorCategory::Invariant, diagnostic })
     }
 
     /// Compares the lists of `useMemo` and `useCallback` once more where the crate reads a callback in
@@ -391,12 +425,13 @@ impl Compiler<'_, '_> {
         }
         changes.apply(&mut parsed.program, &allocator);
         // The compiler reads the nodes and scopes, and none of what else a rule can ask for
-        let semantic = SemanticBuilder::new_linter()
+        let mut semantic = SemanticBuilder::new_linter()
             .with_cfg(false)
             .with_class_table(false)
             .with_check_syntax_error(false)
             .build(&parsed.program)
             .semantic;
+        changes.link_printed_catch(&mut semantic);
         let mut compiled = find_errors(&parsed.program, &semantic, &allocator, options, emits);
         for error in &mut compiled.errors {
             changes.restore(error);

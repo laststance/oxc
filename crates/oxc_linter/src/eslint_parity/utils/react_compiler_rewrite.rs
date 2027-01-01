@@ -13,16 +13,16 @@ use oxc_ast::{
     AstKind,
     ast::{
         Argument, AssignmentTarget, AssignmentTargetMaybeDefault, AssignmentTargetPropertyProperty,
-        AssignmentTargetProperty, BindingPattern, BindingProperty, BlockStatement, CallExpression, Expression, ForStatement, ForStatementInit, Function,
+        AssignmentTargetProperty, BindingIdentifier, BindingPattern, BindingProperty, BlockStatement, CallExpression, ClassBody, ClassType, Expression, ForStatement, ForStatementInit, Function,
         IdentifierName, JSXAttribute, JSXAttributeName, Program, PropertyKey,
-        SimpleAssignmentTarget, StaticMemberExpression,
+        SimpleAssignmentTarget, Statement, StaticMemberExpression,
     },
     builder::AstBuilder,
 };
 use oxc_ast_visit::{VisitMut, walk_mut};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_react_compiler::{ErrorCategory, LintDiagnostic};
-use oxc_semantic::{NodeId, SymbolId};
+use oxc_semantic::{NodeId, Semantic, SymbolId};
 use oxc_span::{GetSpan, Span};
 use oxc_str::Ident;
 use oxc_syntax::scope::ScopeFlags;
@@ -54,6 +54,13 @@ pub struct Rewrites {
     fixed_casts: FxHashSet<Span>,
     /// Names that only the crate has a type for.
     unknown_names: FxHashSet<Span>,
+    /// `class A {}`. The published compiler keeps an unknown node for it, which takes a number. Some
+    /// messages print such numbers.
+    classes: FxHashSet<Span>,
+    /// `function f() { f(); }` as a value. The published compiler never gives such an `f` a value.
+    self_users: FxHashSet<Span>,
+    /// A `try` whose caught value the crate has to print, with the name in `catch`.
+    pub printed_catch: Option<(Span, Span)>,
     /// Lists of dependencies that the copy has without their elements.
     pub empty_lists: FxHashSet<Span>,
     /// Functions that the copy gives to a hook, `a` in `<p onClick={a} />`, with the names of others that it
@@ -92,6 +99,9 @@ impl Rewrites {
             && self.skipped_blocks.is_empty()
             && self.computed_keys.is_empty()
             && self.fixed_casts.is_empty()
+            && self.classes.is_empty()
+            && self.self_users.is_empty()
+            && self.printed_catch.is_none()
             && self.unknown_names.is_empty()
             && self.empty_lists.is_empty()
             && self.sync_functions.is_empty()
@@ -141,6 +151,24 @@ impl Rewrites {
             || self.refused.iter().any(|(code, refused)| {
                 refused.is_expression && code.contains_inclusive(place)
             })
+    }
+
+    /// Lets the last `name` of [`Self::printed_catch`] stand for the name in `catch`, whose scope has ended.
+    pub fn link_printed_catch(&self, semantic: &mut Semantic<'_>) {
+        let Some((_, name)) = self.printed_catch else { return };
+        let (mut read, mut caught) = (None, None);
+        for node in semantic.nodes() {
+            match node.kind() {
+                AstKind::IdentifierReference(it) if it.span == name => read = Some(it.reference_id()),
+                AstKind::BindingIdentifier(it) if it.span == name => caught = it.symbol_id.get(),
+                _ => {}
+            }
+        }
+        if let (Some(read), Some(caught)) = (read, caught) {
+            let scoping = semantic.scoping_mut();
+            scoping.get_reference_mut(read).set_symbol_id(caught);
+            scoping.add_resolved_reference(caught, read);
+        }
     }
 
     /// Gives an error about changed code the words for the code in the file.
@@ -214,6 +242,12 @@ pub fn find(ctx: &LintContext<'_>, units: &[Span]) -> Rewrites {
                     found.skipped_blocks.insert(it.block.span);
                 }
             }
+            AstKind::Class(it) if it.is_declaration() => {
+                found.classes.insert(it.span);
+            }
+            AstKind::Function(it) if it.is_expression() && uses_itself(it, ctx) => {
+                found.self_users.insert(it.span);
+            }
             AstKind::TSSatisfiesExpression(it) if is_in_reordered_code(node.id(), ctx) => {
                 found.fixed_casts.insert(it.span);
             }
@@ -240,6 +274,20 @@ pub fn find(ctx: &LintContext<'_>, units: &[Span]) -> Rewrites {
         }
     }
     found
+}
+
+/// Whether a function reads its own name, which only the function knows.
+fn uses_itself(function: &Function<'_>, ctx: &LintContext<'_>) -> bool {
+    let symbol = function.id.as_ref().and_then(|id| id.symbol_id.get());
+    symbol.is_some_and(|symbol| {
+        ctx.scoping().get_resolved_references(symbol).any(|reference| {
+            !reference.is_type()
+                && !matches!(
+                    ctx.nodes().parent_kind(reference.node_id()),
+                    AstKind::JSXOpeningElement(_) | AstKind::JSXClosingElement(_)
+                )
+        })
+    })
 }
 
 /// Whether an expression is a part of a default value or of a `case`. The compiler moves that code.
@@ -313,18 +361,26 @@ fn is_assigned(name: NodeId, ctx: &LintContext<'_>) -> bool {
     }) == Some(true)
 }
 
+/// What the original reports for a function that the published compiler does not check.
+pub enum Refusal {
+    Error(LintDiagnostic),
+    /// The compiler has no place for the error, and the plugin then reports nothing.
+    Silent,
+    /// `catch (name) { f(() => name); }`. The message has the number of the variable.
+    CapturedCatch { tried: Span, name: Span, read: Span },
+}
+
 /// Finds the compiled functions in which the published compiler stops before it checks anything.
 ///
-/// It comes with the error that the original then reports, if that one has a place.
-pub fn find_refused_units(
-    ctx: &LintContext<'_>,
-    units: &[Span],
-) -> Vec<(Span, Option<LintDiagnostic>)> {
-    let mut found: Vec<(Span, Option<LintDiagnostic>)> = vec![];
+/// It comes with what the original then reports.
+pub fn find_refused_units(ctx: &LintContext<'_>, units: &[Span]) -> Vec<(Span, Refusal)> {
+    let mut found: Vec<(Span, Refusal)> = vec![];
     for node in ctx.nodes().iter() {
         let error = match node.kind() {
             // `function (this: T) {}`. Hermes leaves out the parameter
-            AstKind::Function(it) if it.this_param.is_some() && is_typescript_file(ctx) => None,
+            AstKind::Function(it) if it.this_param.is_some() && is_typescript_file(ctx) => {
+                Refusal::Silent
+            }
             AstKind::CatchClause(it) => {
                 let Some(parameter) = &it.param else { continue };
                 // Without an error to catch, it drops the whole `catch`
@@ -332,20 +388,20 @@ pub fn find_refused_units(
                 if !may_throw(tried.block.span, ctx) {
                     continue;
                 }
-                let has_captured_name = parameter.pattern.get_binding_identifiers().iter().any(|id| {
-                    id.symbol_id.get().is_some_and(|symbol| is_captured_in_catch(symbol, node.id(), ctx))
+                let names = parameter.pattern.get_binding_identifiers();
+                let captured = names.iter().find_map(|id| {
+                    let read = first_capture_in_catch(id.symbol_id.get()?, node.id(), ctx)?;
+                    Some(Refusal::CapturedCatch { tried: tried.span, name: id.span, read })
                 });
-                if !has_captured_name {
-                    continue;
-                }
-                None
+                let Some(captured) = captured else { continue };
+                captured
             }
             AstKind::AssignmentExpression(it) => match cast_in_target(&it.left) {
-                Some(cast) => Some(cast),
+                Some(cast) => Refusal::Error(cast),
                 None => continue,
             },
             AstKind::UpdateExpression(it) => match cast_of(&it.argument) {
-                Some(cast) => Some(cast),
+                Some(cast) => Refusal::Error(cast),
                 None => continue,
             },
             _ => continue,
@@ -396,12 +452,13 @@ fn may_throw(block: Span, ctx: &LintContext<'_>) -> bool {
     })
 }
 
-/// Whether a function in a `catch` reads the caught value.
+/// Finds where a function in a `catch` first reads the caught value.
 ///
 /// The published compiler then takes the name for two variables, and ends with an invariant.
-fn is_captured_in_catch(symbol: SymbolId, catch: NodeId, ctx: &LintContext<'_>) -> bool {
+fn first_capture_in_catch(symbol: SymbolId, catch: NodeId, ctx: &LintContext<'_>) -> Option<Span> {
     let owner = function_around(catch, ctx);
-    ctx.scoping().get_resolved_references(symbol).any(|reference| {
+    let mut references = ctx.scoping().get_resolved_references(symbol);
+    let first = references.find(|reference| {
         !reference.is_type()
             && function_around(reference.node_id(), ctx) != owner
             && matches!(ctx.nodes().kind(reference.node_id()), AstKind::IdentifierReference(_))
@@ -409,7 +466,8 @@ fn is_captured_in_catch(symbol: SymbolId, catch: NodeId, ctx: &LintContext<'_>) 
                 ctx.nodes().parent_kind(reference.node_id()),
                 AstKind::JSXOpeningElement(_) | AstKind::JSXClosingElement(_)
             )
-    })
+    });
+    first.map(|reference| ctx.nodes().kind(reference.node_id()).span())
 }
 
 /// The error for a cast that gets a value, as `a as T` in `[a as T] = b`.
@@ -577,6 +635,48 @@ impl<'a> VisitMut<'a> for Rewriter<'_, 'a> {
         walk_mut::walk_block_statement(self, it);
     }
 
+    fn visit_statements(&mut self, statements: &mut ArenaVec<'a, Statement<'a>>) {
+        walk_mut::walk_statements(self, statements);
+        let is_numbered = |statement: &Statement<'a>| matches!(statement, Statement::ClassDeclaration(it)
+            if self.rewrites.classes.contains(&it.span));
+        let mut index = 0;
+        while let Some(statement) = statements.get(index) {
+            index += 1;
+            if is_numbered(statement) {
+                let span = statement.span();
+                let value = Expression::new_null_literal(span, &self.builder);
+                statements.insert(index, Statement::new_expression_statement(span, value, &self.builder));
+                index += 1;
+            }
+        }
+    }
+
+    fn visit_statement(&mut self, statement: &mut Statement<'a>) {
+        walk_mut::walk_statement(self, statement);
+        let Some((tried, name)) = self.rewrites.printed_catch else { return };
+        if statement.span() != tried || !matches!(statement, Statement::TryStatement(_)) {
+            return;
+        }
+        // `{ if (isFirst) { try { } catch (name) { } return; } name; }`. The only way to the last `name`
+        // goes past `catch`, and the crate then says that it has no value
+        let builder = &self.builder;
+        statement.replace_with(|tried| {
+            let span = tried.span();
+            let test = Expression::new_identifier(span, "isFirst", builder);
+            let end = Statement::new_return_statement(span, None, builder);
+            let tried = ArenaVec::from_array_in([tried, end], builder);
+            let tried = Statement::new_block_statement(span, tried, builder);
+            let first = Statement::new_if_statement(span, test, tried, None, builder);
+            let value = Expression::new_identifier(name, UNKNOWN, builder);
+            let last = Statement::new_expression_statement(name, value, builder);
+            Statement::new_block_statement(
+                span,
+                ArenaVec::from_array_in([first, last], builder),
+                builder,
+            )
+        });
+    }
+
     fn visit_binding_property(&mut self, it: &mut BindingProperty<'a>) {
         walk_mut::walk_binding_property(self, it);
         self.hide_name(&mut it.key);
@@ -592,6 +692,14 @@ impl<'a> VisitMut<'a> for Rewriter<'_, 'a> {
 
     fn visit_function(&mut self, it: &mut Function<'a>, flags: ScopeFlags) {
         walk_mut::walk_function(self, it, flags);
+        if self.rewrites.self_users.contains(&it.span)
+            && let Some(name) = it.id.take()
+            && let Some(body) = &mut it.body
+        {
+            // The crate refuses a class, so its name has no value either
+            let class = self.new_class(name);
+            body.statements.insert(0, class);
+        }
         if self.rewrites.sync_functions.contains(&it.span) {
             it.r#async = false;
         }
@@ -608,6 +716,24 @@ impl<'a> VisitMut<'a> for Rewriter<'_, 'a> {
 }
 
 impl<'a> Rewriter<'_, 'a> {
+    fn new_class(&self, name: BindingIdentifier<'a>) -> Statement<'a> {
+        let span = name.span;
+        let builder = &self.builder;
+        Statement::new_class_declaration(
+            span,
+            ClassType::ClassDeclaration,
+            ArenaVec::new_in(builder),
+            Some(name),
+            None,
+            None,
+            ArenaVec::new_in(builder),
+            ClassBody::boxed(span, ArenaVec::new_in(builder), builder),
+            false,
+            false,
+            builder,
+        )
+    }
+
     /// Puts `null` in place of the name in `{ ["a"]: b }`, because both compilers refuse that key.
     fn hide_name(&self, key: &mut PropertyKey<'a>) {
         if self.rewrites.computed_keys.contains(&key.span()) {
