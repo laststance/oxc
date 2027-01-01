@@ -27,3 +27,7 @@
 {"code":"class A { b(@a() c = 1, @a() [d]?: 2) {} }","type":"ts","selectors":["AssignmentPattern","[optional=true]"]}
 {"code": "function f(a = 1, { d } = 4) {}", "type": "ts", "selectors": ["Identifier[optional=true]", "AssignmentPattern[optional=true]", "[optional=false]", "ObjectPattern[optional]"]}
 {"code": "class C { constructor(@A() private a = 1, @A() b = 2, @A()c, @A() { f }, @A()[g], @A() public h, @A() /* d */ e?) {} @A() i; @A() private j; }", "type": "ts", "selectors": ["Identifier", "ObjectPattern", "ArrayPattern", "[optional=true]"]}
+{"code": "a;", "type": "commonjs", "selectors": ["Program[sourceType=\"commonjs\"]", "Program[sourceType=\"script\"]", "Program[sourceType=\"module\"]"]}
+{"code": "a;", "type": "script", "selectors": ["Program[sourceType=\"commonjs\"]", "Program[sourceType=\"script\"]", "Program[sourceType=\"module\"]"]}
+{"code": "a;", "type": "module", "selectors": ["Program[sourceType=\"commonjs\"]", "Program[sourceType=\"script\"]", "Program[sourceType=\"module\"]"]}
+{"code": "a;", "type": "ts", "selectors": ["Program[sourceType=\"commonjs\"]", "Program[sourceType=\"script\"]", "Program[sourceType=\"module\"]"]}

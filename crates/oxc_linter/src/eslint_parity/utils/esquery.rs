@@ -19,7 +19,7 @@ use crate::{
     eslint_parity::utils::{
         comments::skip_trivia,
         ecma_regex::EcmaRegex,
-        estree_nodes::is_module,
+        estree_nodes::{is_commonjs, is_module},
         estree_tree::end_of_question_mark,
         js_text::{compare_text, decode_jsx, decode_jsx_attribute, from_units, units},
     },
@@ -238,7 +238,14 @@ impl<'j> EsTree<'j> {
             is_typescript: program.source_type.is_typescript(),
             unknown_class: OnceCell::new(),
         };
-        let source_type = if is_module(ctx) { "module" } else { "script" };
+        let source_type = if is_module(ctx) {
+            "module"
+        } else if is_commonjs(ctx) && !tree.is_typescript {
+            // The parser of typescript-eslint has no word for it
+            "commonjs"
+        } else {
+            "script"
+        };
         tree.set_field(root, "sourceType", Value::String(Cow::Borrowed(source_type)));
         // ESLint's parsers have it in `comments`
         tree.nodes[root].fields.retain(|(name, _)| *name != "hashbang");
