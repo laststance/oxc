@@ -12,8 +12,8 @@
  * A rule without a version of its own here is `no port`. Upstream's version answers then, and the
  * property test found differences in each one of those, also if all recorded cases are equal.
  * `--upstream` turns `eslintParity` off, which shows how upstream Oxlint differs. Where upstream has no such rule,
- * ours still answers. `--no-longer-needed` only runs ports that upstream has a rule for, and lists those where
- * upstream gives the answer of the original in every recorded case.
+ * ours still answers. `--no-longer-needed` only runs ports that upstream has a rule for. It lists those where
+ * upstream gives the answer of the original in every recorded case, and in the programs of three property tests.
  *
  * A plugin can ship one rule under two names. The tests use one name, so the other runs on the
  * same cases and counts as a rule of its own.
@@ -139,8 +139,16 @@ if (!onlyPackage || outName !== "result") writeFileSync(join(ROOT, `out/${outNam
 
 if (onlyBoth) {
   const replaced = Object.entries(table).flatMap(([name, rules]) =>
-    Object.entries(rules).filter(([, row]) => row.state === "pass").map(([rule, row]) => `${name}/${rule}: ${row.equal} of ${row.cases} cases equal`));
-  console.log(replaced.length > 0 ? `ports that are no longer needed:\n${replaced.join("\n")}` : "every port is still needed");
+    Object.entries(rules).filter(([, row]) => row.state === "pass").map(([rule]) => [name, rule]));
+  // The recorded cases of a rule are few next to what people write
+  const isEqual = ([name, rule]) => ["1", "2", "3"].every((seed) => {
+    const run = spawnSync(process.execPath, [join(ROOT, "property.mjs"), name, rule, "--upstream", "--seed", seed], { encoding: "utf8", maxBuffer: 1 << 28 });
+    if (run.stderr) throw new Error(run.stderr);
+    if (run.status !== 0) console.log(`${name}/${rule} is still needed, every recorded case is equal but a generated program is not:\n${run.stdout.split("\n--- ")[0].trim()}`);
+    return run.status === 0;
+  });
+  const notNeeded = replaced.filter(isEqual).map((port) => port.join("/"));
+  console.log(notNeeded.length > 0 ? `ports that are no longer needed:\n${notNeeded.join("\n")}` : "every port is still needed");
 }
 if (checkAt >= 0) {
   const broken = Object.entries(table).flatMap(([name, rules]) =>

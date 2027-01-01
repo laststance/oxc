@@ -326,6 +326,10 @@ fn build(seeds: &[Seed], seed: Index, options: Index, changes: &[Change]) -> (Ca
             places = Some(next);
         }
     }
+    // `--upstream` of `property.mjs`. Upstream reads disable comments in another way, whichever rule runs
+    if !seed.runner.eslint_parity {
+        code = code.cow_replace("eslint-", "").into_owned();
+    }
     // Keep the seed's own options half of the time, they are the ones that fit its code
     let options =
         if options.index(2) == 0 { seed } else { options.get(seeds) }.runner.options.clone();
@@ -333,7 +337,7 @@ fn build(seeds: &[Seed], seed: Index, options: Index, changes: &[Change]) -> (Ca
     original["code"] = json!(code);
     original["options"] = json!(options);
     let path = seed.plain.clone();
-    let runner = Case { code, options, path, eslint_parity: true, ..seed.runner.clone() };
+    let runner = Case { code, options, path, ..seed.runner.clone() };
     (runner, original)
 }
 

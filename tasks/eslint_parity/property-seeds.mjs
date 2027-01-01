@@ -133,7 +133,7 @@ const sortsByUnportedLanguage = (options) => options.some((option) => {
  * @param seed - Number of the run, which picks the parentheses and comments.
  * @returns Path of the file for `eslint_parity_property`.
  */
-export function writeSeeds(name, rule, seed = "1") {
+export function writeSeeds(name, rule, seed = "1", parity = true) {
   const fileName = name.replace("/", "__");
   const { plugin } = JSON.parse(readFileSync(join(ROOT, "originals.json"), "utf8"))[name];
   const isNotSupported = readNotSupported(name);
@@ -165,7 +165,7 @@ export function writeSeeds(name, rule, seed = "1") {
       const newest = withNewestParser(name, testCase);
       const { expected: _expected, ...original } = newest;
       // `plain` is the path for a program that the original's own parser can read
-      return { original, runner: toRunnerCase(name, plugin, newest), plain: toRunnerCase(name, plugin, original).path };
+      return { original, runner: { ...toRunnerCase(name, plugin, newest), eslint_parity: parity }, plain: toRunnerCase(name, plugin, original).path };
     });
   if (seeds.length === 0) throw new Error(`no recorded cases for ${rule}`);
   mkdirSync(join(ROOT, "out/property"), { recursive: true });
