@@ -1,13 +1,14 @@
 #!/bin/bash
 # Makes a separate checkout for one worker, with everything the comparison needs.
-# Usage: tasks/eslint_parity/new-worktree.sh <name>. Run it from the main checkout.
+# Usage: tasks/eslint_parity/new-worktree.sh <name> [<branch> <commit to start from>]. Run it from the main checkout.
+#   Without the last two, the branch is port/<name> and starts from the commit of the main checkout.
 set -euo pipefail
 
 name="$1"
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 place="$(dirname "$root")/oxc-worktrees/$name"
 
-git -C "$root" worktree add -q -b "port/$name" "$place" HEAD
+git -C "$root" worktree add -q -b "${2:-port/$name}" "$place" "${3:-HEAD}"
 tools="$place/tasks/eslint_parity"
 # Workers only read these two
 ln -s "$root/tasks/eslint_parity/originals" "$tools/originals"

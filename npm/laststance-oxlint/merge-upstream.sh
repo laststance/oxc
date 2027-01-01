@@ -91,7 +91,8 @@ regenerate_and_build
 upstream=$(node -p "require('./npm/laststance-oxlint/version.json').upstream")
 # The merge must not change upstream rules, or output would differ from `oxlint`
 if ! git diff --quiet "oxlint_v$upstream" -- crates/oxc_linter/src/rules crates/oxc_linter/src/rules.rs; then
-  echo "crates/oxc_linter/src/rules differs from oxlint_v$upstream" && exit 1
+  echo "crates/oxc_linter/src/rules differs from oxlint_v$upstream, take its files with:"
+  echo "git restore --source=oxlint_v$upstream --staged --worktree -- crates/oxc_linter/src/rules crates/oxc_linter/src/rules.rs" && exit 1
 fi
 git add -A
 npm/laststance-oxlint/check-core.sh
