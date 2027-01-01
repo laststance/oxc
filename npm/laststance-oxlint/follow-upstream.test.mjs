@@ -329,6 +329,37 @@ test("merge-upstream.sh asks for help with a conflict, also when a workflow has 
   assert.equal(git(fork, "rev-parse", "HEAD^2"), git(fork, "rev-parse", "oxlint_v1.101.0"));
 });
 
+const MARKERS = "<<<<<<< ours\na\n=======\nb\n>>>>>>> theirs\n";
+
+test("merge-upstream.sh takes a release although test files of both sides hold conflict markers on purpose", () => {
+  // Arrange
+  write(fork, "crates/oxc_linter/eslint_parity_files/broken.js", MARKERS);
+  commit(fork, "test: a file that no parser reads");
+  releaseUpstream({ "crates/oxc_parser/tests/broken.js": MARKERS });
+
+  // Act
+  const result = run("merge-upstream.sh", "oxlint_v1.101.0");
+
+  // Assert
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test("merge-upstream.sh --finish names a file whose conflict markers somebody left", () => {
+  // Arrange
+  write(fork, "crates/oxc_linter/src/config.rs", "a\nour line\nc\n");
+  commit(fork, "feat: more of ours");
+  releaseUpstream({ "crates/oxc_linter/src/config.rs": "a\nupstream line\nc\n" });
+  run("merge-upstream.sh", "oxlint_v1.101.0");
+  git(fork, "add", "crates/oxc_linter/src/config.rs");
+
+  // Act
+  const result = run("merge-upstream.sh", "--finish");
+
+  // Assert
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /conflict markers are left:\ncrates\/oxc_linter\/src\/config\.rs/);
+});
+
 test("merge-upstream.sh asks for help when only the code generator breaks", () => {
   // Arrange
   releaseUpstream({ "crates/oxc_linter/src/rules.rs": "rules of 1.101.0\n" });

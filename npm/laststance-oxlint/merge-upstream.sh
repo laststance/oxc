@@ -50,9 +50,12 @@ if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
   echo "files with conflicts are left:" && git diff --name-only --diff-filter=U
   exit 1
 fi
-if git grep -nE '^(<<<<<<<|>>>>>>>) ' -- crates apps npm tasks ':!tasks/coverage' ':!*/fixtures/*' ':!*.md'; then
-  echo "conflict markers are left" && exit 1
-fi
+# Test files hold such markers on purpose, so only a file that differs from both sides counts
+left=""
+while IFS= read -r file; do
+  if ! git diff --quiet HEAD -- "$file" && ! git diff --quiet MERGE_HEAD -- "$file"; then left+="$file"$'\n'; fi
+done < <(git grep -lE '^(<<<<<<<|>>>>>>>) ' -- crates apps npm tasks)
+if [ -n "$left" ]; then printf 'conflict markers are left:\n%s' "$left" && exit 1; fi
 if [ -n "$(git status --porcelain -- "${ours[@]}")" ]; then
   echo "these are not part of a merge, take them back with: git restore --source=HEAD --staged --worktree -- <file>"
   git status --porcelain -- "${ours[@]}" && exit 1
