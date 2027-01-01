@@ -19,13 +19,14 @@ use oxc_diagnostics::{DiagnosticService, Error, reporter::Info};
 use super::{
     LINT_THREAD_STACK_SIZE,
     case::{MemoryFileSystem, read_config},
+    inline_config::comment_sets_the_severity_of_the_js_plugin_rule_that_it_names,
 };
 use crate::{
     AllowWarnDeny, ConfigStore, LintOptions, LintRunner, LintServiceOptions, Linter,
     create_unused_directives_messages, suppression::DiffManager,
 };
 
-/// Every test of this file. The compiler warns about one that is missing here, because nothing calls it
+/// Every test of this file, and the one of `inline_config.rs`. The compiler warns about one that is missing here, because nothing calls it
 /// outside of `cargo test`.
 pub const PROJECT_RUNS: &[fn()] = &[
     report_has_its_file_and_place_with_one_thread_and_with_several,
@@ -39,6 +40,8 @@ pub const PROJECT_RUNS: &[fn()] = &[
     types_in_a_js_file_do_not_stop_the_rules_that_read_types,
     wrong_flag_of_a_regular_expression_does_not_stop_the_rules,
     rule_for_the_whole_project_reports_only_the_hook_with_one_user,
+    tsconfig_says_nothing_about_jsx_if_the_config_names_no_project,
+    comment_sets_the_severity_of_the_js_plugin_rule_that_it_names,
 ];
 
 const STRICT: &str = r#"{ "compilerOptions": { "strict": true, "target": "esnext", "module": "esnext", "types": [] } }"#;
@@ -66,7 +69,7 @@ impl Project {
     /// @param `rules` - `rules` of the config.
     fn new(name: &str, files: &[(&str, &str)], rules: &Value) -> Self {
         let config = json!({
-            "plugins": ["typescript", "@laststance/react-next"],
+            "plugins": ["typescript", "@laststance/react-next", "@eslint-react"],
             "categories": {},
             "options": { "eslintParity": true },
             "rules": rules,
@@ -487,4 +490,30 @@ export function UserPanel() { useUser(); return null }
     ];
     assert_eq!(with_one_thread, expected);
     assert_eq!(with_four_threads, expected);
+}
+
+/// The parser of typescript-eslint then does not look for the `tsconfig.json`, and the original takes the newer
+/// kind of JSX.
+#[cfg_attr(test, test)]
+fn tsconfig_says_nothing_about_jsx_if_the_config_names_no_project() {
+    // Arrange
+    let project = Project::new(
+        "jsx-without-a-project",
+        &[
+            ("tsconfig.json", r#"{ "compilerOptions": { "jsx": "react" } }"#),
+            ("main.tsx", "const a = <b {...c} key=\"d\" />;\n"),
+        ],
+        &json!({ "@eslint-react/jsx-no-key-after-spread": "error" }),
+    );
+
+    // Act
+    let reports = project.lint(&["main.tsx"], 1);
+
+    // Assert
+    assert_eq!(
+        reports,
+        [
+            "main.tsx:1:21 Placing 'key' after spread props causes deoptimization when using the automatic JSX runtime. Put 'key' before any spread props."
+        ]
+    );
 }

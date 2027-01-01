@@ -11,6 +11,8 @@ use super::{
     read_numbers_like_javascript,
     utils::config_comment::{is_severity, parse_config_comment, severity_of},
 };
+#[cfg(any(test, feature = "eslint_parity_cases"))]
+use crate::ExternalOptionsId;
 use crate::{
     AllowWarnDeny, ExternalPluginStore, Message, PossibleFixes, RuleConfig, RuleEnum,
     config::{OverrideRulesError, OxlintRules, ResolvedLinterState, plugins::plugin_display_name},
@@ -190,4 +192,39 @@ fn to_text(value: &Value) -> Cow<'_, str> {
         Value::Object(_) => Cow::Borrowed("[object Object]"),
         value => Cow::Owned(value.to_string()),
     }
+}
+
+/// A comment can name a rule of a JS plugin, and no recorded case has such a plugin.
+#[cfg(any(test, feature = "eslint_parity_cases"))]
+#[cfg_attr(test, test)]
+pub(super) fn comment_sets_the_severity_of_the_js_plugin_rule_that_it_names() {
+    // Arrange
+    let mut plugins = ExternalPluginStore::new(true);
+    let names = vec!["one".to_string(), "two".to_string()];
+    plugins.register_plugin("plugin.js".into(), "custom".to_string(), 0, names);
+    let [one, two] = ["one", "two"].map(|rule| plugins.lookup_rule_id("custom", rule).unwrap());
+    let none = ExternalOptionsId::NONE;
+    let mut state = ResolvedLinterState {
+        rules: Arc::from([]),
+        config: Arc::default(),
+        external_rules: Arc::from([
+            (one, none, AllowWarnDeny::Warn),
+            (two, none, AllowWarnDeny::Warn),
+        ]),
+        react_compiler_env_options: Arc::default(),
+    };
+
+    // Act
+    let result = InlineRule::new("custom/two".to_string(), json!("error")).apply(
+        &mut state,
+        &mut FxHashSet::default(),
+        &plugins,
+    );
+
+    // Assert
+    assert!(result.is_ok());
+    assert_eq!(
+        *state.external_rules,
+        [(one, none, AllowWarnDeny::Warn), (two, none, AllowWarnDeny::Deny)]
+    );
 }

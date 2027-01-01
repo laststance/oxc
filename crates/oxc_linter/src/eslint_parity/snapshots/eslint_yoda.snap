@@ -36,6 +36,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 2:1-2:12 Expected literal to be on the right side of ===.
 1:10-1:17 Expected literal to be on the left side of <.
 1:10-1:15 Expected literal to be on the left side of <.
+1:26-1:33 Expected literal to be on the left side of ===.
 1:5-1:14 Expected literal to be on the left side of ===.
 1:1-1:8 Expected literal to be on the right side of <.
 1:17-1:37 Expected literal to be on the right side of <.
@@ -106,6 +107,7 @@ source: crates/oxc_linter/src/eslint_parity/tests.rs
 1:5-1:14 Expected literal to be on the right side of <=.
 1:5-1:13 Expected literal to be on the right side of <=.
 1:5-1:16 Expected literal to be on the right side of !=.
+1:28-1:35 Expected literal to be on the left side of ===.
 1:24-1:33 Expected literal to be on the right side of <.
 1:8-1:17 Expected literal to be on the right side of ===.
 1:5-1:19 Expected literal to be on the left side of ==.
