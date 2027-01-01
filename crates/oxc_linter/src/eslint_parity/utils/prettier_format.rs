@@ -268,7 +268,7 @@ fn choice<T: Copy>(options: &Options, name: &str, choices: &[(&str, T)]) -> Resu
 ///
 /// The formatter panics for the first two. For the others, the tree lacks a part of the code or groups
 /// it in another way, and a fix must not write that to the file.
-const INCOMPLETE_TREES: [&str; 10] = [
+const INCOMPLETE_TREES: [&str; 11] = [
     // `<a b={} />`
     "JSX attributes must only be assigned a non-empty 'expression'",
     // `type A = import(b)`, for which Prettier crashes too
@@ -279,6 +279,8 @@ const INCOMPLETE_TREES: [&str; 10] = [
     "'accessor' modifier cannot be used with 'readonly'",
     // `(this: a) => b`
     "An arrow function cannot have a `this` parameter",
+    // `type A = new (this: B) => C`
+    "A constructor cannot have a `this` parameter",
     // `[a: string, b: string]: c` and `[a?: string]: b`
     "An index signature must have exactly one parameter",
     "An index signature parameter cannot have a question mark",
@@ -719,6 +721,7 @@ mod test {
             "class A { readonly accessor b }",
             "class A { declare accessor b }",
             "const a = (this: b) => c;",
+            "type A = new (this: B) => C;",
             "type A = { [a: string, b: string]: c };",
             "type A = { [a?: string]: b };",
             "type A = [a: ...b[]];",
