@@ -152,7 +152,7 @@ impl Comparison {
                 let Some((text, path)) = inferred(answer) else { continue };
                 let paths = if keeps_lists { list.known_paths(path, ctx) } else { vec![path] };
                 for path in paths {
-                    let path = list.continue_path(path, keeps_lists, ctx);
+                    let path = list.continue_path(path, ctx);
                     let Some(difference) = list.compare(&path) else { continue };
                     let names: Vec<_> = list.dependencies.iter().map(ToString::to_string).collect();
                     let help = format!(
@@ -331,7 +331,7 @@ impl MemoList {
                 let parent = nodes.parent_node(value.id());
                 match parent.kind() {
                     AstKind::ChainExpression(_) => is_closed = true,
-                    AstKind::StaticMemberExpression(it) if it.object.span() == value.span() => {
+                    AstKind::StaticMemberExpression(it) => {
                         // Both compilers stop in front of the value of a ref
                         is_closed |= it.property.name == "current" && !is_unknown_current(it, ctx);
                         if !is_closed {
@@ -375,34 +375,20 @@ impl MemoList {
     }
 
     /// Goes on from `a` to `a?.b`, if the callback reads `a?.b.c`.
-    fn continue_path(&self, path: Path, keeps_lists: bool, ctx: &LintContext<'_>) -> Path {
-        let length = path.members.len();
+    fn continue_path(&self, mut path: Path, ctx: &LintContext<'_>) -> Path {
         let next = ctx.nodes().iter().find_map(|node| {
             let AstKind::StaticMemberExpression(it) = node.kind() else { return None };
             if !self.callback.contains_inclusive(it.span) || !continues_optional(it) {
                 return None;
             }
-            let whole = Path::of_member(it)?;
-            let (read, rest) = whole.members.split_at_checked(length)?;
-            let is_same = whole.name == path.name
-                && read.iter().zip(&path.members).all(|(a, b)| a.name == b.name);
-            match rest {
-                [first, second, ..] if is_same && first.is_optional && !second.is_optional => {
+            match Path::of_member(it)?.members_behind(&path)? {
+                [first, second, ..] if first.is_optional && !second.is_optional => {
                     Some(first.clone())
                 }
                 _ => None,
             }
         });
-        let Some(mut next) = next else { return path };
-        // `[a.b]` already reads from `a`, so it is there
-        let is_known = self.dependencies.iter().any(|it| {
-            it.name == path.name
-                && it.members.get(..length).is_some_and(|members| members == path.members)
-                && it.members.get(length).is_some_and(|member| !member.is_optional)
-        });
-        next.is_optional = !(keeps_lists && is_known);
-        let mut path = path;
-        path.members.push(next);
+        path.members.extend(next);
         path
     }
 
