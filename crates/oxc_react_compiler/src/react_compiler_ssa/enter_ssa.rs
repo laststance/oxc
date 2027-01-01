@@ -133,7 +133,12 @@ struct SSABuilder<'a> {
 
 impl<'a> SSABuilder<'a> {
     fn new(func: &HirFunction<'a>, env: &Environment<'a>) -> Self {
-        let def_counts = count_definitions(func, env);
+        // The published compiler has no shortcut, and makes an identifier for each join on the way
+        let def_counts = if env.config.follow_published_compiler {
+            Vec::new()
+        } else {
+            count_definitions(func, env)
+        };
         let pre_ssa_idents = def_counts.len();
         let initial_blocks = func.body.blocks.len();
         let mut builder = Self {
@@ -427,7 +432,13 @@ impl<'a> SSABuilder<'a> {
                 break new_id;
             }
 
-            self.active_phi_stack.push(ActivePhi { block_idx: cur_idx, old_id, lazy_new_id: None });
+            // The published compiler makes the identifier before it looks at the predecessors
+            let lazy_new_id = env.config.follow_published_compiler.then(|| {
+                let id = Self::make_id(old_id, env);
+                self.states[cur_idx].defs.insert(old_id, id);
+                id
+            });
+            self.active_phi_stack.push(ActivePhi { block_idx: cur_idx, old_id, lazy_new_id });
 
             let mut pred_ids: SmallVec<(BlockId, IdentifierId), 4> =
                 SmallVec::with_capacity(preds_len);

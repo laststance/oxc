@@ -255,11 +255,15 @@ fn is_refused(ctx: &LintContext<'_>) -> bool {
             )
     };
     let has_wrong_syntax = ctx.nodes().iter().any(|node| match node.kind() {
-        // Hermes knows the types of Flow, and Flow has none of these
+        // Hermes knows the types of Flow, and Flow has none of these. It also reads no `static { }`
         AstKind::TSNonNullExpression(_)
         | AstKind::TSSatisfiesExpression(_)
         | AstKind::TSNamespaceDeclaration(_)
-        | AstKind::TSTemplateLiteralType(_) => !is_typescript,
+        | AstKind::TSTemplateLiteralType(_)
+        | AstKind::StaticBlock(_) => !is_typescript,
+        // Babel only reads them with a plugin that the original does not turn on
+        // It takes `<any>a` for JSX in a `.ts` file too
+        AstKind::Decorator(_) | AstKind::AccessorProperty(_) | AstKind::TSTypeAssertion(_) => true,
         // `{ 1n: 2 }`
         AstKind::BigIntLiteral(literal) if !is_typescript => {
             let key = match ctx.nodes().parent_kind(node.id()) {
@@ -278,6 +282,21 @@ fn is_refused(ctx: &LintContext<'_>) -> bool {
         // `<p id={} />`
         AstKind::JSXEmptyExpression(_) => {
             matches!(ctx.nodes().ancestor_kinds(node.id()).nth(1), Some(AstKind::JSXAttribute(_)))
+        }
+        // Hermes takes no cast as the target of an assignment
+        AstKind::TSAsExpression(cast) if !is_typescript => {
+            let target = match ctx.nodes().parent_kind(node.id()) {
+                AstKind::AssignmentExpression(it) => it.left.span(),
+                AstKind::AssignmentTargetWithDefault(it) => it.binding.span(),
+                AstKind::AssignmentTargetPropertyProperty(it) => it.binding.span(),
+                AstKind::ForOfStatement(it) => it.left.span(),
+                AstKind::ForInStatement(it) => it.left.span(),
+                AstKind::UpdateExpression(_)
+                | AstKind::ArrayAssignmentTarget(_)
+                | AstKind::AssignmentTargetRest(_) => cast.span,
+                _ => return false,
+            };
+            target == cast.span
         }
         // `()` and `=>` in two lines. Hermes accepts that behind `async`, and Babel only with types
         AstKind::ArrowFunctionExpression(it) => {
@@ -298,13 +317,18 @@ fn is_refused(ctx: &LintContext<'_>) -> bool {
         AstKind::WithStatement(_) => is_typescript && is_strict_at(node.id()),
         // `if (a) function f() {}` and `a: function f() {}`
         AstKind::Function(it) => {
-            is_typescript
-                && it.is_declaration()
-                && matches!(
-                    ctx.nodes().parent_kind(node.id()),
-                    AstKind::IfStatement(_) | AstKind::LabeledStatement(_)
-                )
-                && is_strict_at(node.id())
+            it.is_declaration()
+                && match ctx.nodes().parent_kind(node.id()) {
+                    AstKind::IfStatement(_) => is_typescript && is_strict_at(node.id()),
+                    AstKind::LabeledStatement(_) => !is_typescript || is_strict_at(node.id()),
+                    // `for (;;) function f() {}`
+                    AstKind::ForStatement(_)
+                    | AstKind::ForInStatement(_)
+                    | AstKind::ForOfStatement(_)
+                    | AstKind::WhileStatement(_)
+                    | AstKind::DoWhileStatement(_) => true,
+                    _ => false,
+                }
         }
         AstKind::FormalParameters(it) => {
             has_refused_parameters(it, ctx.nodes().parent_kind(node.id()), || {
@@ -378,6 +402,16 @@ fn has_duplicate_declaration(ctx: &LintContext<'_>) -> bool {
     let is_typescript = is_typescript_file(ctx);
     let scopes = ctx.scope_manager();
     scopes.variables.iter().any(|variable| {
+        // `catch (a) { let a }`
+        if let Some(upper) = scopes.scopes[variable.scope].upper
+            && scopes.scopes[upper].kind == ScopeKind::Catch
+            && scopes.scopes[upper]
+                .variables
+                .iter()
+                .any(|&it| scopes.variables[it].name == variable.name)
+        {
+            return true;
+        }
         // Its parser for TypeScript lets no second function or `var` use the name of a function that
         // stands in a module or a block. In another function that is fine
         let has_unique_functions = is_typescript
