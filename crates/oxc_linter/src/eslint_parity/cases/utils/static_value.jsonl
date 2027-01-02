@@ -445,3 +445,4 @@
 {"input":{"code":"use([1].some(Boolean.prototype.valueOf, 1));"},"want":"none"}
 {"input":{"code":"use(({ valueOf: Function }) + 1);"},"want":"\"[object Object]1\""}
 {"input":{"code":"use(`${{ toString: Function }}`);"},"want":"none"}
+{"input":{"code":"use('a'.padEnd(1048576, 'b').length);"},"want":"1048576"}

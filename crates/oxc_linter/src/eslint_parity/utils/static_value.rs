@@ -1411,11 +1411,14 @@ fn run_builtin(path: &'static str, this: &Value, arguments: &[Value]) -> Evaluat
             },
         }),
         "Boolean" => Value::Boolean(first.is_truthy()),
-        "Object" => match first {
-            Value::Undefined | Value::Null => Value::Object(vec![]),
-            value if value.is_object() => value.clone(),
-            value => Value::Boxed(Box::new(value.clone())),
-        },
+        "Object.prototype.valueOf" if this.is_nullish() => return Err(Throws),
+        "Object" | "Object.prototype.valueOf" => {
+            match if path == "Object" { first } else { this } {
+                Value::Undefined | Value::Null => Value::Object(vec![]),
+                value if value.is_object() => value.clone(),
+                value => Value::Boxed(Box::new(value.clone())),
+            }
+        }
         "Object.freeze" | "Object.preventExtensions" | "Object.seal" => first.clone(),
         "Object.isExtensible" => Value::Boolean(first.is_object()),
         "Object.isFrozen" | "Object.isSealed" => Value::Boolean(!first.is_object()),
@@ -1439,11 +1442,6 @@ fn run_builtin(path: &'static str, this: &Value, arguments: &[Value]) -> Evaluat
             });
             Value::array(entries.collect())
         }
-        "Object.prototype.valueOf" => match this {
-            Value::Undefined | Value::Null => return Err(Throws),
-            value if value.is_object() => value.clone(),
-            value => Value::Boxed(Box::new(value.clone())),
-        },
         "Object.prototype.toString" => Value::String(object_text(this)),
         "Function.prototype.toString" => {
             let Value::Builtin(path) = this else { return Err(Throws) };

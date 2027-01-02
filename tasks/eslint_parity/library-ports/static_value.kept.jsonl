@@ -327,3 +327,4 @@
 {"code": "use([1].some(Boolean.prototype.valueOf, 1));"}
 {"code": "use(({ valueOf: Function }) + 1);"}
 {"code": "use(`${{ toString: Function }}`);"}
+{"code": "use('a'.padEnd(1048576, 'b').length);"}
