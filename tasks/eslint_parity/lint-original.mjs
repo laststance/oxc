@@ -202,7 +202,7 @@ function hasUnusedAliasParameter(node) {
 
 /**
  * Whether a class has an accessor that an interface with the same name also declares, as in
- * `interface A { a: 1 } class A { get a() { return 1 } }`. Both versions report a duplicate name. The type of `A`
+ * `interface A { a: 1 } class A { get a() { return 1 } }` or with `accessor a = 1`. The type of `A`
  * then has the member of the interface in TypeScript 6, and can have the accessor in version 7.
  */
 function repeatsAccessorOfInterface(node) {
@@ -211,7 +211,7 @@ function repeatsAccessorOfInterface(node) {
   const interfaces = children.filter(ts.isInterfaceDeclaration);
   const names = (members) => members.map(({ name }) => name?.getText());
   return children.filter(ts.isClassDeclaration).some(({ name, members }) =>
-    interfaces.some((other) => other.name.text === name?.text && names(members.filter(ts.isAccessor)).some((member) => names(other.members).includes(member)))) || children.some(repeatsAccessorOfInterface);
+    interfaces.some((other) => other.name.text === name?.text && names(members.filter((member) => ts.isAccessor(member) || ts.hasAccessorModifier(member))).some((member) => names(other.members).includes(member)))) || children.some(repeatsAccessorOfInterface);
 }
 
 /**
