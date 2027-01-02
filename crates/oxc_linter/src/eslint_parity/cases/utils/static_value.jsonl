@@ -408,3 +408,40 @@
 {"input":{"code":"use({ toString: Number.isFinite, __proto__: new Date(0) }[Symbol.toPrimitive]('default'));"},"want":"none"}
 {"input":{"code":"use({ toString: Number.isFinite, __proto__: new Date(0) }[Symbol.toPrimitive]('x'));"},"want":"none"}
 {"input":{"code":"use(({ __proto__: new Date(0) })[Symbol.toPrimitive]());"},"want":"none"}
+{"input":{"code":"use(new Set({ 0: 5, __proto__: [1, 2] }));"},"want":"Set(5, 2)"}
+{"input":{"code":"use(new Set({ __proto__: { __proto__: [1, , 2] } }));"},"want":"Set(1, undefined, 2)"}
+{"input":{"code":"use(new Set({ length: '2', 0: 7, 1: 8, __proto__: Array.prototype }));"},"want":"Set(7, 8)"}
+{"input":{"code":"use(new Set({ [Symbol.iterator]: 1, __proto__: [1] }));"},"want":"none"}
+{"input":{"code":"use(new Set({ __proto__: { a: 1 } }));"},"want":"none"}
+{"input":{"code":"use(new Set({ length: -1, __proto__: [3] }));"},"want":"Set()"}
+{"input":{"code":"use(({ __proto__: null, ['__proto__']: 2 }));"},"want":"{__proto__: null, \"__proto__\": 2}"}
+{"input":{"code":"use(({ __proto__: { __proto__: null }, ['__proto__']: 2 }));"},"want":"{__proto__: {__proto__: null}, \"__proto__\": 2}"}
+{"input":{"code":"use(({ __proto__: null, ['__proto__']: { a: 1 } }).a);"},"want":"undefined"}
+{"input":{"code":"use(({ ...{ __proto__: null, ['__proto__']: [1] } }));"},"want":"{__proto__: [1]}"}
+{"input":{"code":"use(({ __proto__: new Date(1), [Symbol.toPrimitive]: 1 }));"},"want":"none"}
+{"input":{"code":"use(({ __proto__: { __proto__: String }, name: 1 }));"},"want":"none"}
+{"input":{"code":"use(({ __proto__: { name: 2, __proto__: String }, name: 1 }));"},"want":"{__proto__: {__proto__: String, \"name\": 2}, \"name\": 1}"}
+{"input":{"code":"use(({ __proto__: String, prototype: 1 }));"},"want":"none"}
+{"input":{"code":"use(({ __proto__: [], [Symbol.unscopables]: 1 }));"},"want":"none"}
+{"input":{"code":"use(({ __proto__: String, [Symbol.hasInstance]: 1 }));"},"want":"none"}
+{"input":{"code":"use(({ __proto__: [5], length: 1, 0: 2 }));"},"want":"{__proto__: [5], \"0\": 2, \"length\": 1}"}
+{"input":{"code":"use(({ __proto__: /a/, lastIndex: 1 }));"},"want":"{__proto__: RegExp(\"/a/\"), \"lastIndex\": 1}"}
+{"input":{"code":"use(({ __proto__: /a/, source: 1 }));"},"want":"none"}
+{"input":{"code":"use(({ __proto__: Math, abs: 1 }));"},"want":"{__proto__: Math, \"abs\": 1}"}
+{"input":{"code":"use(({ __proto__: new String('ab'), 5: 1 }));"},"want":"{__proto__: Object(\"ab\"), \"5\": 1}"}
+{"input":{"code":"use(({ __proto__: new String('ab'), 0: 1 }));"},"want":"none"}
+{"input":{"code":"use('a'.padEnd(0, { toString: 1 }));"},"want":"\"a\""}
+{"input":{"code":"use('ab'.padStart(1, { toString: 1 }));"},"want":"\"ab\""}
+{"input":{"code":"use('a'.padEnd(2, { toString: 1 }));"},"want":"none"}
+{"input":{"code":"use('a'.padEnd(70000, 'b').length);"},"want":"70000"}
+{"input":{"code":"use('a'.padEnd(-1, 'b'));"},"want":"\"a\""}
+{"input":{"code":"use([1].filter(parseInt.valueOf, 0));"},"want":"[1]"}
+{"input":{"code":"use([1].some(parseInt.valueOf, null));"},"want":"none"}
+{"input":{"code":"use([1].some(Number.prototype.valueOf, 0));"},"want":"false"}
+{"input":{"code":"use([1].some(Number.prototype.valueOf, '1'));"},"want":"none"}
+{"input":{"code":"use([1].some(String.prototype.valueOf, ''));"},"want":"false"}
+{"input":{"code":"use([1].some(String.prototype.valueOf, 1));"},"want":"none"}
+{"input":{"code":"use([1].some(Boolean.prototype.valueOf, false));"},"want":"false"}
+{"input":{"code":"use([1].some(Boolean.prototype.valueOf, 1));"},"want":"none"}
+{"input":{"code":"use(({ valueOf: Function }) + 1);"},"want":"\"[object Object]1\""}
+{"input":{"code":"use(`${{ toString: Function }}`);"},"want":"none"}

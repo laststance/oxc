@@ -290,3 +290,40 @@
 {"code":"use({ toString: Number.isFinite, __proto__: new Date(0) }[Symbol.toPrimitive]('default'));"}
 {"code":"use({ toString: Number.isFinite, __proto__: new Date(0) }[Symbol.toPrimitive]('x'));"}
 {"code":"use(({ __proto__: new Date(0) })[Symbol.toPrimitive]());"}
+{"code": "use(new Set({ 0: 5, __proto__: [1, 2] }));"}
+{"code": "use(new Set({ __proto__: { __proto__: [1, , 2] } }));"}
+{"code": "use(new Set({ length: '2', 0: 7, 1: 8, __proto__: Array.prototype }));"}
+{"code": "use(new Set({ [Symbol.iterator]: 1, __proto__: [1] }));"}
+{"code": "use(new Set({ __proto__: { a: 1 } }));"}
+{"code": "use(new Set({ length: -1, __proto__: [3] }));"}
+{"code": "use(({ __proto__: null, ['__proto__']: 2 }));"}
+{"code": "use(({ __proto__: { __proto__: null }, ['__proto__']: 2 }));"}
+{"code": "use(({ __proto__: null, ['__proto__']: { a: 1 } }).a);"}
+{"code": "use(({ ...{ __proto__: null, ['__proto__']: [1] } }));"}
+{"code": "use(({ __proto__: new Date(1), [Symbol.toPrimitive]: 1 }));"}
+{"code": "use(({ __proto__: { __proto__: String }, name: 1 }));"}
+{"code": "use(({ __proto__: { name: 2, __proto__: String }, name: 1 }));"}
+{"code": "use(({ __proto__: String, prototype: 1 }));"}
+{"code": "use(({ __proto__: [], [Symbol.unscopables]: 1 }));"}
+{"code": "use(({ __proto__: String, [Symbol.hasInstance]: 1 }));"}
+{"code": "use(({ __proto__: [5], length: 1, 0: 2 }));"}
+{"code": "use(({ __proto__: /a/, lastIndex: 1 }));"}
+{"code": "use(({ __proto__: /a/, source: 1 }));"}
+{"code": "use(({ __proto__: Math, abs: 1 }));"}
+{"code": "use(({ __proto__: new String('ab'), 5: 1 }));"}
+{"code": "use(({ __proto__: new String('ab'), 0: 1 }));"}
+{"code": "use('a'.padEnd(0, { toString: 1 }));"}
+{"code": "use('ab'.padStart(1, { toString: 1 }));"}
+{"code": "use('a'.padEnd(2, { toString: 1 }));"}
+{"code": "use('a'.padEnd(70000, 'b').length);"}
+{"code": "use('a'.padEnd(-1, 'b'));"}
+{"code": "use([1].filter(parseInt.valueOf, 0));"}
+{"code": "use([1].some(parseInt.valueOf, null));"}
+{"code": "use([1].some(Number.prototype.valueOf, 0));"}
+{"code": "use([1].some(Number.prototype.valueOf, '1'));"}
+{"code": "use([1].some(String.prototype.valueOf, ''));"}
+{"code": "use([1].some(String.prototype.valueOf, 1));"}
+{"code": "use([1].some(Boolean.prototype.valueOf, false));"}
+{"code": "use([1].some(Boolean.prototype.valueOf, 1));"}
+{"code": "use(({ valueOf: Function }) + 1);"}
+{"code": "use(`${{ toString: Function }}`);"}

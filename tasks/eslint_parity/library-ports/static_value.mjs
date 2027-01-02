@@ -79,7 +79,9 @@ export function want({ code }) {
   // The time now is another one in each process
   if (/(?<!new )Date(\?\.)?\(|new Date\((\)|\.)|Math\.random/.test(code) && !/^use\((typeof|isNaN\(|new Date\(\) > 1\))/.test(code)) return undefined;
   const found = originalValue(code);
-  if (code.includes("Math") && withOtherLastDigits(() => originalValue(code)) !== found) return undefined;
+  // `{ valueOf: Date }` gives it without a call in the code
+  if (found?.includes(new Date().toDateString())) return undefined;
+  if (code.includes("Math") && withOtherLastDigits(() => originalValue(code)).some((other) => other !== found)) return undefined;
   // The last digits of `**` depend on the machine too. `10.1 ** 12` has 17 digits and only 4 of them behind the point
   const hasLastDigits = (found?.match(/\d+\.\d+/g) ?? []).some((number) => number.length > 15);
   return code.includes("**") && hasLastDigits ? undefined : found;

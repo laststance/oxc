@@ -7,18 +7,21 @@
  */
 const NAMES = ["acos", "acosh", "asin", "asinh", "atan", "atanh", "atan2", "cbrt", "cos", "cosh", "exp", "expm1", "log", "log1p", "log10", "log2", "pow", "sin", "sinh", "tan", "tanh"];
 
-let isOther = false;
+/** What each result is multiplied with. */
+let change = 1;
 
 /**
  * @param run - Evaluates the program.
- * @returns What it gives if the last digit of each result is another one.
+ * @returns What it gives if the last digit of each result is one higher, and if it is one lower.
  */
 export function withOtherLastDigits(run) {
-  isOther = true;
   try {
-    return run();
+    return [1 + Number.EPSILON, 1 - Number.EPSILON].map((factor) => {
+      change = factor;
+      return run();
+    });
   } finally {
-    isOther = false;
+    change = 1;
   }
 }
 
@@ -27,7 +30,7 @@ for (const name of NAMES) {
   const changed = { [name]: (...args) => {
     const value = original(...args);
     // `Math.log2(8)` is 3 everywhere
-    return isOther && !Number.isSafeInteger(value) ? value * (1 + Number.EPSILON) : value;
+    return Number.isSafeInteger(value) ? value : value * change;
   } }[name];
   Math[name] = Object.defineProperty(changed, "length", { value: original.length });
 }

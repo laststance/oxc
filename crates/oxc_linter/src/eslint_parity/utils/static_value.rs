@@ -399,9 +399,45 @@ fn array_index(name: &str) -> Option<usize> {
     name.parse().ok().filter(|index: &usize| *index < 4_294_967_295 && index.to_string() == name)
 }
 
+/// Whether an object has the `__proto__` of `Object.prototype`. With the prototype `null`, that is a usual name.
+fn has_prototype_setter(entries: &[(Key, Value)]) -> bool {
+    match entries.first() {
+        Some((Key::Prototype, Value::Null)) => false,
+        Some((Key::Prototype, Value::Object(entries))) => has_prototype_setter(entries),
+        _ => true,
+    }
+}
+
+/// Whether an object with this prototype cannot get a property, because the prototype allows no change of it, such as
+/// of the `length` of a function.
+fn is_read_only(prototype: &Value, key: &Key) -> bool {
+    match prototype {
+        Value::Null => false,
+        Value::Object(entries) => {
+            !entries.iter().any(|(own, _)| own == key)
+                && matches!(entries.first(), Some((Key::Prototype, next)) if is_read_only(next, key))
+        }
+        _ => match property_of(prototype, key) {
+            Ok(Value::Undefined) => false,
+            Ok(Value::Builtin(_)) => {
+                *key == name("prototype")
+                    || ["hasInstance", "toPrimitive", "unscopables"]
+                        .iter()
+                        .any(|symbol| *key == Key::Symbol(well_known_symbol(symbol)))
+            }
+            // Everything in an array can change, and `lastIndex` of a regular expression
+            _ => match prototype {
+                Value::Array(_) => false,
+                Value::RegExp(..) => *key != name("lastIndex"),
+                _ => true,
+            },
+        },
+    }
+}
+
 /// `object[key] = value` for an object literal.
 fn assign(entries: &mut Vec<(Key, Value)>, key: Key, value: Value) -> Evaluation<()> {
-    let key = if key == name("__proto__") {
+    let key = if key == name("__proto__") && has_prototype_setter(entries) {
         // It sets the prototype, or does nothing for a primitive value
         if !value.is_object() && !matches!(value, Value::Null) {
             return Ok(());
@@ -410,10 +446,9 @@ fn assign(entries: &mut Vec<(Key, Value)>, key: Key, value: Value) -> Evaluation
     } else {
         key
     };
-    // A property that the prototype allows no change of, such as `length` of a function, throws
     if let Some((Key::Prototype, prototype)) = entries.first()
-        && !matches!(prototype, Value::Null | Value::Object(_) | Value::Array(_))
-        && !matches!(property_of(prototype, &key), Ok(Value::Undefined | Value::Builtin(_)))
+        && key != Key::Prototype
+        && is_read_only(prototype, &key)
     {
         return Err(Throws);
     }
@@ -456,6 +491,19 @@ fn own_entries(value: &Value) -> Vec<(Key, Value)> {
     }
 }
 
+/// Whether an array is among the prototypes of an object, as in `{ __proto__: [] }`. Its iterator works for the object.
+fn inherits_from_array(value: &Value) -> bool {
+    match value {
+        Value::Array(_) | Value::Builtin("Array.prototype") => true,
+        Value::Object(entries) => {
+            let own = |wanted: &Key| entries.iter().find(|(key, _)| key == wanted);
+            own(&Key::Symbol(well_known_symbol("iterator"))).is_none()
+                && own(&Key::Prototype).is_some_and(|(_, it)| inherits_from_array(it))
+        }
+        _ => false,
+    }
+}
+
 /// What `...value` yields.
 fn iterate(value: &Value) -> Evaluation<Vec<Value>> {
     Ok(match value {
@@ -472,6 +520,9 @@ fn iterate(value: &Value) -> Evaluation<Vec<Value>> {
             .collect(),
         Value::Set(values) | Value::Iterator(_, values) => values.clone(),
         Value::Builtin("Array.prototype" | "String.prototype") => vec![],
+        Value::Object(_) if inherits_from_array(value) => (0..length_of(value)?)
+            .map(|index| property_of(value, &name(&index.to_string())))
+            .collect::<Result<_, _>>()?,
         // An object with an iterator of its own calls a function that is not known here
         _ => return Err(Throws),
     })
@@ -991,6 +1042,8 @@ fn call_conversions(value: &Value, hint: &str) -> Evaluation {
     for method in names {
         if let Value::Builtin(path) = property_of(value, &name(method))?
             && BUILTINS[path].is_function
+            // It gives a function, which is no primitive value
+            && path != "Function"
         {
             let result = call_builtin(path, value, &[])?;
             if !result.is_object() {
@@ -1386,7 +1439,11 @@ fn run_builtin(path: &'static str, this: &Value, arguments: &[Value]) -> Evaluat
             });
             Value::array(entries.collect())
         }
-        "Object.prototype.valueOf" => this.clone(),
+        "Object.prototype.valueOf" => match this {
+            Value::Undefined | Value::Null => return Err(Throws),
+            value if value.is_object() => value.clone(),
+            value => Value::Boxed(Box::new(value.clone())),
+        },
         "Object.prototype.toString" => Value::String(object_text(this)),
         "Function.prototype.toString" => {
             let Value::Builtin(path) = this else { return Err(Throws) };
@@ -1654,7 +1711,10 @@ fn string_method(method: &str, this: &Value, arguments: &[Value]) -> Evaluation 
             text(&units[from..(from + take).min(length)])
         }
         "padStart" | "padEnd" => {
-            let target = integer_of(first, 0)?;
+            let target = usize::try_from(integer_of(first, 0)?).unwrap_or(0);
+            if target <= length {
+                return Ok(Value::String(string));
+            }
             let filler = match second {
                 None | Some(Value::Undefined) => " ".to_string(),
                 Some(value) => text_of(value)?,
@@ -1663,8 +1723,10 @@ fn string_method(method: &str, this: &Value, arguments: &[Value]) -> Evaluation 
                 return Ok(Value::String(string));
             }
             // A huge target would only build a huge string
-            let target = u16::try_from(target.max(0)).map_err(|_| Unknown)?;
-            let missing = usize::from(target).saturating_sub(length);
+            if target > 1 << 20 {
+                return Err(Unknown);
+            }
+            let missing = target - length;
             let padding = self::units(&filler);
             let padding = text(&padding.into_iter().cycle().take(missing).collect::<Vec<_>>());
             let string = Value::String(string);
@@ -1697,13 +1759,18 @@ fn string_method(method: &str, this: &Value, arguments: &[Value]) -> Evaluation 
     })
 }
 
+/// The `length` of an object that stands for a list. A very long one counts as not known.
+fn length_of(value: &Value) -> Evaluation<u16> {
+    let length = integer_of(Some(&property_of(value, &name("length"))?), 0)?;
+    u16::try_from(length.max(0)).map_err(|_| Unknown)
+}
+
 /// The elements of an array, or of an object that has a `length`.
 fn elements_of(value: &Value) -> Evaluation<Vec<Option<Value>>> {
     if let Value::Array(values) = value {
         return Ok(values.clone());
     }
-    let length = integer_of(Some(&property_of(value, &name("length"))?), 0)?;
-    let length = u16::try_from(length.max(0)).map_err(|_| Unknown)?;
+    let length = length_of(value)?;
     let get = |index: u16| property_of(value, &Key::String(index.to_string())).ok();
     Ok((0..length).map(|index| get(index).filter(|value| !value.is_nullish())).collect())
 }
@@ -1725,7 +1792,14 @@ fn array_method(method: &str, this: &Value, arguments: &[Value]) -> Evaluation {
         }
         let value = values[index].clone().unwrap_or(Value::Undefined);
         let arguments = [value, Value::count(index), this.clone()];
-        Ok(call_builtin(path, second.unwrap_or(&Value::Undefined), &arguments)?.is_truthy())
+        let this = second.unwrap_or(&Value::Undefined);
+        // The original only calls these three as a callback
+        match (*path, if let Value::Boxed(value) = this { value } else { this }) {
+            ("String.prototype.valueOf", inner @ Value::String(_))
+            | ("Number.prototype.valueOf", inner @ Value::Number(_))
+            | ("Boolean.prototype.valueOf", inner @ Value::Boolean(_)) => Ok(inner.is_truthy()),
+            _ => Ok(call_builtin(path, this, &arguments)?.is_truthy()),
+        }
     };
     // The first element with this answer. `every` and `some` leave out holes.
     let find = |answer: bool, with_holes: bool| -> Evaluation<Option<usize>> {
