@@ -277,6 +277,22 @@ function takesTypeFromAssertion(node, checker) {
 }
 
 /**
+ * Whether an error is about a wrong argument in a function that is itself an argument, as in `f(() => g(1))`.
+ *
+ * If `g` has a type parameter, its result has the constraint of it in version 6, and the type of the argument in
+ * version 7.
+ */
+function isWrongArgumentInCallback(error, file) {
+  if (error.code !== 2345) return false;
+  const isCallback = (node) => {
+    if (!ts.isFunctionExpressionOrArrowFunction(node) || node.type) return false;
+    const around = ts.walkUpParenthesizedExpressions(node.parent);
+    return ts.isCallOrNewExpression(around) && !ts.isNodeDescendantOf(node, around.expression);
+  };
+  return Boolean(ts.findAncestor(ts.getTokenAtPosition(file, error.start), isCallback));
+}
+
+/**
  * Whether the code has `E & 1` for an enum `E` with a member that has the value 1.
  *
  * It is `never` in TypeScript 6, and the member of `E` in version 7.
@@ -311,7 +327,7 @@ function compareAssertedTypes(node, checker) {
  * property, an empty array in parentheses, an alias with a parameter that nothing uses, a class that repeats
  * a member of an interface as an accessor, a union that `===` narrows to a literal, an interface that names
  * its members by itself, a function that takes a type from an assertion, an intersection of an enum with the value
- * of a member, and recursive types on which only TypeScript 6 runs out of stack.
+ * of a member, a wrong argument in a callback, and recursive types on which only TypeScript 6 runs out of stack.
  */
 export async function dependsOnTypeScriptVersion({ code, filename, language, ...testCase }) {
   if (testCase.project) return askInProject({ code, filename, language, ...testCase }, dependsOnTypeScriptVersion);
@@ -327,7 +343,7 @@ export async function dependsOnTypeScriptVersion({ code, filename, language, ...
   if ([readsUnionComparedWithLiteral, namesMemberByItself, takesTypeFromAssertion, joinsEnumWithValue].some((differs) => differs(file, checker))) return true;
   try {
     compareAssertedTypes(file, checker);
-    return services.program.getSemanticDiagnostics(file).some((error) => CIRCULAR.has(error.code));
+    return services.program.getSemanticDiagnostics(file).some((error) => CIRCULAR.has(error.code) || isWrongArgumentInCallback(error, file));
   } catch (error) {
     if (error instanceof RangeError) return true;
     throw error;

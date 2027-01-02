@@ -5,11 +5,23 @@
  * `library-ports.mjs` calls it.
  */
 import { Script, createContext } from "node:vm";
+import { RegExpValidator } from "@eslint-community/regexpp";
 import escapeStringRegexp from "escape-string-regexp";
 import { patternOf, seeds as patterns } from "./regexpp.mjs";
 
 /** A byte index cannot name the middle of an emoji, so texts with one only say whether they match. */
 const hasAstral = (text) => [...text].some((char) => char.length > 1);
+
+const validator = new RegExpValidator({ ecmaVersion: 2025 });
+/** Whether the specification refuses a pattern for two groups with one name. */
+function usesNameTwice(pattern, flags) {
+  try {
+    validator.validatePattern(pattern, 0, pattern.length, { unicode: flags.includes("u"), unicodeSets: flags.includes("v") });
+    return false;
+  } catch (error) {
+    return error.message.endsWith("Duplicate capture group name");
+  }
+}
 
 /** What a pattern finds in each text. `want` runs it with a time limit, which only `node:vm` has. */
 const SEARCH = new Script(`
@@ -33,12 +45,16 @@ export function want({ pattern, flags = "", texts }) {
   if (/[uv]/.test(flags) && pattern.includes("\\B") && texts.some(hasAstral)) return undefined;
   // V8 finds no `ſ` and no Kelvin sign for `\p{ASCII}` with the flags `i` and `v`, but it does for `[a-z]`
   if (/i.*v|v.*i/.test(flags) && pattern.includes("{ASCII}") && texts.some((text) => /[ſ\u212a]/.test(text))) return undefined;
+  // V8 takes the flag of `(?i:…)` only for the characters in front of the first `|`, if the others are in brackets
+  if (/\(\?[ms]*-?[ms]*i/.test(pattern) && /\|[^]*\[/.test(pattern)) return undefined;
   let shared;
   try {
     shared = new RegExp(pattern, flags);
   } catch {
     return "error\n";
   }
+  // V8 lets a group have the name of the group around it, if that one has a `|` further on
+  if (usesNameTwice(pattern, flags)) return undefined;
   let result;
   try {
     context.input = { pattern, flags, texts };

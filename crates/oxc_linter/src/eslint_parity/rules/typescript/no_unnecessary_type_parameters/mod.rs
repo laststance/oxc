@@ -122,10 +122,15 @@ impl Rule for NoUnnecessaryTypeParameters {
                 "Type parameter {} is {uses} in the {descriptor} signature.",
                 parameter.name.name
             );
-            ctx.diagnostic_with_suggestion(
-                OxcDiagnostic::warn(message).with_label(parameter.span),
-                |fixer| replace_with_constraint(parameters, parameter, &references, fixer, ctx),
-            );
+            let diagnostic = OxcDiagnostic::warn(message).with_label(parameter.span);
+            // In `<T extends T[]>` the edits overlap, and the original stops ESLint with an error
+            if references.iter().any(|it| parameter.span.contains_inclusive(it.span)) {
+                ctx.diagnostic(diagnostic);
+                continue;
+            }
+            ctx.diagnostic_with_suggestion(diagnostic, |fixer| {
+                replace_with_constraint(parameters, parameter, &references, fixer, ctx)
+            });
         }
     }
 }

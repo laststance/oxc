@@ -686,6 +686,39 @@ fn restrict_plus_operands_ends_on_a_type_parameter_that_extends_itself() {
     std::fs::remove_dir_all(folder).unwrap();
 }
 
+/// The original stops ESLint with an error, because its edits for the uses and for the parameter overlap.
+#[test]
+fn unnecessary_type_parameter_that_names_itself_is_reported_without_a_suggestion() {
+    // Arrange
+    let code = "export function a<T extends T[]>(x: unknown) {}\nexport function b<T = T>() {}\n";
+    let folder = write_project("own-constraint", &[("file.ts", code), ("tsconfig.json", "{}")]);
+    let config = serde_json::json!({
+        "plugins": ["typescript"],
+        "categories": { "correctness": "off" },
+        "options": { "eslintParity": true },
+        "rules": { "typescript/no-unnecessary-type-parameters": "error" },
+    });
+    let Ok((config, plugins)) = read_config(&config) else { panic!("the config is valid") };
+    let config = ConfigStore::new(config, FxHashMap::default(), plugins);
+    let linter = Linter::new(LintOptions::default(), config, None).with_fix(FixKind::Suggestion);
+    let runner = LintRunner::builder(LintServiceOptions::new(folder.clone()), linter)
+        .with_type_aware(true)
+        .with_fix_kind(FixKind::Suggestion)
+        .build()
+        .unwrap();
+    let (sender, receiver) = std::sync::mpsc::channel();
+    let no_suppressions = Arc::new(DiffManager::new(Arc::default(), false, true, false));
+
+    // Act
+    let file = Arc::from(folder.join("file.ts").as_os_str());
+    runner.lint_files::<false>(&[file], sender, &no_suppressions, None).unwrap();
+
+    // Assert
+    assert_eq!(receiver.iter().flatten().count(), 2);
+    assert_eq!(std::fs::read_to_string(folder.join("file.ts")).unwrap(), code);
+    std::fs::remove_dir_all(folder).unwrap();
+}
+
 /// A recorded case lints one file, so it cannot show that a program visits all of its files. typescript-eslint refuses
 /// a file that no `tsconfig.json` holds, so no case can show the options for those either.
 #[test]

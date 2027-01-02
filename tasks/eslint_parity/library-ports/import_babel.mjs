@@ -20,7 +20,16 @@ function exportsTwice(text) {
   return false;
 }
 
-export const want = (input) => (exportsTwice(input.runs[0]["b.js"]) ? undefined : wantOfFiles(input));
+/**
+ * Whether the lexer of `eslint-plugin-import-x` takes a comment for code. To it, `/b>; /` in `</b>; /* export a *\/` is a
+ * regular expression, and it then reads `export a` as the start of `export async function`.
+ */
+const readsComment = (text) => /<\/[^]*\/\*[^]*\bexport\b/.test(text);
+
+export const want = (input) => {
+  const text = input.runs[0]["b.js"];
+  return exportsTwice(text) || readsComment(text) ? undefined : wantOfFiles(input);
+};
 
 const NAMES = ["a", "b", "c", "T", "U", "opaque", "type"];
 const BARREL = { "avoid-importing-barrel-files": [{ amountOfExportsToConsiderModuleAsBarrel: 0, maxModuleGraphSizeAllowed: 0 }] };
