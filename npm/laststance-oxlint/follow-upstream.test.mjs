@@ -734,7 +734,7 @@ test("no job with a secret or with write access builds or installs code of the r
   assert.deepEqual(risky.map(({ name }) => name), []);
 });
 
-test("a run that publishes needs the checks of its own commit and the main branch", () => {
+test("a run that publishes needs every check of its own commit, also the ones that take hours, and the main branch", () => {
   // Arrange
   const text = readFileSync(join(import.meta.dirname, "../../.github/workflows/laststance_release.yml"), "utf8");
   const jobOf = (name) => text.split(/\n(?=  [\w-]+:\n)/).find((job) => job.startsWith(`  ${name}:\n`));
@@ -744,7 +744,7 @@ test("a run that publishes needs the checks of its own commit and the main branc
 
   // Assert
   assert.match(start, /if: inputs\.publish && github\.ref != 'refs\/heads\/laststance\/oxlint'\n[^]*exit 1/);
-  assert.match(checks, /needs: start\n    if: inputs\.publish\n[^]*uses: \.\/\.github\/workflows\/laststance_checks\.yml\n    with:\n(?: *#.*\n)* *seed: "1"\n*$/);
+  assert.match(checks, /needs: start\n    if: inputs\.publish\n[^]*uses: \.\/\.github\/workflows\/laststance_checks\.yml\n    with:\n(?: *#.*\n)* *seed: "1"\n(?: *#.*\n)* *deep: true\n*$/);
   assert.match(build, /needs: start\n/);
   assert.match(publish, /needs: \[checks, package\]\n[^]*if: .*needs\.checks\.result == 'success' && needs\.package\.result == 'success'/);
 });

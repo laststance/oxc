@@ -9,7 +9,7 @@ import {
 } from "@/features/install-guide/plugin-example";
 import { defaultPlugins, oxlintVersion, pluginSlug, rules } from "@/features/rules/rule-data";
 import { SiteHeader } from "@/features/site-shell/site-header";
-import { BASE_PATH, IS_ON_NPM, PACKAGE_NAME, SOURCE_URL } from "@/site";
+import { BASE_PATH, PACKAGE_NAME, SOURCE_URL } from "@/site";
 
 export const metadata: Metadata = {
   title: "Install",
@@ -72,12 +72,6 @@ export default function InstallPage() {
 
           <article className="prose-docs min-w-0">
             <Heading id="replace" />
-            {IS_ON_NPM ? null : (
-              <p>
-                <strong>{PACKAGE_NAME} is not on npm yet.</strong> The commands on this page work
-                from its first release on.
-              </p>
-            )}
             <p>
               Install the fork under the name <code>oxlint</code>. The command is the same if the
               project has no linter yet.

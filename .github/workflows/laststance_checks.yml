@@ -1,6 +1,6 @@
 name: Check ESLint parity rules
 
-# The gate before a release. Pull requests test what they change, the weekly run tests every rule.
+# The gate before a release. Pull requests test what they change, a release and the weekly run test every rule.
 
 on:
   pull_request:
@@ -29,6 +29,10 @@ on:
         description: Seed of the generated programs. A new one for each run if empty.
         type: string
         default: ""
+      deep:
+        description: Also run the mutation tests, fuzzing, real repositories and coverage. They take hours.
+        type: boolean
+        default: false
 
 permissions:
   contents: read

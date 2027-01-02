@@ -83,7 +83,10 @@ for (const file of readdirSync(join(main, "dist"), { recursive: true })) {
 }
 // Without this, the package would load the upstream binary and nobody would notice
 if (renamed === 0) throw new Error(`no ${UPSTREAM_BINDING} in dist, the binding loader changed`);
-cpSync(join(HERE, "README.md"), join(main, "README.md"));
+// 1.100.1 looks like a release of upstream, so the page on npm starts with the one that is inside
+const [title, ...rest] = readFileSync(join(HERE, "README.md"), "utf8").split("\n");
+const inside = `Version ${version} is \`oxlint\` ${upstream} with more rules. The last number counts our own releases, see [Versions](#versions).`;
+writeFileSync(join(main, "README.md"), [title, "", inside, ...rest].join("\n"));
 copyLicenses(main);
 const { napi: _napi, funding: _funding, ...manifest } = source;
 writeFileSync(join(main, "package.json"), `${JSON.stringify({

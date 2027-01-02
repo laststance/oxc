@@ -40,6 +40,8 @@ jobs:
       # The same programs for every release. So a failure comes from a change since the last one, and not from an old
       # difference that only a new program shows. Pushes and the weekly run look for those
       seed: "1"
+      # Without it, a release skips the mutation tests, fuzzing, real repositories and coverage
+      deep: true
 
   build:
     needs: start
@@ -244,8 +246,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=$(node -p "require('./npm/laststance-oxlint/out/oxlint/package.json').version")
+          upstream=$(node -p "require('./npm/laststance-oxlint/version.json').upstream")
           tag="laststance_oxlint_v$version"
-          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --target "$GITHUB_SHA" --title "@laststance/oxlint $version" --generate-notes --notes-file npm/laststance-oxlint/out/release-notes.md
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --target "$GITHUB_SHA" --title "@laststance/oxlint $version (oxlint $upstream)" --generate-notes --notes-file npm/laststance-oxlint/out/release-notes.md
 
   # GitHub starts no workflow for a push of `take-merge.sh`, so the site would keep the old list of rules
   site:

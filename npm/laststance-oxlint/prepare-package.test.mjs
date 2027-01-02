@@ -24,7 +24,7 @@ const packedFiles = (folder) => {
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), "prepare-package-"));
   write("npm/laststance-oxlint/version.json", '{ "upstream": "1.100.0", "revision": 2 }');
-  write("npm/laststance-oxlint/README.md", "# @laststance/oxlint\n");
+  write("npm/laststance-oxlint/README.md", "# @laststance/oxlint\n\nOne package.\n");
   cpSync(join(import.meta.dirname, "prepare-package.mjs"), join(root, "npm/laststance-oxlint/prepare-package.mjs"));
   write("npm/oxlint/package.json", JSON.stringify({ name: "oxlint", version: "1.100.0", files: ["bin", "configuration_schema.json", "dist"], engines: { node: ">=20" } }));
   write("npm/oxlint/bin/oxlint", "#!/usr/bin/env node\n");
@@ -57,4 +57,14 @@ test("no package is built while a file of notices is missing", () => {
   // Assert
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /THIRD-PARTY-LICENSE/);
+});
+
+test("the page on npm starts with the version of upstream that is inside", () => {
+  // Act
+  const result = prepare();
+
+  // Assert
+  assert.equal(result.status, 0, result.stderr);
+  const readme = readFileSync(join(root, "out/oxlint/README.md"), "utf8");
+  assert.equal(readme, "# @laststance/oxlint\n\nVersion 1.100.2 is `oxlint` 1.100.0 with more rules. The last number counts our own releases, see [Versions](#versions).\n\nOne package.\n");
 });
